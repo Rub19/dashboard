@@ -28,7 +28,6 @@ export const botCommand: Command = {
   name: 'bot',
   description: 'Statut système, métriques et informations sur le bot ETHONE',
   category: 'Général',
-  aliases: ['botstats', 'about'],
   slashData: new SlashCommandBuilder()
     .setName('bot')
     .setDescription('Centre d\'informations et diagnostic système du bot')
@@ -51,15 +50,11 @@ export const botCommand: Command = {
   execute: async (ctx: CommandContext) => {
     let subcommand = 'status';
 
-    if (ctx.isSlash && ctx.interaction) {
-      // getSubcommand() defaults to required=true and throws
-      // (CommandInteractionOptionNoSubcommand) when the interaction has none —
-      // pass false so a missing subcommand falls back to 'status' below
-      // instead of crashing the interaction handler.
-      subcommand = (ctx.interaction as any).options?.getSubcommand?.(false) || 'status';
-    } else if (ctx.args.length > 0) {
-      subcommand = ctx.args[0].toLowerCase();
-    }
+    // getSubcommand() defaults to required=true and throws
+    // (CommandInteractionOptionNoSubcommand) when the interaction has none —
+    // pass false so a missing subcommand falls back to 'status' below
+    // instead of crashing the interaction handler.
+    subcommand = (ctx.interaction as any).options?.getSubcommand?.(false) || 'status';
 
     const t = getTranslation(ctx.guildConfig.language);
     const client = ctx.client;
@@ -114,7 +109,7 @@ ${value}`);
             field(t.bot_field_global_stats, formatString(t.bot_global_stats_value, { guilds: guildCount, users: userCount })),
             field(t.bot_field_availability, formatString(t.bot_availability_value, { uptime: formattedUptime, ws: wsPing })),
             separator(false),
-            field(t.bot_field_config, formatString(t.bot_config_value, { prefix: ctx.guildConfig.prefix, visibility, style: ctx.guildConfig.botPersonality || 'FRIENDLY' })),
+            field(t.bot_field_config, formatString(t.bot_config_value, { visibility, style: ctx.guildConfig.botPersonality || 'FRIENDLY' })),
             separator(false),
             actionRow,
           ]),

@@ -84,18 +84,18 @@ export const highlightCommand: Command = {
 
   execute: async (ctx: CommandContext) => {
     const guildId = ctx.guild?.id;
-    if (!guildId || !ctx.isSlash) {
+    if (!guildId) {
       await ctx.reply({
         embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ Commande slash à utiliser sur un serveur.'))],
         ephemeral: true,
       });
       return;
     }
-    const sub = ctx.interaction!.options.getSubcommand();
+    const sub = ctx.interaction.options.getSubcommand();
     const userId = ctx.author.id;
 
     if (sub === 'add') {
-      const keyword = normKeyword(ctx.interaction!.options.getString('mot-cle', true));
+      const keyword = normKeyword(ctx.interaction.options.getString('mot-cle', true));
       if (keyword.length < HIGHLIGHT_KEYWORD_MIN_LENGTH || keyword.length > HIGHLIGHT_KEYWORD_MAX_LENGTH) {
         await ctx.reply({
           embeds: [
@@ -130,7 +130,7 @@ export const highlightCommand: Command = {
     }
 
     if (sub === 'remove') {
-      const keyword = normKeyword(ctx.interaction!.options.getString('mot-cle', true));
+      const keyword = normKeyword(ctx.interaction.options.getString('mot-cle', true));
       const ok = highlightStorage.remove(guildId, userId, keyword);
       await ctx.reply({
         embeds: [
@@ -163,7 +163,7 @@ export const highlightCommand: Command = {
     }
 
     if (sub === 'toggle') {
-      const active = ctx.interaction!.options.getBoolean('actif', true);
+      const active = ctx.interaction.options.getBoolean('actif', true);
       const toggledHighlightConfig = highlightStorage.updateConfig(guildId, userId, { enabled: active });
       emitConfigUpdated('highlights', guildId, { ...toggledHighlightConfig, userId }, 'DISCORD_COMMAND', userId);
       await ctx.reply({
@@ -178,7 +178,7 @@ export const highlightCommand: Command = {
     }
 
     if (sub === 'mute-channel') {
-      const channel = ctx.interaction!.options.getChannel('salon', true);
+      const channel = ctx.interaction.options.getChannel('salon', true);
       const config = highlightStorage.getConfig(guildId, userId);
       if (config.ignoredChannelIds.includes(channel.id)) {
         await ctx.reply({
@@ -197,7 +197,7 @@ export const highlightCommand: Command = {
     }
 
     // unmute-channel
-    const channel = ctx.interaction!.options.getChannel('salon', true);
+    const channel = ctx.interaction.options.getChannel('salon', true);
     const config = highlightStorage.getConfig(guildId, userId);
     if (!config.ignoredChannelIds.includes(channel.id)) {
       await ctx.reply({

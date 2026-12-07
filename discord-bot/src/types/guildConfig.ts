@@ -85,16 +85,6 @@ export const GuildConfigSchema = z.object({
     })
     .prefault({}),
 
-  // Commandes
-  prefix: z
-    .string()
-    .min(1, 'Le préfixe ne peut pas être vide')
-    .max(5, 'Le préfixe ne doit pas dépasser 5 caractères')
-    .refine((val) => !/\s/.test(val), 'Le préfixe ne doit pas contenir d\'espaces')
-    .default('!'),
-  prefixCommandsEnabled: z.boolean().default(true),
-  slashCommandsEnabled: z.boolean().default(true),
-
   // Modules activables
   modules: GuildModulesSchema.prefault({}),
 
@@ -117,7 +107,6 @@ export const GuildConfigSchema = z.object({
   commandCooldown: z.number().min(0).max(60).default(0),
   musicDefaultVolume: z.number().min(0).max(100).default(80),
   themePreset: z.enum(['DEFAULT', 'CYBERPUNK', 'EMERALD', 'SUNSET', 'DARK']).default('DEFAULT'),
-  autoDeleteCommands: z.boolean().default(false),
   adminRoles: z.array(z.string()).default([]),
   modRoles: z.array(z.string()).default([]),
   vipRoles: z.array(z.string()).default([]),
@@ -163,9 +152,6 @@ export const defaultGuildConfig: Omit<GuildConfig, 'guildId'> = {
     prefix: '⌨️',
     slash: '⚡',
   },
-  prefix: '!',
-  prefixCommandsEnabled: true,
-  slashCommandsEnabled: true,
   modules: {
     moderation: true,
     welcome: false,
@@ -183,7 +169,6 @@ export const defaultGuildConfig: Omit<GuildConfig, 'guildId'> = {
   commandCooldown: 0,
   musicDefaultVolume: 80,
   themePreset: 'DEFAULT',
-  autoDeleteCommands: false,
   adminRoles: [],
   modRoles: [],
   vipRoles: [],

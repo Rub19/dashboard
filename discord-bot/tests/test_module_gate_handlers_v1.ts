@@ -1,12 +1,11 @@
 /**
  * Test d'intégration du filtre « module désactivé » dans les VRAIS gestionnaires d'événements (interactionCreate pour les
- * commandes slash, messageCreate pour les commandes à préfixe), avec de faux objets Discord.
+ * commandes slash), avec de faux objets Discord.
  * À lancer depuis un dossier temporaire (le test écrit dans ./data) :
  *   DISCORD_TOKEN=dummy CLIENT_ID=1 npx tsx tests/test_module_gate_handlers_v1.ts
  */
 import assert from 'node:assert/strict';
 import { onInteractionCreate } from '../src/events/interactionCreate.js';
-import { onMessageCreate } from '../src/events/messageCreate.js';
 import { setModuleEnabled } from '../src/services/moduleRegistry.js';
 import { guildConfigService } from '../src/services/guildConfigService.js';
 
@@ -42,29 +41,6 @@ function fakeSlash(commandName: string, opts: { staff: boolean }) {
   return { interaction, replies };
 }
 
-function fakeMessage(content: string, opts: { staff: boolean }) {
-  const replies: any[] = [];
-  const message: any = {
-    author: { id: opts.staff ? 'staff-1' : 'member-1', bot: false, tag: 'test#0001' },
-    content,
-    guildId: GUILD,
-    channelId: 'chan-1',
-    guild: { id: GUILD, name: 'Serveur test', ownerId: 'someone-else', members: { me: {} } },
-    member: {
-      permissions: { has: (p: any) => opts.staff },
-      roles: { cache: new Map() },
-    },
-    mentions: { has: () => false, users: new Map(), roles: new Map(), everyone: false },
-    client: { user: { id: 'bot' } },
-    reply: async (payload: any) => { replies.push(payload); return { delete: async () => undefined }; },
-    channel: { send: async (p: any) => { replies.push(p); }, sendTyping: async () => undefined },
-    deletable: false,
-    attachments: new Map(),
-    reference: null,
-  };
-  return { message, replies };
-}
-
 const descriptions = (replies: any[]) => replies.flatMap((r) => (r.embeds ?? []).map((e: any) => String(e.data?.description ?? e.description ?? '')));
 const titles = (replies: any[]) => replies.flatMap((r) => (r.embeds ?? []).map((e: any) => String(e.data?.author?.name ?? '')));
 
@@ -93,15 +69,6 @@ await check('slash /help (commande de base) : jamais bloquée par le filtre', as
   const { interaction, replies } = fakeSlash('help', { staff: false });
   await onInteractionCreate(interaction).catch(() => undefined);
   assert.ok(!titles(replies).some((t) => /Module désactivé/.test(t)));
-});
-
-await check('préfixe !poll par un membre : embed « Module désactivé » avec la syntaxe à préfixe pour le staff', async () => {
-  const member = fakeMessage('!poll', { staff: false });
-  await onMessageCreate(member.message);
-  assert.ok(titles(member.replies).some((t) => /Module désactivé/.test(t)), JSON.stringify(member.replies).slice(0, 300));
-  const staff = fakeMessage('!poll', { staff: true });
-  await onMessageCreate(staff.message);
-  assert.match(descriptions(staff.replies).join('\n'), /!module polls on/);
 });
 
 await check('module réactivé : la commande n\'est plus interceptée', async () => {

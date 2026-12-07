@@ -43,7 +43,6 @@ export const protectionCommand: Command = {
   name: 'protection',
   description: 'Protections du serveur : liste, détails et réglages rapides',
   category: 'Sécurité',
-  aliases: ['protections'],
   userPermissions: [PermissionFlagsBits.Administrator],
   slashData: new SlashCommandBuilder()
     .setName('protection')
@@ -121,9 +120,9 @@ export const protectionCommand: Command = {
       return;
     }
     const guild = ctx.guild;
-    const it = ctx.interaction as ChatInputCommandInteraction | undefined;
-    const sub = it ? it.options.getSubcommand() : ctx.args[0]?.toLowerCase() || 'liste';
-    const def = find(it ? it.options.getString('protection') : ctx.args.slice(1).join(' '));
+    const it = ctx.interaction;
+    const sub = it.options.getSubcommand();
+    const def = find(it.options.getString('protection'));
     const save = async (patch: Parameters<typeof protectionStore.update>[2]) => {
       const next = protectionStore.update(guild.id, def!.key, patch);
       emitConfigUpdated('protections', guild.id, { key: def!.key, ...next }, 'DISCORD_COMMAND', ctx.author.id);

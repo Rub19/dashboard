@@ -14,8 +14,6 @@ import { CommandActionExecutor } from './commandActionExecutor.js';
 import { logger } from '../../../utils/logger.js';
 import { baseEmbed } from '../../../utils/embeds.js';
 import { trg } from '../../../utils/tr.js';
-
-// Per-user cooldown cache: key = `${commandId}:${userId}`
 const cooldownCache = new Map<string, number>();
 
 const PERMISSION_MAP: Record<string, PermissionResolvable> = {
@@ -28,9 +26,6 @@ const PERMISSION_MAP: Record<string, PermissionResolvable> = {
 };
 
 export class CustomCommandService {
-  /**
-   * Handle a slash command interaction for a custom command
-   */
   public static async executeSlash(
     cmd: CustomCommand,
     interaction: ChatInputCommandInteraction
@@ -38,22 +33,16 @@ export class CustomCommandService {
     if (!interaction.guildId || !interaction.guild || !interaction.member) return;
 
     const member = interaction.member as GuildMember;
-
-    // Permission check
     const permError = this.checkPermissions(cmd, member);
     if (permError) {
       await interaction.reply({ embeds: [baseEmbed('error').setDescription(permError)], flags: MessageFlags.Ephemeral });
       return;
     }
-
-    // Cooldown check
     const cdError = this.checkCooldown(cmd, interaction.user.id);
     if (cdError) {
       await interaction.reply({ embeds: [baseEmbed('warning').setDescription(cdError)], flags: MessageFlags.Ephemeral });
       return;
     }
-
-    // Resolve args
     const args: Record<string, any> = {};
     for (const arg of cmd.arguments) {
       const optionValue = interaction.options.get(arg.name.toLowerCase())?.value;
@@ -90,54 +79,6 @@ export class CustomCommandService {
     customCommandStorage.incrementUsage(cmd.id);
   }
 
-  /**
-   * Handle a prefix (message) trigger
-   */
-  public static async executePrefix(
-    cmd: CustomCommand,
-    message: Message,
-    rawArgs: string[]
-  ): Promise<void> {
-    if (!message.guild || !message.member) return;
-
-    const member = message.member;
-
-    const permError = this.checkPermissions(cmd, member);
-    if (permError) {
-      await message.reply(permError).catch(() => null);
-      return;
-    }
-
-    const cdError = this.checkCooldown(cmd, message.author.id);
-    if (cdError) {
-      await message.reply(cdError).catch(() => null);
-      return;
-    }
-
-    // Map args positionally
-    const args: Record<string, any> = {};
-    cmd.arguments.forEach((arg, i) => {
-      if (rawArgs[i] !== undefined) {
-        args[arg.name] = rawArgs[i];
-      }
-    });
-
-    const ctx: VariableContext = {
-      guild: message.guild,
-      member,
-      channel: message.channel as any,
-      args,
-    };
-
-    const replyFn = async (payload: any) => {
-      const ch = message.channel as import('discord.js').TextChannel;
-      await ch.send(payload).catch(() => null);
-    };
-
-    await this.run(cmd, ctx, member, message, replyFn);
-    customCommandStorage.incrementUsage(cmd.id);
-  }
-
   private static async run(
     cmd: CustomCommand,
     ctx: VariableContext,
@@ -146,7 +87,6 @@ export class CustomCommandService {
     replyFn: (payload: any) => Promise<void>
   ) {
     try {
-      // Evaluate conditions
       for (const block of cmd.conditions) {
         const result = CommandConditionEngine.evaluate(
           block.condition,
@@ -173,8 +113,6 @@ export class CustomCommandService {
           );
         }
       }
-
-      // Default actions (always)
       if (cmd.defaultActions.length) {
         await CommandActionExecutor.executeActions(
           cmd.defaultActions,
@@ -221,7 +159,6 @@ export class CustomCommandService {
     }
 
     cooldownCache.set(key, now);
-    // Auto-clean after cooldown
     setTimeout(() => cooldownCache.delete(key), cmd.cooldownSeconds * 1000 + 1000).unref();
     return null;
   }

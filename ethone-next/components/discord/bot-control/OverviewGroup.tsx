@@ -399,7 +399,7 @@ export default function OverviewGroup({
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <Link
-                  href="/discord/bot/commands"
+                  href="/docs#commandes"
                   className="p-4 rounded-2xl bg-[var(--surface-raised)]/50 hover:bg-[var(--surface-raised)] border border-[var(--panel-border)] hover:border-[var(--accent-primary)]/40 transition-all flex items-center justify-between gap-3 group cursor-pointer"
                 >
                   <div className="flex items-center gap-3">

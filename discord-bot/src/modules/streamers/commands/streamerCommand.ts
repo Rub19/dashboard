@@ -18,7 +18,6 @@ export const streamerCommand: Command = {
   name: 'streamer',
   description: 'Gère les alertes de streaming en direct (Twitch, YouTube, Kick).',
   category: 'Communauté',
-  aliases: ['stream', 'streams', 'live-alerts'],
   userPermissions: [PermissionFlagsBits.ManageGuild],
   slashData: new SlashCommandBuilder()
     .setName('streamer')
@@ -176,14 +175,6 @@ export const streamerCommand: Command = {
   async execute(ctx: CommandContext): Promise<void> {
     if (!ctx.guild) return;
     const guildId = ctx.guild.id;
-
-    if (!ctx.isSlash || !ctx.interaction) {
-      await ctx.reply({
-        embeds: [ctx.createEmbed('error').setDescription(trg(guildId, 'Cette commande s\'utilise uniquement via `/streamer`.'))],
-        ephemeral: true,
-      });
-      return;
-    }
 
     const interaction = ctx.interaction as ChatInputCommandInteraction;
     const sub = interaction.options.getSubcommand();

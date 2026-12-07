@@ -1,5 +1,17 @@
 # Changelog
 
+## v1.93.0 — 2026-12-07
+
+**Bot 100 % commandes slash**
+
+- Les commandes à préfixe (!) disparaissent : tout passe par les commandes /, comme l'exige la nouvelle politique de Discord
+- Les commandes personnalisées deviennent de vraies commandes / sur chaque serveur, avec leurs options
+- L'aide et les messages du bot affichent des commandes cliquables
+- Les raccourcis musique et fun sont regroupés dans /music, /spotify, /fun et /lastfm
+- Le réglage du préfixe et les interrupteurs slash/préfixe sont retirés du dashboard
+- La liste des commandes du site est générée depuis le bot et toujours à jour
+- Le bot est prêt pour les futurs menus ⋯ et sections repliables de Discord
+
 ## v1.92.2 — 2026-11-02
 
 **Correctif de sécurité du service IA**

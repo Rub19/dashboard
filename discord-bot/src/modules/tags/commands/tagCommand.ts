@@ -64,18 +64,18 @@ export const tagCommand: Command = {
 
   execute: async (ctx: CommandContext) => {
     const guildId = ctx.guild?.id;
-    if (!guildId || !ctx.isSlash) {
+    if (!guildId) {
       await ctx.reply({
         embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ Commande slash à utiliser sur un serveur.'))],
         ephemeral: true,
       });
       return;
     }
-    const sub = ctx.interaction!.options.getSubcommand();
+    const sub = ctx.interaction.options.getSubcommand();
     const canManage = ctx.member?.permissions.has(PermissionFlagsBits.ManageMessages) ?? false;
 
     if (sub === 'get') {
-      const name = normName(ctx.interaction!.options.getString('nom', true));
+      const name = normName(ctx.interaction.options.getString('nom', true));
       const tag = tagStorage.get(guildId, name);
       if (!tag) {
         await ctx.reply({
@@ -110,7 +110,7 @@ export const tagCommand: Command = {
     }
 
     if (sub === 'info') {
-      const name = normName(ctx.interaction!.options.getString('nom', true));
+      const name = normName(ctx.interaction.options.getString('nom', true));
       const tag = tagStorage.get(guildId, name);
       if (!tag) {
         await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ Aucun tag `{name}`.', { name }))], ephemeral: true });
@@ -142,8 +142,8 @@ export const tagCommand: Command = {
     }
 
     if (sub === 'add') {
-      const name = normName(ctx.interaction!.options.getString('nom', true));
-      const content = ctx.interaction!.options.getString('contenu', true).trim();
+      const name = normName(ctx.interaction.options.getString('nom', true));
+      const content = ctx.interaction.options.getString('contenu', true).trim();
       if (!TAG_NAME_RE.test(name)) {
         await ctx.reply({
           embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ Nom invalide. Autorisé : `a-z`, `0-9`, `_`, `-` (max 32).'))],
@@ -175,8 +175,8 @@ export const tagCommand: Command = {
     }
 
     if (sub === 'edit') {
-      const name = normName(ctx.interaction!.options.getString('nom', true));
-      const content = ctx.interaction!.options.getString('contenu', true).trim();
+      const name = normName(ctx.interaction.options.getString('nom', true));
+      const content = ctx.interaction.options.getString('contenu', true).trim();
       const existing = tagStorage.get(guildId, name);
       if (!existing) {
         await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ Aucun tag `{name}`.', { name }))], ephemeral: true });
@@ -192,7 +192,7 @@ export const tagCommand: Command = {
     }
 
     // remove
-    const name = normName(ctx.interaction!.options.getString('nom', true));
+    const name = normName(ctx.interaction.options.getString('nom', true));
     const ok = tagStorage.delete(guildId, name);
     await ctx.reply({
       embeds: [ctx.createEmbed(ok ? 'success' : 'error').setDescription(ok ? trg(guildId, '✅ Tag `{name}` supprimé.', { name }) : trg(guildId, '❌ Aucun tag `{name}`.', { name }))],

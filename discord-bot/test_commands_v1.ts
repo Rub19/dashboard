@@ -23,9 +23,6 @@ async function run() {
 
   console.log('\n📦 3. Aliases still resolve correctly when they do not collide with a real command:');
   assert(commandRegistry.getCommand('stats')?.name === 'stats', '/stats is now the real Statistiques command (it no longer aliases /bot)');
-  assert(commandRegistry.getCommand('botstats')?.name === 'bot', '!botstats still aliases /bot');
-  assert(commandRegistry.getCommand('recap')?.name === 'summarize', '!recap still aliases /summarize');
-  assert(commandRegistry.getCommand('about')?.name === 'bot', '!about still aliases /bot');
 
   console.log('\n📦 4. Unknown command name returns undefined:');
   assert(commandRegistry.getCommand('this-command-does-not-exist') === undefined, 'unknown command name is undefined');

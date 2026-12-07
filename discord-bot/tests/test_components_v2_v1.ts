@@ -13,7 +13,7 @@ const ok = (c: boolean, n: string) => {
 };
 const ids = (json: any): string[] => JSON.stringify(json).match(/"custom_id":"([^"]+)"/g)?.map((m) => m.slice(13, -1)) ?? [];
 
-const conf: any = { language: 'fr', prefix: '!', botName: 'Etho', prefixCommandsEnabled: true, responseVisibility: 'PUBLIC' };
+const conf: any = { language: 'fr', botName: 'Etho', responseVisibility: 'PUBLIC' };
 
 // Émojis d'application
 ok(appEmojiName('moderation.png') === 'etho_moderation', 'nom : moderation.png -> etho_moderation');
@@ -47,7 +47,7 @@ ok(HELP_CATEGORIES.length === 10, 'catégories intactes');
 for (const sub of ['info', 'status', 'ping']) {
   let sent: any = null;
   const ctx: any = {
-    isSlash: false, args: [sub], guildConfig: conf,
+    interaction: { options: { getSubcommand: () => sub } }, guildConfig: conf,
     client: { guilds: { cache: { size: 1, reduce: () => 10 } }, ws: { ping: 42 }, user: { displayAvatarURL: () => 'https://x/a.png' } },
     deferReply: async () => {},
     reply: async (p: any) => { sent = p; },

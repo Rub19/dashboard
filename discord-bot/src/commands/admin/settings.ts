@@ -13,9 +13,6 @@ import { GuildConfig } from '../../types/guildConfig.js';
 import { baseEmbed } from '../../utils/embeds.js';
 import { formatString, getTranslation } from '../../utils/i18n.js';
 
-/**
- * Construit l'embed et les composants pour la vue principale des paramètres
- */
 export function buildSettingsMessage(guildConfig: GuildConfig, memberName?: string) {
   const t = getTranslation(guildConfig.language);
 
@@ -53,15 +50,7 @@ export function buildSettingsMessage(guildConfig: GuildConfig, memberName?: stri
       {
         name: t.settings_field_commands,
         value:
-          `• **${t.settings_label_text_prefix} :** \`${guildConfig.prefix}\`\n` +
-          `• **${formatString(t.settings_label_prefix_commands, { prefix: guildConfig.prefix })} :** ${
-            guildConfig.prefixCommandsEnabled ? t.settings_state_enabled : t.settings_state_disabled
-          }\n` +
-          `• **${t.settings_label_slash_commands} :** ${
-            guildConfig.slashCommandsEnabled ? t.settings_state_enabled : t.settings_state_disabled
-          }\n` +
-          `• **${t.settings_label_cooldown} :** \`${guildConfig.commandCooldown || 0}s\`\n` +
-          `• **${t.settings_label_autodelete} :** ${guildConfig.autoDeleteCommands ? t.settings_state_yes : t.settings_state_no}`,
+          `• **${t.settings_label_cooldown} :** \`${guildConfig.commandCooldown || 0}s\``,
         inline: false,
       },
       {
@@ -82,8 +71,6 @@ export function buildSettingsMessage(guildConfig: GuildConfig, memberName?: stri
         inline: false,
       }
     );
-
-  // Menu déroulant de sélection d'actions
   const selectMenu = new StringSelectMenuBuilder()
     .setCustomId('settings_select_category')
     .setPlaceholder(t.settings_select_placeholder)
@@ -124,39 +111,17 @@ export function buildSettingsMessage(guildConfig: GuildConfig, memberName?: stri
         .setValue('edit_name')
         .setEmoji('📝'),
       new StringSelectMenuOptionBuilder()
-        .setLabel(t.settings_opt_prefix_label)
-        .setDescription(t.settings_opt_prefix_desc)
-        .setValue('edit_prefix')
-        .setEmoji('⌨️'),
-      new StringSelectMenuOptionBuilder()
         .setLabel(t.settings_opt_emojis_label)
         .setDescription(t.settings_opt_emojis_desc)
         .setValue('edit_emojis')
-        .setEmoji('😀'),
-      new StringSelectMenuOptionBuilder()
-        .setLabel(t.settings_opt_autodelete_label)
-        .setDescription(t.settings_opt_autodelete_desc)
-        .setValue('toggle_autodelete')
-        .setEmoji('🧹')
+        .setEmoji('😀')
     );
-
-  // Rangée de boutons pour les bascules rapides (Toggles)
   const buttonsRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder()
       .setCustomId('settings_toggle_privacy')
       .setLabel(guildConfig.responseVisibility === 'EPHEMERAL' ? t.settings_btn_private_replies : t.settings_btn_public_replies)
       .setStyle(guildConfig.responseVisibility === 'EPHEMERAL' ? ButtonStyle.Primary : ButtonStyle.Secondary)
       .setEmoji(guildConfig.responseVisibility === 'EPHEMERAL' ? '🔒' : '👁️'),
-    new ButtonBuilder()
-      .setCustomId('settings_toggle_prefix')
-      .setLabel(guildConfig.prefixCommandsEnabled ? t.settings_btn_disable_prefix : t.settings_btn_enable_prefix)
-      .setStyle(guildConfig.prefixCommandsEnabled ? ButtonStyle.Success : ButtonStyle.Secondary)
-      .setEmoji(guildConfig.emojis.prefix),
-    new ButtonBuilder()
-      .setCustomId('settings_toggle_slash')
-      .setLabel(guildConfig.slashCommandsEnabled ? t.settings_btn_disable_slash : t.settings_btn_enable_slash)
-      .setStyle(guildConfig.slashCommandsEnabled ? ButtonStyle.Success : ButtonStyle.Secondary)
-      .setEmoji(guildConfig.emojis.slash),
     new ButtonBuilder()
       .setCustomId('settings_refresh')
       .setLabel(t.settings_btn_refresh)
@@ -181,7 +146,6 @@ export const settingsCommand: Command = {
   name: 'settings',
   description: 'Panneau de configuration et personnalisation du bot pour ce serveur',
   category: 'Administration',
-  aliases: ['config', 'set'],
   userPermissions: [PermissionFlagsBits.ManageGuild],
   slashData: new SlashCommandBuilder()
     .setName('settings')
@@ -197,17 +161,6 @@ export const settingsCommand: Command = {
       });
       return;
     }
-
-    // Sécurité supplémentaire : vérifier les permissions côté préfixe
-    if (!ctx.isSlash && ctx.member) {
-      if (!ctx.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
-        await ctx.reply({
-          embeds: [ctx.createEmbed('error').setDescription(t.settings_perm_denied)],
-        });
-        return;
-      }
-    }
-
     const payload = buildSettingsMessage(ctx.guildConfig, ctx.author.username);
     await ctx.reply(payload);
   },

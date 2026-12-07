@@ -114,7 +114,7 @@ export const welcomeCommand: Command = {
     ),
 
   async execute(ctx: CommandContext): Promise<void> {
-    if (!ctx.guild || !ctx.isSlash) {
+    if (!ctx.guild) {
       await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(trg(ctx, 'Utilise la commande slash `/bienvenue` sur un serveur.'))], ephemeral: true });
       return;
     }

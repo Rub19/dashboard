@@ -72,15 +72,10 @@ export const antiraidCommand: Command = {
     }
 
     const guildId = ctx.guild.id;
-    const isSlash = ctx.isSlash;
     let sub = 'status';
 
-    if (isSlash) {
-      const interaction = ctx.interaction as ChatInputCommandInteraction;
-      sub = interaction.options.getSubcommand();
-    } else if (ctx.args.length > 0) {
-      sub = ctx.args[0].toLowerCase();
-    }
+    const interaction = ctx.interaction as ChatInputCommandInteraction;
+    sub = interaction.options.getSubcommand();
 
     if (sub === 'status') {
       const metrics = raidDetectionService.getLiveMetrics(guildId);
@@ -208,12 +203,8 @@ export const antiraidCommand: Command = {
 
     if (sub === 'raidmode') {
       let activate = false;
-      if (isSlash) {
-        const interaction = ctx.interaction as ChatInputCommandInteraction;
-        activate = interaction.options.getBoolean('activer') || false;
-      } else {
-        activate = ctx.args[1]?.toLowerCase() === 'on' || ctx.args[1]?.toLowerCase() === 'true';
-      }
+      const interaction = ctx.interaction as ChatInputCommandInteraction;
+      activate = interaction.options.getBoolean('activer') || false;
 
       // Différer immédiatement : l'activation/désactivation du Raid Mode peut itérer sur les
       // salons du serveur et dépasser la fenêtre de 3s de Discord ("Unknown interaction" / 10062).
@@ -239,12 +230,8 @@ export const antiraidCommand: Command = {
 
     if (sub === 'lockdown') {
       let activate = false;
-      if (isSlash) {
-        const interaction = ctx.interaction as ChatInputCommandInteraction;
-        activate = interaction.options.getBoolean('activer') || false;
-      } else {
-        activate = ctx.args[1]?.toLowerCase() === 'on' || ctx.args[1]?.toLowerCase() === 'true';
-      }
+      const interaction = ctx.interaction as ChatInputCommandInteraction;
+      activate = interaction.options.getBoolean('activer') || false;
 
       // Différer immédiatement : le (dé)verrouillage itère sur tous les salons textuels du
       // serveur et peut dépasser la fenêtre de 3s de Discord ("Unknown interaction" / 10062).

@@ -25,7 +25,6 @@ export const askCommand: Command = {
   name: 'ask',
   description: 'Posez une question à l\'assistant IA officiel du serveur',
   category: 'Général',
-  aliases: ['ia', 'ai'],
   slashData: new SlashCommandBuilder()
     .setName('ask')
     .setDescription('Posez une question à l\'assistant IA du serveur')
@@ -47,9 +46,7 @@ export const askCommand: Command = {
     let aiCallStartedAt = 0;
     try {
       const question =
-        (ctx.interaction ? ctx.interaction.options.getString('question') : null) ||
-        ctx.getString('question', 0) ||
-        ctx.args.join(' ');
+        ctx.interaction.options.getString('question');
 
       if (!question || !question.trim()) {
         await ctx.reply({

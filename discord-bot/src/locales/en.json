@@ -1413,5 +1413,15 @@
  "Voir la collection": "View collection",
  "Annonces Mythiques Pullverse désactivées.": "Pullverse Mythic announcements disabled.",
  "Je ne peux pas écrire dans {channel}. Donne-moi les permissions Envoyer des messages et Intégrer des liens.": "I can't write in {channel}. Give me the Send Messages and Embed Links permissions.",
- "Les cartes Mythiques obtenues par les membres du serveur seront annoncées dans {channel}.": "Mythic cards pulled by server members will be announced in {channel}."
+ "Les cartes Mythiques obtenues par les membres du serveur seront annoncées dans {channel}.": "Mythic cards pulled by server members will be announced in {channel}.",
+ "Module": "Module",
+ "Utilise la commande **/report** sur un serveur.": "Use the **/report** command in a server.",
+ "Utilise la commande `/mod` sur un serveur.": "Use the `/mod` command in a server.",
+ "ℹ️ Aucune partie trouvée pour ce compte.": "ℹ️ No match found for this account.",
+ "❌ Aucun film trouvé pour **{title}**.": "❌ No movie found for **{title}**.",
+ "❌ Aucun jeu trouvé pour **{title}**.": "❌ No game found for **{title}**.",
+ "❌ Aucune parole trouvée pour **{query}**.": "❌ No lyrics found for **{query}**.",
+ "❌ Aucune série trouvée pour **{title}**.": "❌ No TV show found for **{title}**.",
+ "❌ Compte Riot introuvable. Vérifie le pseudo et le tag.": "❌ Riot account not found. Check the name and tag.",
+ "❌ Service Riot indisponible pour le moment, réessaie plus tard.": "❌ Riot service unavailable right now, try again later."
 }

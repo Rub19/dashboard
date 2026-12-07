@@ -69,20 +69,12 @@ export const reminderCommand: Command = {
       });
       return;
     }
-    if (!ctx.isSlash) {
-      await ctx.reply({
-        embeds: [ctx.createEmbed('info').setDescription(trg(guildId, 'ℹ️ Utilise la commande slash `/reminder`.'))],
-        ephemeral: true,
-      });
-      return;
-    }
-
-    const sub = ctx.interaction!.options.getSubcommand();
+    const sub = ctx.interaction.options.getSubcommand();
 
     if (sub === 'add') {
-      const durationRaw = ctx.interaction!.options.getString('dans', true);
-      const message = ctx.interaction!.options.getString('message', true).trim();
-      const recurrence = (ctx.interaction!.options.getString('recurrence') ?? 'none') as 'none' | 'daily' | 'weekly';
+      const durationRaw = ctx.interaction.options.getString('dans', true);
+      const message = ctx.interaction.options.getString('message', true).trim();
+      const recurrence = (ctx.interaction.options.getString('recurrence') ?? 'none') as 'none' | 'daily' | 'weekly';
 
       const ms = parseDuration(durationRaw);
       if (ms === null) {
@@ -166,7 +158,7 @@ export const reminderCommand: Command = {
     }
 
     // cancel
-    const id = ctx.interaction!.options.getString('id', true).trim();
+    const id = ctx.interaction.options.getString('id', true).trim();
     const target = reminderStorage.get(id);
     if (!target || target.userId !== userId || target.guildId !== guildId) {
       await ctx.reply({

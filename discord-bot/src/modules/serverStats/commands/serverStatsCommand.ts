@@ -79,14 +79,14 @@ export const serverStatsCommand: Command = {
 
   execute: async (ctx: CommandContext) => {
     const guild = ctx.guild;
-    if (!guild || !ctx.isSlash) {
+    if (!guild) {
       await ctx.reply({
         embeds: [ctx.createEmbed('error').setDescription(trg(ctx, '❌ Commande slash à utiliser sur un serveur.'))],
         ephemeral: true,
       });
       return;
     }
-    const sub = ctx.interaction!.options.getSubcommand();
+    const sub = ctx.interaction.options.getSubcommand();
 
     if (sub === 'tokens') {
       const groups = new Map<string, string[]>();
@@ -100,7 +100,7 @@ export const serverStatsCommand: Command = {
     if (sub === 'setup') {
       await ctx.deferReply({ ephemeral: true });
       try {
-        const res = await serverStatsService.createCategory(guild, ctx.interaction!.options.getString('modele', true) as 'draftbot' | 'statbot');
+        const res = await serverStatsService.createCategory(guild, ctx.interaction.options.getString('modele', true) as 'draftbot' | 'statbot');
         await ctx.reply({ embeds: [ctx.createEmbed('success').setDescription(trg(ctx, '📊 Catégorie créée avec {length} compteur(s) : {v1}', { length: res.channelIds.length, v1: res.channelIds.map((id) => `<#${id}>`).join(' ') }))] });
       } catch (err) {
         await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(`❌ ${err instanceof Error ? err.message : 'Création impossible.'}`)] });
@@ -109,10 +109,10 @@ export const serverStatsCommand: Command = {
     }
 
     if (sub === 'add') {
-      const channel = ctx.interaction!.options.getChannel('salon', true);
-      const type = ctx.interaction!.options.getString('type', true) as StatType;
-      const format = ctx.interaction!.options.getString('format') ?? undefined;
-      const role = ctx.interaction!.options.getRole('role');
+      const channel = ctx.interaction.options.getChannel('salon', true);
+      const type = ctx.interaction.options.getString('type', true) as StatType;
+      const format = ctx.interaction.options.getString('format') ?? undefined;
+      const role = ctx.interaction.options.getRole('role');
 
       if (channel.type === ChannelType.GuildCategory) {
         await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(trg(ctx, '❌ Une catégorie ne peut pas être un compteur.'))], ephemeral: true });
@@ -157,7 +157,7 @@ export const serverStatsCommand: Command = {
     }
 
     if (sub === 'remove') {
-      const channel = ctx.interaction!.options.getChannel('salon', true);
+      const channel = ctx.interaction.options.getChannel('salon', true);
       const ok = serverStatsStorage.delete(guild.id, channel.id);
       await ctx.reply({
         embeds: [ctx.createEmbed(ok ? 'success' : 'info').setDescription(ok ? trg(ctx, '✅ <#{id}> n\'est plus un compteur.', { id: channel.id }) : trg(ctx, 'ℹ️ Ce salon n\'était pas un compteur.'))],
@@ -191,8 +191,8 @@ export const serverStatsCommand: Command = {
     }
 
     // config
-    const active = ctx.interaction!.options.getBoolean('actif');
-    const interval = ctx.interaction!.options.getInteger('intervalle');
+    const active = ctx.interaction.options.getBoolean('actif');
+    const interval = ctx.interaction.options.getInteger('intervalle');
     const patch: Record<string, unknown> = {};
     if (active !== null) patch.enabled = active;
     if (interval !== null) patch.updateIntervalMinutes = interval;

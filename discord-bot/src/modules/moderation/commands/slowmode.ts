@@ -29,15 +29,7 @@ export const slowmodeCommand: Command = {
     }
 
     let seconds = 0;
-    if (ctx.isSlash && ctx.interaction) {
-      seconds = ctx.interaction.options.getInteger('secondes', true);
-    } else {
-      seconds = parseInt(ctx.args[0] || '0', 10);
-      if (isNaN(seconds) || seconds < 0 || seconds > 21600) {
-        await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(t.slowmode_invalid)] });
-        return;
-      }
-    }
+    seconds = ctx.interaction.options.getInteger('secondes', true);
 
     await ctx.deferReply();
 

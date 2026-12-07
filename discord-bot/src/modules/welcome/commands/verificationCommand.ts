@@ -40,7 +40,7 @@ export const verificationCommand: Command = {
     }
 
     const guildId = ctx.guild.id;
-    const sub = ctx.isSlash ? (ctx.interaction as ChatInputCommandInteraction).options.getSubcommand() : (ctx.args[0]?.toLowerCase() || 'status');
+    const sub = (ctx.interaction as ChatInputCommandInteraction).options.getSubcommand();
 
     if (sub === 'toggle') {
       const active = (ctx.interaction as ChatInputCommandInteraction).options.getBoolean('actif', true);

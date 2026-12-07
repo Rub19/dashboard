@@ -4,12 +4,12 @@ import { HelpPanel, HELP_CATEGORIES, catEmoji, getCommandSubcommandNames, locali
 import { formatString, getTranslation } from '../../utils/i18n.js';
 import { container, footer, sectionWithThumbnail, separator, text } from '../../utils/components.js';
 import { BRAND_COLORS } from '../../utils/embeds.js';
+import { cmd as cmdMention } from '../../services/commandMentions.js';
 
 export const helpCommand: Command = {
   name: 'help',
   description: 'Affiche le centre d\'aide interactif et le catalogue des commandes',
   category: 'Général',
-  aliases: ['aide', 'h'],
   slashData: new SlashCommandBuilder()
     .setName('help')
     .setDescription('Affiche le centre d\'aide interactif et le catalogue des commandes')
@@ -37,41 +37,28 @@ export const helpCommand: Command = {
     const { commandRegistry } = await import('../../handlers/commandHandler.js');
     const t = getTranslation(ctx.guildConfig.language);
 
-    const specificCmdName =
-      (ctx.isSlash && ctx.interaction ? (ctx.interaction as any).options?.getString('commande') : null) ||
-      (ctx.args.length > 0 && !HELP_CATEGORIES.some((c) => c.id === ctx.args[0].toLowerCase()) ? ctx.args[0].toLowerCase() : null);
-
-    // Si une commande spécifique est demandée
+    const specificCmdName = ctx.interaction.options.getString('commande');
     if (specificCmdName) {
       const cleanName = specificCmdName.replace(/^[/!]/, '').toLowerCase();
       const cmd = commandRegistry.getCommand(cleanName);
 
       if (cmd) {
-        const prefix = ctx.guildConfig.prefix;
-        const aliasesText = cmd.aliases?.length
-          ? cmd.aliases.map((a) => `\`${prefix}${a}\``).join(', ')
-          : t.help_no_aliases;
-
         let permissionsText = t.help_perm_everyone;
         if (cmd.userPermissions && cmd.userPermissions.length > 0) {
           permissionsText = `\`${cmd.userPermissions.join(', ')}\``;
         }
-
-        // La commande peut n'être exécutable qu'au travers de sous-commandes
-        // (ex: /automod status) : dans ce cas, afficher un exemple nu comme
-        // `/automod` serait trompeur puisqu'il ne s'exécute pas tel quel.
         const subcommands = getCommandSubcommandNames(cmd);
         const maxShown = 5;
         const examplesText =
           subcommands.length > 0
             ? subcommands
                 .slice(0, maxShown)
-                .map((s) => `• \`/${cmd.name} ${s}\``)
+                .map((s) => `• ${cmdMention(`${cmd.name} ${s}`)}`)
                 .join('\n') +
               (subcommands.length > maxShown
                 ? formatString(t.help_more_subcommands, { count: subcommands.length - maxShown })
                 : '')
-            : `• \`/${cmd.name}\`\n• \`${prefix}${cmd.name}\``;
+            : `• ${cmdMention(cmd.name)}`;
 
         const cat = HELP_CATEGORIES.find((c) => c.commandNames.includes(cmd.name));
         const card = container(cat?.color ?? BRAND_COLORS.info, [
@@ -81,7 +68,7 @@ export const helpCommand: Command = {
             cmd.name,
           ),
           separator(),
-          text(formatString(t.help_card_aliases_perms, { aliases: aliasesText, permissions: permissionsText })),
+          text(formatString(t.help_card_perms, { permissions: permissionsText })),
           text(formatString(t.help_card_examples, { examples: examplesText })),
           separator(false),
           new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
@@ -95,10 +82,7 @@ export const helpCommand: Command = {
       }
     }
 
-    const rawChoice =
-      (ctx.isSlash && ctx.interaction ? ctx.interaction.options.getString('module') : null) ||
-      (ctx.args[0]?.toLowerCase()) ||
-      'home';
+    const rawChoice = ctx.interaction.options.getString('module') || 'home';
 
     const matchedCategory = HELP_CATEGORIES.find(
       (c) => c.id === rawChoice || c.name.toLowerCase().includes(rawChoice)

@@ -111,14 +111,6 @@ export const logsCommand: Command = {
       });
       return;
     }
-    if (!ctx.isSlash || !ctx.interaction) {
-      await ctx.reply({
-        embeds: [ctx.createEmbed('info').setDescription(trg(ctx, 'ℹ️ Utilise la commande slash `/logs`.'))],
-        ephemeral: true,
-      });
-      return;
-    }
-
     const sub = ctx.interaction.options.getSubcommand();
 
     if (sub === 'setup') {

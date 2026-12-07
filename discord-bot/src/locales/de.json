@@ -1413,5 +1413,15 @@
  "Voir la collection": "Sammlung ansehen",
  "Annonces Mythiques Pullverse désactivées.": "Pullverse-Mythisch-Ankündigungen deaktiviert.",
  "Je ne peux pas écrire dans {channel}. Donne-moi les permissions Envoyer des messages et Intégrer des liens.": "Ich kann in {channel} nicht schreiben. Gib mir die Rechte Nachrichten senden und Links einbetten.",
- "Les cartes Mythiques obtenues par les membres du serveur seront annoncées dans {channel}.": "Mythische Karten von Servermitgliedern werden in {channel} angekündigt."
+ "Les cartes Mythiques obtenues par les membres du serveur seront annoncées dans {channel}.": "Mythische Karten von Servermitgliedern werden in {channel} angekündigt.",
+ "Module": "Modul",
+ "Utilise la commande **/report** sur un serveur.": "Nutze den Befehl **/report** auf einem Server.",
+ "Utilise la commande `/mod` sur un serveur.": "Nutze den Befehl `/mod` auf einem Server.",
+ "ℹ️ Aucune partie trouvée pour ce compte.": "ℹ️ Kein Spiel für dieses Konto gefunden.",
+ "❌ Aucun film trouvé pour **{title}**.": "❌ Kein Film für **{title}** gefunden.",
+ "❌ Aucun jeu trouvé pour **{title}**.": "❌ Kein Spiel für **{title}** gefunden.",
+ "❌ Aucune parole trouvée pour **{query}**.": "❌ Kein Songtext für **{query}** gefunden.",
+ "❌ Aucune série trouvée pour **{title}**.": "❌ Keine Serie für **{title}** gefunden.",
+ "❌ Compte Riot introuvable. Vérifie le pseudo et le tag.": "❌ Riot-Konto nicht gefunden. Prüfe Name und Tag.",
+ "❌ Service Riot indisponible pour le moment, réessaie plus tard.": "❌ Riot-Dienst gerade nicht verfügbar, versuch es später erneut."
 }

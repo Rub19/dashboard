@@ -12,7 +12,6 @@ import { trg } from '../../utils/tr.js';
 
 export const rescueCommand: Command = {
   name: 'rescue',
-  aliases: ['ownershield', 'sauvetage'],
   description: "Bouclier & Sauvetage d'urgence de l'Owner (débannissement, dé-timeout, démutage, invitation)",
   category: 'Administration',
   slashData: new SlashCommandBuilder()
@@ -58,13 +57,9 @@ export const rescueCommand: Command = {
       return;
     }
 
-    const action = (ctx.isSlash && ctx.interaction
-      ? ctx.interaction.options.getString('action')
-      : ctx.args[0]) || 'all';
+    const action = (ctx.interaction.options.getString('action')) || 'all';
 
-    let targetGuildId = (ctx.isSlash && ctx.interaction
-      ? ctx.interaction.options.getString('serveur')
-      : ctx.args[1]) || ctx.guild?.id;
+    let targetGuildId = (ctx.interaction.options.getString('serveur')) || ctx.guild?.id;
 
     if (action === 'disable') {
       ownerShieldService.disableAll();
@@ -192,46 +187,45 @@ export const rescueCommand: Command = {
           ephemeral: true,
         });
 
-        if (ctx.isSlash && ctx.interaction?.channel) {
-          const collector = ctx.interaction.channel.createMessageComponentCollector({
-            componentType: ComponentType.StringSelect,
-            filter: (i) => i.user.id === ctx.author.id && i.customId === 'rescue_guild_select',
-            time: 60000,
-            max: 1,
-          });
+        const collector = ctx.interaction.channel?.createMessageComponentCollector({
+          componentType: ComponentType.StringSelect,
+          filter: (i) => i.user.id === ctx.author.id && i.customId === 'rescue_guild_select',
+          time: 60000,
+          max: 1,
+        });
 
-          collector.on('collect', async (i) => {
-            const selectedGuildId = i.values[0];
-            await i.deferUpdate();
-            const actionsConfig = {
-              unban: action === 'all' || action === 'unban',
-              removeTimeout: action === 'all' || action === 'timeout',
-              unmute: action === 'all' || action === 'unmute',
-              createInvite: action === 'all' || action === 'invite',
-              giveAdminRole: action === 'all' || action === 'admin',
-              restoreRoles: action === 'all' || action === 'roles',
-            };
+        collector?.on('collect', async (i) => {
+          const selectedGuildId = i.values[0];
+          await i.deferUpdate();
+          const actionsConfig = {
+            unban: action === 'all' || action === 'unban',
+            removeTimeout: action === 'all' || action === 'timeout',
+            unmute: action === 'all' || action === 'unmute',
+            createInvite: action === 'all' || action === 'invite',
+            giveAdminRole: action === 'all' || action === 'admin',
+            restoreRoles: action === 'all' || action === 'roles',
+          };
 
-            try {
-              const res = await ownerShieldService.rescueOwner(selectedGuildId, actionsConfig);
-              const targetGuildName = statuses.find((s) => s.guildId === selectedGuildId)?.guildName || selectedGuildId;
-              const resultEmbed = successEmbed()
-                .setTitle(trg(ctx, '⚡ Sauvetage Effectué : {targetGuildName}', { targetGuildName }))
-                .setDescription(
-                  `• **Débannissement :** ${res.results.unban?.success ? '✅ ' + res.results.unban.message : '—'}\n` +
-                  `• **Timeout :** ${res.results.removeTimeout?.success ? '✅ ' + res.results.removeTimeout.message : '—'}\n` +
-                  `• **Démutage :** ${res.results.unmute?.success ? '✅ ' + (res.results.unmute.voice || 'OK') : '—'}\n` +
-                  `• **Rôle Administrateur :** ${res.results.adminRole?.success ? '👑 ' + (res.results.adminRole.roleName || res.results.adminRole.message) : '—'}\n` +
-                  `• **Rôles Restaurés :** ${res.results.restoreRoles?.success ? '🛡️ ' + (res.results.restoreRoles.restored ? res.results.restoreRoles.restored.join(', ') : res.results.restoreRoles.message) : '—'}\n\n` +
-                  (res.inviteUrl ? `🔗 **Lien d'invitation direct :** ${res.inviteUrl}` : '')
-                );
+          try {
+            const res = await ownerShieldService.rescueOwner(selectedGuildId, actionsConfig);
+            const targetGuildName = statuses.find((s) => s.guildId === selectedGuildId)?.guildName || selectedGuildId;
+            const resultEmbed = successEmbed()
+              .setTitle(trg(ctx, '⚡ Sauvetage Effectué : {targetGuildName}', { targetGuildName }))
+              .setDescription(
+                `• **Débannissement :** ${res.results.unban?.success ? '✅ ' + res.results.unban.message : '—'}\n` +
+                `• **Timeout :** ${res.results.removeTimeout?.success ? '✅ ' + res.results.removeTimeout.message : '—'}\n` +
+                `• **Démutage :** ${res.results.unmute?.success ? '✅ ' + (res.results.unmute.voice || 'OK') : '—'}\n` +
+                `• **Rôle Administrateur :** ${res.results.adminRole?.success ? '👑 ' + (res.results.adminRole.roleName || res.results.adminRole.message) : '—'}\n` +
+                `• **Rôles Restaurés :** ${res.results.restoreRoles?.success ? '🛡️ ' + (res.results.restoreRoles.restored ? res.results.restoreRoles.restored.join(', ') : res.results.restoreRoles.message) : '—'}\n\n` +
+                (res.inviteUrl ? `🔗 **Lien d'invitation direct :** ${res.inviteUrl}` : '')
+              );
 
-              await i.editReply({ embeds: [resultEmbed], components: [] });
-            } catch (err: any) {
-              await i.editReply({ embeds: [errorEmbed().setDescription(trg(ctx, '❌ Erreur sauvetage : {message}', { message: err.message }))], components: [] });
-            }
-          });
-        }
+            await i.editReply({ embeds: [resultEmbed], components: [] });
+          } catch (err: any) {
+            await i.editReply({ embeds: [errorEmbed().setDescription(trg(ctx, '❌ Erreur sauvetage : {message}', { message: err.message }))], components: [] });
+          }
+        });
+
         return;
       }
     }

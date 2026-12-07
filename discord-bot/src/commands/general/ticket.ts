@@ -61,8 +61,7 @@ export const ticketCommand: Command = {
     }
 
     const subject =
-      (ctx.isSlash && ctx.interaction ? (ctx.interaction as any).options?.getString('sujet') : null) ||
-      ctx.args.join(' ') ||
+      ctx.interaction.options.getString('sujet') ||
       null;
 
     // Différer immédiatement : la création du salon privé ci-dessous peut dépasser la fenêtre de

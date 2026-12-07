@@ -12,7 +12,6 @@ export const imagineCommand: Command = {
   name: 'imagine',
   description: 'Génère une image par intelligence artificielle (Flux / Pollinations AI)',
   category: 'Général',
-  aliases: ['image', 'draw', 'genimage'],
   slashData: new SlashCommandBuilder()
     .setName('imagine')
     .setDescription('Génère une image haute qualité via intelligence artificielle')
@@ -25,9 +24,7 @@ export const imagineCommand: Command = {
 
   async execute(ctx: CommandContext): Promise<void> {
     const t = getTranslation(ctx.guildConfig.language);
-    const prompt = ctx.isSlash && ctx.interaction
-      ? ctx.interaction.options.getString('prompt', true)
-      : ctx.args.join(' ');
+    const prompt = ctx.interaction.options.getString('prompt', true);
 
     if (!prompt || prompt.trim().length < 3) {
       await ctx.reply({

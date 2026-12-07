@@ -50,7 +50,7 @@ const LINKS = [
   { href: "/discord/bot/performance", label: "Performances", icon: Gauge },
   { href: "/discord/bot/errors", label: "Erreurs", icon: AlertTriangle },
   { href: "/discord/bot/jobs", label: "Tâches planifiées", icon: ListChecks },
-  { href: "/discord/bot/commands", label: "Commandes", icon: Bot },
+  { href: "/docs#commandes", label: "Commandes", icon: Bot },
   { href: "/discord/owner-shield", label: "Bouclier owner", icon: ShieldAlert },
 ] as const;
 

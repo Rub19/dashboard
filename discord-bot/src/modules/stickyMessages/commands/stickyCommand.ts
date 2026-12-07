@@ -82,23 +82,15 @@ export const stickyCommand: Command = {
       });
       return;
     }
-    if (!ctx.isSlash) {
-      await ctx.reply({
-        embeds: [ctx.createEmbed('info').setDescription(trg(ctx, 'ℹ️ Utilise la commande slash `/sticky`.'))],
-        ephemeral: true,
-      });
-      return;
-    }
-
-    const sub = ctx.interaction!.options.getSubcommand();
+    const sub = ctx.interaction.options.getSubcommand();
 
     if (sub === 'set') {
-      const channel = ctx.interaction!.options.getChannel('salon', true) as TextChannel;
-      const content = ctx.interaction!.options.getString('contenu', true).trim();
-      const title = ctx.interaction!.options.getString('titre') ?? undefined;
-      const asEmbed = ctx.interaction!.options.getBoolean('embed');
-      const colorRaw = ctx.interaction!.options.getString('couleur');
-      const cooldown = ctx.interaction!.options.getInteger('anti_rebond') ?? undefined;
+      const channel = ctx.interaction.options.getChannel('salon', true) as TextChannel;
+      const content = ctx.interaction.options.getString('contenu', true).trim();
+      const title = ctx.interaction.options.getString('titre') ?? undefined;
+      const asEmbed = ctx.interaction.options.getBoolean('embed');
+      const colorRaw = ctx.interaction.options.getString('couleur');
+      const cooldown = ctx.interaction.options.getInteger('anti_rebond') ?? undefined;
 
       if (colorRaw && !HEX.test(colorRaw.trim())) {
         await ctx.reply({
@@ -139,7 +131,7 @@ export const stickyCommand: Command = {
     }
 
     if (sub === 'retirer') {
-      const channel = ctx.interaction!.options.getChannel('salon', true);
+      const channel = ctx.interaction.options.getChannel('salon', true);
       const existing = stickyStorage.get(guild.id, channel.id);
       if (!existing) {
         await ctx.reply({
@@ -157,7 +149,7 @@ export const stickyCommand: Command = {
     }
 
     if (sub === 'pause') {
-      const channel = ctx.interaction!.options.getChannel('salon', true);
+      const channel = ctx.interaction.options.getChannel('salon', true);
       const existing = stickyStorage.get(guild.id, channel.id);
       if (!existing) {
         await ctx.reply({
@@ -204,7 +196,7 @@ export const stickyCommand: Command = {
     }
 
     // apercu
-    const channel = ctx.interaction!.options.getChannel('salon', true);
+    const channel = ctx.interaction.options.getChannel('salon', true);
     const sticky = stickyStorage.get(guild.id, channel.id);
     if (!sticky) {
       await ctx.reply({

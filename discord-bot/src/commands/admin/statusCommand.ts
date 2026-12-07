@@ -20,7 +20,6 @@ export const statusCommand: Command = {
   name: 'status',
   description: "Affiche ou modifie le statut Discord et l'activité globale du bot (réservé au Bot Owner)",
   category: 'Administration',
-  aliases: ['presence'],
   slashData: new SlashCommandBuilder()
     .setName('status')
     .setDescription("Affiche ou modifie le statut Discord global du bot (réservé au Bot Owner)")
@@ -89,13 +88,11 @@ export const statusCommand: Command = {
     let streamUrl: string | undefined;
     let state: string | null = null;
 
-    if (ctx.isSlash && ctx.interaction) {
-      status = (ctx.interaction.options.getString('etat') as DiscordStatus | null) || null;
-      activityType = (ctx.interaction.options.getString('activite') as DiscordActivityType | null) || null;
-      activityText = ctx.interaction.options.getString('texte');
-      streamUrl = ctx.interaction.options.getString('url') || undefined;
-      state = ctx.interaction.options.getString('ligne2');
-    }
+    status = (ctx.interaction.options.getString('etat') as DiscordStatus | null) || null;
+    activityType = (ctx.interaction.options.getString('activite') as DiscordActivityType | null) || null;
+    activityText = ctx.interaction.options.getString('texte');
+    streamUrl = ctx.interaction.options.getString('url') || undefined;
+    state = ctx.interaction.options.getString('ligne2');
 
     // Aucun paramètre fourni : affiche simplement le panneau interactif existant
     // (état actuel + boutons rapides), sans rien modifier.

@@ -128,13 +128,8 @@ export const pollCommand: Command = {
     let subcommand = 'list';
     let pollId = '';
 
-    if (ctx.isSlash && ctx.interaction) {
-      subcommand = ctx.interaction.options.getSubcommand();
-      pollId = ctx.interaction.options.getString('id') || '';
-    } else {
-      subcommand = ctx.args[0]?.toLowerCase() || 'list';
-      pollId = ctx.args[1] || '';
-    }
+    subcommand = ctx.interaction.options.getSubcommand();
+    pollId = ctx.interaction.options.getString('id') || '';
 
     // Différer immédiatement : la publication du panneau et la clôture d'un sondage (subcommandes
     // "panel"/"end" ci-dessous) peuvent dépasser la fenêtre de 3s de Discord et invalider le token
@@ -142,7 +137,7 @@ export const pollCommand: Command = {
     await ctx.deferReply();
 
     if (subcommand === 'create') {
-      const i = ctx.isSlash ? ctx.interaction : null;
+      const i = ctx.interaction;
       if (!i) {
         await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(trg(guildId, 'Utilise la commande slash `/poll create`.'))], ephemeral: true });
         return;
@@ -275,9 +270,7 @@ export const pollCommand: Command = {
 
     if (subcommand === 'panel') {
       let channel: any = ctx.channel;
-      if (ctx.isSlash && ctx.interaction) {
-        channel = ctx.interaction.options.getChannel('channel') || ctx.channel;
-      }
+      channel = ctx.interaction.options.getChannel('channel') || ctx.channel;
 
       if (!channel || !isSendableTarget(channel)) {
         await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(t.poll_invalid_channel)], ephemeral: true });

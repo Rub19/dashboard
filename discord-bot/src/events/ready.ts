@@ -24,6 +24,7 @@ import { levelingService } from '../modules/leveling/services/levelingService.js
 import { initialize as initSecureRoles } from '../modules/secureroles/services/secureRolesService.js';
 import { logger } from '../utils/logger.js';
 import { syncAppEmojis } from '../services/appEmojis.js';
+import { initCustomCommandSync } from '../modules/customCommands/services/customCommandSync.js';
 
 const BOT_SITE_URL = 'https://discord.ethone.dev';
 const BOT_DISPLAY_NAME = 'Etho';
@@ -165,7 +166,7 @@ export async function onReady(client: Client<true>) {
 
   // Mise à jour du statut d'activité
   client.user.setPresence({
-    activities: [{ name: 'vos commandes | /help ou !help', type: ActivityType.Custom }],
+    activities: [{ name: '/help', type: ActivityType.Custom }],
     status: 'online',
   });
 
@@ -190,6 +191,7 @@ export async function onReady(client: Client<true>) {
 
   // Déploiement automatique des slash commands au démarrage
   await commandRegistry.deploySlashCommands();
+  await initCustomCommandSync(client, commandRegistry.getAllCommands().map((c) => c.name));
 
   // Restauration des timers de Giveaways actifs
   giveawayScheduler.init(client);

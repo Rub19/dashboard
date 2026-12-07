@@ -52,14 +52,8 @@ export const moduleCommand: Command = {
     let moduleKey: string | null = null;
     let active: boolean | null = null;
 
-    if (ctx.isSlash && ctx.interaction) {
-      moduleKey = ctx.interaction.options.getString('nom');
-      active = ctx.interaction.options.getBoolean('activer');
-    } else if (ctx.args.length > 0) {
-      moduleKey = ctx.args[0];
-      const flag = ctx.args[1]?.toLowerCase();
-      active = flag === undefined ? null : ['on', 'true', 'oui', 'activer', '1'].includes(flag) ? true : ['off', 'false', 'non', 'desactiver', 'désactiver', '0'].includes(flag) ? false : null;
-    }
+    moduleKey = ctx.interaction.options.getString('nom');
+    active = ctx.interaction.options.getBoolean('activer');
 
     // Sans argument (ou sans état demandé) : liste de tous les modules avec leur état
     if (!moduleKey || active === null) {

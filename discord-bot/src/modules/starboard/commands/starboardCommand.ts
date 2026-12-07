@@ -120,24 +120,12 @@ export const starboardCommand: Command = {
       return;
     }
 
-    if (!ctx.isSlash) {
-      await ctx.reply({
-        embeds: [
-          ctx
-            .createEmbed('info')
-            .setDescription(trg(guildId, 'ℹ️ Utilise la commande slash `/starboard` pour configurer le starboard.')),
-        ],
-        ephemeral: true,
-      });
-      return;
-    }
-
-    const sub = ctx.interaction!.options.getSubcommand();
+    const sub = ctx.interaction.options.getSubcommand();
 
     if (sub === 'setup') {
-      const channel = ctx.interaction!.options.getChannel('salon', true) as TextChannel;
-      const threshold = ctx.interaction!.options.getInteger('seuil') ?? undefined;
-      const emojiRaw = ctx.interaction!.options.getString('emoji');
+      const channel = ctx.interaction.options.getChannel('salon', true) as TextChannel;
+      const threshold = ctx.interaction.options.getInteger('seuil') ?? undefined;
+      const emojiRaw = ctx.interaction.options.getString('emoji');
       const emoji = emojiRaw ? normalizeEmoji(emojiRaw) : undefined;
 
       if (emojiRaw && !emoji) {
@@ -170,7 +158,7 @@ export const starboardCommand: Command = {
     }
 
     if (sub === 'salon') {
-      const channel = ctx.interaction!.options.getChannel('salon', true) as TextChannel;
+      const channel = ctx.interaction.options.getChannel('salon', true) as TextChannel;
       const channelConfig = starboardStorage.updateConfig(guildId, { channelId: channel.id });
       emitConfigUpdated('starboard', guildId, channelConfig, 'DISCORD_COMMAND', ctx.author.id);
       await ctx.reply({
@@ -180,7 +168,7 @@ export const starboardCommand: Command = {
     }
 
     if (sub === 'seuil') {
-      const value = ctx.interaction!.options.getInteger('valeur', true);
+      const value = ctx.interaction.options.getInteger('valeur', true);
       const config = starboardStorage.updateConfig(guildId, { threshold: value });
       emitConfigUpdated('starboard', guildId, config, 'DISCORD_COMMAND', ctx.author.id);
       await ctx.reply({
@@ -190,7 +178,7 @@ export const starboardCommand: Command = {
     }
 
     if (sub === 'emoji') {
-      const emoji = normalizeEmoji(ctx.interaction!.options.getString('emoji', true));
+      const emoji = normalizeEmoji(ctx.interaction.options.getString('emoji', true));
       if (!emoji) {
         await ctx.reply({
           embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ Emoji invalide. Donne un emoji unicode (⭐) ou custom `<:nom:id>`.'))],
@@ -208,10 +196,10 @@ export const starboardCommand: Command = {
 
     if (sub === 'options') {
       const patch: Record<string, boolean> = {};
-      const selfStar = ctx.interaction!.options.getBoolean('auto_etoile');
-      const ignoreBots = ctx.interaction!.options.getBoolean('ignorer_bots');
-      const allowNsfw = ctx.interaction!.options.getBoolean('autoriser_nsfw');
-      const removeBelow = ctx.interaction!.options.getBoolean('retirer_sous_seuil');
+      const selfStar = ctx.interaction.options.getBoolean('auto_etoile');
+      const ignoreBots = ctx.interaction.options.getBoolean('ignorer_bots');
+      const allowNsfw = ctx.interaction.options.getBoolean('autoriser_nsfw');
+      const removeBelow = ctx.interaction.options.getBoolean('retirer_sous_seuil');
       if (selfStar !== null) patch.selfStarAllowed = selfStar;
       if (ignoreBots !== null) patch.ignoreBots = ignoreBots;
       if (allowNsfw !== null) patch.allowNsfw = allowNsfw;
@@ -246,7 +234,7 @@ export const starboardCommand: Command = {
     }
 
     if (sub === 'ignorer') {
-      const channel = ctx.interaction!.options.getChannel('salon', true);
+      const channel = ctx.interaction.options.getChannel('salon', true);
       const config = starboardStorage.getConfig(guildId);
       const set = new Set(config.ignoredChannelIds);
       let added: boolean;

@@ -17,8 +17,8 @@ export const unbanCommand: Command = {
   async execute(ctx: CommandContext): Promise<void> {
     await runSanctionCommand(ctx, {
       action: 'UNBAN',
-      targetId: (ctx.isSlash ? ctx.interaction!.options.getString('user_id', true) : ctx.args[0])?.replace(/[^0-9]/g, ''),
-      reason: ctx.isSlash ? ctx.interaction!.options.getString('raison') : ctx.args.slice(1).join(' '),
+      targetId: (ctx.interaction.options.getString('user_id', true))?.replace(/[^0-9]/g, ''),
+      reason: ctx.interaction.options.getString('raison'),
     });
   },
 };

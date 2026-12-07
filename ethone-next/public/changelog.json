@@ -1,5 +1,19 @@
 [
   {
+    "version": "v1.93.0",
+    "date": "2026-12-07",
+    "title": "Bot 100 % commandes slash",
+    "items": [
+      "Les commandes à préfixe (!) disparaissent : tout passe par les commandes /, comme l'exige la nouvelle politique de Discord",
+      "Les commandes personnalisées deviennent de vraies commandes / sur chaque serveur, avec leurs options",
+      "L'aide et les messages du bot affichent des commandes cliquables",
+      "Les raccourcis musique et fun sont regroupés dans /music, /spotify, /fun et /lastfm",
+      "Le réglage du préfixe et les interrupteurs slash/préfixe sont retirés du dashboard",
+      "La liste des commandes du site est générée depuis le bot et toujours à jour",
+      "Le bot est prêt pour les futurs menus ⋯ et sections repliables de Discord"
+    ]
+  },
+  {
     "version": "v1.92.2",
     "date": "2026-11-02",
     "title": "Correctif de sécurité du service IA",
@@ -604,22 +618,6 @@
       "647 textes de l'app traduits en anglais, espagnol et allemand, dont la grille Plus, les onglets, l'accueil et la connexion.",
       "Vrais logos Valorant, League of Legends, Riot et Discord dans l'app (Simple Icons, licence CC0).",
       "Site : les jeux Valorant, League of Legends et Teamfight Tactics affichent leurs vrais logos."
-    ]
-  },
-  {
-    "version": "v1.75.143",
-    "date": "2026-10-17",
-    "title": "App iOS : nouvelle connexion, accueil, onglets et Mail complet",
-    "items": [
-      "Habitudes ne fait plus planter l'app (pile de navigation en double).",
-      "Votre photo et votre nom ETHONE remplacent ceux de Discord dans l'app.",
-      "Thème par défaut : ETHONE Dark violet.",
-      "Onglets personnalisables : Accueil, Mail, Tâches et Calendrier par défaut, modifiables dans Plus, Onglets.",
-      "Plus en grille d'icônes, groupée par thème, pour moins défiler.",
-      "Nouvelle connexion centrée : fond animé, logo qui respire, vrais logos Discord, Google et GitHub, e-mail dépliable.",
-      "Accueil façon tableau de bord : résumé du jour, cartes Focus, Mail, Agenda, Habitudes et Météo, et blocs personnalisables.",
-      "Mail : archiver, corbeille, indésirable, bloquer, transférer, rechercher, et réglages (adresses ETHONE, signatures, transferts, expéditeurs bloqués).",
-      "Textes des mails lisibles et sans espaces vides ; entrées d'écran sans effet de flou."
     ]
   }
 ]

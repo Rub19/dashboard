@@ -21,7 +21,7 @@ check('chaque commande n\'appartient qu\'à un seul module', () => {
 });
 
 check('les commandes de base ne sont jamais rattachées à un module', () => {
-  for (const c of ['help', 'ping', 'module', 'settings', 'bot', 'language', 'prefix', 'permissions', 'status']) {
+  for (const c of ['help', 'ping', 'module', 'settings', 'bot', 'language', 'permissions', 'status']) {
     assert.equal(moduleForCommand(c), undefined, c);
   }
 });
@@ -42,22 +42,20 @@ check('identifiant inconnu : refusé', () => {
 
 check('commande d\'un module désactivé : erreur pour tout le monde, seconde carte pour le staff', () => {
   setModuleEnabled(G, 'polls', false);
-  const member = disabledModuleEmbeds({ guildId: G, commandName: 'poll', isStaff: false, prefix: null });
+  const member = disabledModuleEmbeds({ guildId: G, commandName: 'poll', isStaff: false });
   assert.equal(member?.length, 1);
-  const staff = disabledModuleEmbeds({ guildId: G, commandName: 'poll', isStaff: true, prefix: null });
+  const staff = disabledModuleEmbeds({ guildId: G, commandName: 'poll', isStaff: true });
   assert.equal(staff?.length, 2);
   assert.match(String(staff?.[1].data.description), /\/module nom:polls activer:True/);
-  const prefixed = disabledModuleEmbeds({ guildId: G, commandName: 'poll', isStaff: true, prefix: '!' });
-  assert.match(String(prefixed?.[1].data.description), /!module polls on/);
   setModuleEnabled(G, 'polls', true);
 });
 
 check('module actif ou commande de base : aucune interception', () => {
-  assert.equal(disabledModuleEmbeds({ guildId: G, commandName: 'poll', isStaff: false, prefix: null }), null);
+  assert.equal(disabledModuleEmbeds({ guildId: G, commandName: 'poll', isStaff: false }), null);
   setModuleEnabled(G, 'polls', false);
-  assert.equal(disabledModuleEmbeds({ guildId: G, commandName: 'help', isStaff: false, prefix: null }), null);
-  assert.equal(disabledModuleEmbeds({ guildId: G, commandName: 'module', isStaff: false, prefix: null }), null);
-  assert.equal(disabledModuleEmbeds({ guildId: null, commandName: 'poll', isStaff: false, prefix: null }), null, 'hors serveur');
+  assert.equal(disabledModuleEmbeds({ guildId: G, commandName: 'help', isStaff: false }), null);
+  assert.equal(disabledModuleEmbeds({ guildId: G, commandName: 'module', isStaff: false }), null);
+  assert.equal(disabledModuleEmbeds({ guildId: null, commandName: 'poll', isStaff: false }), null, 'hors serveur');
   setModuleEnabled(G, 'polls', true);
 });
 

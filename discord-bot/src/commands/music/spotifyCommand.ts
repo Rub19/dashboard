@@ -20,7 +20,6 @@ export const spotifyCommand: Command = {
   name: 'spotify',
   description: 'Contrôle complet de Spotify, synchronisation et diffusion vocale',
   category: 'Musique',
-  aliases: ['sp', 'spot'],
   slashData: new SlashCommandBuilder()
     .setName('spotify')
     .setDescription('Intégration Spotify complète — contrôle, synchronisation et diffusion vocale')
@@ -168,15 +167,9 @@ export const spotifyCommand: Command = {
     .addSubcommand((sub) => sub.setName('logout').setDescription('Dissocie votre compte Spotify')),
 
   async execute(ctx: CommandContext): Promise<void> {
-    const rawSub = ctx.isSlash
-      ? ctx.interaction?.options.getSubcommand(false)
-      : ctx.args[0]?.toLowerCase();
+    const rawSub = ctx.interaction?.options.getSubcommand(false);
 
     let sub = rawSub || 'nowplaying';
-    if (!ctx.isSlash && rawSub && !['nowplaying', 'play', 'pause', 'resume', 'next', 'previous', 'skip', 'prev', 'seek', 'volume', 'vol', 'repeat', 'shuffle', 'queue', 'like', 'unlike', 'device', 'devices', 'toptracks', 'topartists', 'vc', 'login', 'logout'].includes(rawSub)) {
-      sub = 'nowplaying';
-    }
-
     if (sub === 'skip') sub = 'next';
     if (sub === 'prev') sub = 'previous';
     if (sub === 'vol') sub = 'volume';
@@ -184,17 +177,9 @@ export const spotifyCommand: Command = {
     switch (sub) {
       case 'nowplaying': {
         let targetMember: GuildMember | null = null;
-        if (ctx.isSlash) {
-          const userOption = ctx.interaction?.options.getUser('membre');
-          if (userOption && ctx.guild) {
-            targetMember = ctx.guild.members.cache.get(userOption.id) || null;
-          }
-        } else if (ctx.args[0] && ctx.args[0] !== 'nowplaying') {
-          const mentionMatch = ctx.args[0].match(/<@!?(\d+)>/);
-          const targetId = mentionMatch ? mentionMatch[1] : ctx.args[0];
-          if (ctx.guild) {
-            targetMember = ctx.guild.members.cache.get(targetId) || null;
-          }
+        const userOption = ctx.interaction?.options.getUser('membre');
+        if (userOption && ctx.guild) {
+          targetMember = ctx.guild.members.cache.get(userOption.id) || null;
         }
 
         if (!targetMember) {
@@ -253,9 +238,7 @@ export const spotifyCommand: Command = {
       }
 
       case 'play': {
-        const query = ctx.isSlash
-          ? ctx.interaction?.options.getString('recherche') || undefined
-          : ctx.args.slice(1).join(' ') || undefined;
+        const query = ctx.interaction?.options.getString('recherche') || undefined || undefined;
 
         const res = await spotifyService.play(ctx.author.id, query);
         if (!res.success) {
@@ -361,9 +344,7 @@ export const spotifyCommand: Command = {
       }
 
       case 'seek': {
-        const seconds = ctx.isSlash
-          ? ctx.interaction?.options.getInteger('secondes', true) ?? 0
-          : parseInt(ctx.args[1] || '0', 10);
+        const seconds = ctx.interaction?.options.getInteger('secondes', true) ?? 0;
 
         if (isNaN(seconds) || seconds < 0) {
           await ctx.reply({
@@ -393,9 +374,7 @@ export const spotifyCommand: Command = {
       }
 
       case 'volume': {
-        const percent = ctx.isSlash
-          ? ctx.interaction?.options.getInteger('pourcentage', true) ?? 50
-          : parseInt(ctx.args[1] || '50', 10);
+        const percent = ctx.interaction?.options.getInteger('pourcentage', true) ?? 50;
 
         if (isNaN(percent) || percent < 0 || percent > 100) {
           await ctx.reply({
@@ -426,10 +405,7 @@ export const spotifyCommand: Command = {
 
       case 'repeat': {
         const mode = (
-          ctx.isSlash
-            ? ctx.interaction?.options.getString('mode', true)
-            : ctx.args[1]
-        ) as 'off' | 'track' | 'context';
+          ctx.interaction?.options.getString('mode', true)) as 'off' | 'track' | 'context';
 
         if (!['off', 'track', 'context'].includes(mode)) {
           await ctx.reply({
@@ -459,9 +435,7 @@ export const spotifyCommand: Command = {
       }
 
       case 'shuffle': {
-        const stateStr = ctx.isSlash
-          ? ctx.interaction?.options.getString('etat', true)
-          : ctx.args[1];
+        const stateStr = ctx.interaction?.options.getString('etat', true);
 
         const enabled = stateStr === 'on';
         const res = await spotifyService.setShuffle(ctx.author.id, enabled);
@@ -484,9 +458,7 @@ export const spotifyCommand: Command = {
       }
 
       case 'queue': {
-        const query = ctx.isSlash
-          ? ctx.interaction?.options.getString('titre') || undefined
-          : ctx.args.slice(1).join(' ') || undefined;
+        const query = ctx.interaction?.options.getString('titre') || undefined || undefined;
 
         if (query) {
           const res = await spotifyService.addToQueue(ctx.author.id, query);
@@ -620,9 +592,7 @@ export const spotifyCommand: Command = {
       }
 
       case 'device': {
-        const target = ctx.isSlash
-          ? ctx.interaction?.options.getString('nom', true)
-          : ctx.args.slice(1).join(' ');
+        const target = ctx.interaction?.options.getString('nom', true);
 
         if (!target) {
           await ctx.reply({
@@ -672,10 +642,7 @@ export const spotifyCommand: Command = {
 
       case 'toptracks': {
         const period = (
-          ctx.isSlash
-            ? ctx.interaction?.options.getString('periode')
-            : ctx.args[1]
-        ) as 'short_term' | 'medium_term' | 'long_term' || 'medium_term';
+          ctx.interaction?.options.getString('periode')) as 'short_term' | 'medium_term' | 'long_term' || 'medium_term';
 
         const tracks = await spotifyService.getTopTracks(ctx.author.id, period);
         if (tracks.length === 0) {
@@ -718,10 +685,7 @@ export const spotifyCommand: Command = {
 
       case 'topartists': {
         const period = (
-          ctx.isSlash
-            ? ctx.interaction?.options.getString('periode')
-            : ctx.args[1]
-        ) as 'short_term' | 'medium_term' | 'long_term' || 'medium_term';
+          ctx.interaction?.options.getString('periode')) as 'short_term' | 'medium_term' | 'long_term' || 'medium_term';
 
         const artists = await spotifyService.getTopArtists(ctx.author.id, period);
         if (artists.length === 0) {

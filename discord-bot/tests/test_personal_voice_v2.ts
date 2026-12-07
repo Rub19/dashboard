@@ -144,12 +144,8 @@ async function runTests() {
   const { voiceCommand } = await import('../src/modules/voice/commands/voiceCommand.js');
   const { commandRegistry } = await import('../src/handlers/commandHandler.js');
   assert(voiceCommand.name === 'voice', 'voiceCommand name is voice');
-  assert(voiceCommand.aliases?.includes('vocal') === true, 'voiceCommand includes alias vocal');
-  assert(voiceCommand.aliases?.includes('room') === true, 'voiceCommand includes alias room');
   const registeredCmd = commandRegistry.getCommand('voice');
   assert(registeredCmd !== undefined, 'voiceCommand registered in commandRegistry');
-  const registeredAlias = commandRegistry.getCommand('vocal');
-  assert(registeredAlias !== undefined, 'voiceCommand reachable via alias vocal');
   const subcommands = (voiceCommand.slashData as any).toJSON().options;
   const subNames = subcommands.map((s: any) => s.name);
   assert(subNames.includes('create'), 'voiceCommand has subcommand create');

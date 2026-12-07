@@ -365,10 +365,7 @@ export default function BotControlClient({ initialTab = "overview" }: BotControl
     maintenanceMode: false,
     responseVisibility: "PUBLIC" as "PUBLIC" | "EPHEMERAL",
     botPersonality: "FRIENDLY" as "FRIENDLY" | "PROFESSIONAL" | "HUMOROUS" | "CONCISE" | "CYBER",
-    defaultPrefix: "!",
     customBotName: "Etho",
-    enableSlash: true,
-    enablePrefix: true,
     autoReconnect: true,
     language: "fr" as "fr" | "en" | "es" | "de",
     // Values must match discord-bot's GuildConfigSchema.themePreset enum
@@ -377,7 +374,6 @@ export default function BotControlClient({ initialTab = "overview" }: BotControl
     themePreset: "DEFAULT" as "DEFAULT" | "CYBERPUNK" | "EMERALD" | "SUNSET" | "DARK",
     commandCooldown: 0,
     musicDefaultVolume: 80,
-    autoDeleteCommands: false,
   });
   const [savingSettings, setSavingSettings] = useState(false);
   // The Settings panel's language field is a genuine per-guild config (a Discord bot
@@ -414,11 +410,8 @@ export default function BotControlClient({ initialTab = "overview" }: BotControl
           ...s,
           language: ["fr", "en", "es", "de"].includes(data.language) ? data.language : s.language,
           botPersonality: ["FRIENDLY", "PROFESSIONAL", "HUMOROUS", "CONCISE", "CYBER"].includes(data.botPersonality) ? data.botPersonality : s.botPersonality,
-          defaultPrefix: typeof data.prefix === "string" ? data.prefix : s.defaultPrefix,
           commandCooldown: typeof data.commandCooldown === "number" ? data.commandCooldown : s.commandCooldown,
           themePreset: ["DEFAULT", "CYBERPUNK", "EMERALD", "SUNSET", "DARK"].includes(data.themePreset) ? data.themePreset : s.themePreset,
-          enableSlash: typeof data.slashCommandsEnabled === "boolean" ? data.slashCommandsEnabled : s.enableSlash,
-          enablePrefix: typeof data.prefixCommandsEnabled === "boolean" ? data.prefixCommandsEnabled : s.enablePrefix,
         }));
       })
       .catch(() => {})
@@ -846,7 +839,7 @@ export default function BotControlClient({ initialTab = "overview" }: BotControl
       // were already correctly read/written by guildConfigService, just
       // missing from the dashboard's PATCH schema (settingsRoutes.ts) until
       // now, which silently stripped them before they reached the service.
-      // maintenanceMode/customBotName/musicDefaultVolume/autoDeleteCommands
+      // maintenanceMode/customBotName/musicDefaultVolume
       // still aren't backed by a real per-guild field and remain local-only.
       if (settingsGuildId && BOT_API_URL) {
         const res = await fetch(`${BOT_API_URL}/api/guilds/${settingsGuildId}/settings`, {
@@ -856,11 +849,8 @@ export default function BotControlClient({ initialTab = "overview" }: BotControl
           body: JSON.stringify({
             language: botSettings.language,
             botPersonality: botSettings.botPersonality,
-            prefix: botSettings.defaultPrefix,
             commandCooldown: botSettings.commandCooldown,
             themePreset: botSettings.themePreset,
-            slashCommandsEnabled: botSettings.enableSlash,
-            prefixCommandsEnabled: botSettings.enablePrefix,
           }),
         });
         if (!res.ok) {
@@ -967,14 +957,13 @@ export default function BotControlClient({ initialTab = "overview" }: BotControl
     { name: "/ping", desc: tx("Vérifie la latence de communication du bot"), cat: "Général", perm: "Tous" },
     { name: "/settings", desc: tx("Panneau de personnalisation du serveur, couleurs et confidentialité"), cat: "Administration", perm: "Gérer le serveur" },
     { name: "/language [langue:fr|en|es|de]", desc: tx("Définit ou consulte la langue du bot (Français, English, Español, Deutsch)"), cat: "Administration", perm: "Gérer le serveur" },
-    { name: "/prefix [nouveau:...]", desc: tx("Consulte ou modifie le préfixe textuel pour ce serveur"), cat: "Administration", perm: "Gérer le serveur" },
     { name: "/music play recherche:...", desc: tx("Joue une musique (salon vocal obligatoire)"), cat: "Musique", perm: "Tous / DJ" },
     { name: "/play recherche:...", desc: tx("Raccourci direct pour lancer une musique YouTube/Spotify"), cat: "Musique", perm: "Tous / DJ" },
     { name: "/skip", desc: tx("Passe au morceau suivant dans la file d'attente"), cat: "Musique", perm: "Tous / DJ" },
     { name: "/pause / /resume", desc: tx("Met en pause ou reprend la lecture en cours"), cat: "Musique", perm: "Tous / DJ" },
     { name: "/stop", desc: tx("Arrête la musique, vide la file et déconnecte le bot"), cat: "Musique", perm: "Tous / DJ" },
     { name: "/queue", desc: tx("Affiche la liste complète des morceaux à suivre"), cat: "Musique", perm: "Tous / DJ" },
-    { name: "/nowplaying (ou /np)", desc: tx("Affiche le titre en cours et la barre de progression visuelle"), cat: "Musique", perm: "Tous / DJ" },
+    { name: "/music nowplaying", desc: tx("Affiche le titre en cours et la barre de progression visuelle"), cat: "Musique", perm: "Tous / DJ" },
     { name: "/music panel", desc: tx("Affiche le panneau de contrôle musical interactif avec boutons"), cat: "Musique", perm: "Tous / DJ" },
     { name: "/ticket [sujet:...]", desc: tx("Ouvre un salon textuel privé d'assistance avec l'équipe"), cat: "Support", perm: "Tous" },
     { name: "/clear nombre:1-100 [membre:...]", desc: tx("Supprime les messages récents avec filtre anti-spam optionnel par utilisateur"), cat: "Modération", perm: "Gérer les messages" },

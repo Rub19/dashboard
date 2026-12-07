@@ -531,7 +531,6 @@ export function createServerRouter(client: Client): Router {
     res.json({ auto });
   });
 
-
   // 28. GET /audit
   router.get('/audit', (req: Request, res: Response) => {
     try {

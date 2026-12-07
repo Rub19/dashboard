@@ -92,107 +92,102 @@ export const aiSetupCommand: Command = {
 
     const currentSettings = aiRepository.getSettings(ctx.guildId);
 
-    if (ctx.isSlash && ctx.interaction) {
-      const channel = ctx.interaction.options.getChannel('salon');
-      const mood = ctx.interaction.options.getString('humeur') as any;
-      const images = ctx.interaction.options.getBoolean('images');
-      const bannedWordsInput = ctx.interaction.options.getString('mots_bannis');
-      const disableChannel = ctx.interaction.options.getBoolean('desactiver_salon');
+    const channel = ctx.interaction.options.getChannel('salon');
+    const mood = ctx.interaction.options.getString('humeur') as any;
+    const images = ctx.interaction.options.getBoolean('images');
+    const bannedWordsInput = ctx.interaction.options.getString('mots_bannis');
+    const disableChannel = ctx.interaction.options.getBoolean('desactiver_salon');
 
-      let updated = false;
+    let updated = false;
 
-      if (disableChannel) {
-        currentSettings.dedicatedChannelId = undefined;
-        updated = true;
-      } else if (channel) {
-        currentSettings.dedicatedChannelId = channel.id;
-        currentSettings.enabled = true;
-        // S'assurer que le salon a une règle ACTIVE
-        currentSettings.channelRules[channel.id] = {
-          channelId: channel.id,
-          channelName: ('name' in channel ? channel.name : null) || 'ai-channel',
-          isCategory: false,
-          mode: 'AUTOMATIC',
-          knowledgeSourceIds: [],
-          threadModeEnabled: false,
-          maxHistoryMessages: 20,
-        };
-        updated = true;
-      }
-
-      if (mood) {
-        currentSettings.thonMood = mood;
-        updated = true;
-      }
-
-      if (images !== null && images !== undefined) {
-        currentSettings.allowImageGeneration = images;
-        updated = true;
-      }
-
-      if (bannedWordsInput) {
-        const newWords = bannedWordsInput
-          .split(',')
-          .map((w) => w.trim().toLowerCase())
-          .filter((w) => w.length > 1);
-        const existing = currentSettings.bannedWords || [];
-        const merged = Array.from(new Set([...existing, ...newWords]));
-        currentSettings.bannedWords = merged;
-        updated = true;
-      }
-
-      if (updated) {
-        aiRepository.saveSettings(ctx.guildId, currentSettings);
-      }
-
-      const moodLabels: Record<string, string> = {
-        SAGE: t.aisetup_mood_sage,
-        GAMER_SARCASTIQUE: t.aisetup_mood_gamer,
-        PROTECTEUR: t.aisetup_mood_protector,
-        CYBERPUNK: t.aisetup_mood_cyberpunk,
-        CUSTOM: t.aisetup_mood_custom,
+    if (disableChannel) {
+      currentSettings.dedicatedChannelId = undefined;
+      updated = true;
+    } else if (channel) {
+      currentSettings.dedicatedChannelId = channel.id;
+      currentSettings.enabled = true;
+      // S'assurer que le salon a une règle ACTIVE
+      currentSettings.channelRules[channel.id] = {
+        channelId: channel.id,
+        channelName: ('name' in channel ? channel.name : null) || 'ai-channel',
+        isCategory: false,
+        mode: 'AUTOMATIC',
+        knowledgeSourceIds: [],
+        threadModeEnabled: false,
+        maxHistoryMessages: 20,
       };
-
-      const embed = successEmbed({
-        footerText: formatString(t.aisetup_footer, { tag: ctx.author.tag }),
-      })
-        .setTitle(t.aisetup_title)
-        .setDescription(updated ? t.aisetup_desc_updated : t.aisetup_desc_current)
-        .addFields(
-          {
-            name: t.aisetup_field_channel,
-            value: currentSettings.dedicatedChannelId
-              ? formatString(t.aisetup_channel_value, { channelId: currentSettings.dedicatedChannelId })
-              : t.aisetup_channel_none,
-            inline: false,
-          },
-          {
-            name: t.aisetup_field_mood,
-            value: `**${moodLabels[currentSettings.thonMood || 'SAGE'] || t.aisetup_mood_sage}**`,
-            inline: true,
-          },
-          {
-            name: t.aisetup_field_images,
-            value: currentSettings.allowImageGeneration !== false ? t.aisetup_images_on : t.aisetup_images_off,
-            inline: true,
-          },
-          {
-            name: t.aisetup_field_security,
-            value: t.aisetup_security_value,
-            inline: false,
-          },
-          {
-            name: formatString(t.aisetup_field_banned, { count: (currentSettings.bannedWords || []).length }),
-            value: formatBannedWordsFieldValue(currentSettings.bannedWords, t),
-            inline: false,
-          }
-        );
-
-      await ctx.reply({ embeds: [embed] });
-    } else {
-      await ctx.reply({
-        embeds: [infoEmbed().setDescription(t.aisetup_slash_only)],
-      });
+      updated = true;
     }
+
+    if (mood) {
+      currentSettings.thonMood = mood;
+      updated = true;
+    }
+
+    if (images !== null && images !== undefined) {
+      currentSettings.allowImageGeneration = images;
+      updated = true;
+    }
+
+    if (bannedWordsInput) {
+      const newWords = bannedWordsInput
+        .split(',')
+        .map((w) => w.trim().toLowerCase())
+        .filter((w) => w.length > 1);
+      const existing = currentSettings.bannedWords || [];
+      const merged = Array.from(new Set([...existing, ...newWords]));
+      currentSettings.bannedWords = merged;
+      updated = true;
+    }
+
+    if (updated) {
+      aiRepository.saveSettings(ctx.guildId, currentSettings);
+    }
+
+    const moodLabels: Record<string, string> = {
+      SAGE: t.aisetup_mood_sage,
+      GAMER_SARCASTIQUE: t.aisetup_mood_gamer,
+      PROTECTEUR: t.aisetup_mood_protector,
+      CYBERPUNK: t.aisetup_mood_cyberpunk,
+      CUSTOM: t.aisetup_mood_custom,
+    };
+
+    const embed = successEmbed({
+      footerText: formatString(t.aisetup_footer, { tag: ctx.author.tag }),
+    })
+      .setTitle(t.aisetup_title)
+      .setDescription(updated ? t.aisetup_desc_updated : t.aisetup_desc_current)
+      .addFields(
+        {
+          name: t.aisetup_field_channel,
+          value: currentSettings.dedicatedChannelId
+            ? formatString(t.aisetup_channel_value, { channelId: currentSettings.dedicatedChannelId })
+            : t.aisetup_channel_none,
+          inline: false,
+        },
+        {
+          name: t.aisetup_field_mood,
+          value: `**${moodLabels[currentSettings.thonMood || 'SAGE'] || t.aisetup_mood_sage}**`,
+          inline: true,
+        },
+        {
+          name: t.aisetup_field_images,
+          value: currentSettings.allowImageGeneration !== false ? t.aisetup_images_on : t.aisetup_images_off,
+          inline: true,
+        },
+        {
+          name: t.aisetup_field_security,
+          value: t.aisetup_security_value,
+          inline: false,
+        },
+        {
+          name: formatString(t.aisetup_field_banned, { count: (currentSettings.bannedWords || []).length }),
+          value: formatBannedWordsFieldValue(currentSettings.bannedWords, t),
+          inline: false,
+        }
+      );
+
+    await ctx.reply({ embeds: [embed] });
+
   },
 };

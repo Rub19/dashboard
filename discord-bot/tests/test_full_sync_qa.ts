@@ -241,13 +241,11 @@ async function runFullSyncQA() {
   // -------------------------------------------------------------
   console.log('\n--- 8. Testing Restart & Persistence Recovery ---');
   guildConfigService.updateConfig(GUILD_A, {
-    prefix: '!',
     language: 'fr',
-    prefixCommandsEnabled: true,
   });
 
   const cfgBefore = guildConfigService.getConfig(GUILD_A);
-  assert(cfgBefore.prefix === '!', 'Prefix saved in persistent store');
+  assert(cfgBefore.language === 'fr', 'Language saved in persistent store');
 
   // Simulate Gateway disconnect & reconnect
   const presenceService = PresenceService.getInstance();

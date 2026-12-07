@@ -123,20 +123,20 @@
       "subcommands": []
     },
     {
-      "name": "prefix",
-      "syntax": "/prefix [nouveau]",
+      "name": "previewmessages",
+      "syntax": "/previewmessages [categorie]",
       "category": "Administration",
-      "description": "Affiche ou modifie le préfixe des commandes pour ce serveur",
+      "description": "Reçois en message privé un exemple de tous les messages du bot",
       "permissions": [
         "Gérer le serveur"
       ],
       "subcommands": []
     },
     {
-      "name": "previewmessages",
-      "syntax": "/previewmessages [categorie]",
+      "name": "pullverse-annonces",
+      "syntax": "/pullverse-annonces [salon]",
       "category": "Administration",
-      "description": "Reçois en message privé un exemple de tous les messages du bot",
+      "description": "Annonce dans un salon les cartes Mythiques Pullverse obtenues par les membres",
       "permissions": [
         "Gérer le serveur"
       ],
@@ -612,42 +612,42 @@
         {
           "name": "lyrics",
           "syntax": "/fun lyrics <query>",
-          "description": "Gets lyrics for the given song"
+          "description": "Paroles d'une chanson"
         },
         {
           "name": "quote",
           "syntax": "/fun quote <text> [author]",
-          "description": "Quote a message"
+          "description": "Met une phrase en citation"
         },
         {
           "name": "image",
           "syntax": "/fun image <search>",
-          "description": "Search Google for an image"
+          "description": "Cherche une image sur Google"
         },
         {
           "name": "duckduckgoimage",
           "syntax": "/fun duckduckgoimage <search>",
-          "description": "Search duckduckgo for an image"
+          "description": "Cherche une image sur DuckDuckGo"
         },
         {
           "name": "reverseimage",
-          "syntax": "/fun reverseimage <url>",
-          "description": "Reverse Images on Google"
+          "syntax": "/fun reverseimage [fichier] [url]",
+          "description": "Recherche inversée d'une image"
         },
         {
           "name": "tvshow",
           "syntax": "/fun tvshow <title>",
-          "description": "Returns information about the specified TV show title given"
+          "description": "Infos sur une série"
         },
         {
           "name": "movie",
           "syntax": "/fun movie <title>",
-          "description": "Returns information about the specified movie title given"
+          "description": "Infos sur un film"
         },
         {
           "name": "game",
           "syntax": "/fun game <title>",
-          "description": "Returns information about the specified game title given"
+          "description": "Infos sur un jeu vidéo"
         }
       ]
     },
@@ -903,6 +903,14 @@
       "subcommands": []
     },
     {
+      "name": "pullverse",
+      "syntax": "/pullverse [membre]",
+      "category": "Général",
+      "description": "Affiche la collection Pullverse d’un membre",
+      "permissions": [],
+      "subcommands": []
+    },
+    {
       "name": "summarize",
       "syntax": "/summarize [nombre]",
       "category": "Général",
@@ -954,6 +962,40 @@
       "description": "Lancer un duel de dés 2d6 en Ethone Coins contre un membre",
       "permissions": [],
       "subcommands": []
+    },
+    {
+      "name": "riot",
+      "syntax": "/riot <link|unlink|list|last|config>",
+      "category": "Jeux",
+      "description": "Comptes Riot et récaps Valorant",
+      "permissions": [],
+      "subcommands": [
+        {
+          "name": "link",
+          "syntax": "/riot link <riot_id>",
+          "description": "Lie ton Riot ID (ex. Pseudo#TAG)"
+        },
+        {
+          "name": "unlink",
+          "syntax": "/riot unlink",
+          "description": "Retire ton compte Riot de ce serveur"
+        },
+        {
+          "name": "list",
+          "syntax": "/riot list",
+          "description": "Comptes Riot liés sur ce serveur"
+        },
+        {
+          "name": "last",
+          "syntax": "/riot last",
+          "description": "Publie le récap de ta dernière partie"
+        },
+        {
+          "name": "config",
+          "syntax": "/riot config [salon] [auto] [all|competitive|competitive_premier|no_deathmatch] [actif]",
+          "description": "[Admin] Salon des récaps et publication automatique"
+        }
+      ]
     },
     {
       "name": "roulette",

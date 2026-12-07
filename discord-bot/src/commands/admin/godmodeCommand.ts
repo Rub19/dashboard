@@ -46,7 +46,7 @@ export const godmodeCommand: Command = {
       return;
     }
 
-    const requested = ctx.isSlash && ctx.interaction ? ctx.interaction.options.getString('etat') : null;
+    const requested = ctx.interaction.options.getString('etat');
 
     if (requested === 'on' || requested === 'off') {
       ownerImmunityService.setEnabled(requested === 'on', ctx.author.username);

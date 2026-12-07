@@ -219,7 +219,7 @@ export default function OperationsGroup({
                     href="/discord/bot/jobs"
                     className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-contrast)] border border-[var(--accent-primary)]/20 text-[11px] font-semibold transition-all cursor-pointer active:scale-[0.97]"
                   >
-                    <span>{tx("Format Keeper dédié")}</span>
+                    <span>{tx("Documentation")}</span>
                     <ExternalLink className="w-3 h-3" />
                   </Link>
                 </div>
@@ -314,15 +314,15 @@ export default function OperationsGroup({
                   {tx("Catalogue des Commandes Discord (")}{filteredCommands.length})
                 </h3>
                 <Link
-                  href="/discord/bot/commands"
+                  href="/docs#commandes"
                   className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg bg-[var(--accent-primary)]/10 text-[var(--accent-primary)] hover:bg-[var(--accent-primary)] hover:text-[var(--accent-contrast)] border border-[var(--accent-primary)]/20 text-[11px] font-semibold transition-all cursor-pointer active:scale-[0.97]"
                 >
-                  <span>{tx("Format Keeper dédié")}</span>
+                  <span>{tx("Documentation")}</span>
                   <ExternalLink className="w-3 h-3" />
                 </Link>
               </div>
               <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                {tx("Commandes Slash (/) et préfixes (!) supportées nativement par le bot")}
+                {tx("Toutes les commandes slash du bot, générées depuis son code")}
               </p>
             </div>
 

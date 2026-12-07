@@ -11,7 +11,6 @@ import { trg } from '../../../utils/tr.js';
  */
 export const elevateCommand: Command = {
   name: 'elevate',
-  aliases: ['elever', 'secure'],
   description: 'Active tes permissions sensibles pour une durée limitée (rôles sécurisés)',
   category: 'Sécurité',
   slashData: new SlashCommandBuilder()
@@ -21,7 +20,7 @@ export const elevateCommand: Command = {
     .addBooleanOption((o) => o.setName('terminer').setDescription('Termine ta session maintenant et retire tes permissions')),
 
   async execute(ctx: CommandContext): Promise<void> {
-    if (!ctx.guild || !ctx.isSlash || !ctx.interaction || !ctx.member) {
+    if (!ctx.guild || !ctx.member) {
       await ctx.reply({ embeds: [noticeEmbed('error', trg(ctx, 'Utilise la commande slash **/elevate** sur un serveur.'))], ephemeral: true });
       return;
     }

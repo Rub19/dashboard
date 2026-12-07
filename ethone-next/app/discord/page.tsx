@@ -411,7 +411,7 @@ const MODULES: BotModule[] = [
   {
     id: "settings",
     title: "Paramètres",
-    description: "Langue, fuseau horaire, contacts d'urgence prévenus en cas de problème sérieux, préfixe et commandes du bot.",
+    description: "Langue, fuseau horaire, contacts d'urgence prévenus en cas de problème sérieux.",
     icon: MODULE_ICONS.settings,
     color: "text-[var(--text-muted)]",
     badge: "Serveur",
@@ -538,7 +538,6 @@ function canManageGuild(guild: DiscordGuild): boolean {
 }
 
 interface GuildSettings {
-  prefix: string;
   antiRaidEnabled: boolean;
   antiSpamEnabled: boolean;
   mentionLimit: number;
@@ -547,7 +546,6 @@ interface GuildSettings {
 }
 
 const DEFAULT_SETTINGS: GuildSettings = {
-  prefix: "!",
   antiRaidEnabled: true,
   antiSpamEnabled: true,
   mentionLimit: 5,
@@ -871,9 +869,6 @@ export default function DiscordDashboardPage() {
   // localement alors qu'aucun backend ne le lisait (l'ancien champ texte libre ne faisait jamais rien).
   const [modLogChannelId, setModLogChannelId] = useState<string | null>(null);
 
-  // Charger les paramètres du serveur sélectionné : préfixe + anti-raid + salon de notification des
-  // sanctions depuis le bot quand il est joignable, sinon la copie locale. Avant, TOUT venait du
-  // localStorage et « Enregistrer » n'envoyait jamais rien au bot.
   useEffect(() => {
     if (!selectedGuild) return;
     const api = process.env.NEXT_PUBLIC_DISCORD_BOT_API || "";
@@ -891,14 +886,12 @@ export default function DiscordDashboardPage() {
     let cancelled = false;
     const base = `${api}/api/guilds/${selectedGuild.id}`;
     Promise.all([
-      fetch(`${base}/settings`, { credentials: "include" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetch(`${base}/anti-raid/config`, { credentials: "include" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetch(`${base}/moderation/mod-log-channel`, { credentials: "include" }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
-    ]).then(([settingsRes, raidRes, modLogRes]) => {
+    ]).then(([raidRes, modLogRes]) => {
       if (cancelled) return;
       setGuildSettings((prev) => ({
         ...prev,
-        ...(settingsRes?.config?.prefix ? { prefix: settingsRes.config.prefix } : {}),
         ...(raidRes?.config
           ? {
               antiRaidEnabled: Boolean(raidRes.config.enabled),
@@ -965,7 +958,6 @@ export default function DiscordDashboardPage() {
           const imported = parsed.settings || parsed;
           setGuildSettings((prev) => ({
             ...prev,
-            ...(imported.prefix ? { prefix: String(imported.prefix) } : {}),
             ...(typeof imported.antiRaidEnabled === "boolean" ? { antiRaidEnabled: imported.antiRaidEnabled } : {}),
             ...(typeof imported.antiSpamEnabled === "boolean" ? { antiSpamEnabled: imported.antiSpamEnabled } : {}),
             ...(typeof imported.mentionLimit === "number" ? { mentionLimit: imported.mentionLimit } : {}),
@@ -982,11 +974,6 @@ export default function DiscordDashboardPage() {
     [success, showError]
   );
 
-  // Sauvegarder : préfixe → PATCH /settings, anti-raid/anti-spam/mentions →
-  // PUT /anti-raid/config, salon de notification des sanctions → PUT
-  // /moderation/mod-log-channel. Tous les champs de ce formulaire ont
-  // désormais un backend réel (les 3 champs fantômes qui n'en avaient
-  // aucun — canal de suggestions, taux et cooldown XP — ont été retirés).
   const handleSaveSettings = useCallback(async () => {
     if (!selectedGuild) return;
     setIsSaving(true);
@@ -1015,11 +1002,7 @@ export default function DiscordDashboardPage() {
         }
       } catch {}
 
-      const [settingsRes, raidRes, modLogRes] = await Promise.all([
-        fetch(`${base}/settings`, {
-          method: "PATCH", credentials: "include", headers: { "content-type": "application/json" },
-          body: JSON.stringify({ prefix: guildSettings.prefix }),
-        }),
+      const [raidRes, modLogRes] = await Promise.all([
         fetch(`${base}/anti-raid/config`, {
           method: "PUT", credentials: "include", headers: { "content-type": "application/json" },
           body: JSON.stringify({
@@ -1051,13 +1034,12 @@ export default function DiscordDashboardPage() {
           return `${label} (${res.status})`;
         }
       };
-      if (!settingsRes.ok) failed.push(await formatError(settingsRes, "préfixe"));
       if (!raidRes.ok) failed.push(await formatError(raidRes, "anti-raid"));
       if (!modLogRes.ok) failed.push(await formatError(modLogRes, "salon de sanctions"));
       if (failed.length > 0) {
         showError(tx("Enregistrement partiel"), tx("Échec : {v0}.", { v0: failed.join(", ") }));
       } else {
-        success(tx("Configuration enregistrée"), tx("Préfixe, protections et salon de sanctions appliqués sur \"{name}\".", { name: selectedGuild.name }));
+        success(tx("Configuration enregistrée"), tx("Protections et salon de sanctions appliqués sur \"{name}\".", { name: selectedGuild.name }));
       }
     } catch {
       showError(tx("Erreur de sauvegarde"), tx("Le bot n'a pas répondu — réglages gardés localement."));

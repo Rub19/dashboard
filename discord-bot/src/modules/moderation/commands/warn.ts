@@ -22,9 +22,9 @@ export const warnCommand: Command = {
   async execute(ctx: CommandContext): Promise<void> {
     await runSanctionCommand(ctx, {
       action: 'WARN',
-      targetId: ctx.isSlash ? ctx.interaction!.options.getUser('membre', true).id : ctx.args[0]?.replace(/[^0-9]/g, ''),
-      reason: ctx.isSlash ? ctx.interaction!.options.getString('raison') : ctx.args.slice(1).join(' '),
-      severity: ctx.isSlash ? (ctx.interaction!.options.getString('gravite') as 'light' | 'medium' | 'grave' | null) : null,
+      targetId: ctx.interaction.options.getUser('membre', true).id,
+      reason: ctx.interaction.options.getString('raison'),
+      severity: (ctx.interaction.options.getString('gravite') as 'light' | 'medium' | 'grave' | null),
     });
   },
 };

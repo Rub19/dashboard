@@ -14,7 +14,6 @@ const envSchema = z.object({
   JWT_SECRET: z.string().optional().default(''),
   PORT: z.coerce.number().optional().default(3001),
   DEV_GUILD_ID: z.string().optional(),
-  DEFAULT_PREFIX: z.string().min(1).default('!'),
   BOT_OWNER_ID: z.string().optional().default('825124006209388616'),
   // Optionnel — active la lecture des playlists / albums Spotify (`/play`
   // avec un lien open.spotify.com/playlist|album). Sans ces deux valeurs,
@@ -88,7 +87,6 @@ export const config = {
   jwtSecret: resolveJwtSecret(parsed.data.JWT_SECRET),
   port: parsed.data.PORT,
   devGuildId: parsed.data.DEV_GUILD_ID || null,
-  defaultPrefix: parsed.data.DEFAULT_PREFIX,
   botOwnerId: parsed.data.BOT_OWNER_ID || '825124006209388616',
   spotifyClientId: parsed.data.SPOTIFY_CLIENT_ID,
   spotifyClientSecret: parsed.data.SPOTIFY_CLIENT_SECRET,

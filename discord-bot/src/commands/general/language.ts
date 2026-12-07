@@ -16,7 +16,6 @@ export const languageCommand: Command = {
   name: 'language',
   description: 'Change ou consulte la langue officielle du bot sur ce serveur (FR, EN, ES, DE)',
   category: 'Administration',
-  aliases: ['lang', 'langue', 'idioma', 'sprache'],
   userPermissions: [PermissionFlagsBits.ManageGuild],
   slashData: new SlashCommandBuilder()
     .setName('language')
@@ -47,11 +46,7 @@ export const languageCommand: Command = {
 
     // Récupérer la langue demandée
     let targetLang = '';
-    if (ctx.isSlash && ctx.interaction) {
-      targetLang = (ctx.interaction as any).options?.getString?.('langue') || '';
-    } else if (ctx.args.length > 0) {
-      targetLang = ctx.args[0].toLowerCase();
-    }
+    targetLang = (ctx.interaction as any).options?.getString?.('langue') || '';
 
     // Si aucune langue spécifiée, afficher l'état actuel avec boutons rapides
     if (!targetLang) {
@@ -94,13 +89,6 @@ export const languageCommand: Command = {
       return;
     }
 
-    // Vérifier les permissions en mode préfixe
-    if (!ctx.isSlash && ctx.member && !ctx.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
-      await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(tCurrent.no_permission)], ephemeral: true });
-      return;
-    }
-
-    // Valider la langue demandée
     const validLangs: SupportedLanguage[] = ['fr', 'en', 'es', 'de'];
     if (!validLangs.includes(targetLang as any)) {
       await ctx.reply({

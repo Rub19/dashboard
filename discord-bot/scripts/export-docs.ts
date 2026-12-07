@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { PermissionFlagsBits } from 'discord.js';
-import { commandRegistry, PREFIX_ONLY_SHORTCUTS } from '../src/handlers/commandHandler.js';
+import { commandRegistry } from '../src/handlers/commandHandler.js';
 import { HIDDEN_COMMANDS, familyOf } from '../src/services/publicCommandCatalog.js';
 import {
   PROTECTIONS,
@@ -92,9 +92,9 @@ function subcommandsOf(command: RawCommand): Array<{ name: string; syntax: strin
 
 const commands = commandRegistry
   .getAllCommands()
-  .filter((c) => c.slashData && !HIDDEN_COMMANDS.has(c.name.toLowerCase()) && !PREFIX_ONLY_SHORTCUTS.has(c.name))
+  .filter((c) => !HIDDEN_COMMANDS.has(c.name.toLowerCase()))
   .map((c) => {
-    const json = c.slashData!.toJSON() as RawCommand;
+    const json = c.slashData.toJSON() as RawCommand;
     const subcommands = subcommandsOf(json);
     const syntax = subcommands.length
       ? `/${json.name} <${subcommands.map((s) => s.name.split(' ')[0]).filter((n, i, all) => all.indexOf(n) === i).join('|')}>`

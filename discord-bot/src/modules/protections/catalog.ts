@@ -146,7 +146,6 @@ export const LOCKDOWN_PERMS = [
   'DeafenMembers',
 ];
 
-
 const PUNISH_TEXT: Record<Punish, string> = {
   none: "Etho prévient l'équipe",
   timeout: "Etho met l'auteur en timeout",

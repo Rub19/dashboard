@@ -19,11 +19,11 @@ export const modCommand: Command = {
   },
 
   async execute(ctx: CommandContext): Promise<void> {
-    if (!ctx.guild || !ctx.isSlash) {
-      await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(trg(ctx.guild?.id, 'Utilise la commande slash `/mod` sur un serveur.'))], ephemeral: true });
+    if (!ctx.guild) {
+      await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(trg(ctx, 'Utilise la commande `/mod` sur un serveur.'))], ephemeral: true });
       return;
     }
-    const preset = findPreset(ctx.guild.id, ctx.interaction!.options.getString('raison', true));
+    const preset = findPreset(ctx.guild.id, ctx.interaction.options.getString('raison', true));
     if (!preset) {
       await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(trg(ctx.guild?.id, 'Choisis une raison prédéfinie dans la liste.'))], ephemeral: true });
       return;
@@ -35,7 +35,7 @@ export const modCommand: Command = {
     }
     await runSanctionCommand(ctx, {
       action: preset.action,
-      targetId: ctx.interaction!.options.getUser('membre', true).id,
+      targetId: ctx.interaction.options.getUser('membre', true).id,
       reason: `preset:${preset.id}`,
       durationSeconds: preset.action === 'TIMEOUT' || preset.action === 'TEMPBAN' ? preset.durationSeconds : null,
       severity: preset.severity,

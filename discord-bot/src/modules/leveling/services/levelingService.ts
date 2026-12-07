@@ -42,8 +42,7 @@ class LevelingService {
 
     // 2. Exclusion des commandes
     const guildConfig = guildConfigService.getConfig(guild.id);
-    const prefix = guildConfig.prefix || '!';
-    if (message.content.startsWith(prefix) || message.content.startsWith('/')) {
+    if (message.content.startsWith('/')) {
       return;
     }
 

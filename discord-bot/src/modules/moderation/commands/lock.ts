@@ -27,9 +27,7 @@ export const lockCommand: Command = {
       return;
     }
 
-    const reason = ctx.isSlash && ctx.interaction
-      ? ctx.interaction.options.getString('raison') || t.lock_default_reason
-      : ctx.args.join(' ') || t.lock_default_reason;
+    const reason = ctx.interaction.options.getString('raison') || t.lock_default_reason || t.lock_default_reason;
 
     await ctx.deferReply();
 

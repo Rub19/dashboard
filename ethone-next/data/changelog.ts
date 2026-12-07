@@ -62404,4 +62404,69 @@ CHANGELOG_BY_LANG.en.unshift(v1_92_2_en);
 CHANGELOG_BY_LANG.es.unshift(v1_92_2_es);
 CHANGELOG_BY_LANG.de.unshift(v1_92_2_de);
 
+const v1_93_0_fr: ChangelogEntry = {
+  version: "v1.93.0",
+  date: "2026-12-07",
+  title: "Bot 100 % commandes slash",
+  items: [
+    "Les commandes à préfixe (!) disparaissent : tout passe par les commandes /, comme l'exige la nouvelle politique de Discord",
+    "Les commandes personnalisées deviennent de vraies commandes / sur chaque serveur, avec leurs options",
+    "L'aide et les messages du bot affichent des commandes cliquables",
+    "Les raccourcis musique et fun sont regroupés dans /music, /spotify, /fun et /lastfm",
+    "Le réglage du préfixe et les interrupteurs slash/préfixe sont retirés du dashboard",
+    "La liste des commandes du site est générée depuis le bot et toujours à jour",
+    "Le bot est prêt pour les futurs menus ⋯ et sections repliables de Discord",
+  ],
+};
+
+const v1_93_0_en: ChangelogEntry = {
+  version: "v1.93.0",
+  date: "2026-12-07",
+  title: "100% slash command bot",
+  items: [
+    "Prefix commands (!) are gone: everything now uses / commands, as Discord's new policy requires",
+    "Custom commands become real / commands on each server, with their options",
+    "Help and bot messages show clickable commands",
+    "Music and fun shortcuts are grouped under /music, /spotify, /fun and /lastfm",
+    "The prefix setting and slash/prefix toggles are removed from the dashboard",
+    "The site's command list is generated from the bot and always up to date",
+    "The bot is ready for Discord's upcoming ⋯ menus and collapsible sections",
+  ],
+};
+
+const v1_93_0_es: ChangelogEntry = {
+  version: "v1.93.0",
+  date: "2026-12-07",
+  title: "Bot 100 % comandos slash",
+  items: [
+    "Los comandos con prefijo (!) desaparecen: todo pasa por comandos /, como exige la nueva política de Discord",
+    "Los comandos personalizados se convierten en verdaderos comandos / en cada servidor, con sus opciones",
+    "La ayuda y los mensajes del bot muestran comandos clicables",
+    "Los atajos de música y diversión se agrupan en /music, /spotify, /fun y /lastfm",
+    "El ajuste del prefijo y los interruptores slash/prefijo se eliminan del panel",
+    "La lista de comandos del sitio se genera desde el bot y siempre está al día",
+    "El bot está listo para los futuros menús ⋯ y secciones plegables de Discord",
+  ],
+};
+
+const v1_93_0_de: ChangelogEntry = {
+  version: "v1.93.0",
+  date: "2026-12-07",
+  title: "Bot zu 100 % mit Slash-Befehlen",
+  items: [
+    "Präfix-Befehle (!) entfallen: alles läuft über /-Befehle, wie es Discords neue Richtlinie verlangt",
+    "Eigene Befehle werden auf jedem Server zu echten /-Befehlen mit ihren Optionen",
+    "Hilfe und Bot-Nachrichten zeigen anklickbare Befehle",
+    "Musik- und Fun-Kurzbefehle sind in /music, /spotify, /fun und /lastfm gebündelt",
+    "Die Präfix-Einstellung und die Slash/Präfix-Schalter wurden aus dem Dashboard entfernt",
+    "Die Befehlsliste der Website wird aus dem Bot erzeugt und ist immer aktuell",
+    "Der Bot ist bereit für Discords kommende ⋯-Menüs und einklappbare Abschnitte",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v1_93_0_fr);
+CHANGELOG_BY_LANG.en.unshift(v1_93_0_en);
+CHANGELOG_BY_LANG.es.unshift(v1_93_0_es);
+CHANGELOG_BY_LANG.de.unshift(v1_93_0_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

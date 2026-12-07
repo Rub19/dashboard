@@ -85,7 +85,6 @@ export const pingCommand: Command = {
   name: 'ping',
   description: 'Mesure la latence réseau Gateway et API REST avec diagnostic en direct',
   category: 'Général',
-  aliases: ['latency', 'p', 'lag'],
   slashData: new SlashCommandBuilder()
     .setName('ping')
     .setDescription('Mesure la latence réseau Gateway et API REST avec diagnostic en direct'),

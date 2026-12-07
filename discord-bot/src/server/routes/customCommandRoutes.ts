@@ -1,6 +1,8 @@
 import express, { Request, Response } from 'express';
 import { Client } from 'discord.js';
 import { customCommandStorage } from '../../modules/customCommands/storage/customCommandStorage.js';
+import { scheduleCustomCommandSync } from '../../modules/customCommands/services/customCommandSync.js';
+import { commandRegistry } from '../../handlers/commandHandler.js';
 import { CustomCommandSchema } from '../../modules/customCommands/types/customCommand.js';
 import { CUSTOM_COMMAND_TEMPLATES } from '../../modules/customCommands/services/commandTemplates.js';
 import { CommandVariableEngine } from '../../modules/customCommands/services/commandVariableEngine.js';
@@ -55,8 +57,7 @@ export function createCustomCommandRouter(client: Client) {
       return;
     }
 
-    const conflictBuiltin = ['help', 'ping', 'prefix', 'settings', 'ticket', 'ban', 'kick', 'warn', 'clear', 'rank', 'leaderboard', 'xp', 'giveaway', 'suggest'];
-    if (conflictBuiltin.includes(name.toLowerCase())) {
+    if (commandRegistry.getCommand(String(name))) {
       res.status(400).json({ error: trq('Ce nom est réservé par une commande système existante.') });
       return;
     }
@@ -70,6 +71,7 @@ export function createCustomCommandRouter(client: Client) {
     try {
       const cmd = customCommandStorage.create({ ...req.body, guildId });
       emitConfigUpdated('customCommands', guildId, cmd, 'DASHBOARD', req.user?.id);
+      scheduleCustomCommandSync(guildId);
       res.json({ success: true, command: cmd });
     } catch (err: any) {
       handleClientError(err, res, 'Données de commande invalides');
@@ -96,6 +98,7 @@ export function createCustomCommandRouter(client: Client) {
     try {
       const cmd = customCommandStorage.create({ ...tpl, name, guildId });
       emitConfigUpdated('customCommands', guildId, cmd, 'DASHBOARD', req.user?.id);
+      scheduleCustomCommandSync(guildId);
       res.json({ success: true, command: cmd });
     } catch (err: any) {
       handleClientError(err, res, 'Erreur création depuis template');
@@ -116,6 +119,7 @@ export function createCustomCommandRouter(client: Client) {
     try {
       const updated = customCommandStorage.update(id, req.body);
       emitConfigUpdated('customCommands', guildId, updated, 'DASHBOARD', req.user?.id);
+      scheduleCustomCommandSync(guildId);
       res.json({ success: true, command: updated });
     } catch (err: any) {
       handleClientError(err, res, 'Données invalides');
@@ -140,6 +144,8 @@ export function createCustomCommandRouter(client: Client) {
     }
 
     emitConfigUpdated('customCommands', guildId, dup, 'DASHBOARD', req.user?.id);
+
+    scheduleCustomCommandSync(guildId);
     res.json({ success: true, command: dup });
   });
 
@@ -156,6 +162,7 @@ export function createCustomCommandRouter(client: Client) {
 
     const updated = customCommandStorage.update(id, { enabled: !existing.enabled });
     emitConfigUpdated('customCommands', guildId, updated, 'DASHBOARD', req.user?.id);
+    scheduleCustomCommandSync(guildId);
     res.json({ success: true, command: updated });
   });
 
@@ -171,6 +178,7 @@ export function createCustomCommandRouter(client: Client) {
     }
 
     const ok = customCommandStorage.delete(id);
+    scheduleCustomCommandSync(guildId);
     res.json({ success: ok });
   });
 

@@ -45,11 +45,7 @@ export interface TranslationDictionary {
   settings_label_success_error_color: string;
   settings_label_key_emojis: string;
   settings_field_commands: string;
-  settings_label_text_prefix: string;
-  settings_label_prefix_commands: string;
-  settings_label_slash_commands: string;
   settings_label_cooldown: string;
-  settings_label_autodelete: string;
   settings_field_language_audio: string;
   settings_label_language: string;
   settings_label_default_volume: string;
@@ -78,18 +74,10 @@ export interface TranslationDictionary {
   settings_opt_colors_desc: string;
   settings_opt_name_label: string;
   settings_opt_name_desc: string;
-  settings_opt_prefix_label: string;
-  settings_opt_prefix_desc: string;
   settings_opt_emojis_label: string;
   settings_opt_emojis_desc: string;
-  settings_opt_autodelete_label: string;
-  settings_opt_autodelete_desc: string;
   settings_btn_private_replies: string;
   settings_btn_public_replies: string;
-  settings_btn_disable_prefix: string;
-  settings_btn_enable_prefix: string;
-  settings_btn_disable_slash: string;
-  settings_btn_enable_slash: string;
   settings_btn_refresh: string;
   settings_btn_reset: string;
   settings_perm_denied: string;
@@ -100,7 +88,6 @@ export interface TranslationDictionary {
   settings_update_error: string;
   settings_invalid_hex: string;
   settings_invalid_name_length: string;
-  settings_invalid_prefix: string;
   settings_modal_audio_title: string;
   settings_modal_audio_volume_label: string;
   settings_modal_audio_cooldown_label: string;
@@ -111,8 +98,6 @@ export interface TranslationDictionary {
   settings_modal_colors_error_label: string;
   settings_modal_name_title: string;
   settings_modal_name_label: string;
-  settings_modal_prefix_title: string;
-  settings_modal_prefix_label: string;
   settings_modal_emojis_title: string;
   settings_modal_emojis_success_label: string;
   settings_modal_emojis_error_label: string;
@@ -646,12 +631,6 @@ export interface TranslationDictionary {
   module_off_note: string;
   module_title_enabled: string;
   module_title_disabled: string;
-  prefix_title: string;
-  prefix_current_desc: string;
-  prefix_need_permission: string;
-  prefix_invalid: string;
-  prefix_updated_title: string;
-  prefix_updated_desc: string;
   summarize_channel_unsupported: string;
   summarize_no_messages: string;
   summarize_title: string;
@@ -762,11 +741,10 @@ export interface TranslationDictionary {
   help_or: string;
   help_more_others: string;
   help_more_subcommands: string;
-  help_no_aliases: string;
   help_perm_everyone: string;
   help_no_description: string;
   help_default_category: string;
-  help_card_aliases_perms: string;
+  help_card_perms: string;
   help_card_examples: string;
   help_btn_catalogue: string;
   help_card_footer: string;
@@ -778,7 +756,6 @@ export interface TranslationDictionary {
   help_home_shortcuts: string;
   help_module_subtitle: string;
   help_module_empty: string;
-  help_alias_suffix: string;
   help_select_placeholder: string;
   help_select_home_label: string;
   help_select_home_desc: string;
@@ -962,11 +939,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     settings_label_success_error_color: 'Succès / Erreur',
     settings_label_key_emojis: 'Emojis clés',
     settings_field_commands: '⌨️ Commandes & Anti-Spam',
-    settings_label_text_prefix: 'Préfixe textuel',
-    settings_label_prefix_commands: 'Commandes Préfixes (`{prefix}`)',
-    settings_label_slash_commands: 'Slash Commands (`/`)',
     settings_label_cooldown: 'Cooldown Anti-Spam',
-    settings_label_autodelete: 'Suppression auto commandes',
     settings_field_language_audio: '🌐 Langue & Audio',
     settings_label_language: 'Langue',
     settings_label_default_volume: 'Volume Musique par Défaut',
@@ -995,18 +968,10 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     settings_opt_colors_desc: 'Personnaliser manuellement la couleur principale, secondaire, succès et erreur',
     settings_opt_name_label: 'Modifier le Nom du Bot',
     settings_opt_name_desc: 'Changer le nom affiché dans les embeds et messages',
-    settings_opt_prefix_label: 'Modifier le Préfixe',
-    settings_opt_prefix_desc: 'Changer le préfixe textuel (ex: !, ?, $, >>)',
     settings_opt_emojis_label: 'Modifier les Emojis',
     settings_opt_emojis_desc: 'Personnaliser les emojis de succès, erreur, chargement...',
-    settings_opt_autodelete_label: 'Suppression Auto des Commandes',
-    settings_opt_autodelete_desc: 'Activer ou désactiver la suppression automatique des commandes invoquées',
     settings_btn_private_replies: 'Réponses Privées',
     settings_btn_public_replies: 'Réponses Publiques',
-    settings_btn_disable_prefix: 'Désactiver Préfixe',
-    settings_btn_enable_prefix: 'Activer Préfixe',
-    settings_btn_disable_slash: 'Désactiver Slash',
-    settings_btn_enable_slash: 'Activer Slash',
     settings_btn_refresh: 'Actualiser',
     settings_btn_reset: 'Réinitialiser',
     settings_perm_denied: '❌ Vous devez avoir la permission `Gérer le serveur` pour accéder à ces réglages.',
@@ -1017,7 +982,6 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     settings_update_error: '❌ Une erreur est survenue lors de la mise à jour des paramètres.',
     settings_invalid_hex: '❌ Le code couleur HEX pour **{name}** est invalide (`{val}`). Il doit respecter le format `#RRGGBB` (ex: #5865F2).',
     settings_invalid_name_length: '❌ Le nom doit comporter entre 1 et 32 caractères.',
-    settings_invalid_prefix: '❌ Le préfixe doit comporter entre 1 et 5 caractères et ne pas contenir d\'espace.',
     settings_modal_audio_title: '🎛️ Audio & Anti-Spam Cooldown',
     settings_modal_audio_volume_label: 'Volume musique par défaut (10 - 100 %)',
     settings_modal_audio_cooldown_label: 'Cooldown anti-spam par commande (0 - 15 s)',
@@ -1028,8 +992,6 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     settings_modal_colors_error_label: 'Couleur Erreur (ex: #ED4245)',
     settings_modal_name_title: '📝 Nom affiché du Bot',
     settings_modal_name_label: 'Nom affiché dans les messages / embeds',
-    settings_modal_prefix_title: '⌨️ Préfixe des Commandes',
-    settings_modal_prefix_label: 'Nouveau préfixe (ex: !, ?, $, >>)',
     settings_modal_emojis_title: '😀 Personnalisation des Emojis',
     settings_modal_emojis_success_label: 'Emoji Succès',
     settings_modal_emojis_error_label: 'Emoji Erreur',
@@ -1222,7 +1184,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     poll_list_empty: 'ℹ️ Aucun sondage configuré sur ce serveur. Créez-en un depuis le dashboard ETHONE !',
     poll_list_title: '📊 Sondages & Votes ETHONE',
     poll_list_item: '• **{title}** (`{id}`)\n  Statut : `{status}` | Type : `{type}` | Votes : **{count}**',
-    poll_missing_id: '❌ ID de sondage manquant. Exemple : `!poll results <id>` ou `!poll panel <id>`',
+    poll_missing_id: '❌ ID de sondage manquant. Exemple : `/poll results id:<id>` ou `/poll panel id:<id>`',
     poll_not_found: '❌ Sondage avec l\'ID `{id}` introuvable sur ce serveur.',
     poll_invalid_channel: '❌ Salon textuel invalide.',
     poll_panel_published: '✅ Panneau de vote pour **{title}** publié avec succès dans {channel}.',
@@ -1251,7 +1213,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     poll_no_winner: 'Aucun gagnant',
     poll_announce_winner_template: '🏆 **Résultats du sondage "{pollTitle}" !**\nLe choix gagnant est **{winner}** avec {votes} votes ({percent}%).',
 
-    form_usage: '❌ Usage : `!form open <id>`, `!form panel <id>`, ou `!form stats <id>`',
+    form_usage: '❌ Usage : `/form open id:<id>`, `/form panel id:<id>`, ou `/form stats id:<id>`',
     form_not_found: '❌ Formulaire avec l\'identifiant `{id}` introuvable.',
     form_web_portal_desc: 'Ce formulaire est disponible sur le portail Web ETHONE :\n{url}',
     form_panel_published: '✅ Panneau interactif pour **{title}** publié avec succès dans {channel}.',
@@ -1551,12 +1513,6 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     module_off_note: '\nSes commandes répondront par un message « module désactivé » jusqu\'à sa réactivation.',
     module_title_enabled: 'Module activé',
     module_title_disabled: 'Module désactivé',
-    prefix_title: 'Préfixe du serveur',
-    prefix_current_desc: 'Le préfixe actuel sur ce serveur est : `{prefix}`\n\nPour le changer, utilisez :\n• En slash : `/prefix nouveau:[votre_prefixe]`\n• En préfixe : `{prefix}prefix [votre_prefixe]`\n• Ou via le panneau interactif : `/settings`',
-    prefix_need_permission: 'Vous devez avoir la permission `Gérer le serveur` pour modifier le préfixe.',
-    prefix_invalid: 'Le préfixe ne doit pas comporter d\'espaces et faire maximum 5 caractères.',
-    prefix_updated_title: 'Préfixe mis à jour !',
-    prefix_updated_desc: 'Le préfixe pour ce serveur est désormais : `{prefix}`\n\nExemple : `{prefix}ping` ou `{prefix}help`',
     summarize_channel_unsupported: 'Ce salon ne supporte pas la récupération de messages.',
     summarize_no_messages: 'Aucun message récent trouvé dans ce salon.',
     summarize_title: '📝 Résumé du salon',
@@ -1594,7 +1550,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     bot_field_availability: '⏱️ Disponibilité',
     bot_availability_value: 'En ligne depuis **{uptime}**\nLatence : `{ws}`',
     bot_field_config: '⚙️ Configuration Actuelle',
-    bot_config_value: '• Préfixe : `{prefix}`\n• Visibilité : `{visibility}`\n• Style IA : `{style}`',
+    bot_config_value: '• Visibilité : `{visibility}`\n• Style IA : `{style}`',
     bot_visibility_private: 'Privé (Éphémère)',
     bot_visibility_public: 'Public',
     bot_field_subsystems: '🟢 Sous-Systèmes',
@@ -1664,23 +1620,21 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     help_or: 'ou',
     help_more_others: ' *(+{count} autres)*',
     help_more_subcommands: '\n• *...(+{count} autres sous-commandes)*',
-    help_no_aliases: '*Aucun alias disponible*',
     help_perm_everyone: '*Accessible à tous les membres*',
     help_no_description: 'Aucune description fournie.',
     help_default_category: 'Général',
-    help_card_aliases_perms: '**🔀 Alias :** {aliases}\n**🔑 Permissions :** {permissions}',
+    help_card_perms: '**🔑 Permissions :** {permissions}',
     help_card_examples: '**💡 Exemples**\n{examples}',
     help_btn_catalogue: 'Catalogue complet',
     help_card_footer: '/help pour explorer tout le catalogue',
     help_home_heading: 'Centre d\'aide',
     help_home_counts: '**{commands}** commandes · **{modules}** modules',
-    help_home_hint: '-# Préfixe `{prefix}` ou commandes slash `/` · choisis un module ci-dessous',
+    help_home_hint: '-# Tape `/` pour voir toutes les commandes · choisis un module ci-dessous',
     help_cmd_count_one: '{count} cmd',
     help_cmd_count_other: '{count} cmds',
     help_home_shortcuts: '**Raccourcis :** `/ask` assistant IA · `/rank` carte de niveau · `/play` musique · `/ticket` support · `/settings` configuration',
     help_module_subtitle: '-# Module {index}/{total} · {count} commande(s)',
     help_module_empty: '*Aucune commande n\'est actuellement assignée à ce module.*',
-    help_alias_suffix: ' · alias {aliases}',
     help_select_placeholder: '🔍 Explorer un module…',
     help_select_home_label: '🏠 Accueil (vue d\'ensemble)',
     help_select_home_desc: 'Sommaire de tous les modules',
@@ -1701,7 +1655,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     help_cat_support_name: 'Support & Formulaires',
     help_cat_support_desc: 'Tickets d\'assistance privés et formulaires dynamiques de candidature',
     help_cat_admin_name: 'Administration & Système',
-    help_cat_admin_desc: 'Configuration globale du serveur, gestion des préfixes et activation des modules',
+    help_cat_admin_desc: 'Configuration globale du serveur, langue, permissions et activation des modules',
     help_cat_general_name: 'Général & Utilitaires',
     help_cat_general_desc: 'Commandes générales, vérification de latence et aide du serveur',
     // Music commands (playlist browser, join/disconnect/voice-status)
@@ -1860,11 +1814,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     settings_label_success_error_color: 'Success / Error',
     settings_label_key_emojis: 'Key emojis',
     settings_field_commands: '⌨️ Commands & Anti-Spam',
-    settings_label_text_prefix: 'Text prefix',
-    settings_label_prefix_commands: 'Prefix Commands (`{prefix}`)',
-    settings_label_slash_commands: 'Slash Commands (`/`)',
     settings_label_cooldown: 'Anti-Spam Cooldown',
-    settings_label_autodelete: 'Auto-delete commands',
     settings_field_language_audio: '🌐 Language & Audio',
     settings_label_language: 'Language',
     settings_label_default_volume: 'Default Music Volume',
@@ -1893,18 +1843,10 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     settings_opt_colors_desc: 'Manually set the primary, secondary, success and error colors',
     settings_opt_name_label: 'Edit Bot Name',
     settings_opt_name_desc: 'Change the name shown in embeds and messages',
-    settings_opt_prefix_label: 'Edit Prefix',
-    settings_opt_prefix_desc: 'Change the text prefix (e.g. !, ?, $, >>)',
     settings_opt_emojis_label: 'Edit Emojis',
     settings_opt_emojis_desc: 'Customize the success, error, loading emojis...',
-    settings_opt_autodelete_label: 'Auto-Delete Commands',
-    settings_opt_autodelete_desc: 'Enable or disable automatic deletion of invoked commands',
     settings_btn_private_replies: 'Private Replies',
     settings_btn_public_replies: 'Public Replies',
-    settings_btn_disable_prefix: 'Disable Prefix',
-    settings_btn_enable_prefix: 'Enable Prefix',
-    settings_btn_disable_slash: 'Disable Slash',
-    settings_btn_enable_slash: 'Enable Slash',
     settings_btn_refresh: 'Refresh',
     settings_btn_reset: 'Reset',
     settings_perm_denied: '❌ You need the `Manage Server` permission to access these settings.',
@@ -1915,7 +1857,6 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     settings_update_error: '❌ An error occurred while updating the settings.',
     settings_invalid_hex: '❌ The HEX color code for **{name}** is invalid (`{val}`). It must follow the `#RRGGBB` format (e.g. #5865F2).',
     settings_invalid_name_length: '❌ The name must be between 1 and 32 characters long.',
-    settings_invalid_prefix: '❌ The prefix must be between 1 and 5 characters long and contain no spaces.',
     settings_modal_audio_title: '🎛️ Audio & Anti-Spam Cooldown',
     settings_modal_audio_volume_label: 'Default music volume (10 - 100%)',
     settings_modal_audio_cooldown_label: 'Anti-spam cooldown per command (0 - 15s)',
@@ -1926,8 +1867,6 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     settings_modal_colors_error_label: 'Error Color (e.g. #ED4245)',
     settings_modal_name_title: '📝 Bot Display Name',
     settings_modal_name_label: 'Name shown in messages / embeds',
-    settings_modal_prefix_title: '⌨️ Command Prefix',
-    settings_modal_prefix_label: 'New prefix (e.g. !, ?, $, >>)',
     settings_modal_emojis_title: '😀 Emoji Customization',
     settings_modal_emojis_success_label: 'Success Emoji',
     settings_modal_emojis_error_label: 'Error Emoji',
@@ -2120,7 +2059,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     poll_list_empty: 'ℹ️ No polls configured on this server. Create one from the ETHONE dashboard!',
     poll_list_title: '📊 ETHONE Polls & Votes',
     poll_list_item: '• **{title}** (`{id}`)\n  Status: `{status}` | Type: `{type}` | Votes: **{count}**',
-    poll_missing_id: '❌ Missing poll ID. Example: `!poll results <id>` or `!poll panel <id>`',
+    poll_missing_id: '❌ Missing poll ID. Example: `/poll results id:<id>` or `/poll panel id:<id>`',
     poll_not_found: '❌ Poll with ID `{id}` not found on this server.',
     poll_invalid_channel: '❌ Invalid text channel.',
     poll_panel_published: '✅ Voting panel for **{title}** was successfully published in {channel}.',
@@ -2149,7 +2088,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     poll_no_winner: 'No winner',
     poll_announce_winner_template: '🏆 **Results for the poll "{pollTitle}"!**\nThe winning choice is **{winner}** with {votes} votes ({percent}%).',
 
-    form_usage: '❌ Usage: `!form open <id>`, `!form panel <id>`, or `!form stats <id>`',
+    form_usage: '❌ Usage: `/form open id:<id>`, `/form panel id:<id>`, or `/form stats id:<id>`',
     form_not_found: '❌ Form with ID `{id}` not found.',
     form_web_portal_desc: 'This form is available on the ETHONE Web Portal:\n{url}',
     form_panel_published: '✅ Interactive panel for **{title}** was successfully published in {channel}.',
@@ -2449,12 +2388,6 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     module_off_note: '\nIts commands will reply with a “module disabled” message until it is re-enabled.',
     module_title_enabled: 'Module enabled',
     module_title_disabled: 'Module disabled',
-    prefix_title: 'Server prefix',
-    prefix_current_desc: 'The current prefix on this server is: `{prefix}`\n\nTo change it, use:\n• As a slash command: `/prefix nouveau:[your_prefix]`\n• As a prefix command: `{prefix}prefix [your_prefix]`\n• Or via the interactive panel: `/settings`',
-    prefix_need_permission: 'You need the `Manage Server` permission to change the prefix.',
-    prefix_invalid: 'The prefix must not contain spaces and must be at most 5 characters long.',
-    prefix_updated_title: 'Prefix updated!',
-    prefix_updated_desc: 'The prefix for this server is now: `{prefix}`\n\nExample: `{prefix}ping` or `{prefix}help`',
     summarize_channel_unsupported: 'This channel does not support fetching messages.',
     summarize_no_messages: 'No recent messages found in this channel.',
     summarize_title: '📝 Channel summary',
@@ -2492,7 +2425,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     bot_field_availability: '⏱️ Availability',
     bot_availability_value: 'Online for **{uptime}**\nLatency: `{ws}`',
     bot_field_config: '⚙️ Current Configuration',
-    bot_config_value: '• Prefix: `{prefix}`\n• Visibility: `{visibility}`\n• AI style: `{style}`',
+    bot_config_value: '• Visibility: `{visibility}`\n• AI style: `{style}`',
     bot_visibility_private: 'Private (Ephemeral)',
     bot_visibility_public: 'Public',
     bot_field_subsystems: '🟢 Subsystems',
@@ -2562,23 +2495,21 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     help_or: 'or',
     help_more_others: ' *(+{count} more)*',
     help_more_subcommands: '\n• *...(+{count} more subcommands)*',
-    help_no_aliases: '*No aliases available*',
     help_perm_everyone: '*Available to all members*',
     help_no_description: 'No description provided.',
     help_default_category: 'General',
-    help_card_aliases_perms: '**🔀 Aliases:** {aliases}\n**🔑 Permissions:** {permissions}',
+    help_card_perms: '**🔑 Permissions:** {permissions}',
     help_card_examples: '**💡 Examples**\n{examples}',
     help_btn_catalogue: 'Full catalog',
     help_card_footer: '/help to explore the whole catalog',
     help_home_heading: 'Help center',
     help_home_counts: '**{commands}** commands · **{modules}** modules',
-    help_home_hint: '-# Prefix `{prefix}` or slash commands `/` · pick a module below',
+    help_home_hint: '-# Type `/` to see every command · pick a module below',
     help_cmd_count_one: '{count} cmd',
     help_cmd_count_other: '{count} cmds',
     help_home_shortcuts: '**Shortcuts:** `/ask` AI assistant · `/rank` level card · `/play` music · `/ticket` support · `/settings` configuration',
     help_module_subtitle: '-# Module {index}/{total} · {count} command(s)',
     help_module_empty: '*No command is currently assigned to this module.*',
-    help_alias_suffix: ' · aliases {aliases}',
     help_select_placeholder: '🔍 Explore a module…',
     help_select_home_label: '🏠 Home (overview)',
     help_select_home_desc: 'Summary of all modules',
@@ -2599,7 +2530,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     help_cat_support_name: 'Support & Forms',
     help_cat_support_desc: 'Private support tickets and dynamic application forms',
     help_cat_admin_name: 'Administration & System',
-    help_cat_admin_desc: 'Global server configuration, prefix management and module activation',
+    help_cat_admin_desc: 'Global server configuration, language, permissions and module activation',
     help_cat_general_name: 'General & Utilities',
     help_cat_general_desc: 'General commands, latency check and server help',
     // Music commands (playlist browser, join/disconnect/voice-status)
@@ -2758,11 +2689,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     settings_label_success_error_color: 'Éxito / Error',
     settings_label_key_emojis: 'Emojis clave',
     settings_field_commands: '⌨️ Comandos y Anti-Spam',
-    settings_label_text_prefix: 'Prefijo de texto',
-    settings_label_prefix_commands: 'Comandos con Prefijo (`{prefix}`)',
-    settings_label_slash_commands: 'Comandos Slash (`/`)',
     settings_label_cooldown: 'Cooldown Anti-Spam',
-    settings_label_autodelete: 'Auto-eliminación de comandos',
     settings_field_language_audio: '🌐 Idioma y Audio',
     settings_label_language: 'Idioma',
     settings_label_default_volume: 'Volumen de Música por Defecto',
@@ -2791,18 +2718,10 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     settings_opt_colors_desc: 'Configurar manualmente el color principal, secundario, de éxito y de error',
     settings_opt_name_label: 'Editar Nombre del Bot',
     settings_opt_name_desc: 'Cambiar el nombre mostrado en los embeds y mensajes',
-    settings_opt_prefix_label: 'Editar el Prefijo',
-    settings_opt_prefix_desc: 'Cambiar el prefijo de texto (ej: !, ?, $, >>)',
     settings_opt_emojis_label: 'Editar los Emojis',
     settings_opt_emojis_desc: 'Personalizar los emojis de éxito, error, carga...',
-    settings_opt_autodelete_label: 'Auto-eliminación de Comandos',
-    settings_opt_autodelete_desc: 'Activar o desactivar la eliminación automática de los comandos invocados',
     settings_btn_private_replies: 'Respuestas Privadas',
     settings_btn_public_replies: 'Respuestas Públicas',
-    settings_btn_disable_prefix: 'Desactivar Prefijo',
-    settings_btn_enable_prefix: 'Activar Prefijo',
-    settings_btn_disable_slash: 'Desactivar Slash',
-    settings_btn_enable_slash: 'Activar Slash',
     settings_btn_refresh: 'Actualizar',
     settings_btn_reset: 'Restablecer',
     settings_perm_denied: '❌ Necesitas el permiso `Gestionar Servidor` para acceder a estos ajustes.',
@@ -2813,7 +2732,6 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     settings_update_error: '❌ Se produjo un error al actualizar los ajustes.',
     settings_invalid_hex: '❌ El código de color HEX para **{name}** no es válido (`{val}`). Debe seguir el formato `#RRGGBB` (ej: #5865F2).',
     settings_invalid_name_length: '❌ El nombre debe tener entre 1 y 32 caracteres.',
-    settings_invalid_prefix: '❌ El prefijo debe tener entre 1 y 5 caracteres y no contener espacios.',
     settings_modal_audio_title: '🎛️ Audio y Cooldown Anti-Spam',
     settings_modal_audio_volume_label: 'Volumen de música por defecto (10 - 100%)',
     settings_modal_audio_cooldown_label: 'Cooldown anti-spam por comando (0 - 15s)',
@@ -2824,8 +2742,6 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     settings_modal_colors_error_label: 'Color de Error (ej: #ED4245)',
     settings_modal_name_title: '📝 Nombre Mostrado del Bot',
     settings_modal_name_label: 'Nombre mostrado en mensajes / embeds',
-    settings_modal_prefix_title: '⌨️ Prefijo de Comandos',
-    settings_modal_prefix_label: 'Nuevo prefijo (ej: !, ?, $, >>)',
     settings_modal_emojis_title: '😀 Personalización de Emojis',
     settings_modal_emojis_success_label: 'Emoji de Éxito',
     settings_modal_emojis_error_label: 'Emoji de Error',
@@ -3018,7 +2934,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     poll_list_empty: 'ℹ️ No hay sondeos configurados en este servidor. ¡Crea uno desde el panel ETHONE!',
     poll_list_title: '📊 Sondeos y Votaciones ETHONE',
     poll_list_item: '• **{title}** (`{id}`)\n  Estado: `{status}` | Tipo: `{type}` | Votos: **{count}**',
-    poll_missing_id: '❌ Falta el ID del sondeo. Ejemplo: `!poll results <id>` o `!poll panel <id>`',
+    poll_missing_id: '❌ Falta el ID del sondeo. Ejemplo: `/poll results id:<id>` o `/poll panel id:<id>`',
     poll_not_found: '❌ No se encontró ningún sondeo con el ID `{id}` en este servidor.',
     poll_invalid_channel: '❌ Canal de texto no válido.',
     poll_panel_published: '✅ El panel de votación de **{title}** se publicó correctamente en {channel}.',
@@ -3047,7 +2963,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     poll_no_winner: 'Sin ganador',
     poll_announce_winner_template: '🏆 **¡Resultados del sondeo "{pollTitle}"!**\nLa opción ganadora es **{winner}** con {votes} votos ({percent}%).',
 
-    form_usage: '❌ Uso: `!form open <id>`, `!form panel <id>`, o `!form stats <id>`',
+    form_usage: '❌ Uso: `/form open id:<id>`, `/form panel id:<id>`, o `/form stats id:<id>`',
     form_not_found: '❌ No se encontró ningún formulario con el ID `{id}`.',
     form_web_portal_desc: 'Este formulario está disponible en el portal web de ETHONE:\n{url}',
     form_panel_published: '✅ El panel interactivo de **{title}** se publicó correctamente en {channel}.',
@@ -3347,12 +3263,6 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     module_off_note: '\nSus comandos responderán con un mensaje de «módulo desactivado» hasta que se reactive.',
     module_title_enabled: 'Módulo activado',
     module_title_disabled: 'Módulo desactivado',
-    prefix_title: 'Prefijo del servidor',
-    prefix_current_desc: 'El prefijo actual en este servidor es: `{prefix}`\n\nPara cambiarlo, usa:\n• Con slash: `/prefix nouveau:[tu_prefijo]`\n• Con prefijo: `{prefix}prefix [tu_prefijo]`\n• O desde el panel interactivo: `/settings`',
-    prefix_need_permission: 'Necesitas el permiso `Gestionar servidor` para cambiar el prefijo.',
-    prefix_invalid: 'El prefijo no debe contener espacios y debe tener un máximo de 5 caracteres.',
-    prefix_updated_title: '¡Prefijo actualizado!',
-    prefix_updated_desc: 'El prefijo de este servidor es ahora: `{prefix}`\n\nEjemplo: `{prefix}ping` o `{prefix}help`',
     summarize_channel_unsupported: 'Este canal no permite recuperar mensajes.',
     summarize_no_messages: 'No se encontraron mensajes recientes en este canal.',
     summarize_title: '📝 Resumen del canal',
@@ -3390,7 +3300,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     bot_field_availability: '⏱️ Disponibilidad',
     bot_availability_value: 'En línea desde hace **{uptime}**\nLatencia: `{ws}`',
     bot_field_config: '⚙️ Configuración actual',
-    bot_config_value: '• Prefijo: `{prefix}`\n• Visibilidad: `{visibility}`\n• Estilo de IA: `{style}`',
+    bot_config_value: '• Visibilidad: `{visibility}`\n• Estilo de IA: `{style}`',
     bot_visibility_private: 'Privado (Efímero)',
     bot_visibility_public: 'Público',
     bot_field_subsystems: '🟢 Subsistemas',
@@ -3460,23 +3370,21 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     help_or: 'o',
     help_more_others: ' *(+{count} más)*',
     help_more_subcommands: '\n• *...(+{count} subcomandos más)*',
-    help_no_aliases: '*Sin alias disponibles*',
     help_perm_everyone: '*Accesible para todos los miembros*',
     help_no_description: 'No se proporcionó ninguna descripción.',
     help_default_category: 'General',
-    help_card_aliases_perms: '**🔀 Alias:** {aliases}\n**🔑 Permisos:** {permissions}',
+    help_card_perms: '**🔑 Permisos:** {permissions}',
     help_card_examples: '**💡 Ejemplos**\n{examples}',
     help_btn_catalogue: 'Catálogo completo',
     help_card_footer: '/help para explorar todo el catálogo',
     help_home_heading: 'Centro de ayuda',
     help_home_counts: '**{commands}** comandos · **{modules}** módulos',
-    help_home_hint: '-# Prefijo `{prefix}` o comandos slash `/` · elige un módulo abajo',
+    help_home_hint: '-# Escribe `/` para ver todos los comandos · elige un módulo abajo',
     help_cmd_count_one: '{count} cmd',
     help_cmd_count_other: '{count} cmds',
     help_home_shortcuts: '**Atajos:** `/ask` asistente de IA · `/rank` tarjeta de nivel · `/play` música · `/ticket` soporte · `/settings` configuración',
     help_module_subtitle: '-# Módulo {index}/{total} · {count} comando(s)',
     help_module_empty: '*Actualmente no hay ningún comando asignado a este módulo.*',
-    help_alias_suffix: ' · alias {aliases}',
     help_select_placeholder: '🔍 Explorar un módulo…',
     help_select_home_label: '🏠 Inicio (vista general)',
     help_select_home_desc: 'Resumen de todos los módulos',
@@ -3497,7 +3405,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     help_cat_support_name: 'Soporte y formularios',
     help_cat_support_desc: 'Tickets de asistencia privados y formularios de solicitud dinámicos',
     help_cat_admin_name: 'Administración y sistema',
-    help_cat_admin_desc: 'Configuración global del servidor, gestión de prefijos y activación de módulos',
+    help_cat_admin_desc: 'Configuración global del servidor, idioma, permisos y activación de módulos',
     help_cat_general_name: 'General y utilidades',
     help_cat_general_desc: 'Comandos generales, comprobación de latencia y ayuda del servidor',
     // Music commands (playlist browser, join/disconnect/voice-status)
@@ -3656,11 +3564,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     settings_label_success_error_color: 'Erfolg / Fehler',
     settings_label_key_emojis: 'Wichtige Emojis',
     settings_field_commands: '⌨️ Befehle & Anti-Spam',
-    settings_label_text_prefix: 'Text-Präfix',
-    settings_label_prefix_commands: 'Präfix-Befehle (`{prefix}`)',
-    settings_label_slash_commands: 'Slash-Befehle (`/`)',
     settings_label_cooldown: 'Anti-Spam-Cooldown',
-    settings_label_autodelete: 'Befehle automatisch löschen',
     settings_field_language_audio: '🌐 Sprache & Audio',
     settings_label_language: 'Sprache',
     settings_label_default_volume: 'Standard-Musiklautstärke',
@@ -3689,18 +3593,10 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     settings_opt_colors_desc: 'Primär-, Sekundär-, Erfolgs- und Fehlerfarbe manuell festlegen',
     settings_opt_name_label: 'Bot-Namen bearbeiten',
     settings_opt_name_desc: 'Den in Embeds und Nachrichten angezeigten Namen ändern',
-    settings_opt_prefix_label: 'Präfix bearbeiten',
-    settings_opt_prefix_desc: 'Das Text-Präfix ändern (z. B. !, ?, $, >>)',
     settings_opt_emojis_label: 'Emojis bearbeiten',
     settings_opt_emojis_desc: 'Die Emojis für Erfolg, Fehler, Laden anpassen...',
-    settings_opt_autodelete_label: 'Befehle automatisch löschen',
-    settings_opt_autodelete_desc: 'Automatisches Löschen aufgerufener Befehle aktivieren oder deaktivieren',
     settings_btn_private_replies: 'Private Antworten',
     settings_btn_public_replies: 'Öffentliche Antworten',
-    settings_btn_disable_prefix: 'Präfix deaktivieren',
-    settings_btn_enable_prefix: 'Präfix aktivieren',
-    settings_btn_disable_slash: 'Slash deaktivieren',
-    settings_btn_enable_slash: 'Slash aktivieren',
     settings_btn_refresh: 'Aktualisieren',
     settings_btn_reset: 'Zurücksetzen',
     settings_perm_denied: '❌ Du benötigst die Berechtigung `Server verwalten`, um auf diese Einstellungen zuzugreifen.',
@@ -3711,7 +3607,6 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     settings_update_error: '❌ Beim Aktualisieren der Einstellungen ist ein Fehler aufgetreten.',
     settings_invalid_hex: '❌ Der HEX-Farbcode für **{name}** ist ungültig (`{val}`). Er muss dem Format `#RRGGBB` entsprechen (z. B. #5865F2).',
     settings_invalid_name_length: '❌ Der Name muss zwischen 1 und 32 Zeichen lang sein.',
-    settings_invalid_prefix: '❌ Das Präfix muss zwischen 1 und 5 Zeichen lang sein und darf keine Leerzeichen enthalten.',
     settings_modal_audio_title: '🎛️ Audio & Anti-Spam-Cooldown',
     settings_modal_audio_volume_label: 'Standard-Musiklautstärke (10 - 100 %)',
     settings_modal_audio_cooldown_label: 'Anti-Spam-Cooldown pro Befehl (0 - 15 s)',
@@ -3722,8 +3617,6 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     settings_modal_colors_error_label: 'Fehlerfarbe (z. B. #ED4245)',
     settings_modal_name_title: '📝 Angezeigter Bot-Name',
     settings_modal_name_label: 'Name in Nachrichten / Embeds',
-    settings_modal_prefix_title: '⌨️ Befehlspräfix',
-    settings_modal_prefix_label: 'Neues Präfix (z. B. !, ?, $, >>)',
     settings_modal_emojis_title: '😀 Emoji-Anpassung',
     settings_modal_emojis_success_label: 'Erfolgs-Emoji',
     settings_modal_emojis_error_label: 'Fehler-Emoji',
@@ -3916,7 +3809,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     poll_list_empty: 'ℹ️ Keine Umfragen auf diesem Server konfiguriert. Erstelle eine über das ETHONE-Dashboard!',
     poll_list_title: '📊 ETHONE Umfragen & Abstimmungen',
     poll_list_item: '• **{title}** (`{id}`)\n  Status: `{status}` | Typ: `{type}` | Stimmen: **{count}**',
-    poll_missing_id: '❌ Umfrage-ID fehlt. Beispiel: `!poll results <id>` oder `!poll panel <id>`',
+    poll_missing_id: '❌ Umfrage-ID fehlt. Beispiel: `/poll results id:<id>` oder `/poll panel id:<id>`',
     poll_not_found: '❌ Umfrage mit der ID `{id}` wurde auf diesem Server nicht gefunden.',
     poll_invalid_channel: '❌ Ungültiger Textkanal.',
     poll_panel_published: '✅ Das Abstimmungs-Panel für **{title}** wurde erfolgreich in {channel} veröffentlicht.',
@@ -3945,7 +3838,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     poll_no_winner: 'Kein Gewinner',
     poll_announce_winner_template: '🏆 **Ergebnisse der Umfrage "{pollTitle}"!**\nDie Gewinner-Option ist **{winner}** mit {votes} Stimmen ({percent}%).',
 
-    form_usage: '❌ Verwendung: `!form open <id>`, `!form panel <id>` oder `!form stats <id>`',
+    form_usage: '❌ Verwendung: `/form open id:<id>`, `/form panel id:<id>` oder `/form stats id:<id>`',
     form_not_found: '❌ Formular mit der ID `{id}` wurde nicht gefunden.',
     form_web_portal_desc: 'Dieses Formular ist im ETHONE-Webportal verfügbar:\n{url}',
     form_panel_published: '✅ Das interaktive Panel für **{title}** wurde erfolgreich in {channel} veröffentlicht.',
@@ -4245,12 +4138,6 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     module_off_note: '\nSeine Befehle antworten mit der Meldung „Modul deaktiviert“, bis es wieder aktiviert wird.',
     module_title_enabled: 'Modul aktiviert',
     module_title_disabled: 'Modul deaktiviert',
-    prefix_title: 'Server-Präfix',
-    prefix_current_desc: 'Das aktuelle Präfix auf diesem Server ist: `{prefix}`\n\nZum Ändern verwende:\n• Als Slash-Befehl: `/prefix nouveau:[dein_präfix]`\n• Als Präfix-Befehl: `{prefix}prefix [dein_präfix]`\n• Oder über das interaktive Panel: `/settings`',
-    prefix_need_permission: 'Du benötigst die Berechtigung `Server verwalten`, um das Präfix zu ändern.',
-    prefix_invalid: 'Das Präfix darf keine Leerzeichen enthalten und höchstens 5 Zeichen lang sein.',
-    prefix_updated_title: 'Präfix aktualisiert!',
-    prefix_updated_desc: 'Das Präfix für diesen Server ist jetzt: `{prefix}`\n\nBeispiel: `{prefix}ping` oder `{prefix}help`',
     summarize_channel_unsupported: 'Dieser Kanal unterstützt das Abrufen von Nachrichten nicht.',
     summarize_no_messages: 'Keine aktuellen Nachrichten in diesem Kanal gefunden.',
     summarize_title: '📝 Kanalzusammenfassung',
@@ -4288,7 +4175,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     bot_field_availability: '⏱️ Verfügbarkeit',
     bot_availability_value: 'Online seit **{uptime}**\nLatenz: `{ws}`',
     bot_field_config: '⚙️ Aktuelle Konfiguration',
-    bot_config_value: '• Präfix: `{prefix}`\n• Sichtbarkeit: `{visibility}`\n• KI-Stil: `{style}`',
+    bot_config_value: '• Sichtbarkeit: `{visibility}`\n• KI-Stil: `{style}`',
     bot_visibility_private: 'Privat (Ephemer)',
     bot_visibility_public: 'Öffentlich',
     bot_field_subsystems: '🟢 Subsysteme',
@@ -4358,23 +4245,21 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     help_or: 'oder',
     help_more_others: ' *(+{count} weitere)*',
     help_more_subcommands: '\n• *...(+{count} weitere Unterbefehle)*',
-    help_no_aliases: '*Keine Aliasse verfügbar*',
     help_perm_everyone: '*Für alle Mitglieder verfügbar*',
     help_no_description: 'Keine Beschreibung vorhanden.',
     help_default_category: 'Allgemein',
-    help_card_aliases_perms: '**🔀 Aliasse:** {aliases}\n**🔑 Berechtigungen:** {permissions}',
+    help_card_perms: '**🔑 Berechtigungen:** {permissions}',
     help_card_examples: '**💡 Beispiele**\n{examples}',
     help_btn_catalogue: 'Vollständiger Katalog',
     help_card_footer: '/help, um den gesamten Katalog zu erkunden',
     help_home_heading: 'Hilfezentrum',
     help_home_counts: '**{commands}** Befehle · **{modules}** Module',
-    help_home_hint: '-# Präfix `{prefix}` oder Slash-Befehle `/` · wähle unten ein Modul',
+    help_home_hint: '-# Tippe `/` für alle Befehle · wähle unten ein Modul',
     help_cmd_count_one: '{count} Bef.',
     help_cmd_count_other: '{count} Bef.',
     help_home_shortcuts: '**Shortcuts:** `/ask` KI-Assistent · `/rank` Levelkarte · `/play` Musik · `/ticket` Support · `/settings` Konfiguration',
     help_module_subtitle: '-# Modul {index}/{total} · {count} Befehl(e)',
     help_module_empty: '*Diesem Modul ist derzeit kein Befehl zugewiesen.*',
-    help_alias_suffix: ' · Aliasse {aliases}',
     help_select_placeholder: '🔍 Ein Modul erkunden…',
     help_select_home_label: '🏠 Startseite (Übersicht)',
     help_select_home_desc: 'Übersicht aller Module',
@@ -4395,7 +4280,7 @@ const translations: Record<SupportedLanguage, TranslationDictionary> = {
     help_cat_support_name: 'Support & Formulare',
     help_cat_support_desc: 'Private Support-Tickets und dynamische Bewerbungsformulare',
     help_cat_admin_name: 'Administration & System',
-    help_cat_admin_desc: 'Globale Serverkonfiguration, Präfixverwaltung und Modulaktivierung',
+    help_cat_admin_desc: 'Globale Serverkonfiguration, Sprache, Berechtigungen und Modulaktivierung',
     help_cat_general_name: 'Allgemein & Werkzeuge',
     help_cat_general_desc: 'Allgemeine Befehle, Latenzprüfung und Serverhilfe',
     // Music commands (playlist browser, join/disconnect/voice-status)

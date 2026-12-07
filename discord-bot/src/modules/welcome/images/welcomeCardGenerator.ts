@@ -378,7 +378,6 @@ export class WelcomeCardGenerator {
       }
     }
 
-
     const texts: Texts = {
       title: safeText(VariableParser.parse(cfg.titleText, ctx), 'BIENVENUE'),
       name: safeText(VariableParser.parse(cfg.subtitleText, ctx), safeText(ctx.displayName, 'Nouveau membre')),

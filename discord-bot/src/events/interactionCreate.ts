@@ -287,7 +287,7 @@ export async function onInteractionCreate(interaction: Interaction) {
     if (interaction.commandName === 'help' && focused.name === 'commande') {
       const allCommands = commandRegistry.getAllCommands();
       const filtered = allCommands
-        .filter((c) => c.name.toLowerCase().includes(query) || (c.aliases && c.aliases.some((a) => a.toLowerCase().includes(query))))
+        .filter((c) => c.name.toLowerCase().includes(query))
         .slice(0, 25)
         .map((c) => ({
           name: `/${c.name} — ${c.description || 'Commande'}`.slice(0, 100),
@@ -350,21 +350,12 @@ export async function onInteractionCreate(interaction: Interaction) {
 
   const guildConfig = guildConfigService.getConfig(interaction.guildId);
 
-  // Vérifier si les slash commands sont désactivées sur ce serveur (sauf /settings qui reste toujours accessible aux admins)
-  if (!guildConfig.slashCommandsEnabled && interaction.commandName !== 'settings') {
-    await interaction.reply({
-      embeds: [baseEmbed('error').setDescription(trg(interaction, '{error} Les commandes Slash sont actuellement **désactivées** sur ce serveur par les administrateurs.', { error: guildConfig.emojis.error }))],
-      flags: MessageFlags.Ephemeral,
-    });
-    return;
-  }
-
   const command = commandRegistry.getCommand(interaction.commandName);
   if (!command) {
     // Try custom commands (slash)
     if (interaction.guildId) {
       const customCmd = customCommandStorage.getByName(interaction.guildId, interaction.commandName);
-      if (customCmd && customCmd.enabled && isModuleEnabled(interaction.guildId, 'commands') && (customCmd.triggerType === 'slash' || customCmd.triggerType === 'both')) {
+      if (customCmd && customCmd.enabled && isModuleEnabled(interaction.guildId, 'commands')) {
         await CustomCommandService.executeSlash(customCmd, interaction as any).catch(() => null);
         return;
       }
@@ -394,7 +385,6 @@ export async function onInteractionCreate(interaction: Interaction) {
         interaction.member && 'roles' in interaction.member &&
           [...(guildConfig.adminRoles ?? []), ...(guildConfig.modRoles ?? [])].some((r) => (interaction.member!.roles as any).cache?.has(r))
       ),
-    prefix: null,
   });
   if (disabledEmbeds) {
     await interaction.reply({ embeds: disabledEmbeds, flags: MessageFlags.Ephemeral });

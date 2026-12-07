@@ -46,19 +46,19 @@ export const birthdayCommand: Command = {
 
   execute: async (ctx: CommandContext) => {
     const guildId = ctx.guild?.id;
-    if (!guildId || !ctx.isSlash) {
+    if (!guildId) {
       await ctx.reply({
         embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ Commande slash à utiliser sur un serveur.'))],
         ephemeral: true,
       });
       return;
     }
-    const sub = ctx.interaction!.options.getSubcommand();
+    const sub = ctx.interaction.options.getSubcommand();
 
     if (sub === 'set') {
-      const day = ctx.interaction!.options.getInteger('jour', true);
-      const month = ctx.interaction!.options.getInteger('mois', true);
-      const year = ctx.interaction!.options.getInteger('annee');
+      const day = ctx.interaction.options.getInteger('jour', true);
+      const month = ctx.interaction.options.getInteger('mois', true);
+      const year = ctx.interaction.options.getInteger('annee');
       if (day > daysInMonth(month)) {
         await ctx.reply({
           embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ {v0} n\'a pas {day} jours.', { v0: MONTHS_FR[month - 1], day }))],
@@ -124,11 +124,11 @@ export const birthdayCommand: Command = {
       return;
     }
     const patch: Record<string, unknown> = {};
-    const channel = ctx.interaction!.options.getChannel('salon') as TextChannel | null;
-    const hour = ctx.interaction!.options.getInteger('heure');
-    const role = ctx.interaction!.options.getRole('role');
-    const message = ctx.interaction!.options.getString('message');
-    const active = ctx.interaction!.options.getBoolean('actif');
+    const channel = ctx.interaction.options.getChannel('salon') as TextChannel | null;
+    const hour = ctx.interaction.options.getInteger('heure');
+    const role = ctx.interaction.options.getRole('role');
+    const message = ctx.interaction.options.getString('message');
+    const active = ctx.interaction.options.getBoolean('actif');
     if (channel) patch.announceChannelId = channel.id;
     if (hour !== null) patch.announceHour = hour;
     if (role) patch.birthdayRoleId = role.id;

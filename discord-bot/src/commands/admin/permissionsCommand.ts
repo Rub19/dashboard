@@ -17,7 +17,6 @@ export const permissionsCommand: Command = {
   name: 'permissions',
   description: 'Gère les rôles du serveur, détection automatique multilingue et présets (Admin)',
   category: 'Administration',
-  aliases: ['roles-config', 'perms', 'roles-setup', 'verifier-permissions', 'verifier_permissions'],
   userPermissions: [PermissionFlagsBits.Administrator],
   slashData: new SlashCommandBuilder()
     .setName('permissions')
@@ -46,9 +45,7 @@ export const permissionsCommand: Command = {
     const presets = RolePermissionService.generatePresets(ctx.guild);
     const detectedRoles = RolePermissionService.analyzeGuildRoles(ctx.guild);
 
-    let chosenPresetId = ctx.isSlash && ctx.interaction
-      ? ctx.interaction.options.getString('preset')
-      : null;
+    let chosenPresetId = ctx.interaction.options.getString('preset');
 
     if (chosenPresetId) {
       const selected = presets.find((p) => p.id === chosenPresetId);

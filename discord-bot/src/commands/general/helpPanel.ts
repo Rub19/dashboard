@@ -17,6 +17,7 @@ import { config } from '../../config.js';
 import { BRAND_RED, icon } from '../../utils/v2.js';
 import { container, footer, sectionWithThumbnail, separator, text, V2_FLAGS } from '../../utils/components.js';
 import { formatString, getTranslation, type TranslationDictionary } from '../../utils/i18n.js';
+import { cmd as cmdMention } from '../../services/commandMentions.js';
 
 export interface HelpCategoryMeta {
   id: string;
@@ -74,7 +75,7 @@ export const HELP_CATEGORIES: HelpCategoryMeta[] = [
     emoji: '🎧',
     color: 0x10b981,
     description: "Lecteur musical (file, boucle, volume) et salons vocaux temporaires",
-    commandNames: ['music', 'player', 'playlist', 'play', 'skip', 'previous', 'pause', 'resume', 'stop', 'queue', 'clearqueue', 'shuffle', 'loop', 'volume', 'nowplaying', 'voice'],
+    commandNames: ['music', 'player', 'playlist', 'play', 'skip', 'pause', 'resume', 'stop', 'queue', 'join', 'disconnect', 'voice-status', 'voice', 'spotify'],
   },
   {
     id: 'support',
@@ -89,8 +90,8 @@ export const HELP_CATEGORIES: HelpCategoryMeta[] = [
     name: 'Administration & Système',
     emoji: '⚙️',
     color: 0x6366f1,
-    description: "Configuration globale du serveur, gestion des préfixes et activation des modules",
-    commandNames: ['settings', 'prefix', 'language', 'permissions', 'ai-setup', 'module', 'serverstats', 'godmode'],
+    description: "Configuration globale du serveur, langue, permissions et activation des modules",
+    commandNames: ['settings', 'language', 'permissions', 'ai-setup', 'module', 'serverstats', 'godmode'],
   },
   {
     id: 'fun',
@@ -98,7 +99,7 @@ export const HELP_CATEGORIES: HelpCategoryMeta[] = [
     emoji: '🎮',
     color: 0xf59e0b,
     description: "Paroles de chansons, citations, recherche d'images, films, séries TV et fiches de jeux vidéo",
-    commandNames: ['lyrics', 'quote', 'image', 'duckduckgoimage', 'reverseimage', 'tvshow', 'movie', 'game', 'fun'],
+    commandNames: ['fun', 'lastfm', 'tiktok', 'pinterest', 'instagram', 'twitter'],
   },
   {
     id: 'general',
@@ -138,17 +139,10 @@ const CATEGORY_TEXT_KEYS: Record<string, { name: keyof TranslationDictionary; de
   admin: { name: 'help_cat_admin_name', description: 'help_cat_admin_desc' },
   general: { name: 'help_cat_general_name', description: 'help_cat_general_desc' },
 };
-
-/** Nom et description d'une catégorie d'aide dans la langue du serveur (repli : texte FR de HELP_CATEGORIES). */
 export function localizeCategory(cat: HelpCategoryMeta, t: TranslationDictionary): { name: string; description: string } {
   const keys = CATEGORY_TEXT_KEYS[cat.id];
   return keys ? { name: t[keys.name], description: t[keys.description] } : { name: cat.name, description: cat.description };
 }
-
-/**
- * Retourne les noms de sous-commandes réellement déclarées dans le SlashData
- * d'une commande (source de vérité = la définition slash elle-même).
- */
 export function getCommandSubcommandNames(cmd: Command): string[] {
   if (!cmd.slashData) return [];
   let json: { options?: Array<{ name: string; type: number }> };
@@ -160,13 +154,11 @@ export function getCommandSubcommandNames(cmd: Command): string[] {
   return (json.options || []).filter((opt) => opt.type === ApplicationCommandOptionType.Subcommand).map((opt) => opt.name);
 }
 
-export function buildCommandSyntax(cmd: Command, prefix: string, includePrefixAlias: boolean, t: TranslationDictionary = getTranslation('fr')): string {
+export function buildCommandSyntax(cmd: Command, t: TranslationDictionary = getTranslation('fr')): string {
   const subcommands = getCommandSubcommandNames(cmd);
-  if (subcommands.length === 0) {
-    return includePrefixAlias ? `\`/${cmd.name}\` ${t.help_or} \`${prefix}${cmd.name}\`` : `\`/${cmd.name}\``;
-  }
+  if (subcommands.length === 0) return cmdMention(cmd.name);
   const maxShown = 4;
-  const shown = subcommands.slice(0, maxShown).map((s) => `\`/${cmd.name} ${s}\``);
+  const shown = subcommands.slice(0, maxShown).map((s) => cmdMention(`${cmd.name} ${s}`));
   const remaining = subcommands.length - maxShown;
   return remaining > 0 ? `${shown.join(', ')}${formatString(t.help_more_others, { count: remaining })}` : shown.join(', ');
 }
@@ -183,11 +175,6 @@ export function resolveCategoryCommands(cat: HelpCategoryMeta, allCommands: Comm
 export interface HelpView {
   components: ContainerBuilder[];
 }
-
-/**
- * Centre d'aide en Components V2 : une carte par page (accueil ou module),
- * menu déroulant + navigation intégrés dans la carte.
- */
 export class HelpPanel {
   public static buildView(params: {
     categoryKey?: string;
@@ -199,7 +186,6 @@ export class HelpPanel {
   }): HelpView {
     const { categoryKey = 'home', guildConfig, requesterTag, botAvatarUrl = 'https://ethone.dev/icons/ethone-icon-512.png?v=r2', commands = [] } = params;
     const t = getTranslation(guildConfig.language);
-    const prefix = guildConfig.prefix || '!';
     const isHome = categoryKey === 'home';
     const parts: Parameters<typeof container>[1] = [];
     let color: number = BRAND_RED;
@@ -210,7 +196,7 @@ export class HelpPanel {
           [
             `## ${icon('a_logo', '📚')} ${guildConfig.botName} — ${t.help_home_heading}`,
             formatString(t.help_home_counts, { commands: commands.length, modules: HELP_CATEGORIES.length }),
-            formatString(t.help_home_hint, { prefix }),
+            t.help_home_hint,
           ],
           botAvatarUrl,
           guildConfig.botName,
@@ -246,20 +232,16 @@ export class HelpPanel {
       if (categoryCommands.length === 0) {
         parts.push(text(t.help_module_empty));
       } else {
-        // 4000 caractères max par message : on groupe en blocs de 6 commandes.
         const blocks: string[] = [];
         for (const cmd of categoryCommands) {
           const isStaff = cmd.userPermissions && cmd.userPermissions.length > 0;
-          const aliases = cmd.aliases?.length ? formatString(t.help_alias_suffix, { aliases: cmd.aliases.map((a) => `\`${a}\``).join(', ') }) : '';
-          blocks.push(`**/${cmd.name}**${isStaff ? ' 🔒' : ''} — ${cmd.description}\n${buildCommandSyntax(cmd, prefix, guildConfig.prefixCommandsEnabled, t)}${aliases}`);
+          blocks.push(`**/${cmd.name}**${isStaff ? ' 🔒' : ''} — ${cmd.description}\n${buildCommandSyntax(cmd, t)}`);
         }
         for (let i = 0; i < blocks.length; i += 6) {
           parts.push(text(blocks.slice(i, i + 6).join('\n\n')));
         }
       }
     }
-
-    // Menu déroulant
     const selectRow = new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
       new StringSelectMenuBuilder()
         .setCustomId('help_select_category')
@@ -276,8 +258,6 @@ export class HelpPanel {
           ),
         ),
     );
-
-    // Navigation
     let prevCatId = 'home';
     let nextCatId = 'home';
     if (isHome) {
@@ -325,7 +305,6 @@ export class HelpPanel {
     try {
       await interaction.update({ ...view, embeds: [], content: null, flags: V2_FLAGS } as any);
     } catch {
-      // Message d'aide d'avant migration (embed classique) : on renvoie une carte fraîche.
       await interaction.reply({ ...view, flags: V2_FLAGS }).catch(() => {});
     }
   }

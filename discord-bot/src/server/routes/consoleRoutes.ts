@@ -155,7 +155,6 @@ export function createConsoleRouter(client: Client): Router {
     }
     const conf = guildConfigService.getConfig(guild.id);
     res.json({
-      prefix: conf.prefix,
       systemChannelId: conf.systemChannelId ?? null,
       ownerDmAlerts: Boolean(conf.ownerDmAlerts),
       weeklyReport: Boolean(conf.weeklyReport),
@@ -170,15 +169,8 @@ export function createConsoleRouter(client: Client): Router {
       res.status(404).json({ error: trq('Serveur introuvable pour le bot.') });
       return;
     }
-    const { prefix, systemChannelId, ownerDmAlerts, weeklyReport } = req.body ?? {};
+    const { systemChannelId, ownerDmAlerts, weeklyReport } = req.body ?? {};
     const patch: Record<string, unknown> = {};
-    if (prefix !== undefined) {
-      if (typeof prefix !== 'string' || !prefix.trim() || prefix.length > 5 || /\s/.test(prefix)) {
-        res.status(400).json({ error: trq('Préfixe invalide (1 à 5 caractères, sans espace).') });
-        return;
-      }
-      patch.prefix = prefix;
-    }
     if (systemChannelId !== undefined) {
       if (systemChannelId !== null && !guild.channels.cache.get(String(systemChannelId))?.isTextBased()) {
         res.status(400).json({ error: trq('Salon système introuvable ou non textuel.') });
@@ -189,9 +181,8 @@ export function createConsoleRouter(client: Client): Router {
     if (ownerDmAlerts !== undefined) patch.ownerDmAlerts = ownerDmAlerts === true;
     if (weeklyReport !== undefined) patch.weeklyReport = weeklyReport === true;
     const conf = guildConfigService.updateConfig(guild.id, patch);
-    res.json({ prefix: conf.prefix, systemChannelId: conf.systemChannelId ?? null, ownerDmAlerts: Boolean(conf.ownerDmAlerts), weeklyReport: Boolean(conf.weeklyReport) });
+    res.json({ systemChannelId: conf.systemChannelId ?? null, ownerDmAlerts: Boolean(conf.ownerDmAlerts), weeklyReport: Boolean(conf.weeklyReport) });
   });
-
 
   // --- Commandes ------------------------------------------------------------------------------------------------
   router.get('/commands', (req: Request, res: Response) => {

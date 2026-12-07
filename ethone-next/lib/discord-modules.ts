@@ -43,7 +43,7 @@ export const DISCORD_MODULES: DiscordModuleMeta[] = [
   { id: "calendar", title: "Calendrier du serveur", href: "/discord/calendar", keywords: ["calendrier", "agenda", "planning"], icon: "calendar", tint: "text-orange-400" },
   { id: "voice", title: "Salons Vocaux", href: "/discord/voice", keywords: ["vocal", "voice", "salon temporaire", "hub", "create"], icon: "mod-voice", tint: "text-cyan-400" },
   { id: "tickets", title: "Centre de tickets", href: "/discord/tickets", keywords: ["ticket", "support", "aide", "transcript", "panel"], icon: "mod-tickets", tint: "text-orange-400" },
-  { id: "commands", title: "Commandes personnalisées", href: "/discord/commands", keywords: ["commande", "custom", "personnalisee", "slash", "prefixe"], icon: "mod-commands", tint: "text-sky-400" },
+  { id: "commands", title: "Commandes personnalisées", href: "/discord/commands", keywords: ["commande", "custom", "personnalisee", "slash"], icon: "mod-commands", tint: "text-sky-400" },
   { id: "tags", title: "Tags", href: "/discord/tags", keywords: ["tag", "reponse rapide", "faq", "snippet"], icon: "mod-tags", tint: "text-cyan-300" },
   { id: "reminders", title: "Rappels", href: "/discord/reminders", keywords: ["rappel", "reminder", "alarme"], icon: "mod-reminders", tint: "text-sky-300" },
   { id: "sticky", title: "Messages épinglés", href: "/discord/sticky", keywords: ["message epingle", "sticky", "toujours visible"], icon: "mod-sticky", tint: "text-amber-300" },

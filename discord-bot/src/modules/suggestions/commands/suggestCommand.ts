@@ -34,14 +34,6 @@ export const suggestCommand: Command = {
   async execute(ctx: CommandContext): Promise<void> {
     const t = getTranslation(ctx.guildConfig.language);
 
-    if (!ctx.isSlash) {
-      await ctx.reply({
-        embeds: [ctx.createEmbed('error').setDescription(t.suggest_slash_only)],
-        ephemeral: true,
-      });
-      return;
-    }
-
     const interaction = ctx.interaction as ChatInputCommandInteraction;
     const guild = ctx.guild;
     if (!guild) return;

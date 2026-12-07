@@ -10,7 +10,6 @@ import { trg } from '../../../utils/tr.js';
  */
 export const statrolesCommand: Command = {
   name: 'statroles',
-  aliases: ['statrole'],
   description: 'Rôles automatiques selon l’activité : règles, vérification d’un membre, application',
   category: 'Communauté',
   slashData: new SlashCommandBuilder()
@@ -21,7 +20,7 @@ export const statrolesCommand: Command = {
     .addSubcommand((s) => s.setName('run').setDescription('Applique les règles maintenant (Gérer le serveur)')),
 
   async execute(ctx: CommandContext): Promise<void> {
-    if (!ctx.guild || !ctx.isSlash || !ctx.interaction) {
+    if (!ctx.guild) {
       await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(trg(ctx, '❌ Utilise la commande slash **/statroles** sur un serveur.'))], ephemeral: true });
       return;
     }

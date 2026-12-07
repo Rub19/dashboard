@@ -29,7 +29,7 @@ const client = new Client({
     GatewayIntentBits.Guilds,
     GatewayIntentBits.GuildMembers, // Requis pour Welcome, Auto-rôles et Logs arrivées/départs
     GatewayIntentBits.GuildMessages,
-    GatewayIntentBits.MessageContent, // Requis pour lire les commandes préfixes (ex: !ping)
+    GatewayIntentBits.MessageContent,
     GatewayIntentBits.GuildModeration, // Requis pour les bans / unbans
     GatewayIntentBits.GuildVoiceStates, // Requis pour les logs d'activité vocale
     GatewayIntentBits.GuildMessageReactions, // Requis pour le Starboard (réactions ⭐)

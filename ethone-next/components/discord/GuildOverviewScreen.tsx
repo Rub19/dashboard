@@ -20,7 +20,7 @@ const BOT_API_URL = process.env.NEXT_PUBLIC_DISCORD_BOT_API || "";
 interface GuildOverviewScreenProps {
   guild: DiscordGuild;
   userName?: string;
-  guildSettings?: { prefix?: string; antiRaidEnabled?: boolean; antiSpamEnabled?: boolean };
+  guildSettings?: { antiRaidEnabled?: boolean; antiSpamEnabled?: boolean };
   moduleStatus?: Record<string, boolean>;
   activeModuleCount?: number;
   totalModuleCount?: number;
@@ -42,7 +42,7 @@ const SHORTCUTS: Array<{ view: ConsoleView | "scan"; icon: Icon; title: string; 
   { view: "logs", icon: History, title: "Incidents & Logs", text: "Timeline des sanctions et alertes de sécurité." },
   { view: "scan", icon: ScanFace, title: "Scan de sécurité", text: "Les failles du serveur, par priorité." },
   { view: "tools", icon: BriefcaseBusiness, title: "Outils", text: "Captcha à l'arrivée, soutiens." },
-  { view: "settings", icon: Settings, title: "Réglages", text: "Préfixe, salon système, alertes." },
+  { view: "settings", icon: Settings, title: "Réglages", text: "Langue, salon système, alertes." },
 ];
 
 export default function GuildOverviewScreen({ guild, guildSettings, onOpenScan, onOpenLogs, onOpenView }: GuildOverviewScreenProps) {
@@ -117,7 +117,6 @@ export default function GuildOverviewScreen({ guild, guildSettings, onOpenScan, 
         </motion.div>
       )}
 
-      {/* Quatre indicateurs */}
       <motion.div variants={staggerItem} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <button type="button" onClick={() => open("protections")} className={cn(tile, "relative overflow-hidden p-4 text-left transition-colors hover:border-[var(--text-primary)]/15")}>
           <Head icon={ShieldCheck}>{tx("Protections actives")}</Head>
@@ -162,9 +161,11 @@ export default function GuildOverviewScreen({ guild, guildSettings, onOpenScan, 
             </button>
           </div>
         </div>
-        <button type="button" onClick={() => open("settings")} className={cn(tile, "p-4 text-left transition-colors hover:border-[var(--text-primary)]/15")}>
-          <Head icon={Settings}>{tx("Préfixe")}</Head>
-          <p className="mt-2 font-mono text-2xl font-bold text-[var(--text-primary)]">{guildSettings?.prefix || "!"}</p>
+        <button type="button" onClick={() => open("protections")} className={cn(tile, "p-4 text-left transition-colors hover:border-[var(--text-primary)]/15")}>
+          <Head icon={Settings}>{tx("Anti-spam")}</Head>
+          <p className="mt-2 text-2xl font-bold text-[var(--text-primary)]">
+            {guildSettings?.antiSpamEnabled === undefined ? "—" : guildSettings.antiSpamEnabled ? tx("Actif") : tx("Inactif")}
+          </p>
         </button>
       </motion.div>
 

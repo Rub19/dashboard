@@ -7,7 +7,6 @@ import { trg } from '../../../utils/tr.js';
 /** /previewmessages — envoie en message privé un exemplaire de chaque message du bot (données d'exemple). */
 export const previewMessagesCommand: Command = {
   name: 'previewmessages',
-  aliases: ['apercu-messages'],
   description: 'Reçois en message privé un exemple de tous les messages du bot',
   category: 'Administration',
   slashData: new SlashCommandBuilder()
@@ -22,7 +21,7 @@ export const previewMessagesCommand: Command = {
     ),
 
   async execute(ctx: CommandContext): Promise<void> {
-    if (!ctx.guild || !ctx.isSlash || !ctx.interaction) {
+    if (!ctx.guild) {
       await ctx.reply({ embeds: [noticeEmbed('error', trg(ctx, 'Utilise la commande slash **/previewmessages** sur un serveur.'))], ephemeral: true });
       return;
     }

@@ -14,7 +14,6 @@ export const blackjackCommand: Command = {
   name: 'blackjack',
   description: 'Jouer une partie de Blackjack 21 contre le croupier avec cartes interactives',
   category: 'Jeux & Casino',
-  aliases: ['bj', '21'],
   slashData: new SlashCommandBuilder()
     .setName('blackjack')
     .setDescription('Jouer une partie de Blackjack 21 contre le croupier (Ethone Coins)')
@@ -31,9 +30,7 @@ export const blackjackCommand: Command = {
       return;
     }
 
-    const bet = ctx.isSlash && ctx.interaction
-      ? (ctx.interaction as ChatInputCommandInteraction).options.getInteger('mise') || 50
-      : Number(ctx.args[0]) || 50;
+    const bet = (ctx.interaction as ChatInputCommandInteraction).options.getInteger('mise') || 50 || 50;
 
     const res = await gamesService.startBlackjack(
       ctx.guildId,
@@ -52,7 +49,6 @@ export const rouletteCommand: Command = {
   name: 'roulette',
   description: 'Miser sur la Roulette Royale (couleur, parité, douzaine ou numéro plein x36)',
   category: 'Jeux & Casino',
-  aliases: ['roul'],
   slashData: new SlashCommandBuilder()
     .setName('roulette')
     .setDescription('Placer une mise en Ethone Coins sur la Roulette Royale')
@@ -95,16 +91,10 @@ export const rouletteCommand: Command = {
     let bet = 50;
     let choice: any = 'rouge';
 
-    if (ctx.isSlash && ctx.interaction) {
-      const interaction = ctx.interaction as ChatInputCommandInteraction;
-      bet = interaction.options.getInteger('mise', true);
-      const num = interaction.options.getInteger('numero');
-      choice = num !== null ? num : (interaction.options.getString('choix', true) as any);
-    } else {
-      bet = Number(ctx.args[0]) || 50;
-      choice = ctx.args[1] || 'rouge';
-      if (!isNaN(Number(choice))) choice = Number(choice);
-    }
+    const interaction = ctx.interaction as ChatInputCommandInteraction;
+    bet = interaction.options.getInteger('mise', true);
+    const num = interaction.options.getInteger('numero');
+    choice = num !== null ? num : (interaction.options.getString('choix', true) as any);
 
     const res = await gamesService.playRoulette(ctx.guildId, ctx.author, bet, choice);
     if (res.error) {
@@ -122,7 +112,6 @@ export const diceCommand: Command = {
   name: 'dice',
   description: 'Lancer un duel de dés 2d6 PvP contre un autre membre ou contre la banque',
   category: 'Jeux & Casino',
-  aliases: ['des', 'duel'],
   slashData: new SlashCommandBuilder()
     .setName('dice')
     .setDescription('Lancer un duel de dés 2d6 en Ethone Coins contre un membre')
@@ -142,11 +131,6 @@ export const diceCommand: Command = {
   execute: async (ctx: CommandContext) => {
     if (!ctx.guildId || !ctx.channel) {
       await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(trg(ctx, 'Cette commande doit être exécutée dans un salon de serveur.'))] });
-      return;
-    }
-
-    if (!ctx.isSlash || !ctx.interaction) {
-      await ctx.reply({ embeds: [ctx.createEmbed('info').setDescription(trg(ctx, 'Cette commande est disponible via la commande slash `/dice mise adversaire`.'))] });
       return;
     }
 
@@ -174,7 +158,6 @@ export const casinoCommand: Command = {
   name: 'casino',
   description: 'Consulter la cagnotte du jackpot, tourner la roue quotidienne et voir les stats',
   category: 'Jeux & Casino',
-  aliases: ['games'],
   slashData: new SlashCommandBuilder()
     .setName('casino')
     .setDescription('Centre du Casino ETHONE : Jackpot, Roue quotidienne et classements')
@@ -204,9 +187,7 @@ export const casinoCommand: Command = {
       return;
     }
 
-    const sub = ctx.isSlash && ctx.interaction
-      ? (ctx.interaction as ChatInputCommandInteraction).options.getSubcommand()
-      : ctx.args[0] || 'jackpot';
+    const sub = (ctx.interaction as ChatInputCommandInteraction).options.getSubcommand() || 'jackpot';
 
     const sparkles = getAppEmoji('etho_a_sparkles') || '✨';
     const { name: currencyName, symbol: rawCurrencySymbol } = gamesService.getCurrency(ctx.guildId);

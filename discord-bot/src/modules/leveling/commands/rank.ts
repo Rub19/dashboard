@@ -35,9 +35,7 @@ export const rankCommand: Command = {
     const guild = ctx.guild;
     if (!guild) return;
 
-    const targetUser = ctx.isSlash
-      ? (ctx.interaction as ChatInputCommandInteraction).options.getUser('membre') || ctx.author
-      : ctx.message?.mentions?.users?.first() || ctx.author;
+    const targetUser = (ctx.interaction as ChatInputCommandInteraction).options.getUser('membre') || ctx.author || ctx.author;
 
     const config = levelingStorage.getConfig(guild.id);
     if (!config.enabled) {

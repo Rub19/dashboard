@@ -20,13 +20,12 @@ export const pullverseCommand: Command = {
   name: 'pullverse',
   description: 'Affiche la collection Pullverse d’un membre',
   category: 'Général',
-  aliases: ['orbyx', 'packs', 'collection'],
   slashData: new SlashCommandBuilder()
     .setName('pullverse')
     .setDescription('Affiche la collection Pullverse d’un membre')
     .addUserOption((o) => o.setName('membre').setDescription('Membre à afficher').setRequired(false)),
   execute: async (ctx: CommandContext) => {
-    const target = ctx.interaction?.options.getUser('membre') ?? ctx.message?.mentions.users.first() ?? ctx.author;
+    const target = ctx.interaction.options.getUser('membre') ?? ctx.author;
     await ctx.deferReply();
     const res = await fetch(`${PULLVERSE_URL}/api/summary/${target.id}`, { signal: AbortSignal.timeout(8000) }).catch(() => null);
     const button = new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -79,7 +78,7 @@ export const pullverseAnnouncementsCommand: Command = {
     .addChannelOption((o) => o.setName('salon').setDescription('Salon des annonces (vide = désactiver)').addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement).setRequired(false)),
   execute: async (ctx: CommandContext) => {
     if (!ctx.guild) return;
-    const channel = ctx.interaction?.options.getChannel('salon') ?? ctx.message?.mentions.channels.first() ?? null;
+    const channel = ctx.interaction.options.getChannel('salon') ?? null;
     const embed = baseEmbed('success', { color: ctx.guildConfig.primaryColor || null }).setTitle('Pullverse');
     if (!channel) {
       guildConfigService.updateConfig(ctx.guild.id, { orbyxChannelId: null });

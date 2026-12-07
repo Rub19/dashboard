@@ -59,13 +59,8 @@ export const formCommand: Command = {
     let subcommand = 'stats';
     let formId = '';
 
-    if (ctx.isSlash && ctx.interaction) {
-      subcommand = ctx.interaction.options.getSubcommand();
-      formId = ctx.interaction.options.getString('id', true);
-    } else {
-      subcommand = ctx.args[0]?.toLowerCase() || 'stats';
-      formId = ctx.args[1] || '';
-    }
+    subcommand = ctx.interaction.options.getSubcommand();
+    formId = ctx.interaction.options.getString('id', true);
 
     if (!formId) {
       await ctx.reply({
@@ -84,7 +79,7 @@ export const formCommand: Command = {
     }
 
     if (subcommand === 'open') {
-      if (ctx.isSlash && ctx.interaction && discordFormPanel.canUseDiscordModal(form)) {
+      if (discordFormPanel.canUseDiscordModal(form)) {
         const modal = discordFormPanel.buildDiscordModal(form);
         await ctx.interaction.showModal(modal);
       } else {
@@ -98,9 +93,7 @@ export const formCommand: Command = {
 
     if (subcommand === 'panel') {
       let targetChannel: any = ctx.channel;
-      if (ctx.isSlash && ctx.interaction) {
-        targetChannel = ctx.interaction.options.getChannel('salon') || ctx.interaction.options.getChannel('channel') || ctx.channel;
-      }
+      targetChannel = ctx.interaction.options.getChannel('salon') || ctx.interaction.options.getChannel('channel') || ctx.channel;
 
       if (!targetChannel || !targetChannel.isTextBased() || !('send' in targetChannel)) {
         await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(t.poll_invalid_channel)], ephemeral: true });

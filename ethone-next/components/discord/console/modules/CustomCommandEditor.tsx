@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Plus, Trash2 } from "@/components/icons/ph";
 import ChannelPicker from "../../ChannelPicker";
 import { cn } from "@/lib/utils";
-import { GhostButton, RoleChips, Row, Segmented, Select, Stepper, Switch, useGuildApi } from "../kit";
+import { GhostButton, RoleChips, Row, Select, Stepper, Switch, useGuildApi } from "../kit";
 import { tx } from "@/lib/tx";
 
 export type Trigger = "slash" | "prefix" | "both";
@@ -29,17 +29,11 @@ export type Command = {
   usageCount: number;
 };
 
-export const TRIGGERS: [Trigger, string][] = [
-  ["both", "/ et préfixe"],
-  ["slash", "/ seulement"],
-  ["prefix", "Préfixe seulement"],
-];
 const ACTIONS: [Action["type"], string][] = [
   ["send_response", "Répondre"],
   ["send_dm", "Envoyer en MP"],
   ["add_role", "Donner un rôle"],
   ["remove_role", "Retirer un rôle"],
-  ["delete_trigger", "Supprimer le message"],
 ];
 const CONDITIONS: [CondType, string][] = [
   ["has_role", "a le rôle"],
@@ -104,9 +98,6 @@ export default function CustomCommandEditor({ guildId, command, onSaved, footer 
     <>
       <Row label={tx("Description")} hint={tx("Affichée dans la liste des commandes / de Discord.")}>
         <input value={c.description} maxLength={100} onChange={(e) => set({ description: e.target.value })} aria-label={tx("Description")} className={`${field} h-9 py-0`} />
-      </Row>
-      <Row label={tx("Déclenchement")}>
-        <Segmented label={tx("Déclenchement")} value={c.triggerType} options={TRIGGERS} onChange={(v) => set({ triggerType: v })} />
       </Row>
       <Row label={tx("Délai entre deux utilisations")} hint={tx("Par membre. 0 = aucun.")}>
         <Stepper value={c.cooldownSeconds} min={0} max={3600} step={5} unit="secondes" onCommit={(n) => set({ cooldownSeconds: n })} />

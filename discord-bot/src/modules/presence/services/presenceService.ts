@@ -13,7 +13,6 @@ import { config } from '../../../config.js';
 import { logger } from '../../../utils/logger.js';
 import { syncEngine } from '../../../services/syncEngine.js';
 
-
 // Version publiée d'ETHONE pour {version} : package.json du dashboard (même dépôt), sinon celui du bot.
 const ETHONE_VERSION = (() => {
   for (const p of [path.resolve(process.cwd(), '..', 'ethone-next', 'package.json'), path.resolve(process.cwd(), 'package.json')]) {

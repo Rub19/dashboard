@@ -14,7 +14,6 @@ import {
   Palette,
   Volume2,
   Timer,
-  Trash2,
   ShieldCheck,
   Bot,
   Database,
@@ -434,8 +433,6 @@ export default function ConfigurationGroup({
               </div>
             </div>
 
-            {/* Bot Identity & Prefix */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="p-4 rounded-xl bg-[var(--bg-card)]/60 border border-[var(--panel-border)]/80 space-y-2">
                 <label className="text-xs font-bold text-[var(--text-primary)] block">{tx("Nom affiché du Bot")}</label>
                 <input
@@ -447,35 +444,6 @@ export default function ConfigurationGroup({
                 />
                 <span className="text-[10px] text-[var(--text-muted)] block">{tx("Apparaît dans les titres et pieds de page des embeds Discord")}</span>
               </div>
-
-              <div className="p-4 rounded-xl bg-[var(--bg-card)]/60 border border-[var(--panel-border)]/80 space-y-2">
-                <label className="text-xs font-bold text-[var(--text-primary)] block">{tx("Préfixe Textuel par Défaut")}</label>
-                <div className="stagger-children flex items-center gap-2">
-                  {["!", "?", "$", "/", ">>"].map((pref) => (
-                    <button
-                      key={pref}
-                      onClick={() => setBotSettings((s: any) => ({ ...s, defaultPrefix: pref }))}
-                      className={cn(
-                        "px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all",
-                        botSettings.defaultPrefix === pref
-                          ? "bg-[var(--accent-primary)] text-[var(--accent-contrast)]"
-                          : "bg-[var(--surface-raised)]/60 text-[var(--text-muted)] border border-[var(--panel-border)] hover:text-[var(--text-primary)]"
-                      )}
-                    >
-                      {pref}
-                    </button>
-                  ))}
-                  <input
-                    type="text"
-                    maxLength={5}
-                    value={botSettings.defaultPrefix}
-                    onChange={(e) => setBotSettings((s: any) => ({ ...s, defaultPrefix: e.target.value }))}
-                    className="w-20 px-3 py-1.5 rounded-lg bg-[var(--surface-raised)]/60 border border-[var(--panel-border)] text-xs text-[var(--text-primary)] text-center font-mono font-bold focus:outline-none focus:border-[var(--accent-primary)]"
-                  />
-                </div>
-                <span className="text-[10px] text-[var(--text-muted)] block">{tx("Utilisable en complément des commandes Slash (ex:")}{" "} {botSettings.defaultPrefix}{tx("help)")}</span>
-              </div>
-            </div>
 
             {/* Multilingual Support (4 Languages) */}
             <div className="p-5 rounded-xl bg-[var(--bg-card)]/60 border border-[var(--panel-border)]/80 space-y-4">
@@ -620,43 +588,6 @@ export default function ConfigurationGroup({
                   {tx("Délai d'attente imposé aux utilisateurs entre 2 commandes consécutives (0 = désactivé)")}
                 </p>
               </div>
-            </div>
-
-            {/* Auto-Delete Invoked Commands Toggle */}
-            <div className="p-4 rounded-xl bg-[var(--bg-card)]/60 border border-[var(--panel-border)]/80 flex items-center justify-between gap-4">
-              <div>
-                <div className="text-xs font-bold text-[var(--text-primary)] flex items-center gap-1.5">
-                  <Trash2 className="w-3.5 h-3.5 text-rose-400" />
-                  {tx("Suppression Automatique des Invocations")}
-                </div>
-                <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
-                  {tx("Supprime automatiquement le message texte de l'utilisateur après l'exécution de la commande (mode préfixe) pour garder les salons propres")}
-                </p>
-              </div>
-              <button
-                role="switch"
-                aria-checked={botSettings.autoDeleteCommands}
-                onClick={() => {
-                  const next = !botSettings.autoDeleteCommands;
-                  setBotSettings((s: any) => ({ ...s, autoDeleteCommands: next }));
-                  toast?.toggle?.(
-                    "Suppression auto des commandes",
-                    next,
-                    next ? "Activée — Le message source de l'invocation sera nettoyé." : "Désactivée."
-                  );
-                }}
-                className={cn(
-                  "w-12 h-6 rounded-full transition-colors relative p-0.5 cursor-pointer",
-                  botSettings.autoDeleteCommands ? "bg-rose-500" : "bg-[var(--text-primary)]/10"
-                )}
-              >
-                <span
-                  className={cn(
-                    "block w-5 h-5 rounded-full bg-white transition-transform",
-                    botSettings.autoDeleteCommands ? "translate-x-6" : "translate-x-0"
-                  )}
-                />
-              </button>
             </div>
 
             {/* SECTION: GESTIONNAIRE DES RÔLES & PERMISSIONS MULTILINGUE */}

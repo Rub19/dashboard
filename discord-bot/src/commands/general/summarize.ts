@@ -10,7 +10,6 @@ export const summarizeCommand: Command = {
   name: 'summarize',
   description: 'Résume les derniers échanges du salon actuel',
   category: 'Général',
-  aliases: ['recap'],
   slashData: new SlashCommandBuilder()
     .setName('summarize')
     .setDescription('Résume les derniers messages échangés dans le salon')
@@ -26,8 +25,8 @@ export const summarizeCommand: Command = {
     const t = getTranslation(ctx.guildConfig.language);
     try {
       const count =
-        (ctx.isSlash && ctx.interaction ? (ctx.interaction.options.getInteger('nombre') || ctx.interaction.options.getInteger('count')) : null) ||
-        (ctx.args[0] ? parseInt(ctx.args[0], 10) : null) ||
+        ctx.interaction.options.getInteger('nombre') ||
+        ctx.interaction.options.getInteger('count') ||
         20;
 
       // Pas d'ephemeral forcé ici : comme /ask et /imagine, le résumé respecte la visibilité

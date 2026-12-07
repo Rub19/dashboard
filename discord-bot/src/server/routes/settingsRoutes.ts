@@ -17,14 +17,6 @@ const PatchSettingsSchema = z.object({
   successColor: z.string().regex(HexColorRegex, 'Code HEX invalide').optional(),
   errorColor: z.string().regex(HexColorRegex, 'Code HEX invalide').optional(),
   infoColor: z.string().regex(HexColorRegex, 'Code HEX invalide').optional(),
-  prefix: z
-    .string()
-    .min(1, 'Le préfixe ne peut pas être vide')
-    .max(5, 'Maximum 5 caractères')
-    .refine((val) => !/\s/.test(val), 'Pas d\'espaces dans le préfixe')
-    .optional(),
-  prefixCommandsEnabled: z.boolean().optional(),
-  slashCommandsEnabled: z.boolean().optional(),
   language: z.enum(['fr', 'en', 'es', 'de']).optional(),
   timezone: z
     .string()

@@ -16,7 +16,6 @@ export const eventCommand: Command = {
   name: 'event',
   description: 'Gérer et consulter les événements du serveur (Events 2.0)',
   category: 'events',
-  aliases: ['events', 'evenement', 'calendar'],
   slashData: new SlashCommandBuilder()
     .setName('event')
     .setDescription('Gérer et consulter les événements du serveur (Events 2.0)')
@@ -99,11 +98,7 @@ export const eventCommand: Command = {
     const guildId = ctx.guild.id;
     let subcommand = 'list';
 
-    if (ctx.isSlash && ctx.interaction) {
-      subcommand = ctx.interaction.options.getSubcommand();
-    } else if (ctx.args.length > 0) {
-      subcommand = ctx.args[0].toLowerCase();
-    }
+    subcommand = ctx.interaction.options.getSubcommand();
 
     // 1. SUBCOMMAND: LIST
     if (subcommand === 'list') {
@@ -143,7 +138,7 @@ export const eventCommand: Command = {
 
     // 2. SUBCOMMAND: INFO
     if (subcommand === 'info') {
-      const eventId = ctx.getString('event_id', 1);
+      const eventId = ctx.getString('event_id');
       if (!eventId) {
         await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(t.events_missing_id)], ephemeral: true });
         return;
@@ -162,8 +157,8 @@ export const eventCommand: Command = {
 
     // 3. SUBCOMMAND: RSVP
     if (subcommand === 'rsvp') {
-      const eventId = ctx.getString('event_id', 1);
-      let statusStr = (ctx.getString('status', 2) || '').toUpperCase() as RSVPStatus;
+      const eventId = ctx.getString('event_id');
+      let statusStr = (ctx.getString('status') || '').toUpperCase() as RSVPStatus;
 
       if (!eventId || !statusStr) {
         await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(t.events_rsvp_usage)], ephemeral: true });
@@ -197,7 +192,7 @@ export const eventCommand: Command = {
 
     // 4. SUBCOMMAND: CHECKIN
     if (subcommand === 'checkin') {
-      const eventId = ctx.getString('event_id', 1);
+      const eventId = ctx.getString('event_id');
       if (!eventId) {
         await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(t.events_checkin_usage)], ephemeral: true });
         return;
@@ -233,7 +228,7 @@ export const eventCommand: Command = {
         return;
       }
 
-      const eventId = ctx.getString('event_id', 1);
+      const eventId = ctx.getString('event_id');
       if (!eventId) {
         await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(t.events_missing_id)], ephemeral: true });
         return;
@@ -246,11 +241,9 @@ export const eventCommand: Command = {
       }
 
       let targetChannel = ctx.channel;
-      if (ctx.isSlash && ctx.interaction) {
-        const ch = ctx.interaction.options.getChannel('channel');
-        if (ch && 'isTextBased' in ch && typeof (ch as any).isTextBased === 'function' && (ch as any).isTextBased()) {
-          targetChannel = ch as TextChannel;
-        }
+      const ch = ctx.interaction.options.getChannel('channel');
+      if (ch && 'isTextBased' in ch && typeof (ch as any).isTextBased === 'function' && (ch as any).isTextBased()) {
+        targetChannel = ch as TextChannel;
       }
 
       if (!targetChannel || !('send' in targetChannel)) {

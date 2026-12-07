@@ -8,7 +8,6 @@ export const warningsCommand: Command = {
   name: 'warnings',
   description: 'Affiche l’historique des sanctions et avertissements d’un membre (Modération)',
   category: 'Modération',
-  aliases: ['warns', 'history'],
   userPermissions: [PermissionFlagsBits.ModerateMembers],
   slashData: new SlashCommandBuilder()
     .setName('warnings')
@@ -27,14 +26,10 @@ export const warningsCommand: Command = {
 
     let targetId: string | undefined;
 
-    if (ctx.isSlash && ctx.interaction) {
-      targetId = ctx.interaction.options.getUser('membre', true).id;
-    } else {
-      targetId = ctx.args[0]?.replace(/[^0-9]/g, '');
-    }
+    targetId = ctx.interaction.options.getUser('membre', true).id;
 
     if (!targetId) {
-      await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(formatString(t.mod_usage, { emoji: conf.emojis.error, usage: `${ctx.prefix}warnings @membre` }))] });
+      await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(formatString(t.mod_usage, { emoji: conf.emojis.error, usage: '/warnings membre:@membre' }))] });
       return;
     }
 

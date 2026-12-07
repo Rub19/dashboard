@@ -132,11 +132,6 @@ export const xpCommand: Command = {
   async execute(ctx: CommandContext): Promise<void> {
     const t = getTranslation(ctx.guildConfig.language);
 
-    if (!ctx.isSlash) {
-      await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(t.giveaway_slash_only)], ephemeral: true });
-      return;
-    }
-
     const guild = ctx.guild;
     if (!guild) return;
 

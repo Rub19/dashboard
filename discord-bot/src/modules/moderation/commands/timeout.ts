@@ -7,7 +7,6 @@ export const timeoutCommand: Command = {
   name: 'timeout',
   description: 'Rend un membre muet pour une durée (Modération)',
   category: 'Modération',
-  aliases: ['mute'],
   userPermissions: [PermissionFlagsBits.ModerateMembers],
   slashData: new SlashCommandBuilder()
     .setName('timeout')
@@ -22,7 +21,7 @@ export const timeoutCommand: Command = {
   },
 
   async execute(ctx: CommandContext): Promise<void> {
-    const raw = ctx.isSlash ? ctx.interaction!.options.getString('duree', true) : ctx.args[1] || '10m';
+    const raw = ctx.interaction.options.getString('duree', true) || '10m';
     const seconds = parseDuration(raw);
     if (!seconds || seconds > 28 * 86400) {
       await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(trg(ctx.guild?.id, 'Durée invalide : entre 1 minute et 28 jours (ex : 10m, 1h, 1d).'))] });
@@ -30,8 +29,8 @@ export const timeoutCommand: Command = {
     }
     await runSanctionCommand(ctx, {
       action: 'TIMEOUT',
-      targetId: ctx.isSlash ? ctx.interaction!.options.getUser('membre', true).id : ctx.args[0]?.replace(/[^0-9]/g, ''),
-      reason: ctx.isSlash ? ctx.interaction!.options.getString('raison') : ctx.args.slice(2).join(' '),
+      targetId: ctx.interaction.options.getUser('membre', true).id,
+      reason: ctx.interaction.options.getString('raison'),
       durationSeconds: seconds,
     });
   },

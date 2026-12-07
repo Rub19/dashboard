@@ -1,17 +1,12 @@
-import { Suspense } from "react";
-import BotCommandsClient from "./BotCommandsClient";
+import CommandsRedirect from "./CommandsRedirect";
 
 export const metadata = {
-  title: "Catalogue des Commandes — Bot Discord Etho — ETHONE",
-  description: "Catalogue officiel des commandes Slash et préfixes du bot Etho au format Keeper avec simulateur et motion design.",
+  title: "Commandes — Bot Discord Etho — ETHONE",
+  description: "Toutes les commandes slash du bot Etho, générées depuis son code.",
 };
 
 export const dynamic = "force-static";
 
 export default function BotCommandsPage() {
-  return (
-    <Suspense fallback={<div className="min-h-full bg-[var(--bg-main)]" />}>
-      <BotCommandsClient />
-    </Suspense>
-  );
+  return <CommandsRedirect />;
 }

@@ -16,7 +16,6 @@ export const voiceCommand: Command = {
   name: 'voice',
   description: 'Crée et gère ton salon vocal personnel',
   category: 'voice',
-  aliases: ['vocal', 'room', 'salon'],
   slashData: new SlashCommandBuilder()
     .setName('voice')
     .setDescription('Crée et gère ton salon vocal personnel')
@@ -71,14 +70,7 @@ export const voiceCommand: Command = {
     const member = ctx.member;
 
     let subcommand = 'create';
-    if (ctx.isSlash && ctx.interaction) {
-      subcommand = ctx.interaction.options.getSubcommand(false) || 'create';
-    } else if (ctx.args.length > 0) {
-      const firstArg = ctx.args[0].toLowerCase();
-      if (['create', 'delete', 'info', 'panel'].includes(firstArg)) {
-        subcommand = firstArg;
-      }
-    }
+    subcommand = ctx.interaction.options.getSubcommand(false) || 'create';
 
     // --- 1. SUBCOMMAND: CREATE ---
     if (subcommand === 'create') {
@@ -109,19 +101,11 @@ export const voiceCommand: Command = {
       let customLimit: number | undefined = undefined;
       let customLocked: boolean | undefined = undefined;
 
-      if (ctx.isSlash && ctx.interaction) {
-        customName = ctx.interaction.options.getString('nom') || undefined;
-        const lim = ctx.interaction.options.getInteger('limite');
-        if (lim !== null && lim !== undefined) customLimit = lim;
-        const lck = ctx.interaction.options.getBoolean('verrouille');
-        if (lck !== null && lck !== undefined) customLocked = lck;
-      } else {
-        if (ctx.args.length > 1 && ctx.args[0].toLowerCase() === 'create') {
-          customName = ctx.args.slice(1).join(' ');
-        } else if (ctx.args.length > 0 && ctx.args[0].toLowerCase() !== 'create') {
-          customName = ctx.args.join(' ');
-        }
-      }
+      customName = ctx.interaction.options.getString('nom') || undefined;
+      const lim = ctx.interaction.options.getInteger('limite');
+      if (lim !== null && lim !== undefined) customLimit = lim;
+      const lck = ctx.interaction.options.getBoolean('verrouille');
+      if (lck !== null && lck !== undefined) customLocked = lck;
 
       const result = await TemporaryVoiceService.createPersonalVoiceRoom(member, {
         name: customName,

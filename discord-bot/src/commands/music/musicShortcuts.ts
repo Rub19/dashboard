@@ -80,7 +80,6 @@ export const playCommand: Command = {
   name: 'play',
   description: 'Joue une musique ou l\'ajoute à la file d\'attente (YouTube, Spotify, SoundCloud)',
   category: 'Musique',
-  aliases: ['p'],
   slashData: new SlashCommandBuilder()
     .setName('play')
     .setDescription('Joue une musique ou l\'ajoute à la file d\'attente')
@@ -107,9 +106,7 @@ export const playCommand: Command = {
 
     const t = getTranslation(ctx.guildConfig.language);
     const query =
-      (ctx.isSlash && ctx.interaction
-        ? (ctx.interaction as any).options?.getString('recherche')
-        : ctx.args.join(' ')) || '';
+      ((ctx.interaction as any).options?.getString('recherche')) || '';
 
     if (!query.trim()) {
       await replyError(ctx, t.music_no_query);
@@ -121,7 +118,7 @@ export const playCommand: Command = {
     // ("Unknown interaction" / 10062) si on ne le fait pas.
     await ctx.deferReply();
 
-    const opts = ctx.isSlash && ctx.interaction ? (ctx.interaction as any).options : null;
+    const opts = (ctx.interaction as any).options;
     const res = await musicService.play(ctx.guild!, ctx.member!, query, {
       textChannelId: ctx.channelId,
       shuffle: Boolean(opts?.getBoolean?.('melanger')),
@@ -149,7 +146,6 @@ export const skipCommand: Command = {
   name: 'skip',
   description: 'Passe à la musique suivante dans la file d\'attente',
   category: 'Musique',
-  aliases: ['s', 'next'],
   slashData: new SlashCommandBuilder()
     .setName('skip')
     .setDescription('Passe à la musique suivante dans la file d\'attente'),
@@ -193,7 +189,6 @@ export const resumeCommand: Command = {
   name: 'resume',
   description: 'Reprend la lecture de la musique mise en pause',
   category: 'Musique',
-  aliases: ['unpause'],
   slashData: new SlashCommandBuilder()
     .setName('resume')
     .setDescription('Reprend la lecture de la musique mise en pause'),
@@ -213,7 +208,6 @@ export const stopCommand: Command = {
   name: 'stop',
   description: 'Arrête la musique, vide la file et quitte le salon vocal',
   category: 'Musique',
-  aliases: ['leave', 'disconnect'],
   slashData: new SlashCommandBuilder()
     .setName('stop')
     .setDescription('Arrête la musique, vide la file et quitte le salon vocal'),
@@ -233,7 +227,6 @@ export const queueCommand: Command = {
   name: 'queue',
   description: 'Affiche la liste des morceaux dans la file d\'attente musicale',
   category: 'Musique',
-  aliases: ['q'],
   slashData: new SlashCommandBuilder()
     .setName('queue')
     .setDescription('Affiche la liste des morceaux dans la file d\'attente musicale'),
@@ -253,7 +246,6 @@ export const nowPlayingCommand: Command = {
   name: 'nowplaying',
   description: 'Affiche des détails et la barre de progression du titre en cours',
   category: 'Musique',
-  aliases: ['np'],
   slashData: new SlashCommandBuilder()
     .setName('nowplaying')
     .setDescription('Affiche des détails et la barre de progression du titre en cours'),
@@ -273,7 +265,6 @@ export const volumeCommand: Command = {
   name: 'volume',
   description: 'Règle le volume de la musique (0-100%)',
   category: 'Musique',
-  aliases: ['vol'],
   slashData: new SlashCommandBuilder()
     .setName('volume')
     .setDescription('Règle le volume de la musique (0-100%)')
@@ -295,11 +286,7 @@ export const volumeCommand: Command = {
     }
 
     const level =
-      ctx.isSlash && ctx.interaction
-        ? ctx.interaction.options.getInteger('niveau')
-        : ctx.args[0] != null
-          ? parseInt(ctx.args[0], 10)
-          : null;
+      ctx.interaction.options.getInteger('niveau');
 
     if (level == null || Number.isNaN(level)) {
       await replyInfo(ctx, formatString(t.ms_volume_current, { volume: state.volume }));
@@ -328,7 +315,6 @@ export const loopCommand: Command = {
   name: 'loop',
   description: 'Change le mode de répétition (off / titre / file)',
   category: 'Musique',
-  aliases: ['repeat'],
   slashData: new SlashCommandBuilder()
     .setName('loop')
     .setDescription('Change le mode de répétition')
@@ -353,9 +339,7 @@ export const loopCommand: Command = {
     }
 
     const CYCLE: RepeatMode[] = ['OFF', 'SONG', 'QUEUE'];
-    const explicit = (ctx.isSlash && ctx.interaction
-      ? ctx.interaction.options.getString('mode')
-      : ctx.args[0]?.toUpperCase()) as RepeatMode | null;
+    const explicit = (ctx.interaction.options.getString('mode')) as RepeatMode | null;
     const mode: RepeatMode =
       explicit && CYCLE.includes(explicit)
         ? explicit
@@ -375,7 +359,6 @@ export const shuffleCommand: Command = {
   name: 'shuffle',
   description: "Mélange aléatoirement la file d'attente",
   category: 'Musique',
-  aliases: ['mix'],
   slashData: new SlashCommandBuilder()
     .setName('shuffle')
     .setDescription("Mélange aléatoirement la file d'attente"),
@@ -400,7 +383,6 @@ export const previousCommand: Command = {
   name: 'previous',
   description: 'Revient au titre précédent',
   category: 'Musique',
-  aliases: ['prev', 'back'],
   slashData: new SlashCommandBuilder()
     .setName('previous')
     .setDescription('Revient au titre précédent'),
@@ -425,7 +407,6 @@ export const clearQueueCommand: Command = {
   name: 'clearqueue',
   description: "Vide la file d'attente (le titre en cours continue)",
   category: 'Musique',
-  aliases: ['cq', 'emptyqueue'],
   slashData: new SlashCommandBuilder()
     .setName('clearqueue')
     .setDescription("Vide la file d'attente (le titre en cours continue)"),
@@ -451,7 +432,6 @@ export const playerCommand: Command = {
   name: 'player',
   description: 'Ouvre le centre de contrôle musical (lecteur, file, volume, boucle…)',
   category: 'Musique',
-  aliases: ['musique', 'mc'],
   slashData: new SlashCommandBuilder()
     .setName('player')
     .setDescription('Ouvre le centre de contrôle musical (lecteur, file, volume, boucle…)'),

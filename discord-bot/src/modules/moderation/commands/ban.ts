@@ -21,7 +21,7 @@ export const banCommand: Command = {
   },
 
   async execute(ctx: CommandContext): Promise<void> {
-    const raw = ctx.isSlash ? ctx.interaction!.options.getString('duree') : null;
+    const raw = ctx.interaction.options.getString('duree');
     const seconds = raw ? parseDuration(raw) : null;
     if (raw && !seconds) {
       await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(trg(ctx.guild?.id, 'Durée invalide : utilise par exemple 1h, 3d ou 7d.'))] });
@@ -29,8 +29,8 @@ export const banCommand: Command = {
     }
     await runSanctionCommand(ctx, {
       action: seconds ? 'TEMPBAN' : 'BAN',
-      targetId: ctx.isSlash ? ctx.interaction!.options.getUser('utilisateur', true).id : ctx.args[0]?.replace(/[^0-9]/g, ''),
-      reason: ctx.isSlash ? ctx.interaction!.options.getString('raison') : ctx.args.slice(1).join(' '),
+      targetId: ctx.interaction.options.getUser('utilisateur', true).id,
+      reason: ctx.interaction.options.getString('raison'),
       durationSeconds: seconds,
     });
   },

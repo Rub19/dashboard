@@ -10,7 +10,6 @@ import { trg } from '../../../utils/tr.js';
  */
 export const countingCommand: Command = {
   name: 'counting',
-  aliases: ['comptage'],
   description: 'Jeu de comptage : état du compteur, salon et remise à zéro',
   category: 'Communauté',
   slashData: new SlashCommandBuilder()
@@ -31,7 +30,7 @@ export const countingCommand: Command = {
       return;
     }
     const guildId = ctx.guild.id;
-    const sub = ctx.isSlash ? ctx.interaction!.options.getSubcommand(false) ?? 'status' : (ctx.args[0] ?? 'status').toLowerCase();
+    const sub = ctx.interaction.options.getSubcommand(false) ?? 'status';
     const isStaff = ctx.member?.permissions.has(PermissionFlagsBits.ManageGuild) ?? false;
 
     if ((sub === 'setup' || sub === 'reset') && !isStaff) {
@@ -40,7 +39,7 @@ export const countingCommand: Command = {
     }
 
     if (sub === 'setup') {
-      const channel = ctx.isSlash ? ctx.interaction!.options.getChannel('salon', true) : ctx.message?.mentions.channels.first();
+      const channel = ctx.interaction.options.getChannel('salon', true);
       if (!channel || !('id' in channel)) {
         await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ Indique le salon : `/counting setup salon:#comptage`.'))], ephemeral: true });
         return;

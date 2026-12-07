@@ -12,7 +12,6 @@ import { CommandVariableEngine, VariableContext } from './commandVariableEngine.
 import { logger } from '../../../utils/logger.js';
 import { isSensitiveRole } from '../../../utils/roleSafety.js';
 
-
 export class CommandActionExecutor {
   public static buildReply(
     response: CommandResponseBlock,

@@ -11,7 +11,6 @@ interface GateInput {
   /** L'utilisateur peut gérer le serveur (permission ou rôle admin/modérateur configuré). */
   isStaff: boolean;
   /** Préfixe des commandes du serveur si l'appel vient d'un message, sinon null (commande slash). */
-  prefix: string | null;
 }
 
 /**
@@ -20,12 +19,12 @@ interface GateInput {
  *  - tout le monde : un embed d'erreur qui dit quel module est désactivé ;
  *  - le staff : un second embed avec la commande Discord et le lien du dashboard pour le réactiver.
  */
-export function disabledModuleEmbeds({ guildId, commandName, isStaff, prefix }: GateInput): EmbedBuilder[] | null {
+export function disabledModuleEmbeds({ guildId, commandName, isStaff }: GateInput): EmbedBuilder[] | null {
   if (!guildId) return null;
   const def = moduleForCommand(commandName);
   if (!def || isModuleEnabled(guildId, def.id)) return null;
 
-  const call = prefix ? `${prefix}${commandName}` : `/${commandName}`;
+  const call = `/${commandName}`;
   const embeds = [
     noticeEmbed('error', `Le module **${def.emoji} ${def.label}** est désactivé sur ce serveur : \`${call}\` n'est pas disponible pour le moment.`, {
       title: 'Module désactivé',
@@ -34,7 +33,7 @@ export function disabledModuleEmbeds({ guildId, commandName, isStaff, prefix }: 
   ];
 
   if (isStaff) {
-    const enableWithCommand = prefix ? `\`${prefix}module ${def.id} on\`` : `\`/module nom:${def.id} activer:True\``;
+    const enableWithCommand = `\`/module nom:${def.id} activer:True\``;
     embeds.push(
       noticeEmbed(
         'info',

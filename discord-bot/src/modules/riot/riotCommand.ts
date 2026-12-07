@@ -39,11 +39,11 @@ export const riotCommand: Command = {
 
   execute: async (ctx: CommandContext) => {
     const guildId = ctx.guild?.id;
-    if (!guildId || !ctx.isSlash) {
+    if (!guildId) {
       await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ Commande slash à utiliser sur un serveur.'))], ephemeral: true });
       return;
     }
-    const options = ctx.interaction!.options;
+    const options = ctx.interaction.options;
     const sub = options.getSubcommand();
     const settings = riotStorage.getConfig(guildId);
 
@@ -89,11 +89,11 @@ export const riotCommand: Command = {
         await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ Format attendu : `Pseudo#TAG`.'))], ephemeral: true });
         return;
       }
-      await ctx.interaction!.deferReply({ ephemeral: true });
+      await ctx.interaction.deferReply({ ephemeral: true });
       try {
         const account = await riotService.sync({ name: match[1]!, tag: match[2]! }, true);
         if (!account) {
-          await ctx.interaction!.editReply({ embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ Compte Riot introuvable. Vérifie le pseudo et le tag.'))] });
+          await ctx.interaction.editReply({ embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ Compte Riot introuvable. Vérifie le pseudo et le tag.'))] });
           return;
         }
         const latest = await riotService.latestMatch(account.puuid).catch(() => null);
@@ -106,9 +106,9 @@ export const riotCommand: Command = {
           .setFooter({ text: trg(guildId, 'Seules les données publiques du compte sont utilisées. Aucun mot de passe.') });
         if (account.card) embed.setThumbnail(`https://media.valorant-api.com/playercards/${account.card}/smallart.png`);
         if (settings.auto && settings.channelId) embed.addFields({ name: trg(guildId, 'Récaps'), value: trg(guildId, 'Tes prochaines parties seront publiées dans <#{channel}>.', { channel: settings.channelId }) });
-        await ctx.interaction!.editReply({ embeds: [embed] });
+        await ctx.interaction.editReply({ embeds: [embed] });
       } catch {
-        await ctx.interaction!.editReply({ embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ Service Riot indisponible pour le moment, réessaie plus tard.'))] });
+        await ctx.interaction.editReply({ embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ Service Riot indisponible pour le moment, réessaie plus tard.'))] });
       }
       return;
     }
@@ -137,18 +137,18 @@ export const riotCommand: Command = {
         await ctx.reply({ embeds: [ctx.createEmbed('info').setDescription(trg(guildId, 'ℹ️ Lie d\'abord ton compte avec `/riot link Pseudo#TAG`.'))], ephemeral: true });
         return;
       }
-      await ctx.interaction!.deferReply();
+      await ctx.interaction.deferReply();
       try {
         await riotService.sync({ puuid: link.puuid }, true);
         const match = await riotService.latestMatch(link.puuid);
         const payload = match ? riotService.recap(match, link) : null;
         if (!payload) {
-          await ctx.interaction!.editReply({ embeds: [ctx.createEmbed('info').setDescription(trg(guildId, 'ℹ️ Aucune partie trouvée pour ce compte.'))] });
+          await ctx.interaction.editReply({ embeds: [ctx.createEmbed('info').setDescription(trg(guildId, 'ℹ️ Aucune partie trouvée pour ce compte.'))] });
           return;
         }
-        await ctx.interaction!.editReply(payload);
+        await ctx.interaction.editReply(payload);
       } catch {
-        await ctx.interaction!.editReply({ embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ Service Riot indisponible pour le moment, réessaie plus tard.'))] });
+        await ctx.interaction.editReply({ embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ Service Riot indisponible pour le moment, réessaie plus tard.'))] });
       }
     }
   },

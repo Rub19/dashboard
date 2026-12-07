@@ -35,10 +35,10 @@ export const afkCommand: Command = {
     }
 
     const reason =
-      (ctx.isSlash ? ctx.interaction!.options.getString('raison') : ctx.args.join(' ')) || 'Absent';
+      ctx.interaction.options.getString('raison') || 'Absent';
 
     const already = afkStorage.get(guildId, ctx.author.id);
-    await afkService.setAfk(ctx.message ?? null, guildId, ctx.author.id, reason);
+    await afkService.setAfk(null, guildId, ctx.author.id, reason);
 
     await ctx.reply({
       embeds: [

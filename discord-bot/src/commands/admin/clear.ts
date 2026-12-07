@@ -12,7 +12,6 @@ export const clearCommand: Command = {
   name: 'clear',
   description: 'Supprime un nombre défini de messages dans le salon avec filtre optionnel par membre',
   category: 'Modération',
-  aliases: ['purge', 'clean'],
   userPermissions: [PermissionFlagsBits.ManageMessages],
   slashData: new SlashCommandBuilder()
     .setName('clear')
@@ -52,30 +51,12 @@ export const clearCommand: Command = {
     }
 
     // Vérifier les permissions du membre
-    if (!ctx.isSlash && ctx.member && !ctx.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
-      await ctx.reply({
-        embeds: [ctx.createEmbed('error').setDescription(`${config.emojis.error || '❌'} ${t.clear_need_permission}`)],
-        ephemeral: true,
-      });
-      return;
-    }
-
     let amount = 10;
     let targetUser: User | null = null;
 
-    if (ctx.isSlash && ctx.interaction) {
-      const slash = ctx.interaction as any;
-      amount = slash.options?.getInteger('nombre') ?? 10;
-      targetUser = slash.options?.getUser('membre') ?? null;
-    } else if (ctx.args.length > 0) {
-      const parsed = parseInt(ctx.args[0], 10);
-      if (!isNaN(parsed) && parsed >= 1 && parsed <= 100) {
-        amount = parsed;
-      }
-      if (ctx.message?.mentions.users.first()) {
-        targetUser = ctx.message.mentions.users.first()!;
-      }
-    }
+    const slash = ctx.interaction as any;
+    amount = slash.options?.getInteger('nombre') ?? 10;
+    targetUser = slash.options?.getUser('membre') ?? null;
 
     const channel = ctx.channel as TextChannel;
     if (!channel || !('bulkDelete' in channel)) {

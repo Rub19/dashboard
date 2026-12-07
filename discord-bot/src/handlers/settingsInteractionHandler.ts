@@ -252,13 +252,6 @@ export async function handleSettingsSelectMenu(interaction: StringSelectMenuInte
   } else if (selected === 'edit_theme') {
     await interaction.update(buildThemeView(conf));
     return;
-  } else if (selected === 'toggle_autodelete') {
-    const updated = guildConfigService.updateConfig(interaction.guildId, {
-      autoDeleteCommands: !conf.autoDeleteCommands,
-    });
-    const messagePayload = buildSettingsMessage(updated);
-    await interaction.update(messagePayload);
-    return;
   } else if (selected === 'edit_audio') {
     const modal = new ModalBuilder()
       .setCustomId('modal_settings_audio')
@@ -352,21 +345,6 @@ export async function handleSettingsSelectMenu(interaction: StringSelectMenuInte
       .setMaxLength(32);
 
     modal.addComponents(new ActionRowBuilder<ModalActionRowComponentBuilder>().addComponents(nameInput));
-    await interaction.showModal(modal);
-  } else if (selected === 'edit_prefix') {
-    const modal = new ModalBuilder()
-      .setCustomId('modal_settings_prefix')
-      .setTitle(t.settings_modal_prefix_title);
-
-    const prefixInput = new TextInputBuilder()
-      .setCustomId('input_prefix')
-      .setLabel(t.settings_modal_prefix_label)
-      .setStyle(TextInputStyle.Short)
-      .setValue(conf.prefix)
-      .setRequired(true)
-      .setMaxLength(5);
-
-    modal.addComponents(new ActionRowBuilder<ModalActionRowComponentBuilder>().addComponents(prefixInput));
     await interaction.showModal(modal);
   } else if (selected === 'edit_emojis') {
     const modal = new ModalBuilder()
@@ -580,18 +558,6 @@ export async function handleSettingsButton(interaction: ButtonInteraction): Prom
     });
     const messagePayload = buildSettingsMessage(updated);
     await interaction.update(messagePayload);
-  } else if (interaction.customId === 'settings_toggle_prefix') {
-    const updated = guildConfigService.updateConfig(guildId, {
-      prefixCommandsEnabled: !current.prefixCommandsEnabled,
-    });
-    const messagePayload = buildSettingsMessage(updated);
-    await interaction.update(messagePayload);
-  } else if (interaction.customId === 'settings_toggle_slash') {
-    const updated = guildConfigService.updateConfig(guildId, {
-      slashCommandsEnabled: !current.slashCommandsEnabled,
-    });
-    const messagePayload = buildSettingsMessage(updated);
-    await interaction.update(messagePayload);
   } else if (interaction.customId === 'settings_refresh') {
     const updated = guildConfigService.getConfig(guildId);
     const messagePayload = buildSettingsMessage(updated);
@@ -658,18 +624,6 @@ export async function handleSettingsModal(interaction: ModalSubmitInteraction): 
       }
 
       const updated = guildConfigService.updateConfig(guildId, { botName: name });
-      await updateSettingsView(interaction, updated);
-    } else if (interaction.customId === 'modal_settings_prefix') {
-      const prefix = interaction.fields.getTextInputValue('input_prefix').trim();
-      if (prefix.length < 1 || prefix.length > 5 || /\s/.test(prefix)) {
-        await interaction.reply({
-          embeds: [baseEmbed('error').setDescription(t.settings_invalid_prefix)],
-          flags: MessageFlags.Ephemeral,
-        });
-        return;
-      }
-
-      const updated = guildConfigService.updateConfig(guildId, { prefix });
       await updateSettingsView(interaction, updated);
     } else if (interaction.customId === 'modal_settings_emojis') {
       const success = interaction.fields.getTextInputValue('input_emoji_success').trim();

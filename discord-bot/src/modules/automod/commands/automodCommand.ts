@@ -76,15 +76,10 @@ export const automodCommand: Command = {
     }
 
     const guildId = ctx.guild.id;
-    const isSlash = ctx.isSlash;
     let sub = 'status';
 
-    if (isSlash) {
-      const interaction = ctx.interaction as ChatInputCommandInteraction;
-      sub = interaction.options.getSubcommand();
-    } else if (ctx.args.length > 0) {
-      sub = ctx.args[0].toLowerCase();
-    }
+    const interaction = ctx.interaction as ChatInputCommandInteraction;
+    sub = interaction.options.getSubcommand();
 
     const config = autoModRepository.getConfig(guildId);
     const rules = autoModRepository.getRules(guildId);
@@ -183,12 +178,8 @@ export const automodCommand: Command = {
     // 2. TEST
     if (sub === 'test') {
       let testMsg = '';
-      if (isSlash) {
-        const interaction = ctx.interaction as ChatInputCommandInteraction;
-        testMsg = interaction.options.getString('message') || '';
-      } else {
-        testMsg = ctx.args.slice(1).join(' ');
-      }
+      const interaction = ctx.interaction as ChatInputCommandInteraction;
+      testMsg = interaction.options.getString('message') || '';
 
       if (!testMsg) {
         await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(t.automod_test_missing_message)], ephemeral: true });
@@ -247,12 +238,8 @@ export const automodCommand: Command = {
     // 3. SMART MODE
     if (sub === 'smartmode') {
       let active = false;
-      if (isSlash) {
-        const interaction = ctx.interaction as ChatInputCommandInteraction;
-        active = interaction.options.getBoolean('activer') || false;
-      } else {
-        active = ctx.args[1]?.toLowerCase() === 'on' || ctx.args[1]?.toLowerCase() === 'true';
-      }
+      const interaction = ctx.interaction as ChatInputCommandInteraction;
+      active = interaction.options.getBoolean('activer') || false;
 
       const smartModeConfig = autoModRepository.updateConfig(guildId, { smartMode: active });
       emitConfigUpdated('automod', guildId, smartModeConfig, 'DISCORD_COMMAND', ctx.author.id);
@@ -266,14 +253,9 @@ export const automodCommand: Command = {
     if (sub === 'toggle') {
       let moduleKey = '';
       let active = false;
-      if (isSlash) {
-        const interaction = ctx.interaction as ChatInputCommandInteraction;
-        moduleKey = interaction.options.getString('module', true);
-        active = interaction.options.getBoolean('activer', true);
-      } else {
-        moduleKey = ctx.args[1] || '';
-        active = ctx.args[2]?.toLowerCase() === 'on' || ctx.args[2]?.toLowerCase() === 'true';
-      }
+      const interaction = ctx.interaction as ChatInputCommandInteraction;
+      moduleKey = interaction.options.getString('module', true);
+      active = interaction.options.getBoolean('activer', true);
 
       const moduleLabels: Record<string, string> = {
         all: t.automod_toggle_label_all,

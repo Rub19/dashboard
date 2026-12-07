@@ -7,7 +7,6 @@ import { getTranslation } from '../../utils/i18n.js';
 
 export const setupCommand: Command = {
   name: 'setup',
-  aliases: ['configuration', 'modules-setup', 'setup-welcome', 'bienvenue', 'welcome'],
   description: 'Ouvre la configuration rapide : choisissez les modules à activer sur ce serveur',
   category: 'Administration',
   userPermissions: [PermissionFlagsBits.ManageGuild],
@@ -32,13 +31,9 @@ export const setupCommand: Command = {
       return;
     }
 
-    const viewChoice = ctx.isSlash && ctx.interaction
-      ? (ctx.interaction as any).options?.getString?.('vue')
-      : ctx.args[0]?.toLowerCase();
+    const viewChoice = (ctx.interaction as any).options?.getString?.('vue');
 
-    const invokedName = ctx.isSlash && ctx.interaction
-      ? ctx.interaction.commandName
-      : ctx.message?.content.slice(ctx.prefix.length).trim().split(/\s+/)[0]?.toLowerCase();
+    const invokedName = ctx.interaction.commandName;
 
     const isWelcomeAlias = invokedName === 'bienvenue' || invokedName === 'welcome' || invokedName === 'setup-welcome';
     if (viewChoice === 'welcome' || viewChoice === 'join' || isWelcomeAlias) {

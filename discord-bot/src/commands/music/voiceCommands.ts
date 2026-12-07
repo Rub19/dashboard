@@ -78,7 +78,6 @@ export const joinCommand: Command = {
   name: 'join',
   description: 'Fait rejoindre le bot dans un salon vocal (et le garde 24h/24)',
   category: 'Musique',
-  aliases: ['rejoindre'],
   slashData: new SlashCommandBuilder()
     .setName('join')
     .setDescription('Fait rejoindre le bot dans un salon vocal et l\'y garde 24h/24')
@@ -150,7 +149,6 @@ export const disconnectCommand: Command = {
   name: 'disconnect',
   description: 'Déconnecte le bot du salon vocal (et désactive le mode 24h/24)',
   category: 'Musique',
-  aliases: ['deconnecter', 'dc'],
   slashData: new SlashCommandBuilder()
     .setName('disconnect')
     .setDescription('Déconnecte le bot du salon vocal et désactive le mode 24h/24'),
@@ -199,7 +197,6 @@ export const voiceStatusCommand: Command = {
   name: 'voice-status',
   description: 'Affiche l\'état du bot dans le vocal : salon, mode 24h/24, lecture, latence et serveur audio',
   category: 'Musique',
-  aliases: ['vstatus', 'vocal'],
   slashData: new SlashCommandBuilder()
     .setName('voice-status')
     .setDescription('État du bot dans le vocal : salon, mode 24h/24, lecture, latence et serveur audio'),

@@ -13,7 +13,6 @@ import { SLASH_DESTINATION_TYPES } from '../../../utils/channelSend.js';
  */
 export const reportCommand: Command = {
   name: 'report',
-  aliases: ['signaler', 'signalement'],
   description: 'Signaler un membre à l’équipe de modération',
   category: 'Modération',
   userPermissions: [],
@@ -37,8 +36,8 @@ export const reportCommand: Command = {
     .addSubcommand((s) => s.setName('status').setDescription('Réglages actuels (Gérer le serveur)')),
 
   async execute(ctx: CommandContext): Promise<void> {
-    if (!ctx.guild || !ctx.isSlash || !ctx.interaction) {
-      await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(`❌ ${trg(ctx.guild?.id, 'Utilise la commande slash **/report** sur un serveur.')}`)], ephemeral: true });
+    if (!ctx.guild) {
+      await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(`❌ ${trg(ctx, 'Utilise la commande **/report** sur un serveur.')}`)], ephemeral: true });
       return;
     }
     const i = ctx.interaction;

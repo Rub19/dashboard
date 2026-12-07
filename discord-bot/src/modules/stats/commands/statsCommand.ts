@@ -36,7 +36,6 @@ const hrs = (v: number) => `${formatCompact(v)} h`;
  */
 export const statsCommand: Command = {
   name: 'stats',
-  aliases: ['activite', 'statistiques'],
   description: 'Statistiques d’activité : messages et vocal par jour, membres, salons, classements',
   category: 'Communauté',
   slashData: new SlashCommandBuilder()
@@ -75,7 +74,7 @@ export const statsCommand: Command = {
 
   async execute(ctx: CommandContext): Promise<void> {
     const guild = ctx.guild;
-    if (!guild || !ctx.isSlash || !ctx.interaction) {
+    if (!guild) {
       await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(trg(ctx, '❌ Utilise la commande slash **/stats** sur un serveur.'))], ephemeral: true });
       return;
     }

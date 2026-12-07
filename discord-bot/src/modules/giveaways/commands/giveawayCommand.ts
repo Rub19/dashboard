@@ -116,14 +116,6 @@ export const giveawayCommand: Command = {
   async execute(ctx: CommandContext): Promise<void> {
     const t = getTranslation(ctx.guildConfig.language);
 
-    if (!ctx.isSlash) {
-      await ctx.reply({
-        embeds: [ctx.createEmbed('error').setDescription(t.giveaway_slash_only)],
-        ephemeral: true,
-      });
-      return;
-    }
-
     const interaction = ctx.interaction as ChatInputCommandInteraction;
     const sub = interaction.options.getSubcommand();
     const guild = ctx.guild;

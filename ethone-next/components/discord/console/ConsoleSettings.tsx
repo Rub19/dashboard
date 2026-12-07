@@ -7,14 +7,12 @@ import { useRaidMode } from "@/lib/hooks/useRaidMode";
 import { Chip, ConsolePage, EmptyLine, GhostButton, MemberPicker, Panel, RoleChips, Row, Segmented, Select, Switch, useGuildApi, useMemberNames } from "./kit";
 import { tx } from "@/lib/tx";
 
-type Settings = { prefix: string; systemChannelId: string | null; ownerDmAlerts: boolean; weeklyReport?: boolean; antiRaidEnabled?: boolean };
+type Settings = { systemChannelId: string | null; ownerDmAlerts: boolean; weeklyReport?: boolean; antiRaidEnabled?: boolean };
 type Mode = "admins" | "owner" | "custom";
 type BotConfig = {
   language: "fr" | "en" | "es" | "de";
   timezone: string;
   emergencyContacts: { mode: Mode; userIds: string[]; roleIds: string[] };
-  prefixCommandsEnabled: boolean;
-  slashCommandsEnabled: boolean;
 };
 type Issue = { id: string; title: string; detail: string };
 
@@ -40,7 +38,6 @@ const PREVIEW_CATEGORIES: [string, string][] = [
 ];
 
 
-/** Décalage UTC actuel d'un fuseau, ex. « UTC+02:00 ». */
 function offsetLabel(tz: string): string {
   try {
     const part = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "longOffset" }).formatToParts(new Date()).find((x) => x.type === "timeZoneName")?.value ?? "GMT";
@@ -50,14 +47,12 @@ function offsetLabel(tz: string): string {
   }
 }
 
-/** Réglages (format Keeper) : préfixe, salon système, MP au propriétaire, langue, fuseau, contacts d'urgence, aperçu des messages, mode raid. Tout est lu et écrit sur le bot. */
 type ConfigActions = { onExport?: () => void; onImport?: () => void; onCopyId?: () => void; copiedId?: boolean; onOpenTour?: () => void };
 
 export default function ConsoleSettings({ guildId, onExport, onImport, onCopyId, copiedId, onOpenTour }: { guildId: string } & ConfigActions) {
   const api = useGuildApi(guildId);
   const raid = useRaidMode(guildId);
   const [settings, setSettings] = useState<Settings | null>(null);
-  const [prefixDraft, setPrefixDraft] = useState("");
   const [cfg, setCfg] = useState<BotConfig | null>(null);
   const [issues, setIssues] = useState<Issue[] | null>(null);
   const [previewCategory, setPreviewCategory] = useState("");
@@ -67,10 +62,7 @@ export default function ConsoleSettings({ guildId, onExport, onImport, onCopyId,
   useEffect(() => {
     let cancelled = false;
     api<Settings>("/console/settings").then((s) => {
-      if (!cancelled && s) {
-        setSettings(s);
-        setPrefixDraft(s.prefix);
-      }
+      if (!cancelled && s) setSettings(s);
     });
     api<{ config: BotConfig }>("/settings", { silent: true }).then((r) => {
       if (!cancelled && r) setCfg({ ...r.config, emergencyContacts: r.config.emergencyContacts ?? { mode: "admins", userIds: [], roleIds: [] } });
@@ -125,13 +117,8 @@ export default function ConsoleSettings({ guildId, onExport, onImport, onCopyId,
     setSettings((s) => (s ? { ...s, ...patch } : s));
     const next = await api<Settings>("/console/settings", { method: "PATCH", json: patch });
     if (next) setSettings((s) => (s ? { ...s, ...next } : next));
-    else {
-      setSettings(previous);
-      if (previous) setPrefixDraft(previous.prefix);
-    }
+    else setSettings(previous);
   };
-
-  const prefix = settings?.prefix ?? "";
 
   return (
     <ConsolePage title={tx("Réglages")}>
@@ -140,25 +127,6 @@ export default function ConsoleSettings({ guildId, onExport, onImport, onCopyId,
           <p className="px-5 py-6 text-xs text-[var(--text-muted)]">{tx("Chargement…")}</p>
         ) : (
           <>
-            <Row label={tx("Préfixe")} hint={tx("Pour les commandes texte, en plus des commandes / de Discord.")}>
-              <div className="flex flex-wrap items-center gap-2">
-                <input
-                  value={prefixDraft}
-                  maxLength={5}
-                  onChange={(e) => setPrefixDraft(e.target.value.replace(/\s/g, ""))}
-                  onBlur={() => prefixDraft && prefixDraft !== prefix && save({ prefix: prefixDraft })}
-                  onKeyDown={(e) => e.key === "Enter" && (e.target as HTMLInputElement).blur()}
-                  aria-label={tx("Préfixe")}
-                  className="h-9 w-24 rounded-lg border border-[var(--panel-border)] bg-[var(--surface-base,var(--bg-main))] px-3 font-mono text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]/70"
-                />
-                {["help", "setup", "language"].map((c) => (
-                  <code key={c} className="rounded-md bg-[var(--surface-hover)] px-1.5 py-0.5 text-[11px] text-[var(--text-muted)]">
-                    {prefix}
-                    {c}
-                  </code>
-                ))}
-              </div>
-            </Row>
             <Row label={tx("Salon système")} hint={tx("Où Etho prévient en cas de souci de permissions ou d'alerte importante.")}>
               <ChannelPicker
                 guildId={guildId}
@@ -193,7 +161,7 @@ export default function ConsoleSettings({ guildId, onExport, onImport, onCopyId,
         </Panel>
       )}
 
-      <Panel title={tx("Langue et commandes")}>
+      <Panel title={tx("Langue")}>
         {!cfg ? (
           <EmptyLine>{tx("Chargement…")}</EmptyLine>
         ) : (
@@ -209,12 +177,6 @@ export default function ConsoleSettings({ guildId, onExport, onImport, onCopyId,
                 aria-label={tx("Fuseau horaire")}
                 width="w-full max-w-sm"
               />
-            </Row>
-            <Row label={tx("Commandes /")}>
-              <Switch checked={cfg.slashCommandsEnabled} onChange={(v) => saveCfg({ slashCommandsEnabled: v })} label={tx("Commandes /")} />
-            </Row>
-            <Row label={tx("Commandes à préfixe")} hint={tx("Commandes écrites avec « {prefix} ».", { prefix })}>
-              <Switch checked={cfg.prefixCommandsEnabled} onChange={(v) => saveCfg({ prefixCommandsEnabled: v })} label={tx("Commandes à préfixe")} />
             </Row>
           </>
         )}

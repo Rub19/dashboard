@@ -117,7 +117,6 @@ export const balanceCommand: Command = {
   name: 'balance',
   description: 'Affiche votre solde (ou celui d’un membre)',
   category: 'Économie',
-  aliases: ['bal', 'money', 'solde'],
   slashData: new SlashCommandBuilder()
     .setName('balance')
     .setDescription('Affiche votre solde de crédits ou celui d’un autre membre')
@@ -135,7 +134,7 @@ export const balanceCommand: Command = {
       return;
     }
     const interaction = ctx.interaction as ChatInputCommandInteraction;
-    const targetUser = ctx.isSlash ? interaction.options.getUser('membre') : null;
+    const targetUser = interaction.options.getUser('membre');
     const target = targetUser || ctx.author;
     const sym = displayCurrencySymbol(config.currencySymbol);
     const wallet = economyStorage.getWallet(guildId, target.id, { username: target.username, avatarUrl: target.displayAvatarURL() });

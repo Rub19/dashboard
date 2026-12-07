@@ -41,7 +41,6 @@ export const economyCommand: Command = {
   name: 'economy',
   description: 'Économie du serveur : solde, quotidien, travail, vol, transfert, classement, pari, boutique',
   category: 'Général',
-  aliases: ['eco'],
   slashData: new SlashCommandBuilder()
     .setName('economy')
     .setDescription('Économie du serveur')
@@ -73,7 +72,7 @@ export const economyCommand: Command = {
     const guildId = ctx.guild.id;
     const config = economyStorage.getConfig(guildId);
     const interaction = ctx.interaction as ChatInputCommandInteraction;
-    const sub = ctx.isSlash ? interaction.options.getSubcommand() : (ctx.args[0]?.toLowerCase() || 'balance');
+    const sub = interaction.options.getSubcommand();
     const sym = displayCurrencySymbol(config.currencySymbol);
     const me = { id: ctx.author.id, username: ctx.author.username, avatarUrl: ctx.author.displayAvatarURL() };
 
@@ -83,7 +82,7 @@ export const economyCommand: Command = {
     }
 
     if (sub === 'balance') {
-      const targetUser = ctx.isSlash ? interaction.options.getUser('membre') : null;
+      const targetUser = interaction.options.getUser('membre');
       const target = targetUser || ctx.author;
       const wallet = economyStorage.getWallet(guildId, target.id, { username: target.username, avatarUrl: target.displayAvatarURL() });
       const rank = economyStorage.getLeaderboard(guildId, 1000).findIndex((w) => w.userId === target.id) + 1;

@@ -100,7 +100,7 @@ export const playlistCommand: Command = {
   execute: async (ctx: CommandContext) => {
     if (!ctx.guild) return;
     const t = getTranslation(ctx.guildConfig.language);
-    const url = String(((ctx.interaction as any)?.options?.getString('lien') as string | undefined) ?? ctx.args[0] ?? '').trim();
+    const url = String(ctx.interaction.options.getString('lien') ?? '').trim();
     if (!/^https?:\/\//i.test(url)) {
       await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(t.plb_need_link)], ephemeral: true });
       return;

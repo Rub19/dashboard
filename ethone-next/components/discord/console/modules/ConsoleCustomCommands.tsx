@@ -5,8 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { confirmDialog } from "@/lib/confirmDialog";
 import { SPRING_LAYOUT } from "@/lib/ease";
 import { pageStagger } from "@/lib/motion-variants";
-import { ConsolePage, EmptyLine, GhostButton, Panel, Row, Segmented, StatTile, Switch, useGuildApi } from "../kit";
-import CustomCommandEditor, { TRIGGERS, type Command, type Trigger } from "./CustomCommandEditor";
+import { ConsolePage, EmptyLine, GhostButton, Panel, Row, StatTile, Switch, useGuildApi } from "../kit";
+import CustomCommandEditor, { type Command } from "./CustomCommandEditor";
 import { tx } from "@/lib/tx";
 
 type Template = { name: string; description: string };
@@ -29,7 +29,6 @@ export default function ConsoleCustomCommands({ guildId }: { guildId: string }) 
   const [open, setOpen] = useState<string | null>(null);
   const [name, setName] = useState("");
   const [reply, setReply] = useState("");
-  const [trigger, setTrigger] = useState<Trigger>("both");
   const [busy, setBusy] = useState(false);
 
   const load = useCallback(async () => {
@@ -52,7 +51,7 @@ export default function ConsoleCustomCommands({ guildId }: { guildId: string }) 
     setBusy(true);
     const r = await api<{ command: Command }>("/custom-commands/create", {
       method: "POST",
-      json: { name: name.trim().toLowerCase(), description: reply.trim().slice(0, 90) || tx("Commande personnalisée"), triggerType: trigger, defaultActions: [{ type: "send_response", response: { content: reply.trim() } }] },
+      json: { name: name.trim().toLowerCase(), description: reply.trim().slice(0, 90) || tx("Commande personnalisée"), defaultActions: [{ type: "send_response", response: { content: reply.trim() } }] },
     });
     setBusy(false);
     if (r?.command) {
@@ -101,9 +100,6 @@ export default function ConsoleCustomCommands({ guildId }: { guildId: string }) 
         <Row label={tx("Réponse")}>
           <textarea value={reply} maxLength={2000} rows={3} onChange={(e) => setReply(e.target.value)} aria-label={tx("Réponse")} className={field} />
         </Row>
-        <Row label={tx("Déclenchement")}>
-          <Segmented label={tx("Déclenchement")} value={trigger} options={TRIGGERS} onChange={setTrigger} />
-        </Row>
         <div className="flex flex-wrap items-center gap-2 border-t border-[var(--panel-border)] px-5 py-3">
           {templates.length > 0 && <span className="text-[11px] text-[var(--text-muted)]">{tx("Modèles :")}</span>}
           {templates.slice(0, 6).map((t) => (
@@ -131,7 +127,7 @@ export default function ConsoleCustomCommands({ guildId }: { guildId: string }) 
                   <button type="button" onClick={() => setOpen(open === c.id ? null : c.id)} aria-expanded={open === c.id} className="min-w-0 flex-1 text-left">
                     <p className="truncate font-mono text-[13px] font-semibold text-[var(--text-primary)]">/{c.name}</p>
                     <p className="truncate text-[11px] text-[var(--text-muted)]">
-                      {c.usageCount || 0}× · {TRIGGERS.find(([t]) => t === c.triggerType)?.[1]}
+                      {c.usageCount || 0}×
                       {c.conditions.length ? tx(" · {length} condition(s)", { length: c.conditions.length }) : ""}
                       {replyOf(c) ? ` · ${replyOf(c)}` : ""}
                     </p>

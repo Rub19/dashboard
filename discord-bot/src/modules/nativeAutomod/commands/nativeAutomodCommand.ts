@@ -75,7 +75,7 @@ export const nativeAutomodCommand: Command = {
   execute: async (ctx: CommandContext) => {
     const guild = ctx.guild;
     const i = ctx.interaction;
-    if (!guild || !ctx.isSlash || !i) {
+    if (!guild || !i) {
       await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(trg(ctx, 'Utilise la commande slash `/automod-native` dans un serveur.'))], ephemeral: true });
       return;
     }

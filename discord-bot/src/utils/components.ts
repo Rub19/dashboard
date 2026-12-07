@@ -3,10 +3,12 @@ import {
   ButtonBuilder,
   ContainerBuilder,
   MessageActionRowComponentBuilder,
+  MessageComponentInteraction,
   MessageFlags,
   SectionBuilder,
   SeparatorBuilder,
   SeparatorSpacingSize,
+  StringSelectMenuBuilder,
   TextDisplayBuilder,
   ThumbnailBuilder,
 } from 'discord.js';
@@ -81,6 +83,7 @@ export type ContainerPart =
   | SectionBuilder
   | SeparatorBuilder
   | ActionRowBuilder<MessageActionRowComponentBuilder>
+  | RawPart
   | null
   | false
   | undefined;
@@ -93,6 +96,7 @@ export function container(color: number, parts: ContainerPart[]): ContainerBuild
     else if (part instanceof SectionBuilder) c.addSectionComponents(part);
     else if (part instanceof SeparatorBuilder) c.addSeparatorComponents(part);
     else if (part instanceof ActionRowBuilder) c.addActionRowComponents(part as ActionRowBuilder<MessageActionRowComponentBuilder>);
+    else (c.components as unknown[]).push(part);
   }
   return c;
 }
@@ -120,4 +124,67 @@ export function progressBar(percent: number, length = 12): string {
 /** Pied de page discret (petit texte gris) — équivalent du footer d'embed. */
 export function footer(content: string): TextDisplayBuilder {
   return text(`-# ${content}`);
+}
+
+export interface RawPart {
+  toJSON(): Record<string, unknown>;
+}
+
+export interface MenuItem {
+  value: string;
+  label: string;
+  emoji?: string;
+  description?: string;
+}
+
+export const experimentalComponents = (): boolean => process.env.EXPERIMENTAL_COMPONENTS === '1';
+
+const raw = (json: Record<string, unknown>): RawPart => ({ toJSON: () => json });
+
+export function collapsible(label: string, parts: ContainerPart[], options: { description?: string; expanded?: boolean } = {}): ContainerPart[] {
+  const kept = parts.filter((p): p is Exclude<ContainerPart, null | false | undefined> => Boolean(p));
+  if (!experimentalComponents()) {
+    return [text(options.description ? `### ${label}
+-# ${options.description}` : `### ${label}`), ...kept];
+  }
+  return [
+    raw({
+      type: 24,
+      label,
+      ...(options.description ? { description: options.description } : {}),
+      expanded: options.expanded ?? false,
+      components: kept.map((p) => p.toJSON()),
+    }),
+  ];
+}
+
+export function overflowMenu(customId: string, placeholder: string, items: MenuItem[]): ContainerPart {
+  const list = items.slice(0, 25);
+  if (experimentalComponents()) {
+    return raw({
+      type: 1,
+      components: [
+        {
+          type: 25,
+          custom_id: customId,
+          items: list.map((i) => ({
+            type: 26,
+            custom_id: `${customId}:${i.value}`,
+            label: i.label,
+            ...(i.emoji ? { emoji: { name: i.emoji } } : {}),
+            ...(i.description ? { description: i.description } : {}),
+          })),
+        },
+      ],
+    });
+  }
+  const select = new StringSelectMenuBuilder()
+    .setCustomId(customId)
+    .setPlaceholder(placeholder)
+    .addOptions(list.map((i) => ({ value: i.value, label: i.label, ...(i.emoji ? { emoji: i.emoji } : {}), ...(i.description ? { description: i.description } : {}) })));
+  return new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(select);
+}
+
+export function menuChoice(interaction: MessageComponentInteraction): string {
+  return interaction.isStringSelectMenu() ? interaction.values[0] : interaction.customId.slice(interaction.customId.lastIndexOf(':') + 1);
 }

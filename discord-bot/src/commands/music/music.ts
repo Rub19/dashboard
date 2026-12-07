@@ -16,7 +16,6 @@ export const musicCommand: Command = {
   name: 'music',
   description: 'Contrôle du lecteur de musique',
   category: 'Musique',
-  aliases: ['m', 'p', 'player'],
   slashData: new SlashCommandBuilder()
     .setName('music')
     .setDescription('Centre de contrôle musical ETHONE')
@@ -92,21 +91,15 @@ export const musicCommand: Command = {
       return;
     }
 
-    // Récupérer le sous-ordre (slash command ou prefix arguments)
     let subcommand = 'panel';
     let queryArg = '';
 
-    if (ctx.isSlash && ctx.interaction) {
-      const slash = ctx.interaction as any;
-      subcommand = slash.options.getSubcommand?.() || 'panel';
-      queryArg =
-        slash.options.getString('recherche') ||
-        slash.options.getString('mode') ||
-        String(slash.options.getInteger('niveau') || slash.options.getInteger('secondes') || slash.options.getInteger('position') || '');
-    } else {
-      subcommand = ctx.args[0]?.toLowerCase() || 'panel';
-      queryArg = ctx.args.slice(1).join(' ');
-    }
+    const slash = ctx.interaction as any;
+    subcommand = slash.options.getSubcommand?.() || 'panel';
+    queryArg =
+      slash.options.getString('recherche') ||
+      slash.options.getString('mode') ||
+      String(slash.options.getInteger('niveau') || slash.options.getInteger('secondes') || slash.options.getInteger('position') || '');
 
     // Vérification stricte du salon vocal pour les actions de lecture et de contrôle
     const voiceRequiredSubcommands = [

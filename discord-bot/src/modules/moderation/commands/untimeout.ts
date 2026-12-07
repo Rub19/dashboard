@@ -6,7 +6,6 @@ export const untimeoutCommand: Command = {
   name: 'untimeout',
   description: 'Retire le mute d’un membre (Modération)',
   category: 'Modération',
-  aliases: ['unmute'],
   userPermissions: [PermissionFlagsBits.ModerateMembers],
   slashData: new SlashCommandBuilder()
     .setName('untimeout')
@@ -18,8 +17,8 @@ export const untimeoutCommand: Command = {
   async execute(ctx: CommandContext): Promise<void> {
     await runSanctionCommand(ctx, {
       action: 'UNTIMEOUT',
-      targetId: ctx.isSlash ? ctx.interaction!.options.getUser('membre', true).id : ctx.args[0]?.replace(/[^0-9]/g, ''),
-      reason: ctx.isSlash ? ctx.interaction!.options.getString('raison') : ctx.args.slice(1).join(' '),
+      targetId: ctx.interaction.options.getUser('membre', true).id,
+      reason: ctx.interaction.options.getString('raison'),
     });
   },
 };

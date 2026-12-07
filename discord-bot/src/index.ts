@@ -9,6 +9,7 @@ import { registerEvents } from './handlers/eventHandler.js';
 import { startWebServer } from './server/index.js';
 import { logger } from './utils/logger.js';
 import { installAnimatedEmojis } from './services/animatedEmojis.js';
+import { installV2Adapter } from './utils/v2Adapter.js';
 
 // ==========================================
 // Gestion globale des exceptions (Résilience VPS)
@@ -48,6 +49,7 @@ const client = new Client({
 
 // Émojis animés (✅ ❌ ⚠️…) dans toutes les réponses du bot.
 installAnimatedEmojis(client);
+installV2Adapter();
 
 // Enregistrement des événements
 registerEvents(client);

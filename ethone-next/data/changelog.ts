@@ -62571,4 +62571,53 @@ CHANGELOG_BY_LANG.en.unshift(v1_94_0_en);
 CHANGELOG_BY_LANG.es.unshift(v1_94_0_es);
 CHANGELOG_BY_LANG.de.unshift(v1_94_0_de);
 
+const v1_95_0_fr: ChangelogEntry = {
+  version: "v1.95.0",
+  date: "2026-12-07",
+  title: "Réponses du bot au nouveau format Discord",
+  items: [
+    "Toutes les réponses aux commandes passent au nouveau format de messages de Discord (Components V2)",
+    "Titre, texte, champs, images et boutons sont regroupés dans un seul bloc coloré",
+    "Les messages déjà envoyés dans les salons ne changent pas",
+  ],
+};
+
+const v1_95_0_en: ChangelogEntry = {
+  version: "v1.95.0",
+  date: "2026-12-07",
+  title: "Bot replies in Discord's new format",
+  items: [
+    "Every command reply now uses Discord's new message format (Components V2)",
+    "Title, text, fields, images and buttons are grouped in a single coloured block",
+    "Messages already posted in channels stay as they are",
+  ],
+};
+
+const v1_95_0_es: ChangelogEntry = {
+  version: "v1.95.0",
+  date: "2026-12-07",
+  title: "Respuestas del bot con el nuevo formato de Discord",
+  items: [
+    "Todas las respuestas a comandos usan el nuevo formato de mensajes de Discord (Components V2)",
+    "Título, texto, campos, imágenes y botones se agrupan en un único bloque de color",
+    "Los mensajes ya publicados en los canales no cambian",
+  ],
+};
+
+const v1_95_0_de: ChangelogEntry = {
+  version: "v1.95.0",
+  date: "2026-12-07",
+  title: "Bot-Antworten im neuen Discord-Format",
+  items: [
+    "Alle Befehlsantworten nutzen jetzt Discords neues Nachrichtenformat (Components V2)",
+    "Titel, Text, Felder, Bilder und Buttons stehen in einem einzigen farbigen Block",
+    "Bereits in Kanälen gepostete Nachrichten bleiben unverändert",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v1_95_0_fr);
+CHANGELOG_BY_LANG.en.unshift(v1_95_0_en);
+CHANGELOG_BY_LANG.es.unshift(v1_95_0_es);
+CHANGELOG_BY_LANG.de.unshift(v1_95_0_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

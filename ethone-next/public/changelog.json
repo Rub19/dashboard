@@ -1,5 +1,15 @@
 [
   {
+    "version": "v1.95.0",
+    "date": "2026-12-07",
+    "title": "Réponses du bot au nouveau format Discord",
+    "items": [
+      "Toutes les réponses aux commandes passent au nouveau format de messages de Discord (Components V2)",
+      "Titre, texte, champs, images et boutons sont regroupés dans un seul bloc coloré",
+      "Les messages déjà envoyés dans les salons ne changent pas"
+    ]
+  },
+  {
     "version": "v1.94.0",
     "date": "2026-12-07",
     "title": "Nouveau logo d'Etho et console simplifiée",
@@ -597,21 +607,6 @@
       "Nouveau sélecteur d'avatars : Crunchyroll, Netflix, HBO, Prime Video et Disney+, une rangée par série.",
       "1 200 avatars répartis en 119 séries, avec recherche par série ou par personnage.",
       "L'ancienne bibliothèque d'avatars est remplacée."
-    ]
-  },
-  {
-    "version": "v1.75.146",
-    "date": "2026-10-17",
-    "title": "Avatars, Interactions synchronisées, mails et Valorant",
-    "items": [
-      "Choix de l'avatar refait façon plateforme de streaming : grand aperçu, une rangée par série, sur le site comme sur l'iPhone, avec les 530 avatars de la bibliothèque.",
-      "Avatars anime et League of Legends recadrés : visage et buste entiers au lieu d'un gros plan coupé.",
-      "Interactions : mêmes données sur le site et l'iPhone (enregistrées dans votre compte), jours et mois affichés, détail du jour, série, répartition et activité récente.",
-      "Mail sur iPhone : les messages s'affichent avec leur mise en forme d'origine (images, boutons, liens).",
-      "Sessions : l'iPhone apparaît sous son vrai modèle (ex. iPhone 17 Pro) au lieu de « Mobile ».",
-      "Valorant sur iPhone : carte de profil avec rang, RR et meilleur rang, et une carte par partie avec l'agent, la carte, victoire ou défaite, KDA et score.",
-      "Profil : la photo Discord n'est plus utilisée comme avatar ETHONE.",
-      "Correctif : enregistrer seulement l'avatar depuis l'app n'efface plus le nom affiché."
     ]
   }
 ]

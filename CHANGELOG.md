@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.95.0 — 2026-12-07
+
+**Réponses du bot au nouveau format Discord**
+
+- Toutes les réponses aux commandes passent au nouveau format de messages de Discord (Components V2)
+- Titre, texte, champs, images et boutons sont regroupés dans un seul bloc coloré
+- Les messages déjà envoyés dans les salons ne changent pas
+
 ## v1.94.0 — 2026-12-07
 
 **Nouveau logo d'Etho et console simplifiée**

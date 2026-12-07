@@ -11,6 +11,7 @@ import { EASE_SNAP } from "@/lib/ease";
 import { useMotionPref } from "@/lib/hooks/useMotionPref";
 import { LanguageSelect } from "./BotLanding";
 import { BOT_LANG_KEY, detectBotLang, type BotLang } from "./botLandingI18n";
+import "./botsite.css";
 
 const DASHBOARD_URL = "/discord";
 const THEME_KEY = "ethone-bot-login-theme";
@@ -142,12 +143,12 @@ export default function BotLogin() {
     reduced ? {} : { initial: { opacity: 0, y: 12 }, animate: { opacity: 1, y: 0 }, transition: { duration: 0.5, ease: EASE_SNAP, delay } };
 
   return (
-    <div className={`flex min-h-dvh flex-col ${t.page} transition-colors duration-300`}>
+    <div className={`botsite flex min-h-dvh flex-col ${t.page} transition-colors duration-300`}>
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 sm:px-8">
         <header className={`flex items-center justify-between border-b py-5 ${t.line}`}>
           <a href="/bot" className="flex items-center gap-2.5">
             <Image src="/icons/ethone-icon-192.png" alt="Etho" width={32} height={32} unoptimized className="h-8 w-8 rounded-xl ring-1 ring-white/10" />
-            <span className="text-sm font-bold tracking-tight">Etho</span>
+            <span className="botsite-display text-base font-bold">Etho</span>
           </a>
           <div className="flex items-center gap-2">
             <LanguageSelect lang={lang} onChange={changeLang} label={c.language} />

@@ -22,6 +22,7 @@ import { EASE_SNAP, SPRING_MOUSE } from "@/lib/ease";
 import { useMotionPref } from "@/lib/hooks/useMotionPref";
 import { BOT_COPY, BOT_LANGS, BOT_LANG_KEY, detectBotLang, type BotLang } from "./botLandingI18n";
 import DiscordShowcase from "./DiscordShowcase";
+import "./botsite.css";
 
 const BOT_API_URL = process.env.NEXT_PUBLIC_DISCORD_BOT_API || "";
 const BOT_CLIENT_ID = "1545139931154878464";
@@ -851,7 +852,7 @@ export default function BotLanding() {
   return (
     <div
       ref={scrollRef}
-      className="relative h-dvh w-full overflow-x-hidden overflow-y-auto bg-[#07080d] text-zinc-200 antialiased selection:bg-[#92C8D2]/30"
+      className="botsite relative h-dvh w-full overflow-x-hidden overflow-y-auto bg-[#07080d] text-zinc-200 antialiased selection:bg-[#92C8D2]/30"
     >
       <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-[1200px] overflow-hidden">
         <motion.div
@@ -1011,7 +1012,7 @@ export default function BotLanding() {
                 className="text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-6xl"
               >
                 {c.hero.titlePart1}{" "}
-                <span className="bg-gradient-to-r from-[#92C8D2] via-white to-[#92C8D2] bg-clip-text text-transparent">
+                <span className="botsite-serif bg-gradient-to-r from-[#92C8D2] via-white to-[#92C8D2] bg-clip-text pr-1 text-transparent">
                   {c.hero.titleHighlight}
                 </span>
               </motion.h1>
@@ -1103,7 +1104,7 @@ export default function BotLanding() {
             </div>
             <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
               {c.security.titlePart1}{" "}
-              <span className="bg-gradient-to-r from-[#92C8D2] to-white bg-clip-text text-transparent">
+              <span className="botsite-serif pr-1 bg-gradient-to-r from-[#92C8D2] to-white bg-clip-text text-transparent">
                 {c.security.titleHighlight}
               </span>
             </h2>
@@ -1225,7 +1226,7 @@ export default function BotLanding() {
             </div>
             <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
               {c.music.titlePart1}{" "}
-              <span className="bg-gradient-to-r from-[#92C8D2] to-white bg-clip-text text-transparent">
+              <span className="botsite-serif pr-1 bg-gradient-to-r from-[#92C8D2] to-white bg-clip-text text-transparent">
                 {c.music.titleHighlight}
               </span>
             </h2>
@@ -1293,7 +1294,7 @@ export default function BotLanding() {
               </div>
               <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
                 {c.platforms.titlePart1}{" "}
-                <span className="bg-gradient-to-r from-[#92C8D2] via-white to-[#92C8D2] bg-clip-text text-transparent">
+                <span className="botsite-serif pr-1 bg-gradient-to-r from-[#92C8D2] via-white to-[#92C8D2] bg-clip-text text-transparent">
                   {c.platforms.titleHighlight}
                 </span>
               </h2>
@@ -1369,7 +1370,7 @@ export default function BotLanding() {
             </div>
             <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
               {c.features.titlePart1}{" "}
-              <span className="bg-gradient-to-r from-[#92C8D2] to-white bg-clip-text text-transparent">
+              <span className="botsite-serif pr-1 bg-gradient-to-r from-[#92C8D2] to-white bg-clip-text text-transparent">
                 {c.features.titleHighlight}
               </span>
             </h2>
@@ -1542,7 +1543,7 @@ export default function BotLanding() {
             <Eyebrow>{c.steps.eyebrow}</Eyebrow>
             <h2 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
               {c.steps.titlePart1}{" "}
-              <span className="bg-gradient-to-r from-[#92C8D2] to-white bg-clip-text text-transparent">
+              <span className="botsite-serif pr-1 bg-gradient-to-r from-[#92C8D2] to-white bg-clip-text text-transparent">
                 {c.steps.titleHighlight}
               </span>
             </h2>

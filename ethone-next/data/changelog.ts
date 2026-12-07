@@ -62469,4 +62469,49 @@ CHANGELOG_BY_LANG.en.unshift(v1_93_0_en);
 CHANGELOG_BY_LANG.es.unshift(v1_93_0_es);
 CHANGELOG_BY_LANG.de.unshift(v1_93_0_de);
 
+const v1_93_1_fr: ChangelogEntry = {
+  version: "v1.93.1",
+  date: "2026-12-07",
+  title: "Site du bot aux couleurs d'Ethone Studio",
+  items: [
+    "Le site d'Etho reprend les polices d'Ethone Studio : titres en Bricolage Grotesque, mots mis en avant en Instrument Serif italique",
+    "La page de connexion du bot suit le même style",
+  ],
+};
+
+const v1_93_1_en: ChangelogEntry = {
+  version: "v1.93.1",
+  date: "2026-12-07",
+  title: "Bot site in Ethone Studio style",
+  items: [
+    "Etho's website now uses Ethone Studio's fonts: Bricolage Grotesque headings, highlighted words in Instrument Serif italic",
+    "The bot's sign-in page follows the same style",
+  ],
+};
+
+const v1_93_1_es: ChangelogEntry = {
+  version: "v1.93.1",
+  date: "2026-12-07",
+  title: "Sitio del bot con el estilo de Ethone Studio",
+  items: [
+    "El sitio de Etho usa las fuentes de Ethone Studio: títulos en Bricolage Grotesque y palabras destacadas en Instrument Serif cursiva",
+    "La página de inicio de sesión del bot sigue el mismo estilo",
+  ],
+};
+
+const v1_93_1_de: ChangelogEntry = {
+  version: "v1.93.1",
+  date: "2026-12-07",
+  title: "Bot-Website im Stil von Ethone Studio",
+  items: [
+    "Die Website von Etho nutzt die Schriften von Ethone Studio: Überschriften in Bricolage Grotesque, hervorgehobene Wörter in Instrument Serif kursiv",
+    "Die Anmeldeseite des Bots folgt demselben Stil",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v1_93_1_fr);
+CHANGELOG_BY_LANG.en.unshift(v1_93_1_en);
+CHANGELOG_BY_LANG.es.unshift(v1_93_1_es);
+CHANGELOG_BY_LANG.de.unshift(v1_93_1_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.93.1 — 2026-12-07
+
+**Site du bot aux couleurs d'Ethone Studio**
+
+- Le site d'Etho reprend les polices d'Ethone Studio : titres en Bricolage Grotesque, mots mis en avant en Instrument Serif italique
+- La page de connexion du bot suit le même style
+
 ## v1.93.0 — 2026-12-07
 
 **Bot 100 % commandes slash**

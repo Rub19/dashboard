@@ -226,7 +226,7 @@ function Md({ text }: { text: string }) {
 function Message({ time, today, children, author = "Etho", app = true, avatar }: { time: string; today: string; children: ReactNode; author?: string; app?: boolean; avatar?: ReactNode }) {
   return (
     <div className="flex gap-4 px-4 py-1">
-      {avatar ?? <Image src="/branding/ethone-discord-avatar-v2.png" alt="Etho" width={40} height={40} unoptimized className="mt-0.5 h-10 w-10 shrink-0 rounded-full object-cover" />}
+      {avatar ?? <Image src="/branding/etho-mark.png" alt="Etho" width={40} height={40} unoptimized className="mt-0.5 h-10 w-10 shrink-0 rounded-full object-cover" />}
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5 leading-[1.375rem]">
           <span className="text-[15px] font-medium text-[#F2F3F5]">{author}</span>

@@ -11,13 +11,13 @@ export const metadata = {
       "Protection anti-raid, modération avancée, musique, Spotify et commandes fun pour Discord.",
     url: "https://discord.ethone.dev/bot",
     siteName: "Etho",
-    images: ["https://discord.ethone.dev/branding/etho-discord-banner.png"],
+    images: ["https://discord.ethone.dev/branding/etho-banner.png"],
   },
   twitter: {
     card: "summary_large_image",
     title: "Etho — Le bot Discord tout-en-un",
     description: "Protection anti-raid, modération, musique et Spotify pour ton serveur Discord.",
-    images: ["https://discord.ethone.dev/branding/etho-discord-banner.png"],
+    images: ["https://discord.ethone.dev/branding/etho-banner.png"],
   },
 };
 

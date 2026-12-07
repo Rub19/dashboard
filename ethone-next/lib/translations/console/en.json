@@ -4556,5 +4556,17 @@
  "à l'instant": "just now",
  "… et {n} autre(s).": "… and {n} more.",
  "Le bot est connecté avec un autre compte Discord ({name}).": "The bot is signed in with another Discord account ({name}).",
- "Les réglages des serveurs passent par ce compte. Clique pour reconnecter le bot avec ton compte actuel.": "Server settings go through that account. Click to reconnect the bot with your current account."
+ "Les réglages des serveurs passent par ce compte. Clique pour reconnecter le bot avec ton compte actuel.": "Server settings go through that account. Click to reconnect the bot with your current account.",
+ "Historique de sécurité": "Security history",
+ "Historique du serveur": "Server history",
+ "Raccourcis": "Shortcuts",
+ "Historique": "History",
+ "Tout ce que le bot a fait.": "Everything the bot did.",
+ "Choisir ce que le bot bloque.": "Choose what the bot blocks.",
+ "Trouver les failles du serveur.": "Find the server's weak spots.",
+ "Langue, salons et alertes.": "Language, channels and alerts.",
+ "Règles qui protègent le serveur": "Rules that protect the server",
+ "Note de sécurité du serveur": "Server security score",
+ "Bloque toutes les arrivées": "Blocks every new arrival",
+ "Supprime les messages en rafale": "Removes message bursts"
 }

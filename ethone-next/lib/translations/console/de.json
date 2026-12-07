@@ -4556,5 +4556,17 @@
  "à l'instant": "gerade eben",
  "… et {n} autre(s).": "… und {n} weitere.",
  "Le bot est connecté avec un autre compte Discord ({name}).": "Der Bot ist mit einem anderen Discord-Konto angemeldet ({name}).",
- "Les réglages des serveurs passent par ce compte. Clique pour reconnecter le bot avec ton compte actuel.": "Servereinstellungen laufen über dieses Konto. Klicke, um den Bot mit deinem aktuellen Konto neu zu verbinden."
+ "Les réglages des serveurs passent par ce compte. Clique pour reconnecter le bot avec ton compte actuel.": "Servereinstellungen laufen über dieses Konto. Klicke, um den Bot mit deinem aktuellen Konto neu zu verbinden.",
+ "Historique de sécurité": "Sicherheitsverlauf",
+ "Historique du serveur": "Serververlauf",
+ "Raccourcis": "Verknüpfungen",
+ "Historique": "Verlauf",
+ "Tout ce que le bot a fait.": "Alles, was der Bot getan hat.",
+ "Choisir ce que le bot bloque.": "Wähle, was der Bot blockiert.",
+ "Trouver les failles du serveur.": "Finde die Schwachstellen des Servers.",
+ "Langue, salons et alertes.": "Sprache, Kanäle und Warnungen.",
+ "Règles qui protègent le serveur": "Regeln, die den Server schützen",
+ "Note de sécurité du serveur": "Sicherheitsnote des Servers",
+ "Bloque toutes les arrivées": "Blockiert alle Neuzugänge",
+ "Supprime les messages en rafale": "Löscht Nachrichtenfluten"
 }

@@ -1,5 +1,17 @@
 [
   {
+    "version": "v1.94.0",
+    "date": "2026-12-07",
+    "title": "Nouveau logo d'Etho et console simplifiée",
+    "items": [
+      "Etho a un nouveau logo : un bouclier avec un E, sur Discord comme sur le site",
+      "Nouvelle bannière Discord et nouvelle image de partage du site du bot",
+      "La barre latérale de la console passe à 5 sections repliables : Sécurité, Modération, Membres, Animation, Serveur",
+      "La vue d'ensemble explique chaque compteur en une phrase et garde 4 raccourcis",
+      "Les « logs » deviennent l'« historique » de sécurité et du serveur"
+    ]
+  },
+  {
     "version": "v1.93.1",
     "date": "2026-12-07",
     "title": "Site du bot aux couleurs d'Ethone Studio",
@@ -600,22 +612,6 @@
       "Valorant sur iPhone : carte de profil avec rang, RR et meilleur rang, et une carte par partie avec l'agent, la carte, victoire ou défaite, KDA et score.",
       "Profil : la photo Discord n'est plus utilisée comme avatar ETHONE.",
       "Correctif : enregistrer seulement l'avatar depuis l'app n'efface plus le nom affiché."
-    ]
-  },
-  {
-    "version": "v1.75.145",
-    "date": "2026-10-17",
-    "title": "App iOS : corrections Discord, Mail, Sécurité, Météo et dessin",
-    "items": [
-      "Bot Discord : les serveurs s'ouvrent de nouveau et « Inviter » ouvre l'invitation du bot sur le bon serveur.",
-      "Mail : le contenu des messages s'affiche (il n'était pas chargé).",
-      "Sécurité : les sessions s'affichent de nouveau, sur l'app comme sur le site (la liste des appareils dépassait une limite de taille).",
-      "Météo : ville synchronisée avec le compte et le site, bouton pour la changer et option « Ma position ».",
-      "Accueil et autres écrans : plus de flou sur les côtés des rangées qui défilent.",
-      "Interactions : la grille se cale sur les semaines récentes et chaque case montre le détail du jour ; Activité affiche chaque habitude validée.",
-      "Connexions : vrais logos des services (Spotify, Google, Notion, Linear, GitLab, Bluesky…).",
-      "Scratchpad : mode Dessin au doigt ou à l'Apple Pencil avec les outils d'Apple, annuler, effacer et partager en image.",
-      "Valorant : les parties passent par ETHONE avec la clé de votre compte, plus besoin de clé dans l'app."
     ]
   }
 ]

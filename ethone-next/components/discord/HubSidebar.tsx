@@ -6,7 +6,6 @@ import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import {
   ArrowLeft,
-  ShieldCheck,
   Search,
   Home,
   BookOpen,
@@ -17,6 +16,7 @@ import {
 } from "@/components/icons/ph";
 import {
   Ban as LBan,
+  ChevronDown as LChevronDown,
   BriefcaseBusiness as LBriefcaseBusiness,
   CalendarDays as LCalendarDays,
   Coins as LCoins,
@@ -287,7 +287,7 @@ export default function HubSidebar({
   const moduleItem = (id: string, label: string, icon: SidebarIcon) => ({ key: id, label, icon, active: activeId === id, onClick: () => (onSelect ? onSelect(id) : router.push(`/discord/${id}?guildId=${selectedGuildId}`)) });
   const sections: Array<{ title: string; items: Array<{ key: string; label: string; icon: SidebarIcon; active: boolean; onClick: () => void; badge?: React.ReactNode }> }> = [
     {
-      title: i18n("dProtection", "Protection"),
+      title: tx("Sécurité"),
       items: [
         viewItem(
           "protections",
@@ -297,32 +297,33 @@ export default function HubSidebar({
         ),
         viewItem("automod", "AutoMod", LFilter),
         { key: "scan", label: i18n("dSecurityScan", "Scan de sécurité"), icon: LScanFace, active: view === "scan", onClick: () => (onOpenScan ? onOpenScan() : router.push(`/discord?guildId=${selectedGuildId}&view=scan`)) },
-        { key: "logs-protection", label: tx("Logs de protection"), icon: LHistory, active: view === "logs" && logsTab === "incidents", onClick: () => openView("logs", "", { logsTab: "incidents" }) },
         { key: "setup", label: i18n("dAssistedSetup", "Configuration assistée"), icon: LWandSparkles, active: view === "setup", onClick: () => (onOpenSetup ? onOpenSetup() : router.push(`/discord/setup?guildId=${selectedGuildId}`)) },
-      ],
-    },
-    {
-      title: tx("Accueil des membres"),
-      items: [viewItem("welcome", "Bienvenue et départs", LHand), viewItem("autoroles", "Rôles automatiques", LSquareUserRound)],
-    },
-    {
-      title: tx("Sanctions"),
-      items: [
-        viewItem("sanctions", "Sanctions", LScale),
-        viewItem("warnings", "Avertissements et paliers", LShieldAlert),
-        viewItem("presets", "Raisons prédéfinies", LListChecks),
-        viewItem("reports", "Signalements", LFlag),
-        viewItem("appeals", "Appels", LMailOpen),
-        viewItem("modstats", "Statistiques", LChartColumn),
+        { key: "logs-protection", label: tx("Historique de sécurité"), icon: LHistory, active: view === "logs" && logsTab === "incidents", onClick: () => openView("logs", "", { logsTab: "incidents" }) },
       ],
     },
     {
       title: tx("Modération"),
-      items: [viewItem("commands", i18n("dCommands", "Commandes"), LGavel), viewItem("sanctionmessages", "Messages de sanction", LMessageSquareText), viewItem("members", i18n("dRolesAndMembers", "Rôles et membres"), LContact)],
+      items: [
+        viewItem("sanctions", "Sanctions", LScale),
+        viewItem("warnings", "Avertissements et paliers", LShieldAlert),
+        viewItem("reports", "Signalements", LFlag),
+        viewItem("appeals", "Appels", LMailOpen),
+        viewItem("commands", i18n("dCommands", "Commandes"), LGavel),
+        viewItem("presets", "Raisons prédéfinies", LListChecks),
+        viewItem("sanctionmessages", "Messages de sanction", LMessageSquareText),
+        viewItem("modstats", "Statistiques", LChartColumn),
+      ],
     },
     {
-      title: tx("Accès"),
-      items: [viewItem("whitelist", i18n("dWhitelist", "Whitelist"), LUsersRound), viewItem("blacklist", i18n("dBlacklist", "Blacklist"), LBan), viewItem("access", "Owners Etho", LUserRoundCog)],
+      title: tx("Membres"),
+      items: [
+        viewItem("welcome", "Bienvenue et départs", LHand),
+        viewItem("autoroles", "Rôles automatiques", LSquareUserRound),
+        viewItem("members", i18n("dRolesAndMembers", "Rôles et membres"), LContact),
+        viewItem("whitelist", i18n("dWhitelist", "Whitelist"), LUsersRound),
+        viewItem("blacklist", i18n("dBlacklist", "Blacklist"), LBan),
+        viewItem("access", "Owners Etho", LUserRoundCog),
+      ],
     },
     {
       title: i18n("dAnimation", "Animation"),
@@ -334,12 +335,18 @@ export default function HubSidebar({
     {
       title: i18n("dServer", "Serveur"),
       items: [
-        { key: "logs-server", label: tx("Logs du serveur"), icon: LScrollText, active: view === "logs" && logsTab !== "incidents", onClick: () => openView("logs", "", { logsTab: "journal" }) },
+        { key: "logs-server", label: tx("Historique du serveur"), icon: LScrollText, active: view === "logs" && logsTab !== "incidents", onClick: () => openView("logs", "", { logsTab: "journal" }) },
         viewItem("tools", i18n("dTools", "Outils"), LBriefcaseBusiness),
         viewItem("settings", i18n("dSettings", "Réglages"), LSettings),
       ],
     },
   ];
+
+  const activeSection = sections.find((sec) => sec.items.some((it) => it.active))?.title ?? null;
+  const [openSection, setOpenSection] = useState<string | null>(activeSection);
+  useEffect(() => {
+    if (activeSection) setOpenSection(activeSection);
+  }, [activeSection]);
 
   const isOverviewActive = view === "home" && !activeId;
 
@@ -375,9 +382,9 @@ export default function HubSidebar({
               variants={consoleBrandMark}
               whileHover={reduced ? undefined : { scale: 1.06 }}
               transition={SPRING_PRESS}
-              className="relative flex h-9.5 w-9.5 items-center justify-center rounded-xl bg-emerald-500/10 border border-emerald-500/30 cursor-pointer shadow-xs"
+              className="relative h-9.5 w-9.5 shrink-0 overflow-hidden rounded-xl ring-1 ring-[var(--panel-border)] cursor-pointer shadow-xs"
             >
-              <ShieldCheck className="h-5 w-5 text-emerald-400" />
+              <img src="/branding/etho-mark.png" alt="" width={38} height={38} className="h-full w-full" />
             </motion.div>
             <span className="font-bold text-lg tracking-tight text-[var(--text-primary)]">
               {tx("Etho")}
@@ -431,29 +438,59 @@ export default function HubSidebar({
             </button>
           </div>
 
-          {sections.map((section) => (
-            <div key={section.title} className="space-y-1.5 pt-2">
-              <span className="block px-2 text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">{section.title}</span>
-              <div className="space-y-1 text-sm">
-                {section.items.map(({ key, label, icon: Icon, active, onClick, badge }) => (
+          <div className="space-y-1 pt-1">
+            {sections.map((section) => {
+              const expanded = openSection === section.title;
+              const holdsActive = section.title === activeSection;
+              return (
+                <div key={section.title}>
                   <button
-                    key={key}
                     type="button"
-                    onClick={onClick}
-                    aria-current={active ? "page" : undefined}
+                    onClick={() => setOpenSection(expanded ? null : section.title)}
+                    aria-expanded={expanded}
                     className={cn(
-                      "w-full flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors cursor-pointer text-left",
-                      active ? "bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-semibold" : "text-[var(--text-muted)] hover:bg-[var(--surface-hover,var(--surface-raised))] hover:text-[var(--text-primary)]"
+                      "w-full flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition-colors cursor-pointer text-left",
+                      holdsActive ? "text-[var(--text-primary)]" : "text-[var(--text-muted)] hover:bg-[var(--surface-hover,var(--surface-raised))] hover:text-[var(--text-primary)]"
                     )}
                   >
-                    <Icon strokeWidth={1.75} className="h-4.5 w-4.5 shrink-0" />
-                    <span className="truncate">{label}</span>
-                    {badge}
+                    <span className="flex-1 truncate">{section.title}</span>
+                    <span className="text-xs font-normal tabular-nums text-[var(--text-muted)]">{section.items.length}</span>
+                    <LChevronDown strokeWidth={2} className={cn("h-4 w-4 shrink-0 transition-transform duration-200", expanded ? "rotate-180" : "")} />
                   </button>
-                ))}
-              </div>
-            </div>
-          ))}
+                  <AnimatePresence initial={false}>
+                    {expanded && (
+                      <motion.div
+                        initial={reduced ? false : { height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <div className="ml-3 space-y-0.5 border-l border-[var(--panel-border)] py-1 pl-2 text-sm">
+                          {section.items.map(({ key, label, icon: Icon, active, onClick, badge }) => (
+                            <button
+                              key={key}
+                              type="button"
+                              onClick={onClick}
+                              aria-current={active ? "page" : undefined}
+                              className={cn(
+                                "w-full flex items-center gap-3 rounded-lg px-3 py-1.5 text-sm transition-colors cursor-pointer text-left",
+                                active ? "bg-emerald-500/10 text-emerald-400 font-semibold" : "text-[var(--text-muted)] hover:bg-[var(--surface-hover,var(--surface-raised))] hover:text-[var(--text-primary)]"
+                              )}
+                            >
+                              <Icon strokeWidth={1.75} className="h-4 w-4 shrink-0" />
+                              <span className="truncate">{tx(label)}</span>
+                              {badge}
+                            </button>
+                          ))}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {totalModuleCount ? (

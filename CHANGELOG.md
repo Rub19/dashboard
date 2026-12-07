@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.94.0 — 2026-12-07
+
+**Nouveau logo d'Etho et console simplifiée**
+
+- Etho a un nouveau logo : un bouclier avec un E, sur Discord comme sur le site
+- Nouvelle bannière Discord et nouvelle image de partage du site du bot
+- La barre latérale de la console passe à 5 sections repliables : Sécurité, Modération, Membres, Animation, Serveur
+- La vue d'ensemble explique chaque compteur en une phrase et garde 4 raccourcis
+- Les « logs » deviennent l'« historique » de sécurité et du serveur
+
 ## v1.93.1 — 2026-12-07
 
 **Site du bot aux couleurs d'Ethone Studio**

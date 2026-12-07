@@ -884,7 +884,7 @@ export default function BotLanding() {
         <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-4 px-6">
           <a href="/bot" className="flex shrink-0 items-center gap-2.5">
             <Image
-              src="/icons/ethone-icon-192.png"
+              src="/branding/etho-mark.png"
               alt="Etho Logo"
               width={32}
               height={32}
@@ -1619,7 +1619,7 @@ export default function BotLanding() {
               <div className="relative">
                 { }
                 <img
-                  src="/icons/ethone-icon-192.png"
+                  src="/branding/etho-mark.png"
                   alt="Etho"
                   className="mx-auto h-16 w-16 rounded-2xl shadow-2xl ring-1 ring-white/20"
                 />
@@ -1658,7 +1658,7 @@ export default function BotLanding() {
           <div className="flex flex-col justify-between gap-6">
             <div>
               <Image
-                src="/icons/ethone-icon-192.png"
+                src="/branding/etho-mark.png"
                 alt="Etho"
                 width={36}
                 height={36}

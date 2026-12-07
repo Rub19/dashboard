@@ -62514,4 +62514,61 @@ CHANGELOG_BY_LANG.en.unshift(v1_93_1_en);
 CHANGELOG_BY_LANG.es.unshift(v1_93_1_es);
 CHANGELOG_BY_LANG.de.unshift(v1_93_1_de);
 
+const v1_94_0_fr: ChangelogEntry = {
+  version: "v1.94.0",
+  date: "2026-12-07",
+  title: "Nouveau logo d'Etho et console simplifiée",
+  items: [
+    "Etho a un nouveau logo : un bouclier avec un E, sur Discord comme sur le site",
+    "Nouvelle bannière Discord et nouvelle image de partage du site du bot",
+    "La barre latérale de la console passe à 5 sections repliables : Sécurité, Modération, Membres, Animation, Serveur",
+    "La vue d'ensemble explique chaque compteur en une phrase et garde 4 raccourcis",
+    "Les « logs » deviennent l'« historique » de sécurité et du serveur",
+  ],
+};
+
+const v1_94_0_en: ChangelogEntry = {
+  version: "v1.94.0",
+  date: "2026-12-07",
+  title: "New Etho logo and simpler console",
+  items: [
+    "Etho has a new logo: a shield with an E, on Discord and on the website",
+    "New Discord banner and new share image for the bot's website",
+    "The console sidebar now has 5 collapsible sections: Security, Moderation, Members, Fun, Server",
+    "The overview explains each counter in one sentence and keeps 4 shortcuts",
+    "Logs are now called security history and server history",
+  ],
+};
+
+const v1_94_0_es: ChangelogEntry = {
+  version: "v1.94.0",
+  date: "2026-12-07",
+  title: "Nuevo logo de Etho y consola más simple",
+  items: [
+    "Etho tiene un nuevo logo: un escudo con una E, en Discord y en el sitio",
+    "Nuevo banner de Discord y nueva imagen para compartir el sitio del bot",
+    "La barra lateral de la consola pasa a 5 secciones plegables: Seguridad, Moderación, Miembros, Animación, Servidor",
+    "La vista general explica cada contador en una frase y mantiene 4 accesos directos",
+    "Los registros pasan a llamarse historial de seguridad e historial del servidor",
+  ],
+};
+
+const v1_94_0_de: ChangelogEntry = {
+  version: "v1.94.0",
+  date: "2026-12-07",
+  title: "Neues Etho-Logo und einfachere Konsole",
+  items: [
+    "Etho hat ein neues Logo: ein Schild mit einem E, auf Discord und auf der Website",
+    "Neues Discord-Banner und neues Vorschaubild für die Bot-Website",
+    "Die Seitenleiste der Konsole hat jetzt 5 einklappbare Bereiche: Sicherheit, Moderation, Mitglieder, Unterhaltung, Server",
+    "Die Übersicht erklärt jeden Zähler in einem Satz und behält 4 Verknüpfungen",
+    "Logs heißen jetzt Sicherheitsverlauf und Serververlauf",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v1_94_0_fr);
+CHANGELOG_BY_LANG.en.unshift(v1_94_0_en);
+CHANGELOG_BY_LANG.es.unshift(v1_94_0_es);
+CHANGELOG_BY_LANG.de.unshift(v1_94_0_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

@@ -147,7 +147,7 @@ export default function BotLogin() {
       <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col px-5 sm:px-8">
         <header className={`flex items-center justify-between border-b py-5 ${t.line}`}>
           <a href="/bot" className="flex items-center gap-2.5">
-            <Image src="/icons/ethone-icon-192.png" alt="Etho" width={32} height={32} unoptimized className="h-8 w-8 rounded-xl ring-1 ring-white/10" />
+            <Image src="/branding/etho-mark.png" alt="Etho" width={32} height={32} unoptimized className="h-8 w-8 rounded-xl ring-1 ring-white/10" />
             <span className="botsite-display text-base font-bold">Etho</span>
           </a>
           <div className="flex items-center gap-2">

@@ -4556,5 +4556,17 @@
  "à l'instant": "justo ahora",
  "… et {n} autre(s).": "… y {n} más.",
  "Le bot est connecté avec un autre compte Discord ({name}).": "El bot está conectado con otra cuenta de Discord ({name}).",
- "Les réglages des serveurs passent par ce compte. Clique pour reconnecter le bot avec ton compte actuel.": "Los ajustes de los servidores pasan por esa cuenta. Haz clic para reconectar el bot con tu cuenta actual."
+ "Les réglages des serveurs passent par ce compte. Clique pour reconnecter le bot avec ton compte actuel.": "Los ajustes de los servidores pasan por esa cuenta. Haz clic para reconectar el bot con tu cuenta actual.",
+ "Historique de sécurité": "Historial de seguridad",
+ "Historique du serveur": "Historial del servidor",
+ "Raccourcis": "Accesos directos",
+ "Historique": "Historial",
+ "Tout ce que le bot a fait.": "Todo lo que hizo el bot.",
+ "Choisir ce que le bot bloque.": "Elige lo que bloquea el bot.",
+ "Trouver les failles du serveur.": "Encuentra los puntos débiles del servidor.",
+ "Langue, salons et alertes.": "Idioma, canales y alertas.",
+ "Règles qui protègent le serveur": "Reglas que protegen el servidor",
+ "Note de sécurité du serveur": "Nota de seguridad del servidor",
+ "Bloque toutes les arrivées": "Bloquea todas las llegadas",
+ "Supprime les messages en rafale": "Elimina los mensajes en ráfaga"
 }

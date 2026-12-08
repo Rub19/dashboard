@@ -23,7 +23,7 @@ import { useModuleStatus } from "@/lib/hooks/useModuleStatus";
 import ServerPicker from "@/components/discord/ServerPicker";
 import BotInstallView from "@/components/discord/BotInstallView";
 import ModuleNavigator, { type NavigatorCategory, type NavigatorModule } from "@/components/discord/ModuleNavigator";
-import HubSidebar, { type ConsoleView, type HubView } from "@/components/discord/HubSidebar";
+import HubSidebar, { type ConsoleView, type HubView, type NavKey } from "@/components/discord/HubSidebar";
 import ConsoleSettings from "@/components/discord/console/ConsoleSettings";
 import ConsoleAccess from "@/components/discord/console/ConsoleAccess";
 import ConsoleLogs from "@/components/discord/console/ConsoleLogs";
@@ -45,10 +45,12 @@ import ConsoleModStats from "@/components/discord/console/modules/ConsoleModStat
 import ConsoleSanctionMessages from "@/components/discord/console/modules/ConsoleSanctionMessages";
 import ModuleEmbed, { hasNativePage } from "@/components/discord/console/ModuleEmbed";
 import GuildOverviewScreen from "@/components/discord/GuildOverviewScreen";
+import CategoryScreen, { FeatureBar } from "@/components/discord/console/CategoryScreen";
+import { CATEGORY_BY_ID, findFeature, type CategoryId, type Feature } from "@/components/discord/console/catalog";
 import GuildAssistedSetup from "@/components/discord/GuildAssistedSetup";
 import GuildSecurityScan from "@/components/discord/GuildSecurityScan";
 import { motion, AnimatePresence } from "framer-motion";
-import { EASE_SNAP, SPRING_PRESS } from "@/lib/ease";
+import { EASE_SNAP } from "@/lib/ease";
 import { useMotionPref } from "@/lib/hooks/useMotionPref";
 import { fetchBotPresence } from "@/lib/hooks/useBotGuildIds";
 import { useI18n } from "@/lib/hooks/useI18n";
@@ -614,6 +616,7 @@ export default function DiscordDashboardPage() {
   const [showSetup, setShowSetup] = useState(false);
   const [showScan, setShowScan] = useState(false);
   const [consoleView, setConsoleView] = useState<ConsoleView | null>(null);
+  const [categoryId, setCategoryId] = useState<CategoryId | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const { reduced: motionReduced } = useMotionPref();
   const contentRef = useRef<HTMLDivElement | null>(null);
@@ -707,6 +710,7 @@ export default function DiscordDashboardPage() {
   const handleSelectModule = useCallback(
     (id: string) => {
       setMenuOpen(false);
+      setCategoryId(null);
       setShowScan(false);
       setConsoleView(null);
       // Sécurité = page Protections de la console (anti-raid et anti-nuke réunis).
@@ -739,6 +743,7 @@ export default function DiscordDashboardPage() {
     setShowScan(false);
     setConsoleView(null);
     setMenuOpen(false);
+    setCategoryId(null);
   }, []);
   const goAllModules = useCallback(() => {
     setActiveModule(null);
@@ -747,6 +752,7 @@ export default function DiscordDashboardPage() {
     setShowScan(false);
     setConsoleView(null);
     setMenuOpen(false);
+    setCategoryId(null);
   }, []);
   const goSetup = useCallback(() => {
     setActiveModule(null);
@@ -755,6 +761,7 @@ export default function DiscordDashboardPage() {
     setShowScan(false);
     setConsoleView(null);
     setMenuOpen(false);
+    setCategoryId(null);
   }, []);
   const [logsTab, setLogsTab] = useState<"incidents" | "journal" | "channels">("incidents");
   const openConsoleView = useCallback((v: ConsoleView, opts?: { logsTab?: "incidents" | "journal" | "channels" }) => {
@@ -765,6 +772,7 @@ export default function DiscordDashboardPage() {
     setShowScan(false);
     setConsoleView(v);
     setMenuOpen(false);
+    setCategoryId(null);
   }, []);
   const goScan = useCallback(() => {
     setActiveModule(null);
@@ -773,10 +781,28 @@ export default function DiscordDashboardPage() {
     setShowScan(true);
     setConsoleView(null);
     setMenuOpen(false);
+    setCategoryId(null);
   }, []);
+  const openCategory = useCallback(
+    (id: CategoryId) => {
+      goHome();
+      setCategoryId(id);
+    },
+    [goHome]
+  );
+  const openFeature = useCallback(
+    (feature: Feature) => {
+      const t = feature.target;
+      if (t.kind === "view") openConsoleView(t.view, { logsTab: t.logsTab });
+      else if (t.kind === "module") handleSelectModule(t.id);
+      else if (t.kind === "scan") goScan();
+      else goSetup();
+    },
+    [openConsoleView, handleSelectModule, goScan, goSetup]
+  );
   useEffect(() => {
     contentRef.current?.scrollTo({ top: 0 });
-  }, [activeModule, showAllModules, showSetup, showScan, consoleView]);
+  }, [activeModule, showAllModules, showSetup, showScan, consoleView, categoryId]);
   // Chaque carte a un lien « Ouvrir la page complète » distinct de son clic principal (voir NAV_MODULES_BASE) :
   // il doit pointer vers le serveur affiché ici, pas vers celui que la page de destination devinerait sans indice.
   const navModules = useMemo(
@@ -1184,9 +1210,15 @@ export default function DiscordDashboardPage() {
     );
   }
 
-  const userName = isDiscordConnected ? profile?.user?.displayName || profile?.user?.username : undefined;
   const activeMeta = activeModule ? (MODULES.find((m) => m.id === activeModule) ?? NAV_MODULES_BASE.find((m) => m.id === activeModule)) ?? null : null;
-  const view: HubView = consoleView ?? (showScan ? "scan" : showSetup ? "setup" : activeModule ? "module" : showAllModules ? "modules" : "home");
+  const view: HubView = consoleView ?? (showScan ? "scan" : showSetup ? "setup" : activeModule ? "module" : showAllModules ? "modules" : categoryId ? "category" : "home");
+  const found = findFeature({ view: consoleView, module: activeModule, logsTab, scan: showScan, setup: showSetup });
+  const currentCategory = categoryId ? CATEGORY_BY_ID[categoryId] : found?.category ?? null;
+  const activeNav: NavKey | null = view === "home" ? "home" : currentCategory?.id ?? null;
+  const pageTitle = view === "modules" ? tx("Toutes les fonctions") : found ? tx(found.feature.title) : activeMeta ? activeMeta.title : null;
+  const featureToggle = found ? found.feature.toggle : activeMeta && typeof moduleStatus[activeMeta.id] === "boolean" ? activeMeta.id : undefined;
+  const featureOn = featureToggle ? moduleStatus[featureToggle] : undefined;
+  const fullPage = activeMeta && !hasNativePage(activeMeta.id) ? MODULE_PAGES[activeMeta.id] : null;
   const inviteHref = `${BOT_INVITE_URL}&guild_id=${selectedGuild.id}`;
 
   return (
@@ -1201,21 +1233,12 @@ export default function DiscordDashboardPage() {
           botGuildIds={botGuildIds}
           onSelectGuild={pickGuild}
           onChangeGuild={changeGuild}
-          onOpenSetup={goSetup}
-          onOpenScan={goScan}
-          onOpenView={openConsoleView}
-          logsTab={logsTab}
-          activeModuleCount={activeModuleCount}
-          totalModuleCount={totalModuleCount}
           botInviteUrl={BOT_INVITE_URL}
-          modules={navModules}
-          categories={MODULE_CATEGORIES}
-          view={view}
-          activeId={activeModule ?? ""}
           status={moduleStatus}
+          active={activeNav}
           onHome={goHome}
-          onAllModules={goAllModules}
-          onSelect={handleSelectModule}
+          onOpenCategory={openCategory}
+          onOpenLogChannels={() => openConsoleView("logs", { logsTab: "channels" })}
           open={menuOpen}
           onClose={() => setMenuOpen(false)}
         />
@@ -1240,54 +1263,14 @@ export default function DiscordDashboardPage() {
                   {selectedGuild.name}
                 </button>
                 <ChevronRight className="h-3.5 w-3.5 text-[var(--text-muted)] shrink-0" />
-                <span className="font-medium text-[var(--text-primary)]">
-                  {view === "settings"
-                    ? i18n("dSettings", "Réglages")
-                    : view === "access"
-                    ? i18n("dAccess", "Accès")
-                    : view === "logs"
-                    ? i18n("dLogs", "Logs")
-                    : view === "whitelist"
-                    ? i18n("dWhitelist", "Whitelist")
-                    : view === "blacklist"
-                    ? i18n("dBlacklist", "Blacklist")
-                    : view === "members"
-                    ? i18n("dRolesAndMembers", "Rôles et membres")
-                    : view === "commands"
-                    ? i18n("dCommands", "Commandes")
-                    : view === "tools"
-                    ? i18n("dTools", "Outils")
-                    : view === "protections"
-                    ? i18n("dProtections", "Protections")
-                    : view === "automod"
-                    ? tx("AutoMod")
-                    : view === "welcome"
-                    ? tx("Bienvenue et départs")
-                    : view === "autoroles"
-                    ? tx("Rôles automatiques")
-                    : view === "sanctions"
-                    ? tx("Sanctions")
-                    : view === "warnings"
-                    ? tx("Avertissements et paliers")
-                    : view === "presets"
-                    ? tx("Raisons prédéfinies")
-                    : view === "reports"
-                    ? tx("Signalements")
-                    : view === "appeals"
-                    ? tx("Appels")
-                    : view === "modstats"
-                    ? tx("Statistiques")
-                    : view === "sanctionmessages"
-                    ? tx("Messages de sanction")
-                    : view === "scan"
-                    ? i18n("dSecurityScan", "Scan de sécurité")
-                    : view === "setup"
-                    ? i18n("dAssistedSetup", "Configuration assistée")
-                    : activeMeta
-                    ? activeMeta.title
-                    : showAllModules
-                    ? i18n("dAllModules", "Tous les modules")
-                    : i18n("dOverview", "Vue d'ensemble")}
+                {currentCategory && view !== "category" ? (
+                  <button type="button" onClick={() => openCategory(currentCategory.id)} className="hidden cursor-pointer font-medium text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] sm:inline">
+                    {tx(currentCategory.title)}
+                  </button>
+                ) : null}
+                {currentCategory && view !== "category" && pageTitle ? <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 text-[var(--text-muted)] sm:block" /> : null}
+                <span className="truncate font-medium text-[var(--text-primary)]">
+                  {view === "home" ? tx("Accueil") : view === "category" && currentCategory ? tx(currentCategory.title) : pageTitle ?? tx("Accueil")}
                 </span>
               </div>
             </div>
@@ -1369,16 +1352,35 @@ export default function DiscordDashboardPage() {
               {view === "home" && (
                 <GuildOverviewScreen
                   guild={selectedGuild}
-                  userName={userName}
-                  guildSettings={guildSettings}
                   moduleStatus={moduleStatus}
-                  activeModuleCount={activeModuleCount}
-                  totalModuleCount={totalModuleCount}
                   onOpenSetup={goSetup}
                   onOpenScan={goScan}
-                  onAllModules={goAllModules}
                   onOpenLogs={() => openConsoleView("logs", { logsTab: "channels" })}
                   onOpenView={openConsoleView}
+                  onOpenCategory={openCategory}
+                />
+              )}
+
+              {view === "category" && currentCategory && (
+                <CategoryScreen category={currentCategory} status={moduleStatus} pendingIds={pendingModuleIds} onToggle={handleModuleToggle} onOpen={openFeature} />
+              )}
+
+              {view !== "home" && view !== "category" && (
+                <FeatureBar
+                  backLabel={currentCategory ? tx(currentCategory.title) : tx("Accueil")}
+                  onBack={() => (currentCategory ? openCategory(currentCategory.id) : goHome())}
+                  title={pageTitle ?? ""}
+                  on={typeof featureOn === "boolean" ? featureOn : undefined}
+                  pending={featureToggle ? pendingModuleIds.has(featureToggle) : false}
+                  onToggle={featureToggle ? (next) => handleModuleToggle(featureToggle, next) : undefined}
+                  extra={
+                    fullPage ? (
+                      <Link href={`${fullPage}?guildId=${selectedGuild.id}`} className="flex items-center gap-1 text-xs font-semibold text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">
+                        {tx("Pleine page")}
+                        <ExternalLink className="h-3.5 w-3.5" />
+                      </Link>
+                    ) : null
+                  }
                 />
               )}
 
@@ -1445,53 +1447,6 @@ export default function DiscordDashboardPage() {
 
               {activeMeta && (
                 <div id="module-panel" className="hub-module-panel">
-                  {(() => {
-                    const panelOn = moduleStatus[activeMeta.id];
-                    const panelPending = pendingModuleIds.has(activeMeta.id);
-                    const fullPage = hasNativePage(activeMeta.id) ? null : MODULE_PAGES[activeMeta.id];
-                    return (
-                      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--panel-border)] bg-[var(--surface-raised)] px-5 py-3.5">
-                        <div className="flex min-w-0 items-center gap-3">
-                          <span className={cn("flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[var(--panel-border)]", MODULE_TINTS[activeMeta.id])}>
-                            <activeMeta.icon className="h-4.5 w-4.5" />
-                          </span>
-                          <div className="min-w-0">
-                            <p className="truncate text-sm font-bold text-[var(--text-primary)]">{activeMeta.title}</p>
-                            <p className="truncate text-xs text-[var(--text-muted)]">{activeMeta.description}</p>
-                          </div>
-                        </div>
-                        <div className="flex shrink-0 items-center gap-3">
-                          {fullPage && (
-                            <Link href={`${fullPage}?guildId=${selectedGuild.id}`} className="flex items-center gap-1 text-xs text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">
-                              {tx("Pleine page")}
-                              <ExternalLink className="h-3.5 w-3.5" />
-                            </Link>
-                          )}
-                          {typeof panelOn === "boolean" && (
-                            <label className="flex items-center gap-2 text-xs font-semibold text-[var(--text-muted)]">
-                              {panelOn ? tx("Activé") : tx("Désactivé")}
-                              <button
-                                type="button"
-                                role="switch"
-                                aria-checked={panelOn}
-                                disabled={panelPending}
-                                aria-label={`${panelOn ? "Désactiver" : "Activer"} ${activeMeta.title}`}
-                                onClick={() => handleModuleToggle(activeMeta.id, !panelOn)}
-                                className={cn(
-                                  "relative h-5 w-9 shrink-0 rounded-full transition-colors duration-200",
-                                  panelPending ? "cursor-wait opacity-60" : "cursor-pointer",
-                                  panelOn ? "bg-[var(--success)]" : "bg-[var(--panel-border)]"
-                                )}
-                              >
-                                <motion.span className="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow" initial={false} animate={{ x: panelOn ? 16 : 0 }} transition={SPRING_PRESS} />
-                              </button>
-                            </label>
-                          )}
-                        </div>
-                      </div>
-                    );
-                  })()}
-
                   <ModuleEmbed key={`${selectedGuild.id}-${activeMeta.id}`} moduleId={activeMeta.id} guildId={selectedGuild.id} />
                 </div>
               )}
@@ -1501,18 +1456,6 @@ export default function DiscordDashboardPage() {
           </div>
         </div>
       </div>
-      {hasEthoneOs && (
-        <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2 pointer-events-auto">
-          <Link
-            href="/dashboard"
-            onClick={handleReturnToDashboard}
-            className="flex items-center gap-2 border border-[var(--panel-border)] bg-[var(--surface-raised)]/95 backdrop-blur-md px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] shadow-lg transition-all rounded-lg cursor-pointer"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" />
-            <span>{i18n("dReturnToDashboard", "Retour au dashboard")}</span>
-          </Link>
-        </div>
-      )}
       {onboardingModal}
     </>
   );

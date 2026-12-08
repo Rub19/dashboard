@@ -62730,4 +62730,65 @@ CHANGELOG_BY_LANG.en.unshift(v1_96_1_en);
 CHANGELOG_BY_LANG.es.unshift(v1_96_1_es);
 CHANGELOG_BY_LANG.de.unshift(v1_96_1_de);
 
+const v1_97_0_fr: ChangelogEntry = {
+  version: "v1.97.0",
+  date: "2026-12-09",
+  title: "Nouvelle console Etho, plus simple",
+  items: [
+    "Le menu de la console passe de dizaines de modules à 7 entrées claires : Accueil, Sécurité, Modération, Membres, Animation, Musique, Outils et Réglages, avec le nombre de fonctions allumées.",
+    "Chaque catégorie liste ses fonctions avec une phrase qui dit à quoi elles servent, un interrupteur Allumé/Éteint et un bouton « Régler ».",
+    "Nouvel accueil : les chiffres du serveur, une liste « Pour bien démarrer » qui se coche toute seule et les objectifs « Que veux-tu faire ? ».",
+    "Chaque page de réglage a un lien de retour vers sa catégorie et son interrupteur en haut.",
+    "Titres, blocs et interrupteurs redessinés avec la typo du site du bot, animations d'entrée et de bascule (désactivées si tu réduis les animations).",
+    "Mobile : les étapes et les listes passent sur deux lignes au lieu d'écraser le texte, le bouton flottant « Retour au dashboard » en double est retiré.",
+  ],
+};
+
+const v1_97_0_en: ChangelogEntry = {
+  version: "v1.97.0",
+  date: "2026-12-09",
+  title: "New, simpler Etho console",
+  items: [
+    "The console menu goes from dozens of modules to 7 clear entries: Home, Security, Moderation, Members, Activities, Music, Tools and Settings, with how many features are on.",
+    "Each category lists its features with a sentence saying what they do, an On/Off switch and a \"Set up\" button.",
+    "New home: the server's numbers, a \"Getting started\" list that checks itself off and \"What do you want to do?\" goals.",
+    "Every settings page has a back link to its category and its switch at the top.",
+    "Titles, blocks and switches redrawn with the bot site's typeface, with entry and toggle animations (off when you reduce motion).",
+    "Mobile: steps and lists wrap onto two lines instead of squashing the text, and the duplicate floating \"Back to dashboard\" button is gone.",
+  ],
+};
+
+const v1_97_0_es: ChangelogEntry = {
+  version: "v1.97.0",
+  date: "2026-12-09",
+  title: "Nueva consola de Etho, más sencilla",
+  items: [
+    "El menú de la consola pasa de decenas de módulos a 7 entradas claras: Inicio, Seguridad, Moderación, Miembros, Animación, Música, Herramientas y Ajustes, con el número de funciones activadas.",
+    "Cada categoría lista sus funciones con una frase que dice para qué sirven, un interruptor Activado/Desactivado y un botón «Ajustar».",
+    "Nuevo inicio: las cifras del servidor, una lista «Para empezar bien» que se marca sola y los objetivos «¿Qué quieres hacer?».",
+    "Cada página de ajustes tiene un enlace para volver a su categoría y su interruptor arriba.",
+    "Títulos, bloques e interruptores rediseñados con la tipografía del sitio del bot, con animaciones de entrada y de cambio (desactivadas si reduces las animaciones).",
+    "Móvil: los pasos y las listas pasan a dos líneas en vez de aplastar el texto, y se quita el botón flotante «Volver al dashboard» duplicado.",
+  ],
+};
+
+const v1_97_0_de: ChangelogEntry = {
+  version: "v1.97.0",
+  date: "2026-12-09",
+  title: "Neue, einfachere Etho-Konsole",
+  items: [
+    "Das Konsolenmenü schrumpft von Dutzenden Modulen auf 7 klare Einträge: Start, Sicherheit, Moderation, Mitglieder, Aktivitäten, Musik, Tools und Einstellungen, mit der Zahl der aktiven Funktionen.",
+    "Jede Kategorie listet ihre Funktionen mit einem Satz, wozu sie dienen, einem An/Aus-Schalter und einer Schaltfläche „Einstellen“.",
+    "Neue Startseite: die Zahlen des Servers, eine Liste „Für einen guten Start“, die sich selbst abhakt, und die Ziele „Was möchtest du tun?“.",
+    "Jede Einstellungsseite hat oben einen Link zurück zu ihrer Kategorie und ihren Schalter.",
+    "Titel, Blöcke und Schalter neu gestaltet mit der Schrift der Bot-Website, mit Einblend- und Umschaltanimationen (aus, wenn du Bewegungen reduzierst).",
+    "Mobil: Schritte und Listen brechen auf zwei Zeilen um, statt den Text zu quetschen, und der doppelte schwebende Button „Zurück zum Dashboard“ ist weg.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v1_97_0_fr);
+CHANGELOG_BY_LANG.en.unshift(v1_97_0_en);
+CHANGELOG_BY_LANG.es.unshift(v1_97_0_es);
+CHANGELOG_BY_LANG.de.unshift(v1_97_0_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

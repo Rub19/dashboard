@@ -1,16 +1,16 @@
 "use client";
 
-import { useEffect, useState, type ComponentType } from "react";
-import { motion } from "framer-motion";
-import { BellRing, CircleCheck, History, ScanFace, Settings, ShieldAlert, ShieldCheck, Siren } from "lucide-react";
+import { useEffect, useState } from "react";
+import { animate, motion, useMotionValue, useTransform } from "framer-motion";
+import { ChevronRight, CircleCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useMotionPref } from "@/lib/hooks/useMotionPref";
 import { useI18n } from "@/lib/hooks/useI18n";
-import { SPRING_LAYOUT, SPRING_PRESS } from "@/lib/ease";
-import { pageStagger, staggerItem } from "@/lib/motion-variants";
+import { EASE_SNAP, SPRING_PRESS } from "@/lib/ease";
 import { useRaidMode } from "@/lib/hooks/useRaidMode";
 import { cleanLogText, failingChecks, fetchLastScan, scoreColor, sinceLabel, type ScanCheck, type ScanResult } from "@/lib/discord/security-scan";
 import { protectionCount } from "./console/ConsoleProtections";
+import { CATEGORIES, categoryCount, type CategoryId } from "./console/catalog";
 import type { ConsoleView } from "./HubSidebar";
 import type { DiscordGuild } from "@/lib/hooks/useDiscordOAuth";
 import { tx } from "@/lib/tx";
@@ -19,34 +19,51 @@ const BOT_API_URL = process.env.NEXT_PUBLIC_DISCORD_BOT_API || "";
 
 interface GuildOverviewScreenProps {
   guild: DiscordGuild;
-  userName?: string;
-  guildSettings?: { antiRaidEnabled?: boolean; antiSpamEnabled?: boolean };
   moduleStatus?: Record<string, boolean>;
-  activeModuleCount?: number;
-  totalModuleCount?: number;
   onOpenSetup?: () => void;
   onOpenScan?: () => void;
-  onAllModules?: () => void;
-  /** Ouvre la page Logs de la console (salons de log). */
   onOpenLogs?: () => void;
   onOpenView?: (view: ConsoleView, opts?: { logsTab?: "incidents" | "journal" | "channels" }) => void;
+  onOpenCategory?: (id: CategoryId) => void;
 }
 
-type Icon = ComponentType<{ className?: string; strokeWidth?: number }>;
+const stage = { animate: { transition: { staggerChildren: 0.06, delayChildren: 0.04 } } };
+const rise = { initial: { opacity: 0, y: 14 }, animate: { opacity: 1, y: 0, transition: { duration: 0.42, ease: EASE_SNAP } } };
 
-const SHORTCUTS: Array<{ view: ConsoleView | "scan"; icon: Icon; title: string; text: string }> = [
-  { view: "protections", icon: ShieldCheck, title: "Protections", text: "Choisir ce que le bot bloque." },
-  { view: "scan", icon: ScanFace, title: "Scan de sécurité", text: "Trouver les failles du serveur." },
-  { view: "logs", icon: History, title: "Historique", text: "Tout ce que le bot a fait." },
-  { view: "settings", icon: Settings, title: "Réglages", text: "Langue, salons et alertes." },
-];
+function CountUp({ value }: { value: number }) {
+  const { reduced } = useMotionPref();
+  const mv = useMotionValue(reduced ? value : 0);
+  const shown = useTransform(mv, (v) => Math.round(v).toString());
+  useEffect(() => {
+    if (reduced) {
+      mv.set(value);
+      return;
+    }
+    const controls = animate(mv, value, { duration: 0.9, ease: EASE_SNAP });
+    return () => controls.stop();
+  }, [value, reduced, mv]);
+  return <motion.span>{shown}</motion.span>;
+}
 
-export default function GuildOverviewScreen({ guild, guildSettings, onOpenScan, onOpenLogs, onOpenView }: GuildOverviewScreenProps) {
+function DoneMark({ done }: { done: boolean }) {
+  return (
+    <span className={cn("relative flex h-7 w-7 shrink-0 items-center justify-center rounded-full border-[1.5px] transition-colors duration-300", done ? "border-[var(--success)] bg-[var(--success)]" : "border-[var(--text-primary)]/20")}>
+      {done && (
+        <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 text-[#06281c]" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <motion.path d="M3.5 8.5 6.5 11.5 12.5 4.5" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.4, delay: 0.25, ease: EASE_SNAP }} />
+        </svg>
+      )}
+    </span>
+  );
+}
+
+export default function GuildOverviewScreen({ guild, moduleStatus = {}, onOpenScan, onOpenLogs, onOpenView, onOpenSetup, onOpenCategory }: GuildOverviewScreenProps) {
   const i18n = useI18n();
   const { reduced } = useMotionPref();
   const { active: raidMode, busy: raidBusy, toggle: toggleRaid } = useRaidMode(guild.id);
 
   const [lastScan, setLastScan] = useState<ScanResult | null>(null);
+  const [scanLoaded, setScanLoaded] = useState(false);
   const [logGap, setLogGap] = useState<string[]>([]);
   const [activity, setActivity] = useState<Array<{ id: string; title: string; createdAt: string; color?: string }> | null>(null);
   const [protections, setProtections] = useState<{ active: number; total: number } | null>(null);
@@ -55,7 +72,8 @@ export default function GuildOverviewScreen({ guild, guildSettings, onOpenScan, 
     let cancelled = false;
     fetchLastScan(guild.id)
       .then((r) => !cancelled && setLastScan(r))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => !cancelled && setScanLoaded(true));
     if (!BOT_API_URL) return;
     const get = (path: string) =>
       fetch(`${BOT_API_URL}/api/guilds/${guild.id}${path}`, { credentials: "include" })
@@ -72,78 +90,74 @@ export default function GuildOverviewScreen({ guild, guildSettings, onOpenScan, 
     };
   }, [guild.id]);
 
-  const open = (view: ConsoleView | "scan") => (view === "scan" ? onOpenScan?.() : onOpenView?.(view));
+  const goals = CATEGORIES.filter((c) => c.id !== "settings").map((c) => ({ category: c, count: categoryCount(c, moduleStatus) }));
+  const allOn = goals.reduce((n, g) => n + g.count.on, 0);
+  const allTotal = goals.reduce((n, g) => n + g.count.total, 0);
 
-  // Bandeaux en tête (format Keeper) : points critiques ou à revoir du dernier scan, et protections sans salon de log.
-  const banners: Array<{ id: string; tone: "danger" | "warning"; title: string; action: string; onClick: () => void }> = [
+  const protectionsOn = (protections?.active ?? 0) > 0;
+  const steps: Array<{ id: string; done: boolean; title: string; text: string; action: string; primary?: boolean; onClick?: () => void }> = [
+    { id: "protections", done: protectionsOn, title: "Protéger le serveur contre les raids", text: "Bloque les vagues de comptes et annule les suppressions de salons ou de rôles.", action: "Activer les protections", primary: true, onClick: () => onOpenView?.("protections") },
+    { id: "logs", done: protectionsOn && logGap.length === 0, title: "Choisir un salon pour les alertes", text: "Etho y note chaque sanction et chaque attaque bloquée.", action: "Choisir un salon", onClick: () => onOpenLogs?.() },
+    { id: "welcome", done: moduleStatus.welcome === true, title: "Souhaiter la bienvenue aux nouveaux", text: "Un message avec une carte à leur nom dans le salon de ton choix.", action: "Régler l'accueil", onClick: () => onOpenView?.("welcome") },
+    { id: "scan", done: Boolean(lastScan), title: "Faire un scan de sécurité", text: "Une note sur 100 et la liste de ce qu'il faut corriger.", action: "Lancer le scan", onClick: () => onOpenScan?.() },
     ...failingChecks(lastScan)
-      .filter((c: ScanCheck) => (c.severity === "important" || c.severity === "review") && c.id !== "protections-log-channel")
+      .filter((c: ScanCheck) => c.severity === "important" && c.id !== "protections-log-channel")
       .slice(0, 2)
-      .map((c: ScanCheck) => ({ id: c.id, tone: c.severity === "important" ? ("danger" as const) : ("warning" as const), title: c.title, action: "Voir le détail", onClick: () => open("scan") })),
-    ...(logGap.length
-      ? [{ id: "log-gap", tone: "warning" as const, title: tx("{length} protection{v1} sans salon de log", { length: logGap.length, v1: logGap.length > 1 ? "s" : "" }), action: "Choisir un salon", onClick: () => onOpenLogs?.() }]
-      : []),
+      .map((c: ScanCheck) => ({ id: `scan-${c.id}`, done: false, title: c.title, text: tx("Repéré par le dernier scan."), action: "Voir le détail", onClick: () => onOpenScan?.() })),
   ];
-
-  const tile = "rounded-xl border border-[var(--panel-border)] bg-[var(--surface-raised)]";
+  const firstOpen = steps.findIndex((s) => !s.done);
+  const doneCount = steps.filter((s) => s.done).length;
 
   return (
-    <motion.div variants={pageStagger} initial={reduced ? false : "initial"} animate="animate" className="mx-auto w-full max-w-4xl space-y-5">
-      <motion.h1 variants={staggerItem} className="text-2xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">
-        {i18n("dOverview", "Vue d'ensemble")}
-      </motion.h1>
+    <motion.div variants={stage} initial={reduced ? false : "initial"} animate="animate" className="mx-auto w-full max-w-4xl">
+      <motion.header variants={rise}>
+        <h1 className="botsite-display text-4xl font-extrabold leading-[1.05] tracking-[-0.035em] text-[var(--text-primary)] sm:text-5xl">{guild.name}</h1>
+        <p className="mt-3 max-w-[60ch] text-[15px] leading-relaxed text-[var(--text-muted)] sm:text-base">
+          {tx("Ici tu choisis ce qu'Etho fait sur ton serveur. Tout est éteint au départ : allume seulement ce qui te sert.")}
+        </p>
+      </motion.header>
 
-      {banners.length > 0 && (
-        <motion.div variants={staggerItem} className="space-y-2">
-          {banners.map((b) => (
-            <div
-              key={b.id}
-              className={cn(
-                "flex items-center gap-3 rounded-xl border px-4 py-2.5",
-                b.tone === "danger" ? "border-[var(--danger)]/35 bg-[var(--danger)]/[0.07]" : "border-[var(--warning)]/35 bg-[var(--warning)]/[0.07]"
-              )}
-            >
-              {b.tone === "danger" ? <ShieldAlert className="h-4 w-4 shrink-0 text-[var(--danger)]" strokeWidth={2} /> : <BellRing className="h-4 w-4 shrink-0 text-[var(--warning)]" strokeWidth={2} />}
-              <p className="min-w-0 flex-1 truncate text-[13px] font-medium text-[var(--text-primary)]">{b.title}</p>
-              <button type="button" onClick={b.onClick} className="shrink-0 rounded-lg border border-[var(--panel-border)] bg-[var(--surface-raised)] px-3 py-1.5 text-xs font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--surface-hover)]">
-                {b.action}
-              </button>
-            </div>
-          ))}
-        </motion.div>
-      )}
-
-      <motion.div variants={staggerItem} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <button type="button" onClick={() => open("protections")} className={cn(tile, "relative overflow-hidden p-4 text-left transition-colors hover:border-[var(--text-primary)]/15")}>
-          <Head icon={ShieldCheck} hint={tx("Règles qui protègent le serveur")}>{tx("Protections actives")}</Head>
-          <p className="mt-2 text-2xl font-bold tabular-nums text-[var(--text-primary)]">
-            {protections ? protections.active : "—"}
-            <span className="text-[var(--text-muted)]">/{protections?.total ?? "—"}</span>
-          </p>
-          <span className="absolute inset-x-0 bottom-0 h-1 bg-[var(--panel-border)]">
-            <motion.span
-              className="block h-full bg-[var(--success)]"
-              initial={reduced ? false : { width: 0 }}
-              animate={{ width: protections ? `${(protections.active / protections.total) * 100}%` : 0 }}
-              transition={SPRING_LAYOUT}
-            />
-          </span>
+      <motion.dl variants={rise} className="mt-8 grid grid-cols-2 gap-x-8 gap-y-6 sm:flex sm:flex-wrap sm:gap-x-12">
+        <div>
+          <dt className="sr-only">{tx("Fonctions allumées")}</dt>
+          <dd className="botsite-display text-[32px] font-bold leading-none tracking-[-0.03em] text-[var(--text-primary)] tabular-nums">
+            {allTotal ? <CountUp value={allOn} /> : "—"}
+          </dd>
+          <dd className="mt-1.5 text-[13px] text-[var(--text-muted)]">{allTotal ? tx("fonctions allumées sur {total}", { total: allTotal }) : tx("fonctions allumées")}</dd>
+        </div>
+        <button type="button" onClick={onOpenScan} className="cursor-pointer text-left">
+          <dt className="sr-only">{tx("Note de sécurité")}</dt>
+          <dd className="botsite-display text-[32px] font-bold leading-none tracking-[-0.03em] tabular-nums" title={lastScan ? sinceLabel(lastScan.scannedAt) : undefined}>
+            {lastScan ? (
+              <>
+                <span style={{ color: scoreColor(lastScan.score) }}>
+                  <CountUp value={lastScan.score} />
+                </span>
+                <span className="text-[var(--text-muted)]"> / 100</span>
+              </>
+            ) : (
+              <span className="text-[var(--text-muted)]">{scanLoaded ? "?" : "—"}</span>
+            )}
+          </dd>
+          <dd className="mt-1.5 text-[13px] text-[var(--text-muted)]">{lastScan ? tx("note de sécurité") : tx("aucun scan pour l'instant")}</dd>
         </button>
-        <button type="button" onClick={() => open("scan")} className={cn(tile, "p-4 text-left transition-colors hover:border-[var(--text-primary)]/15")}>
-          <Head icon={ScanFace} hint={tx("Note de sécurité du serveur")}>{tx("Scan de sécurité")}</Head>
-          {lastScan ? (
-            <p className="mt-2 text-2xl font-bold tabular-nums" title={sinceLabel(lastScan.scannedAt)}>
-              <span style={{ color: scoreColor(lastScan.score) }}>{lastScan.score}</span>
-              <span className="text-[var(--text-muted)]">/100</span>
-            </p>
-          ) : (
-            <p className="mt-2 text-sm font-semibold text-[var(--text-primary)]">{tx("Lancer un scan")}</p>
-          )}
+        <button type="button" onClick={() => onOpenView?.("protections")} className="cursor-pointer text-left">
+          <dt className="sr-only">{tx("Protections actives")}</dt>
+          <dd className="botsite-display text-[32px] font-bold leading-none tracking-[-0.03em] text-[var(--text-primary)] tabular-nums">
+            {protections ? (
+              <>
+                <CountUp value={protections.active} />
+                <span className="text-[var(--text-muted)]"> / {protections.total}</span>
+              </>
+            ) : (
+              "—"
+            )}
+          </dd>
+          <dd className="mt-1.5 text-[13px] text-[var(--text-muted)]">{tx("protections actives")}</dd>
         </button>
-        <div className={cn(tile, "p-4")}>
-          <Head icon={Siren} hint={tx("Bloque toutes les arrivées")}>{tx("Mode raid")}</Head>
-          <div className="mt-2 flex items-center justify-between gap-2">
-            <p className="text-2xl font-bold text-[var(--text-primary)]">{raidMode === null ? "—" : raidMode ? tx("Actif") : tx("Inactif")}</p>
+        <div>
+          <dt className="sr-only">{tx("Mode raid")}</dt>
+          <dd className="flex h-8 items-center gap-3">
             <button
               type="button"
               role="switch"
@@ -151,82 +165,113 @@ export default function GuildOverviewScreen({ guild, guildSettings, onOpenScan, 
               aria-label={tx("Mode raid")}
               disabled={raidBusy || raidMode === null}
               onClick={toggleRaid}
-              className={cn("relative h-5 w-9 shrink-0 rounded-full transition-colors duration-200 disabled:opacity-50", raidMode ? "bg-[var(--danger)]" : "bg-[var(--panel-border)]")}
+              className={cn("relative h-6 w-10 shrink-0 cursor-pointer rounded-full transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50", raidMode ? "bg-[var(--danger)]" : "bg-[var(--text-primary)]/15")}
             >
-              <motion.span className="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow" initial={false} animate={{ x: raidMode ? 16 : 0 }} transition={SPRING_PRESS} />
+              <motion.span className="absolute left-[3px] top-[3px] h-[18px] w-[18px] rounded-full bg-white shadow-sm" initial={false} animate={{ x: raidMode ? 16 : 0 }} transition={SPRING_PRESS} />
             </button>
-          </div>
+            <span className={cn("botsite-display text-xl font-bold tracking-tight", raidMode ? "text-[var(--danger)]" : "text-[var(--text-primary)]")}>{raidMode === null ? "—" : raidMode ? tx("Raid en cours") : tx("Calme")}</span>
+          </dd>
+          <dd className="mt-1.5 text-[13px] text-[var(--text-muted)]">{tx("mode raid : bloque toutes les arrivées")}</dd>
         </div>
-        <button type="button" onClick={() => open("protections")} className={cn(tile, "p-4 text-left transition-colors hover:border-[var(--text-primary)]/15")}>
-          <Head icon={Settings} hint={tx("Supprime les messages en rafale")}>{tx("Anti-spam")}</Head>
-          <p className="mt-2 text-2xl font-bold text-[var(--text-primary)]">
-            {guildSettings?.antiSpamEnabled === undefined ? "—" : guildSettings.antiSpamEnabled ? tx("Actif") : tx("Inactif")}
-          </p>
-        </button>
-      </motion.div>
+      </motion.dl>
 
-      <motion.section variants={staggerItem} className="space-y-3">
-        <h2 className="text-sm font-bold text-[var(--text-primary)]">{tx("Raccourcis")}</h2>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {SHORTCUTS.map(({ view, icon: Ico, title, text }) => (
-            <motion.button
-              key={view}
-              type="button"
-              onClick={() => open(view)}
-              whileTap={reduced ? undefined : { scale: 0.98 }}
-              transition={SPRING_PRESS}
-              className={cn(tile, "flex items-center gap-3 p-3.5 text-left transition-colors hover:border-[var(--text-primary)]/15 hover:bg-[var(--surface-hover)]")}
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[var(--success)]/12 text-[var(--success)]">
-                <Ico className="h-[18px] w-[18px]" strokeWidth={2} />
-              </span>
+      <motion.section variants={rise} className="mt-12">
+        <div className="flex items-baseline justify-between gap-3">
+          <h2 className="botsite-display text-xl font-bold tracking-[-0.015em] text-[var(--text-primary)]">{tx("Pour bien démarrer")}</h2>
+          <span className="text-[13px] tabular-nums text-[var(--text-muted)]">{tx("{done} sur {total} faits", { done: doneCount, total: steps.length })}</span>
+        </div>
+        <ol className="mt-4 overflow-hidden rounded-2xl border border-[var(--panel-border)]">
+          {steps.map((s, i) => (
+            <li key={s.id} className={cn("grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3 border-t border-[var(--panel-border)] px-5 py-4 first:border-t-0 sm:grid-cols-[auto_1fr_auto]", i === firstOpen && "bg-[var(--text-primary)]/[0.025]")}>
+              <DoneMark done={s.done} />
               <span className="min-w-0">
-                <span className="block text-[13px] font-semibold text-[var(--text-primary)]">{tx(title)}</span>
-                <span className="block truncate text-[11px] text-[var(--text-muted)]">{tx(text)}</span>
+                <span className={cn("block text-[15px]", s.done ? "text-[var(--text-muted)] line-through decoration-[var(--text-muted)]/50" : "font-medium text-[var(--text-primary)]")}>{tx(s.title)}</span>
+                {!s.done && <span className="mt-0.5 block text-[13px] text-[var(--text-muted)]">{tx(s.text)}</span>}
               </span>
-            </motion.button>
+              {!s.done && (
+                <motion.button
+                  type="button"
+                  onClick={s.onClick}
+                  whileTap={reduced ? undefined : { scale: 0.97 }}
+                  transition={SPRING_PRESS}
+                  className={cn(
+                    "col-start-2 h-9 shrink-0 cursor-pointer justify-self-start rounded-xl px-4 text-[13px] font-semibold transition-colors duration-150 sm:col-start-auto",
+                    i === firstOpen ? "bg-[var(--accent-primary)] text-white hover:brightness-110" : "border border-[var(--panel-border)] text-[var(--text-primary)] hover:border-[var(--text-primary)]/25"
+                  )}
+                >
+                  {tx(s.action)}
+                </motion.button>
+              )}
+            </li>
           ))}
+        </ol>
+        {onOpenSetup && (
+          <button type="button" onClick={onOpenSetup} className="mt-3 cursor-pointer text-[13px] text-[var(--text-muted)] underline-offset-4 transition-colors hover:text-[var(--text-primary)] hover:underline">
+            {tx("Pas le temps ? La configuration assistée règle la sécurité en quelques questions.")}
+          </button>
+        )}
+      </motion.section>
+
+      <motion.section variants={rise} className="mt-12">
+        <h2 className="botsite-display text-xl font-bold tracking-[-0.015em] text-[var(--text-primary)]">{tx("Que veux-tu faire ?")}</h2>
+        <div className="mt-3 grid gap-x-10 sm:grid-cols-2">
+          {goals.map(({ category, count }) => {
+            const Icon = category.icon;
+            return (
+              <button
+                key={category.id}
+                type="button"
+                onClick={() => onOpenCategory?.(category.id)}
+                className="group flex cursor-pointer items-center gap-4 border-t border-[var(--panel-border)] py-4 text-left"
+              >
+                <Icon className="h-5 w-5 shrink-0 text-[var(--text-muted)] transition-colors duration-150 group-hover:text-[var(--accent-primary)]" strokeWidth={1.8} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15px] font-medium text-[var(--text-primary)]">{tx(category.goal)}</span>
+                  <span className="mt-0.5 block truncate text-[13px] text-[var(--text-muted)]">
+                    {category.features
+                      .slice(0, 3)
+                      .map((f) => tx(f.title))
+                      .join(", ")}
+                  </span>
+                </span>
+                {count.total > 0 && (
+                  <span className="shrink-0 text-[12.5px] tabular-nums text-[var(--text-muted)]">
+                    <span className={count.on ? "font-semibold text-[var(--success)]" : undefined}>{count.on}</span> {tx("sur")} {count.total}
+                  </span>
+                )}
+                <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform duration-200 group-hover:translate-x-0.5" />
+              </button>
+            );
+          })}
         </div>
       </motion.section>
 
-      <motion.section variants={staggerItem} className="space-y-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm font-bold text-[var(--text-primary)]">{i18n("dRecentActivity", "Activité récente")}</h2>
-          <button type="button" onClick={() => open("logs")} className="text-xs font-semibold text-[var(--accent-primary)] hover:underline cursor-pointer">
+      <motion.section variants={rise} className="mt-12 pb-4">
+        <div className="flex items-baseline justify-between">
+          <h2 className="botsite-display text-xl font-bold tracking-[-0.015em] text-[var(--text-primary)]">{i18n("dRecentActivity", "Activité récente")}</h2>
+          <button type="button" onClick={() => onOpenView?.("logs", { logsTab: "journal" })} className="cursor-pointer text-[13px] font-semibold text-[var(--accent-primary)] hover:underline">
             {tx("Tout voir")}
           </button>
         </div>
-        <div className={tile}>
+        <div className="mt-3 border-y border-[var(--panel-border)]">
           {activity && activity.length > 0 ? (
             <ul>
               {activity.map((log) => (
-                <li key={log.id} className="flex items-center gap-3 border-t border-[var(--panel-border)] px-4 py-2.5 text-[13px] first:border-t-0">
+                <li key={log.id} className="flex items-center gap-3 border-t border-[var(--panel-border)] py-3 text-[13.5px] first:border-t-0">
                   <span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{ background: log.color || "var(--text-muted)" }} />
                   <span className="min-w-0 flex-1 truncate text-[var(--text-primary)]">{cleanLogText(log.title)}</span>
-                  <span className="shrink-0 text-[11px] text-[var(--text-muted)]">{sinceLabel(log.createdAt)}</span>
+                  <span className="shrink-0 text-xs text-[var(--text-muted)]">{sinceLabel(log.createdAt)}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="flex items-center gap-2.5 px-4 py-3 text-[13px] text-[var(--text-muted)]">
+            <p className="flex items-center gap-2.5 py-3.5 text-[13.5px] text-[var(--text-muted)]">
               <CircleCheck className="h-4 w-4 text-[var(--success)]" strokeWidth={2} />
-              {activity === null ? tx("Logs indisponibles pour l'instant.") : tx("Rien à signaler. Etho veille.")}
+              {activity === null ? tx("L'activité n'est pas disponible pour l'instant.") : tx("Rien à signaler. Etho veille.")}
             </p>
           )}
         </div>
       </motion.section>
     </motion.div>
-  );
-}
-
-function Head({ icon: Ico, hint, children }: { icon: Icon; hint?: string; children: string }) {
-  return (
-    <span className="block">
-      <span className="flex items-center justify-between gap-2 text-xs font-semibold text-[var(--text-primary)]">
-        {children}
-        <Ico className="h-4 w-4 text-[var(--text-muted)]" strokeWidth={1.75} />
-      </span>
-      {hint ? <span className="mt-0.5 block truncate text-[11px] text-[var(--text-muted)]">{hint}</span> : null}
-    </span>
   );
 }

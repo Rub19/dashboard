@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.97.0 — 2026-12-09
+
+**Nouvelle console Etho, plus simple**
+
+- Le menu de la console passe de dizaines de modules à 7 entrées claires : Accueil, Sécurité, Modération, Membres, Animation, Musique, Outils et Réglages, avec le nombre de fonctions allumées.
+- Chaque catégorie liste ses fonctions avec une phrase qui dit à quoi elles servent, un interrupteur Allumé/Éteint et un bouton « Régler ».
+- Nouvel accueil : les chiffres du serveur, une liste « Pour bien démarrer » qui se coche toute seule et les objectifs « Que veux-tu faire ? ».
+- Chaque page de réglage a un lien de retour vers sa catégorie et son interrupteur en haut.
+- Titres, blocs et interrupteurs redessinés avec la typo du site du bot, animations d'entrée et de bascule (désactivées si tu réduis les animations).
+- Mobile : les étapes et les listes passent sur deux lignes au lieu d'écraser le texte, le bouton flottant « Retour au dashboard » en double est retiré.
+
 ## v1.96.1 — 2026-12-08
 
 **Site du bot vérifié et dépendances à jour**

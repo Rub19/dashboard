@@ -6,7 +6,7 @@ const root = path.resolve(import.meta.dirname, "..");
 const DIRS = ["components/discord", "app/discord"];
 const HAS_TEXT = /[A-Za-zÀ-ÿ]{2}/;
 const NOT_TEXT = /^([a-z0-9_:\-./#]+|https?:.*|#?[0-9a-f]{3,8}|[A-Z0-9_]+)$/;
-const PROPS = new Set(["label", "hint", "title", "description", "desc", "placeholder"]);
+const PROPS = new Set(["label", "hint", "title", "description", "desc", "placeholder", "goal", "lead"]);
 const keys = new Set();
 
 const lits = (n, out) => {

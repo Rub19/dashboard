@@ -1,5 +1,18 @@
 [
   {
+    "version": "v1.97.0",
+    "date": "2026-12-09",
+    "title": "Nouvelle console Etho, plus simple",
+    "items": [
+      "Le menu de la console passe de dizaines de modules à 7 entrées claires : Accueil, Sécurité, Modération, Membres, Animation, Musique, Outils et Réglages, avec le nombre de fonctions allumées.",
+      "Chaque catégorie liste ses fonctions avec une phrase qui dit à quoi elles servent, un interrupteur Allumé/Éteint et un bouton « Régler ».",
+      "Nouvel accueil : les chiffres du serveur, une liste « Pour bien démarrer » qui se coche toute seule et les objectifs « Que veux-tu faire ? ».",
+      "Chaque page de réglage a un lien de retour vers sa catégorie et son interrupteur en haut.",
+      "Titres, blocs et interrupteurs redessinés avec la typo du site du bot, animations d'entrée et de bascule (désactivées si tu réduis les animations).",
+      "Mobile : les étapes et les listes passent sur deux lignes au lieu d'écraser le texte, le bouton flottant « Retour au dashboard » en double est retiré."
+    ]
+  },
+  {
     "version": "v1.96.1",
     "date": "2026-12-08",
     "title": "Site du bot vérifié et dépendances à jour",
@@ -599,18 +612,6 @@
       "Matchs récents présentés sous forme de cartes visuelles avec les données réellement disponibles dans l’API.",
       "Écran Jeu recentré sur l’équipement avec Groupe et Contrats repliés au chargement.",
       "Les informations absentes de l’API ne sont plus remplacées par des valeurs fictives."
-    ]
-  },
-  {
-    "version": "v1.75.149",
-    "date": "2026-10-17",
-    "title": "Refonte E:Val iOS",
-    "items": [
-      "Cartes, agents et armes réunis dans un sélecteur unique, avec navigation et transitions plus fiables.",
-      "Cartes compétitives alimentées par la rotation API, avec filtres et états vides explicites.",
-      "Missions hebdomadaires et futures affichées depuis les données API, avec dépliage animé.",
-      "Boutique déplacée du Hub vers le Profil et suppression des données de démonstration Valorant.",
-      "Layout sombre harmonisé et barre Liquid Glass E:Val améliorée."
     ]
   }
 ]

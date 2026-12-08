@@ -60,10 +60,10 @@ export function ConsolePage({ title, actions, children }: { title: ReactNode; ac
       variants={pageStagger}
       initial={reduced ? false : "initial"}
       animate="animate"
-      className="mx-auto w-full max-w-4xl space-y-3 sm:space-y-5 xl:max-w-5xl 2xl:max-w-6xl"
+      className="mx-auto w-full max-w-4xl space-y-4 sm:space-y-6 xl:max-w-5xl"
     >
-      <div className="flex items-center justify-between gap-3">
-        <h1 className="text-xl font-bold tracking-tight text-[var(--text-primary)] sm:text-3xl">{title}</h1>
+      <div className="flex flex-wrap items-end justify-between gap-3 pb-1">
+        <h1 className="botsite-display text-[28px] font-extrabold leading-[1.05] tracking-[-0.03em] text-[var(--text-primary)] sm:text-[40px]">{title}</h1>
         {actions}
       </div>
       {tabbed ? (
@@ -95,12 +95,12 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <motion.section variants={staggerItem} className={cn("relative overflow-visible rounded-xl border border-[var(--panel-border)] bg-[var(--surface-raised)] focus-within:z-30 has-[[aria-expanded=true]]:z-30", className)}>
+    <motion.section variants={staggerItem} className={cn("relative overflow-visible rounded-2xl border border-[var(--panel-border)] bg-[var(--text-primary)]/[0.025] focus-within:z-30 has-[[aria-expanded=true]]:z-30", className)}>
       {(title || actions) && (
-        <header className="flex items-center justify-between gap-3 border-b border-[var(--panel-border)] px-5 py-3.5">
+        <header className="flex items-center justify-between gap-3 border-b border-[var(--panel-border)] px-5 py-4">
           <div className="min-w-0">
-            {title && <h2 className="text-sm font-bold text-[var(--text-primary)]">{title}</h2>}
-            {subtitle && <p className="mt-0.5 text-xs text-[var(--text-muted)]">{subtitle}</p>}
+            {title && <h2 className="text-[15px] font-semibold text-[var(--text-primary)]">{title}</h2>}
+            {subtitle && <p className="mt-0.5 text-[13px] leading-snug text-[var(--text-muted)]">{subtitle}</p>}
           </div>
           {actions}
         </header>
@@ -112,10 +112,10 @@ export function Panel({
 
 export function Row({ label, hint, children }: { label: ReactNode; hint?: ReactNode; children: ReactNode }) {
   return (
-    <div className="grid items-center gap-2 border-t border-[var(--panel-border)] px-5 py-3.5 first:border-t-0 sm:grid-cols-[14rem_1fr]">
+    <div className="grid items-center gap-2 border-t border-[var(--panel-border)] px-5 py-4 first:border-t-0 sm:grid-cols-[15rem_1fr] sm:gap-6">
       <div>
-        <span className="text-[13px] font-semibold text-[var(--text-primary)]">{label}</span>
-        {hint && <p className="mt-0.5 text-[11px] leading-relaxed text-[var(--text-muted)]">{hint}</p>}
+        <span className="text-[14px] font-medium text-[var(--text-primary)]">{label}</span>
+        {hint && <p className="mt-0.5 text-[12.5px] leading-snug text-[var(--text-muted)]">{hint}</p>}
       </div>
       <div className="min-w-0">{children}</div>
     </div>
@@ -123,7 +123,7 @@ export function Row({ label, hint, children }: { label: ReactNode; hint?: ReactN
 }
 
 export function EmptyLine({ children }: { children: ReactNode }) {
-  return <p className="px-5 py-6 text-center text-xs text-[var(--text-muted)]">{children}</p>;
+  return <p className="px-5 py-8 text-center text-[13px] text-[var(--text-muted)]">{children}</p>;
 }
 
 export function Switch({
@@ -146,12 +146,12 @@ export function Switch({
       disabled={disabled}
       onClick={() => onChange(!checked)}
       className={cn(
-        "relative h-5 w-9 shrink-0 rounded-full transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50",
-        checked ? "bg-[var(--success)]" : "bg-[var(--panel-border)]"
+        "relative h-6 w-10 shrink-0 rounded-full transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--accent-primary)] disabled:cursor-not-allowed disabled:opacity-50",
+        checked ? "bg-[var(--success)]" : "bg-[var(--text-primary)]/15"
       )}
     >
       <motion.span
-        className="absolute left-0.5 top-0.5 h-4 w-4 rounded-full bg-white shadow"
+        className="absolute left-[3px] top-[3px] h-[18px] w-[18px] rounded-full bg-white shadow-sm"
         initial={false}
         animate={{ x: checked ? 16 : 0 }}
         transition={SPRING_PRESS}
@@ -806,9 +806,9 @@ export function TextField({
 /** Tuile chiffrée (format Keeper) : libellé, valeur, précision. */
 export function StatTile({ label, value, hint, accent }: { label: string; value: ReactNode; hint?: ReactNode; accent?: string }) {
   return (
-    <motion.div variants={staggerItem} className="rounded-xl border border-[var(--panel-border)] bg-[var(--surface-raised)] p-3 sm:p-4">
+    <motion.div variants={staggerItem} className="rounded-2xl border border-[var(--panel-border)] bg-[var(--text-primary)]/[0.025] p-4 sm:p-5">
       <p className="text-xs text-[var(--text-muted)]">{label}</p>
-      <p className="mt-1 text-xl sm:mt-2 sm:text-2xl font-bold tabular-nums text-[var(--text-primary)]" style={accent ? { color: accent } : undefined}>
+      <p className="botsite-display mt-1 text-2xl font-extrabold tabular-nums tracking-[-0.02em] text-[var(--text-primary)] sm:mt-2 sm:text-[30px]" style={accent ? { color: accent } : undefined}>
         {value}
       </p>
       {hint && <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">{hint}</p>}

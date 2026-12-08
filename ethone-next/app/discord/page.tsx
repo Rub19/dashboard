@@ -550,10 +550,7 @@ const DEFAULT_SETTINGS: GuildSettings = {
   antiSpamEnabled: true,
   mentionLimit: 5,
   emergencyLockdown: false,
-  customCommands: [
-    { name: "regles", response: "Bienvenue sur le serveur ! Merci de respecter les membres et de ne pas spammer.", enabled: true },
-    { name: "site", response: "Découvrez notre plateforme sur https://ethone.dev", enabled: true },
-  ],
+  customCommands: [],
 };
 
 export default function DiscordDashboardPage() {

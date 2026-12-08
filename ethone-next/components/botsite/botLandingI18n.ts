@@ -210,7 +210,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
       highlights: [
         "🛡️ Anti-Raid",
         "🎵 Pont vocal Spotify",
-        "⚡ Zéro latence",
+        "⚡ Commandes slash",
       ],
     },
     security: {
@@ -230,7 +230,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
       },
       permissions: {
         title: "Sécurité des Permissions",
-        desc: "Supprime et révoque les permissions dangereuses susceptibles d'être exploitées via l'API.",
+        desc: "Remet les permissions des rôles et salons modifiés et sanctionne l'auteur du changement.",
       },
       antiNuke: {
         title: "Anti-Nuke",
@@ -239,7 +239,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
       },
       antiRaid: {
         title: "Anti-Raid",
-        desc: "Protège ton serveur contre les raids coordonnés grâce aux filtres d'âge de compte et d'avatar.",
+        desc: "Protège ton serveur contre les raids coordonnés avec le filtre d'âge de compte, le mode raid et le verrouillage d'urgence.",
         verified: "Identité vérifiée",
       },
       moreBtn: "20 commandes de sécurité",
@@ -265,7 +265,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
         desc: "Entièrement intégré et pilotable directement avec Spotify.",
         status: "Synchronisé",
       },
-      moreBtn: "60+ commandes musique",
+      moreBtn: "45+ commandes musique",
     },
     platforms: {
       badge: "INTÉGRATIONS",
@@ -280,28 +280,28 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
         },
         lastfm: {
           name: "Last.fm",
-          desc: "Scrobbles en direct, récents morceaux, top artistes, comparaisons de goûts et leaderboards.",
-          tag: "20+ commandes",
+          desc: "Scrobbles en direct, morceaux récents, tops artistes, titres et albums, et comparaison de goûts.",
+          tag: "10+ commandes",
         },
         soundcloud: {
           name: "SoundCloud",
-          desc: "Recherche des morceaux, diffuse-les en vocal et partage des liens audio.",
+          desc: "Colle un lien SoundCloud ou cherche un titre : Etho le joue en vocal.",
           tag: "Vocal direct",
         },
         tiktok: {
           name: "TikTok",
           desc: "Recherche des profils et affiche les vidéos directement dans Discord.",
-          tag: "Flux & alertes",
+          tag: "Profils & vidéos",
         },
         pinterest: {
           name: "Pinterest",
-          desc: "Recherche d'épingles, de profils et de tableaux, avec un lien Google Lens.",
+          desc: "Recherche d'épingles et de profils, avec un lien Google Lens.",
           tag: "Recherche Lens",
         },
         youtube: {
           name: "YouTube",
-          desc: "Colle un lien ou une playlist YouTube : Etho joue les titres en vocal.",
-          tag: "Streaming HD",
+          desc: "Colle un lien ou une playlist YouTube : Etho retrouve les titres et les joue en vocal.",
+          tag: "Liens & playlists",
         },
         twitch: {
           name: "Twitch",
@@ -372,16 +372,16 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
           desc: "Souhaite les anniversaires automatiquement et signale ton absence avec /afk.",
         },
         reminders: {
-          title: "Rappels de Bump",
-          desc: "Reçois des rappels programmés pour faire /bump sur Disboard.",
+          title: "Valorant",
+          desc: "Lie ton Riot ID, publie tes récaps de parties et affiche ta carte avec /riot profil.",
         },
         reactionRoles: {
-          title: "Déclencheurs de réactions",
-          desc: "Configure des déclencheurs avancés sur les messages.",
+          title: "Sondages & suggestions",
+          desc: "Lance des sondages avec /poll et recueille les idées des membres avec /suggest.",
         },
         lyrics: {
-          title: "Manipulation d'images",
-          desc: "Transformez facilement images, vidéos et GIFs en mèmes percutants.",
+          title: "Économie",
+          desc: "Monnaie du serveur, boutique, travail et paris avec /daily, /work et /shop.",
         },
       },
     },
@@ -428,7 +428,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
         },
         {
           q: "Comment fonctionne la protection contre les raids ?",
-          a: "Etho analyse en continu les flux de membres, les mentions massives et les modifications critiques de salons ou de rôles. Dès qu'une anomalie survient, le serveur est verrouillé et les réglages compromis sont restaurés automatiquement.",
+          a: "Quand les protections sont activées, Etho surveille les arrivées, les mentions de masse et les modifications de salons ou de rôles. Au-delà du seuil que tu choisis, il sanctionne l'auteur et remet ce qui a été modifié. Le mode raid et le verrouillage du serveur restent à une commande.",
         },
         {
           q: "Comment fonctionne le pont vocal Spotify (/spotify vc) ?",
@@ -496,7 +496,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
       highlights: [
         "🛡️ Anti-Raid",
         "🎵 Spotify Voice Bridge",
-        "⚡ Sub-15ms Latency",
+        "⚡ Slash commands",
       ],
     },
     security: {
@@ -516,7 +516,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
       },
       permissions: {
         title: "Permission Security",
-        desc: "Remove all dangerous Discord permissions that can be used for malicious reasons through API.",
+        desc: "Restores the permissions of edited roles and channels and punishes whoever changed them.",
       },
       antiNuke: {
         title: "Anti-Nuke",
@@ -525,7 +525,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
       },
       antiRaid: {
         title: "Anti-Raid",
-        desc: "Protect against targeted bot raids on your server, with our mass join, avatar and account age anti-raid filters.",
+        desc: "Protect your server against coordinated raids with the account age filter, raid mode and emergency lockdown.",
         verified: "Identity verified",
       },
       moreBtn: "20 security commands",
@@ -551,7 +551,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
         desc: "Fully integrated and capable, with Spotify.",
         status: "Synced",
       },
-      moreBtn: "60+ music commands",
+      moreBtn: "45+ music commands",
     },
     platforms: {
       badge: "PLATFORMS",
@@ -566,28 +566,28 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
         },
         lastfm: {
           name: "Last.fm",
-          desc: "View your current track, Recent Tracks, Search Artists, Profiles, Track Leaderboards, and 20+ more.",
-          tag: "20+ commands",
+          desc: "Live scrobbles, recent tracks, top artists, tracks and albums, and taste comparison.",
+          tag: "10+ commands",
         },
         soundcloud: {
           name: "SoundCloud",
-          desc: "Search Songs, Track Feeds, Notify any channel about New Posts and stream audio.",
-          tag: "Voice Stream",
+          desc: "Paste a SoundCloud link or search a track: Etho plays it in voice.",
+          tag: "Voice playback",
         },
         tiktok: {
           name: "TikTok",
-          desc: "Search Profiles, Track Feeds, Notify any channel about New Posts.",
-          tag: "Live Feeds",
+          desc: "Search profiles and show videos right inside Discord.",
+          tag: "Profiles & videos",
         },
         pinterest: {
           name: "Pinterest",
-          desc: "Use Lens Search on images, Search, View Profiles, Embed Live Feed into any channel.",
+          desc: "Search pins and profiles, with a Google Lens link.",
           tag: "Lens Search",
         },
         youtube: {
           name: "YouTube",
-          desc: "High-fidelity audio streaming in voice channels and direct playlist playback.",
-          tag: "HD Stream",
+          desc: "Paste a YouTube link or playlist: Etho finds the tracks and plays them in voice.",
+          tag: "Links & playlists",
         },
         twitch: {
           name: "Twitch",
@@ -658,16 +658,16 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
           desc: "Celebrate birthdays automatically and set your away status with /afk.",
         },
         reminders: {
-          title: "Bump Reminder",
-          desc: "Get reminders to /bump your server on Disboard.",
+          title: "Valorant",
+          desc: "Link your Riot ID, post your match recaps and show your card with /riot profil.",
         },
         reactionRoles: {
-          title: "Reaction Triggers",
-          desc: "Set up advanced triggers to messages or previous messages.",
+          title: "Polls & suggestions",
+          desc: "Run polls with /poll and collect member ideas with /suggest.",
         },
         lyrics: {
-          title: "Image Manipulation",
-          desc: "Turn images, videos and GIFs into memes easily.",
+          title: "Economy",
+          desc: "Server currency, shop, jobs and bets with /daily, /work and /shop.",
         },
       },
     },
@@ -714,7 +714,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
         },
         {
           q: "How does the anti-raid system work?",
-          a: "Etho continuously tracks join waves, repeated pings, and critical role or channel edits. When an attack is detected, the server locks down instantly and compromised settings are restored.",
+          a: "When protections are enabled, Etho watches joins, mass mentions and changes to channels or roles. Past the threshold you choose, it punishes the author and restores what was changed. Raid mode and server lockdown are one command away.",
         },
         {
           q: "How does the Spotify voice bridge work (/spotify vc)?",
@@ -782,7 +782,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
       highlights: [
         "🛡️ Anti-Raid",
         "🎵 Puente de voz Spotify",
-        "⚡ Cero latencia",
+        "⚡ Comandos slash",
       ],
     },
     security: {
@@ -802,7 +802,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
       },
       permissions: {
         title: "Seguridad de Permisos",
-        desc: "Elimina y revoca permisos peligrosos que puedan explotarse mediante la API de Discord.",
+        desc: "Restaura los permisos de los roles y canales modificados y sanciona al autor del cambio.",
       },
       antiNuke: {
         title: "Anti-Nuke",
@@ -811,7 +811,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
       },
       antiRaid: {
         title: "Anti-Raid",
-        desc: "Protege tu servidor contra oleadas de bots con filtros de edad de cuenta y avatar.",
+        desc: "Protege tu servidor contra raids coordinados con el filtro de antigüedad de cuenta, el modo raid y el bloqueo de emergencia.",
         verified: "Identidad verificada",
       },
       moreBtn: "20 comandos de seguridad",
@@ -837,7 +837,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
         desc: "Totalmente integrado y capaz con Spotify.",
         status: "Sincronizado",
       },
-      moreBtn: "60+ comandos de música",
+      moreBtn: "45+ comandos de música",
     },
     platforms: {
       badge: "PLATAFORMAS",
@@ -852,28 +852,28 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
         },
         lastfm: {
           name: "Last.fm",
-          desc: "Scrobbles en vivo, canciones recientes, artistas principales, comparador de gustos y más.",
-          tag: "20+ comandos",
+          desc: "Scrobbles en directo, canciones recientes, top de artistas, canciones y álbumes, y comparación de gustos.",
+          tag: "10+ comandos",
         },
         soundcloud: {
           name: "SoundCloud",
-          desc: "Busca canciones, transmite en canales de voz y comparte pistas de audio directamente.",
+          desc: "Pega un enlace de SoundCloud o busca una canción: Etho la reproduce en voz.",
           tag: "Voz directa",
         },
         tiktok: {
           name: "TikTok",
-          desc: "Busca perfiles, sigue creadores y recibe alertas automáticas de nuevas publicaciones.",
-          tag: "Alertas en vivo",
+          desc: "Busca perfiles y muestra los vídeos directamente en Discord.",
+          tag: "Perfiles y vídeos",
         },
         pinterest: {
           name: "Pinterest",
-          desc: "Búsqueda visual Lens de imágenes, perfiles e integración de tableros en tus canales.",
+          desc: "Busca pines y perfiles, con un enlace de Google Lens.",
           tag: "Búsqueda Lens",
         },
         youtube: {
           name: "YouTube",
-          desc: "Transmisión de audio en canales de voz en alta fidelidad y reproducción de playlists.",
-          tag: "Transmisión HD",
+          desc: "Pega un enlace o una playlist de YouTube: Etho encuentra las canciones y las reproduce en voz.",
+          tag: "Enlaces y playlists",
         },
         twitch: {
           name: "Twitch",
@@ -944,16 +944,16 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
           desc: "Felicita cumpleaños automáticamente e indica tu ausencia con /afk.",
         },
         reminders: {
-          title: "Recordatorio de Bump",
-          desc: "Recibe recordatorios para hacer /bump de tu servidor en Disboard.",
+          title: "Valorant",
+          desc: "Vincula tu Riot ID, publica los resúmenes de tus partidas y muestra tu tarjeta con /riot profil.",
         },
         reactionRoles: {
-          title: "Disparadores de reacción",
-          desc: "Configura disparadores avanzados en mensajes o mensajes anteriores.",
+          title: "Encuestas y sugerencias",
+          desc: "Lanza encuestas con /poll y recoge las ideas de los miembros con /suggest.",
         },
         lyrics: {
-          title: "Manipulación de imágenes",
-          desc: "Convierte imágenes, vídeos y GIFs en memes fácilmente.",
+          title: "Economía",
+          desc: "Moneda del servidor, tienda, trabajos y apuestas con /daily, /work y /shop.",
         },
       },
     },
@@ -1000,7 +1000,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
         },
         {
           q: "¿Cómo funciona la protección anti-raid?",
-          a: "Etho monitoriza en tiempo real las olas de entradas sospechosas y cambios críticos. Bloquea el servidor de inmediato y restaura los ajustes.",
+          a: "Cuando las protecciones están activadas, Etho vigila las llegadas, las menciones masivas y los cambios en canales o roles. Al superar el umbral que elijas, sanciona al autor y restaura lo modificado. El modo raid y el bloqueo del servidor están a un comando.",
         },
         {
           q: "¿Cómo funciona el puente de voz de Spotify (/spotify vc)?",
@@ -1068,7 +1068,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
       highlights: [
         "🛡️ Anti-Raid",
         "🎵 Spotify Voice-Bridge",
-        "⚡ Null Latenz",
+        "⚡ Slash-Befehle",
       ],
     },
     security: {
@@ -1088,7 +1088,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
       },
       permissions: {
         title: "Rechte-Sicherheit",
-        desc: "Entferne gefährliche Discord-Rechte, die über die API missbraucht werden könnten.",
+        desc: "Stellt die Berechtigungen geänderter Rollen und Kanäle wieder her und bestraft den Verursacher.",
       },
       antiNuke: {
         title: "Anti-Nuke",
@@ -1097,7 +1097,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
       },
       antiRaid: {
         title: "Anti-Raid",
-        desc: "Schütze deinen Server vor organisierten Bot-Raids durch Account-Alter- und Avatar-Filter.",
+        desc: "Schützt deinen Server vor koordinierten Raids mit Kontoalter-Filter, Raid-Modus und Notfall-Sperre.",
         verified: "Verifiziert",
       },
       moreBtn: "20 Sicherheitsbefehle",
@@ -1123,7 +1123,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
         desc: "Vollständig integriert und steuerbar mit Spotify.",
         status: "Synchronisiert",
       },
-      moreBtn: "60+ Musikbefehle",
+      moreBtn: "45+ Musikbefehle",
     },
     platforms: {
       badge: "PLATTFORMEN",
@@ -1138,28 +1138,28 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
         },
         lastfm: {
           name: "Last.fm",
-          desc: "Live-Scrobbles, kürzlich gehörte Titel, Top-Künstler, Geschmacksvergleich und Leaderboards.",
-          tag: "20+ Befehle",
+          desc: "Live-Scrobbles, letzte Titel, Top-Künstler, -Titel und -Alben sowie Geschmacksvergleich.",
+          tag: "10+ Befehle",
         },
         soundcloud: {
           name: "SoundCloud",
-          desc: "Suche Tracks, streame Audio direkt in Sprachkanälen und teile Wiedergabelisten.",
-          tag: "Direkt-Voice",
+          desc: "Füge einen SoundCloud-Link ein oder suche einen Titel: Etho spielt ihn im Sprachkanal.",
+          tag: "Direkt im Voice",
         },
         tiktok: {
           name: "TikTok",
-          desc: "Profile durchsuchen, Feeds verfolgen und Benachrichtigungen bei neuen Videos erhalten.",
-          tag: "Live-Alerts",
+          desc: "Profile suchen und Videos direkt in Discord anzeigen.",
+          tag: "Profile & Videos",
         },
         pinterest: {
           name: "Pinterest",
-          desc: "Visuelle Lens-Suche auf Bildern, Profile und Pin-Feeds direkt in deine Kanäle einbinden.",
+          desc: "Pins und Profile suchen, mit einem Google-Lens-Link.",
           tag: "Lens-Suche",
         },
         youtube: {
           name: "YouTube",
-          desc: "High-Fidelity Audio-Streaming in Sprachkanälen und Playlist-Wiedergabe.",
-          tag: "HD-Streaming",
+          desc: "Füge einen YouTube-Link oder eine Playlist ein: Etho findet die Titel und spielt sie im Sprachkanal.",
+          tag: "Links & Playlists",
         },
         twitch: {
           name: "Twitch",
@@ -1230,16 +1230,16 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
           desc: "Gratuliere automatisch zum Geburtstag und melde dich mit /afk ab.",
         },
         reminders: {
-          title: "Bump-Erinnerung",
-          desc: "Erhalte Erinnerungen für /bump deines Servers auf Disboard.",
+          title: "Valorant",
+          desc: "Verknüpfe deine Riot ID, poste Match-Zusammenfassungen und zeige deine Karte mit /riot profil.",
         },
         reactionRoles: {
-          title: "Reaktions-Trigger",
-          desc: "Richte erweiterte Trigger auf Nachrichten oder vorherige Nachrichten ein.",
+          title: "Umfragen & Vorschläge",
+          desc: "Starte Umfragen mit /poll und sammle Ideen der Mitglieder mit /suggest.",
         },
         lyrics: {
-          title: "Bildbearbeitung",
-          desc: "Verwandle Bilder, Videos und GIFs einfach in Memes.",
+          title: "Wirtschaft",
+          desc: "Server-Währung, Shop, Jobs und Wetten mit /daily, /work und /shop.",
         },
       },
     },
@@ -1286,7 +1286,7 @@ export const BOT_COPY: Record<BotLang, BotCopy> = {
         },
         {
           q: "Wie funktioniert der Anti-Raid-Schutz?",
-          a: "Etho überwacht Beitrittswellen und kritische Rollenänderungen in Echtzeit. Bei verdächtigen Aktivitäten greift ein sofortiger Lockdown.",
+          a: "Wenn die Schutzfunktionen aktiv sind, überwacht Etho Beitritte, Massenerwähnungen und Änderungen an Kanälen oder Rollen. Ab dem gewählten Schwellenwert bestraft er den Verursacher und stellt das Geänderte wieder her. Raid-Modus und Serversperre sind nur einen Befehl entfernt.",
         },
         {
           q: "Wie funktioniert die Spotify-Voice-Bridge (/spotify vc)?",

@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.96.1 — 2026-12-08
+
+**Site du bot vérifié et dépendances à jour**
+
+- Site du bot : chaque affirmation a été vérifiée avec le bot. Les chiffres faux sont corrigés (45+ commandes musique, 10+ commandes Last.fm) et les fonctionnalités inexistantes retirées (alertes TikTok, tableaux Pinterest, filtre d'avatar anti-raid).
+- La liste de commandes affichée par défaut vient maintenant de la vraie liste du bot au lieu d'exemples inventés.
+- La FAQ précise que les protections agissent quand elles sont activées, au-delà du seuil choisi.
+- Le dashboard ne propose plus de commandes perso d'exemple « regles » et « site ».
+- Mises à jour de sécurité : Next.js 16.4.6, ws 8.23.1 pour le bot, cross-spawn 7.1.2.
+
 ## v1.96.0 — 2026-12-08
 
 **Carte Valorant avec /riot profil**

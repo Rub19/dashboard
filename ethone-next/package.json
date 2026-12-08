@@ -1,6 +1,6 @@
 {
   "name": "ethone-next",
-  "version": "1.96.0",
+  "version": "1.96.1",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -35,7 +35,7 @@
     "canvas-confetti": "^1.9.4",
     "framer-motion": "^13.1.0",
     "lucide-react": "^1.31.0",
-    "next": "^16.4.1",
+    "next": "~16.4.6",
     "openai": "^7.4.0",
     "react": "19.2.8",
     "react-dom": "19.2.8",
@@ -55,7 +55,7 @@
     "axe-core": "^4.10.2",
     "dotenv": "^17.4.2",
     "eslint": "^9",
-    "eslint-config-next": "^16.4.1",
+    "eslint-config-next": "~16.4.6",
     "eslint-plugin-unused-imports": "^4.4.1",
     "jest": "^30.5.2",
     "jest-environment-jsdom": "^30.5.2",
@@ -72,6 +72,7 @@
     "brace-expansion@^5": "^5.0.12",
     "@istanbuljs/load-nyc-config": {
       "js-yaml": "^4.1.0"
-    }
+    },
+    "cross-spawn": "^7.1.2"
   }
 }

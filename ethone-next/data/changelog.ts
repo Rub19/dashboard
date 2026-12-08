@@ -62673,4 +62673,61 @@ CHANGELOG_BY_LANG.en.unshift(v1_96_0_en);
 CHANGELOG_BY_LANG.es.unshift(v1_96_0_es);
 CHANGELOG_BY_LANG.de.unshift(v1_96_0_de);
 
+const v1_96_1_fr: ChangelogEntry = {
+  version: "v1.96.1",
+  date: "2026-12-08",
+  title: "Site du bot vérifié et dépendances à jour",
+  items: [
+    "Site du bot : chaque affirmation a été vérifiée avec le bot. Les chiffres faux sont corrigés (45+ commandes musique, 10+ commandes Last.fm) et les fonctionnalités inexistantes retirées (alertes TikTok, tableaux Pinterest, filtre d'avatar anti-raid).",
+    "La liste de commandes affichée par défaut vient maintenant de la vraie liste du bot au lieu d'exemples inventés.",
+    "La FAQ précise que les protections agissent quand elles sont activées, au-delà du seuil choisi.",
+    "Le dashboard ne propose plus de commandes perso d'exemple « regles » et « site ».",
+    "Mises à jour de sécurité : Next.js 16.4.6, ws 8.23.1 pour le bot, cross-spawn 7.1.2.",
+  ],
+};
+
+const v1_96_1_en: ChangelogEntry = {
+  version: "v1.96.1",
+  date: "2026-12-08",
+  title: "Bot site fact-checked and dependencies updated",
+  items: [
+    "Bot site: every claim was checked against the bot. Wrong numbers are fixed (45+ music commands, 10+ Last.fm commands) and features that don't exist were removed (TikTok alerts, Pinterest boards, anti-raid avatar filter).",
+    "The default command list now comes from the bot's real list instead of made-up examples.",
+    "The FAQ now says protections act when enabled, past the threshold you choose.",
+    "The dashboard no longer suggests the sample custom commands \"regles\" and \"site\".",
+    "Security updates: Next.js 16.4.6, ws 8.23.1 for the bot, cross-spawn 7.1.2.",
+  ],
+};
+
+const v1_96_1_es: ChangelogEntry = {
+  version: "v1.96.1",
+  date: "2026-12-08",
+  title: "Sitio del bot verificado y dependencias actualizadas",
+  items: [
+    "Sitio del bot: cada afirmación se comprobó con el bot. Se corrigen las cifras falsas (45+ comandos de música, 10+ comandos de Last.fm) y se quitan funciones inexistentes (alertas de TikTok, tableros de Pinterest, filtro de avatar anti-raid).",
+    "La lista de comandos por defecto viene ahora de la lista real del bot en lugar de ejemplos inventados.",
+    "Las preguntas frecuentes precisan que las protecciones actúan cuando están activadas, al superar el umbral elegido.",
+    "El dashboard ya no propone los comandos personalizados de ejemplo «regles» y «site».",
+    "Actualizaciones de seguridad: Next.js 16.4.6, ws 8.23.1 para el bot, cross-spawn 7.1.2.",
+  ],
+};
+
+const v1_96_1_de: ChangelogEntry = {
+  version: "v1.96.1",
+  date: "2026-12-08",
+  title: "Bot-Website geprüft und Abhängigkeiten aktualisiert",
+  items: [
+    "Bot-Website: jede Aussage wurde mit dem Bot abgeglichen. Falsche Zahlen sind korrigiert (45+ Musikbefehle, 10+ Last.fm-Befehle) und nicht vorhandene Funktionen entfernt (TikTok-Alerts, Pinterest-Pinnwände, Avatar-Filter gegen Raids).",
+    "Die Standard-Befehlsliste stammt jetzt aus der echten Liste des Bots statt aus erfundenen Beispielen.",
+    "Die FAQ stellt klar, dass Schutzfunktionen nur aktiviert und ab dem gewählten Schwellenwert greifen.",
+    "Das Dashboard schlägt die Beispiel-Befehle „regles“ und „site“ nicht mehr vor.",
+    "Sicherheitsupdates: Next.js 16.4.6, ws 8.23.1 für den Bot, cross-spawn 7.1.2.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v1_96_1_fr);
+CHANGELOG_BY_LANG.en.unshift(v1_96_1_en);
+CHANGELOG_BY_LANG.es.unshift(v1_96_1_es);
+CHANGELOG_BY_LANG.de.unshift(v1_96_1_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

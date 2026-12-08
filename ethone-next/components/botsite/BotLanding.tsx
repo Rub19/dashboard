@@ -22,6 +22,7 @@ import { EASE_SNAP, SPRING_MOUSE } from "@/lib/ease";
 import { useMotionPref } from "@/lib/hooks/useMotionPref";
 import { BOT_COPY, BOT_LANGS, BOT_LANG_KEY, detectBotLang, type BotLang } from "./botLandingI18n";
 import DiscordShowcase from "./DiscordShowcase";
+import botDocs from "@/data/botDocs.json";
 import "./botsite.css";
 
 const BOT_API_URL = process.env.NEXT_PUBLIC_DISCORD_BOT_API || "";
@@ -43,27 +44,12 @@ interface PublicStats {
   commands: number;
 }
 
-const STATIC_FALLBACK_COMMANDS: PublicCommand[] = [
-  { name: "shield", description: "Active ou consulte l'état du bouclier Owner pour restaurer tes rôles en cas de raid.", category: "Sécurité", subcommands: [{ name: "status", description: "Affiche l'état du bouclier" }, { name: "toggle", description: "Active ou coupe le bouclier" }] },
-  { name: "automod", description: "Configure les filtres automatiques contre le spam, les raids et les pings massifs.", category: "Sécurité", subcommands: [{ name: "rules", description: "Liste les règles actives" }, { name: "action", description: "Définit la sanction automatique" }] },
-  { name: "spotify", description: "Contrôle la lecture Spotify et diffuse ton titre dans ton salon vocal Discord.", category: "Spotify", subcommands: [{ name: "vc", description: "Rejoint le salon et diffuse le titre" }, { name: "nowplaying", description: "Affiche le titre en cours" }, { name: "like", description: "Ajoute aux favoris Spotify" }] },
-  { name: "lastfm", description: "Affiche tes statistiques d'écoute Last.fm et ton titre en direct.", category: "Fun", subcommands: [{ name: "nowplaying", description: "Titre en cours" }, { name: "recent", description: "Récents scrobbles" }, { name: "topartists", description: "Top artistes" }, { name: "taste", description: "Comparateur de goûts" }, { name: "login", description: "Associer son compte" }] },
-  { name: "tiktok", description: "Recherche de profils, inspection de vidéos et liens de créateurs TikTok.", category: "Fun", subcommands: [{ name: "profile", description: "Affiche les infos d'un compte TikTok" }, { name: "video", description: "Inspecte une vidéo TikTok" }] },
-  { name: "pinterest", description: "Recherche visuelle d'épingles, profils et tableaux d'inspiration Pinterest.", category: "Fun", subcommands: [{ name: "search", description: "Recherche visuelle de pins" }, { name: "pin", description: "Affiche le détail d'une épingle" }, { name: "user", description: "Affiche un profil créateur" }] },
-  { name: "instagram", description: "Recherche de profils, photos et inspection de publications Instagram.", category: "Fun", subcommands: [{ name: "user", description: "Affiche le profil et les photos" }, { name: "post", description: "Inspecte une publication Instagram" }] },
-  { name: "twitter", description: "Recherche de profils, tweets récents et inspection de posts X / Twitter.", category: "Fun", subcommands: [{ name: "user", description: "Affiche le profil d'un compte X" }, { name: "post", description: "Inspecte et partage un tweet" }] },
-  { name: "lyrics", description: "Recherche les paroles complètes d'un morceau en direct avec synchronisation.", category: "Fun", subcommands: [] },
-  { name: "quote", description: "Génère un visuel de citation stylisé aux couleurs de Discord.", category: "Fun", subcommands: [] },
-  { name: "image", description: "Recherche des visuels et images haute résolution sur DuckDuckGo.", category: "Fun", subcommands: [] },
-  { name: "reverseimage", description: "Recherche d'image inversée sur Google Lens, Bing, TinEye et SauceNAO.", category: "Fun", subcommands: [] },
-  { name: "play", description: "Joue un titre ou une playlist musicale dans le salon vocal actuel.", category: "Musique", subcommands: [] },
-  { name: "volume", description: "Ajuste le volume de diffusion du bot de 1% à 150%.", category: "Musique", subcommands: [] },
-  { name: "rank", description: "Affiche ton niveau actuel, ta carte d'expérience et ton rang sur le serveur.", category: "Économie", subcommands: [] },
-  { name: "leaderboard", description: "Affiche le classement des membres les plus actifs en texte et en vocal.", category: "Économie", subcommands: [] },
-  { name: "ban", description: "Bannit un utilisateur avec motif et purge des messages récents.", category: "Modération", subcommands: [] },
-  { name: "timeout", description: "Exclut temporairement un membre pour une durée déterminée.", category: "Modération", subcommands: [] },
-  { name: "clear", description: "Supprime rapidement un nombre défini de messages dans le salon.", category: "Modération", subcommands: [] },
-];
+const STATIC_FALLBACK_COMMANDS: PublicCommand[] = botDocs.commands.map((c) => ({
+  name: c.name,
+  description: c.description,
+  category: c.category,
+  subcommands: (c.subcommands ?? []).map((sub) => ({ name: sub.name, description: sub.description })),
+}));
 
 function useLiveData(lang: BotLang) {
   const [stats, setStats] = useState<PublicStats | null>(null);
@@ -96,9 +82,9 @@ function useLiveData(lang: BotLang) {
 }
 
 const CATEGORY_LABEL: Record<Exclude<BotLang, "fr">, Record<string, string>> = {
-  en: { Administration: "Administration", Autres: "Other", Communauté: "Community", Fun: "Fun", Général: "General", Modération: "Moderation", Musique: "Music", Sécurité: "Security", Utilitaires: "Utilities", Vocal: "Voice", Économie: "Economy" },
-  es: { Administration: "Administración", Autres: "Otros", Communauté: "Comunidad", Fun: "Diversión", Général: "General", Modération: "Moderación", Musique: "Música", Sécurité: "Seguridad", Utilitaires: "Utilidades", Vocal: "Voz", Économie: "Economía" },
-  de: { Administration: "Administration", Autres: "Sonstiges", Communauté: "Community", Fun: "Spaß", Général: "Allgemein", Modération: "Moderation", Musique: "Musik", Sécurité: "Sicherheit", Utilitaires: "Werkzeuge", Vocal: "Sprache", Économie: "Wirtschaft" },
+  en: { Administration: "Administration", Autres: "Other", Communauté: "Community", Jeux: "Games", Fun: "Fun", Général: "General", Modération: "Moderation", Musique: "Music", Sécurité: "Security", Utilitaires: "Utilities", Vocal: "Voice", Économie: "Economy" },
+  es: { Administration: "Administración", Autres: "Otros", Communauté: "Comunidad", Jeux: "Juegos", Fun: "Diversión", Général: "General", Modération: "Moderación", Musique: "Música", Sécurité: "Seguridad", Utilitaires: "Utilidades", Vocal: "Voz", Économie: "Economía" },
+  de: { Administration: "Administration", Autres: "Sonstiges", Communauté: "Community", Jeux: "Spiele", Fun: "Spaß", Général: "Allgemein", Modération: "Moderation", Musique: "Musik", Sécurité: "Sicherheit", Utilitaires: "Werkzeuge", Vocal: "Sprache", Économie: "Wirtschaft" },
 };
 const categoryLabel = (lang: BotLang, cat: string) => (lang === "fr" ? cat : CATEGORY_LABEL[lang][cat] ?? cat);
 
@@ -625,10 +611,10 @@ const PLATFORM_CONFIGS: PlatformConfigItem[] = [
       </svg>
     ),
     desc: {
-      fr: <>Recherche d&apos;<span className="font-medium text-[#E60023]">épingles</span>, de profils et de tableaux, avec un lien direct vers <span className="font-medium text-[#E60023]">Google Lens</span>.</>,
-      en: <>Search <span className="font-medium text-[#E60023]">pins</span>, profiles and boards, with a direct <span className="font-medium text-[#E60023]">Google Lens</span> link.</>,
-      es: <>Busca <span className="font-medium text-[#E60023]">pines</span>, perfiles y tableros, con enlace directo a <span className="font-medium text-[#E60023]">Google Lens</span>.</>,
-      de: <>Suche <span className="font-medium text-[#E60023]">Pins</span>, Profile und Pinnwände, mit direktem Link zu <span className="font-medium text-[#E60023]">Google Lens</span>.</>,
+      fr: <>Recherche d&apos;<span className="font-medium text-[#E60023]">épingles</span> et de profils, avec un lien direct vers <span className="font-medium text-[#E60023]">Google Lens</span>.</>,
+      en: <>Search <span className="font-medium text-[#E60023]">pins</span> and profiles, with a direct <span className="font-medium text-[#E60023]">Google Lens</span> link.</>,
+      es: <>Busca <span className="font-medium text-[#E60023]">pines</span> y perfiles, con enlace directo a <span className="font-medium text-[#E60023]">Google Lens</span>.</>,
+      de: <>Suche <span className="font-medium text-[#E60023]">Pins</span> und Profile, mit direktem Link zu <span className="font-medium text-[#E60023]">Google Lens</span>.</>,
     },
   },
   {

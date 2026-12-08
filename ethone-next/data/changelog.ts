@@ -62620,4 +62620,57 @@ CHANGELOG_BY_LANG.en.unshift(v1_95_0_en);
 CHANGELOG_BY_LANG.es.unshift(v1_95_0_es);
 CHANGELOG_BY_LANG.de.unshift(v1_95_0_de);
 
+const v1_96_0_fr: ChangelogEntry = {
+  version: "v1.96.0",
+  date: "2026-12-08",
+  title: "Carte Valorant avec /riot profil",
+  items: [
+    "Nouvelle commande /riot profil : une carte Valorant avec le rang actuel, les RR, le rang maximum, l'agent principal et son illustration.",
+    "Grille de stats : temps de jeu, K/D, % de headshots, ACS (sur les parties suivies), % de victoires et matchs classés (toutes saisons).",
+    "Option membre pour afficher la carte d'un autre membre qui a lié son compte.",
+    "Les messages du module Riot et les noms de rangs sont traduits en anglais, espagnol et allemand.",
+  ],
+};
+
+const v1_96_0_en: ChangelogEntry = {
+  version: "v1.96.0",
+  date: "2026-12-08",
+  title: "Valorant card with /riot profil",
+  items: [
+    "New /riot profil command: a Valorant card with current rank, RR, peak rank, main agent and its artwork.",
+    "Stats grid: playtime, K/D, headshot %, ACS (from tracked matches), win rate and ranked matches (all seasons).",
+    "Member option to show the card of another member who linked their account.",
+    "Riot module messages and rank names are now translated into English, Spanish and German.",
+  ],
+};
+
+const v1_96_0_es: ChangelogEntry = {
+  version: "v1.96.0",
+  date: "2026-12-08",
+  title: "Tarjeta de Valorant con /riot profil",
+  items: [
+    "Nuevo comando /riot profil: una tarjeta de Valorant con el rango actual, los RR, el rango máximo, el agente principal y su ilustración.",
+    "Cuadrícula de estadísticas: tiempo de juego, K/D, % de headshots, ACS (de las partidas seguidas), % de victorias y partidas competitivas (todas las temporadas).",
+    "Opción miembro para ver la tarjeta de otro miembro que vinculó su cuenta.",
+    "Los mensajes del módulo Riot y los nombres de rangos se traducen al inglés, español y alemán.",
+  ],
+};
+
+const v1_96_0_de: ChangelogEntry = {
+  version: "v1.96.0",
+  date: "2026-12-08",
+  title: "Valorant-Karte mit /riot profil",
+  items: [
+    "Neuer Befehl /riot profil: eine Valorant-Karte mit aktuellem Rang, RR, höchstem Rang, Main-Agent und dessen Artwork.",
+    "Statistik-Raster: Spielzeit, K/D, Headshot-%, ACS (aus erfassten Matches), Siegquote und gewertete Matches (alle Saisons).",
+    "Option Mitglied, um die Karte eines anderen Mitglieds mit verknüpftem Konto anzuzeigen.",
+    "Nachrichten des Riot-Moduls und Rangnamen sind jetzt auf Englisch, Spanisch und Deutsch übersetzt.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v1_96_0_fr);
+CHANGELOG_BY_LANG.en.unshift(v1_96_0_en);
+CHANGELOG_BY_LANG.es.unshift(v1_96_0_es);
+CHANGELOG_BY_LANG.de.unshift(v1_96_0_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

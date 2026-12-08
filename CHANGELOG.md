@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.96.0 — 2026-12-08
+
+**Carte Valorant avec /riot profil**
+
+- Nouvelle commande /riot profil : une carte Valorant avec le rang actuel, les RR, le rang maximum, l'agent principal et son illustration.
+- Grille de stats : temps de jeu, K/D, % de headshots, ACS (sur les parties suivies), % de victoires et matchs classés (toutes saisons).
+- Option membre pour afficher la carte d'un autre membre qui a lié son compte.
+- Les messages du module Riot et les noms de rangs sont traduits en anglais, espagnol et allemand.
+
 ## v1.95.0 — 2026-12-07
 
 **Réponses du bot au nouveau format Discord**

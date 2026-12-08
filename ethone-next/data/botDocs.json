@@ -965,7 +965,7 @@
     },
     {
       "name": "riot",
-      "syntax": "/riot <link|unlink|list|last|config>",
+      "syntax": "/riot <link|unlink|list|last|profil|config>",
       "category": "Jeux",
       "description": "Comptes Riot et récaps Valorant",
       "permissions": [],
@@ -989,6 +989,11 @@
           "name": "last",
           "syntax": "/riot last",
           "description": "Publie le récap de ta dernière partie"
+        },
+        {
+          "name": "profil",
+          "syntax": "/riot profil [membre]",
+          "description": "Carte Valorant : rang, pic, main et stats"
         },
         {
           "name": "config",

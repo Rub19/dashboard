@@ -1,4 +1,4 @@
-import { Client, EmbedBuilder } from 'discord.js';
+import { Client, EmbedBuilder, MessageFlags } from 'discord.js';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { config } from '../../config.js';
 import { logger } from '../../utils/logger.js';
@@ -7,6 +7,7 @@ import { canBotSendTo, isSendableTarget, sendToConfiguredChannel } from '../../u
 import { isModuleEnabled } from '../../services/moduleRegistry.js';
 import { RecapPlayer, recapButtons, valorantRecapStore } from '../valorantRecap/valorantRecapService.js';
 import { riotStorage, RiotLink, RiotModeFilter } from './riotStorage.js';
+import { trg } from '../../utils/tr.js';
 
 export interface RiotAccount {
   puuid: string;
@@ -15,6 +16,8 @@ export interface RiotAccount {
   region: string;
   tier: number;
   card: string;
+  level?: number;
+  mmr?: { tier?: number; rr?: number; peakTier?: number; seasons?: Array<{ wins: number; games: number }> };
 }
 
 interface StoredPlayer {
@@ -35,7 +38,7 @@ interface StoredPlayer {
   dmg: number;
 }
 
-interface StoredMatch {
+export interface StoredMatch {
   id: string;
   map: string;
   mapId: string;
@@ -60,6 +63,93 @@ const MODES: Record<string, string> = {
 const RECENT_MS = 3 * 3600 * 1000;
 
 export const rankName = (tier: number): string => RANKS[tier] ?? 'Non classé';
+const TIER_ICONS = 'https://media.valorant-api.com/competitivetiers/03621f52-342b-cf4e-4f86-9350a49c6d04';
+
+export interface ProfileStats {
+  games: number;
+  seconds: number;
+  kd: number | null;
+  hs: number | null;
+  acs: number | null;
+  main: { name: string; id: string } | null;
+}
+
+export function profileStats(puuid: string, matches: StoredMatch[]): ProfileStats {
+  let games = 0, seconds = 0, kills = 0, deaths = 0, hs = 0, shots = 0, acsSum = 0;
+  const agents = new Map<string, { name: string; id: string; n: number }>();
+  for (const match of matches) {
+    const me = match.players?.find((p) => p.puuid === puuid);
+    if (!me) continue;
+    games++;
+    seconds += Math.max(0, match.lengthSec || 0);
+    kills += me.kills;
+    deaths += me.deaths;
+    hs += me.hs;
+    shots += me.hs + me.bs + me.ls;
+    acsSum += me.score / Math.max(1, match.rounds?.length || match.teams.Red.rounds + match.teams.Blue.rounds);
+    if (me.agentId) {
+      const a = agents.get(me.agentId) ?? { name: me.agent, id: me.agentId, n: 0 };
+      a.n++;
+      agents.set(me.agentId, a);
+    }
+  }
+  const top = [...agents.values()].sort((a, b) => b.n - a.n)[0];
+  return {
+    games,
+    seconds,
+    kd: games ? (deaths ? kills / deaths : kills) : null,
+    hs: shots ? (hs / shots) * 100 : null,
+    acs: games ? acsSum / games : null,
+    main: top ? { name: top.name, id: top.id } : null,
+  };
+}
+
+export function profileCard(guildId: string | null, account: RiotAccount, stats: ProfileStats, userId: string) {
+  const mmr = account.mmr ?? {};
+  const tier = mmr.tier || account.tier || 0;
+  const peak = Math.max(mmr.peakTier || 0, tier);
+  const seasons = mmr.seasons ?? [];
+  const rankedGames = seasons.reduce((n, s) => n + (s.games || 0), 0);
+  const rankedWins = seasons.reduce((n, s) => n + (s.wins || 0), 0);
+  const dash = '—';
+  const rankLine = tier > 0
+    ? `**${trg(guildId, rankName(tier))}**${mmr.rr ? ` · ${mmr.rr} RR` : ''}`
+    : `**${trg(guildId, 'Non classé')}**`;
+  const head = [
+    `## ${account.name}#${account.tag}`,
+    `${rankLine}${peak > 0 ? `\n-# ${trg(guildId, 'Pic : {rank}', { rank: trg(guildId, rankName(peak)) })}` : ''}`,
+    [stats.main ? trg(guildId, 'Main : **{agent}**', { agent: stats.main.name }) : null, `<@${userId}>`, account.level ? trg(guildId, 'Niveau {level}', { level: account.level }) : null].filter(Boolean).join('  ·  '),
+  ];
+  const accessory = stats.main
+    ? `https://media.valorant-api.com/agents/${stats.main.id}/fullportrait.png`
+    : tier > 0 ? `${TIER_ICONS}/${tier}/largeicon.png` : null;
+  const headPart = accessory
+    ? { type: 9, components: head.map((content) => ({ type: 10, content })), accessory: { type: 11, media: { url: accessory } } }
+    : { type: 10, content: head.join('\n') };
+  const cell = (value: string, label: string) => `**${value}** ${label}`;
+  const hours = stats.seconds ? `${Math.max(1, Math.round(stats.seconds / 3600))} h` : dash;
+  const grid = [
+    [
+      cell(hours, trg(guildId, 'de jeu')),
+      cell(stats.kd === null ? dash : stats.kd.toFixed(2), 'K/D'),
+      cell(stats.hs === null ? dash : `${Math.round(stats.hs)} %`, 'HS'),
+    ].join('  ·  '),
+    [
+      cell(rankedGames ? `${Math.round((rankedWins / rankedGames) * 100)} %` : dash, trg(guildId, 'de victoires')),
+      cell(rankedGames ? String(rankedGames) : dash, trg(guildId, 'matchs classés')),
+      cell(stats.acs === null ? dash : String(Math.round(stats.acs)), 'ACS'),
+    ].join('  ·  '),
+  ].join('\n');
+  const components: Array<Record<string, unknown>> = [];
+  if (account.card) components.push({ type: 12, items: [{ media: { url: `https://media.valorant-api.com/playercards/${account.card}/wideart.png` } }] });
+  components.push(
+    headPart,
+    { type: 14, divider: true, spacing: 1 },
+    { type: 10, content: grid },
+    { type: 10, content: `-# ${trg(guildId, 'Temps, K/D, HS, ACS et main : {count} dernières parties suivies · victoires et matchs : classé, toutes saisons', { count: stats.games })}` },
+  );
+  return { flags: MessageFlags.IsComponentsV2 as const, components:[{ type: 17, accent_color: 0xff4655, components }] };
+}
 
 export const MODE_FILTERS: Record<RiotModeFilter, string> = {
   all: 'Tous les modes',
@@ -119,6 +209,18 @@ class RiotService {
       .limit(1);
     if (error) throw error;
     return (data?.[0]?.payload as StoredMatch | undefined) ?? null;
+  }
+
+  async recentMatches(puuid: string, limit = 100): Promise<StoredMatch[]> {
+    if (!this.supabase) return [];
+    const { data, error } = await this.supabase
+      .from('ethone_valorant_matches')
+      .select('payload')
+      .contains('puuids', [puuid])
+      .order('started_at', { ascending: false })
+      .limit(limit);
+    if (error) throw error;
+    return (data ?? []).map((row) => row.payload as StoredMatch).filter(Boolean);
   }
 
   async tick(): Promise<{ posted: number }> {

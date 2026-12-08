@@ -4,7 +4,7 @@ import { SLASH_DESTINATION_TYPES } from '../../utils/channelSend.js';
 import { emitConfigUpdated } from '../../services/syncConfigEmitter.js';
 import { trg } from '../../utils/tr.js';
 import { riotStorage } from './riotStorage.js';
-import { MODE_FILTERS, rankName, riotService } from './riotService.js';
+import { MODE_FILTERS, profileCard, profileStats, rankName, riotService } from './riotService.js';
 import { RiotModeFilter } from './riotStorage.js';
 
 export const riotCommand: Command = {
@@ -23,6 +23,12 @@ export const riotCommand: Command = {
     .addSubcommand((sub) => sub.setName('unlink').setDescription('Retire ton compte Riot de ce serveur'))
     .addSubcommand((sub) => sub.setName('list').setDescription('Comptes Riot liés sur ce serveur'))
     .addSubcommand((sub) => sub.setName('last').setDescription('Publie le récap de ta dernière partie'))
+    .addSubcommand((sub) =>
+      sub
+        .setName('profil')
+        .setDescription('Carte Valorant : rang, pic, main et stats')
+        .addUserOption((o) => o.setName('membre').setDescription("Voir la carte d'un autre membre"))
+    )
     .addSubcommand((sub) =>
       sub
         .setName('config')
@@ -128,6 +134,31 @@ export const riotCommand: Command = {
         ],
         ephemeral: true,
       });
+      return;
+    }
+
+    if (sub === 'profil') {
+      const target = options.getUser('membre') ?? ctx.author;
+      const link = riotStorage.getLink(guildId, target.id);
+      if (!link) {
+        const message = target.id === ctx.author.id
+          ? trg(guildId, "ℹ️ Lie d'abord ton compte avec `/riot link Pseudo#TAG`.")
+          : trg(guildId, "ℹ️ <@{user}> n'a pas lié de compte Riot ici.", { user: target.id });
+        await ctx.reply({ embeds: [ctx.createEmbed('info').setDescription(message)], ephemeral: true });
+        return;
+      }
+      await ctx.interaction.deferReply();
+      try {
+        const account = await riotService.sync({ puuid: link.puuid }, true);
+        if (!account) {
+          await ctx.interaction.editReply({ embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ Compte Riot introuvable. Vérifie le pseudo et le tag.'))] });
+          return;
+        }
+        const matches = await riotService.recentMatches(link.puuid);
+        await ctx.interaction.editReply(profileCard(guildId, account, profileStats(link.puuid, matches), target.id));
+      } catch {
+        await ctx.interaction.editReply({ embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ Service Riot indisponible pour le moment, réessaie plus tard.'))] });
+      }
       return;
     }
 

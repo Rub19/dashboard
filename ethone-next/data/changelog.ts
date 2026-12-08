@@ -62791,4 +62791,65 @@ CHANGELOG_BY_LANG.en.unshift(v1_97_0_en);
 CHANGELOG_BY_LANG.es.unshift(v1_97_0_es);
 CHANGELOG_BY_LANG.de.unshift(v1_97_0_de);
 
+const v1_98_0_fr: ChangelogEntry = {
+  version: "v1.98.0",
+  date: "2026-12-09",
+  title: "Nouvelle documentation d'Etho",
+  items: [
+    "La documentation est rangée par thème, comme la console : Sécurité, Modération, Membres, Animation, Musique, Outils et Réglages, plus les pages Commandes et Protections.",
+    "L'accueil met en avant les gestes d'urgence quand le serveur est attaqué, puis les 3 étapes pour démarrer.",
+    "Les guides affichent chaque commande comme dans la barre de saisie de Discord, avec un bouton Copier, et indiquent où régler la même chose dans la console.",
+    "9 nouveaux guides : sanctionner un membre, souhaiter la bienvenue, niveaux et rôles, giveaways, sondages, musique, Spotify, tickets, tags et rappels.",
+    "Les commandes sont triées par thème, filtrables, et chacune se déplie pour montrer ses variantes et la permission nécessaire.",
+    "Une seule recherche (Ctrl K) trouve un guide, une commande ou une protection. Les liens vers /docs#commandes fonctionnent toujours.",
+  ],
+};
+
+const v1_98_0_en: ChangelogEntry = {
+  version: "v1.98.0",
+  date: "2026-12-09",
+  title: "New Etho documentation",
+  items: [
+    "The documentation is organized by theme, like the console: Security, Moderation, Members, Activities, Music, Tools and Settings, plus the Commands and Protections pages.",
+    "The home page puts emergency steps first when the server is under attack, then the 3 steps to get started.",
+    "Guides show each command the way Discord's input bar does, with a Copy button, and say where to set the same thing in the console.",
+    "9 new guides: punishing a member, welcoming members, levels and roles, giveaways, polls, music, Spotify, tickets, tags and reminders.",
+    "Commands are sorted by theme, can be filtered, and each one expands to show its variants and the permission it needs.",
+    "A single search (Ctrl K) finds a guide, a command or a protection. Links to /docs#commandes still work.",
+  ],
+};
+
+const v1_98_0_es: ChangelogEntry = {
+  version: "v1.98.0",
+  date: "2026-12-09",
+  title: "Nueva documentación de Etho",
+  items: [
+    "La documentación se ordena por temas, como la consola: Seguridad, Moderación, Miembros, Animación, Música, Herramientas y Ajustes, además de las páginas Comandos y Protecciones.",
+    "El inicio destaca los pasos de emergencia cuando el servidor está bajo ataque y luego los 3 pasos para empezar.",
+    "Las guías muestran cada comando como en la barra de escritura de Discord, con un botón Copiar, e indican dónde ajustar lo mismo en la consola.",
+    "9 guías nuevas: sancionar a un miembro, dar la bienvenida, niveles y roles, sorteos, encuestas, música, Spotify, tickets, etiquetas y recordatorios.",
+    "Los comandos se ordenan por tema, se pueden filtrar y cada uno se despliega para mostrar sus variantes y el permiso necesario.",
+    "Una sola búsqueda (Ctrl K) encuentra una guía, un comando o una protección. Los enlaces a /docs#commandes siguen funcionando.",
+  ],
+};
+
+const v1_98_0_de: ChangelogEntry = {
+  version: "v1.98.0",
+  date: "2026-12-09",
+  title: "Neue Etho-Dokumentation",
+  items: [
+    "Die Dokumentation ist wie die Konsole nach Themen geordnet: Sicherheit, Moderation, Mitglieder, Aktivitäten, Musik, Tools und Einstellungen, dazu die Seiten Befehle und Schutzfunktionen.",
+    "Die Startseite zeigt zuerst die Notfallschritte bei einem Angriff auf den Server, dann die 3 Schritte zum Einstieg.",
+    "Anleitungen zeigen jeden Befehl wie in der Eingabeleiste von Discord, mit einer Kopieren-Schaltfläche, und sagen, wo man dasselbe in der Konsole einstellt.",
+    "9 neue Anleitungen: Mitglieder sanktionieren, Begrüßung, Level und Rollen, Gewinnspiele, Umfragen, Musik, Spotify, Tickets, Tags und Erinnerungen.",
+    "Befehle sind nach Thema sortiert, filterbar, und jeder klappt auf, um seine Varianten und die nötige Berechtigung zu zeigen.",
+    "Eine einzige Suche (Strg K) findet eine Anleitung, einen Befehl oder eine Schutzfunktion. Links auf /docs#commandes funktionieren weiterhin.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v1_98_0_fr);
+CHANGELOG_BY_LANG.en.unshift(v1_98_0_en);
+CHANGELOG_BY_LANG.es.unshift(v1_98_0_es);
+CHANGELOG_BY_LANG.de.unshift(v1_98_0_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

@@ -3,11 +3,11 @@ import DocumentationView from "@/components/docs/DocumentationView";
 export const metadata = {
   title: "Documentation — Etho",
   description:
-    "Guides pas à pas, scénarios de crise anti-raid et référence complète des modules de sécurité pour ton serveur Discord.",
+    "Guides pas à pas, gestes d'urgence en cas de raid, toutes les commandes et les 50 protections d'Etho, le bot Discord gratuit.",
   openGraph: {
     title: "Documentation — Etho",
     description:
-      "Guides pas à pas, scénarios de crise anti-raid et référence complète des modules de sécurité pour ton serveur Discord.",
+      "Guides pas à pas, gestes d'urgence en cas de raid, toutes les commandes et les 50 protections d'Etho, le bot Discord gratuit.",
   },
 };
 

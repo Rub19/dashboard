@@ -1,1111 +1,774 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
+import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, ExternalLink, House, ListChecks, Menu, Search, SquareSlash, X } from "lucide-react";
+import { cn } from "@/lib/utils";
+import { EASE_SNAP } from "@/lib/ease";
+import { useMotionPref } from "@/lib/hooks/useMotionPref";
+import { CATEGORIES } from "@/components/discord/console/catalog";
 import {
-  STEP_BY_STEP_GUIDES,
-  PRACTICAL_SECURITY_GUIDES,
-  MODULE_CATEGORIES,
+  COMMAND_NAMES,
   DOC_COMMANDS,
-  DOC_COMMAND_CATEGORIES,
+  DOC_PROTECTIONS,
+  GUIDES,
+  PROTECTION_COUNT,
+  PROTECTION_GROUPS,
+  START_STEPS,
+  commandTopic,
+  type DocCommand,
   type DocGuide,
-  type DocModule,
+  type DocTopicId,
 } from "@/data/documentationData";
-
-function ShieldIcon({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" className={`h-5 w-5 shrink-0 ${className}`} aria-hidden="true">
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-    </svg>
-  );
-}
-
-function SearchIcon({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" className={`h-4 w-4 shrink-0 ${className}`} aria-hidden="true">
-      <circle cx="11" cy="11" r="8" />
-      <path d="m21 21-4.35-4.35" />
-    </svg>
-  );
-}
-
-function CopyIcon({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" className={`h-4 w-4 shrink-0 ${className}`} aria-hidden="true">
-      <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-      <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-    </svg>
-  );
-}
-
-function CheckIcon({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.5" className={`h-4 w-4 shrink-0 ${className}`} aria-hidden="true">
-      <polyline points="20 6 9 17 4 12" />
-    </svg>
-  );
-}
-
-function ExternalIcon({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" className={`h-4 w-4 shrink-0 ${className}`} aria-hidden="true">
-      <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-      <polyline points="15 3 21 3 21 9" />
-      <line x1="10" y1="14" x2="21" y2="3" />
-    </svg>
-  );
-}
-
-function CloseIcon({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" className={`h-4 w-4 shrink-0 ${className}`} aria-hidden="true">
-      <line x1="18" y1="6" x2="6" y2="18" />
-      <line x1="6" y1="6" x2="18" y2="18" />
-    </svg>
-  );
-}
-
-function ChevronRightIcon({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" className={`h-4 w-4 shrink-0 ${className}`} aria-hidden="true">
-      <polyline points="9 18 15 12 9 6" />
-    </svg>
-  );
-}
-
-function ZapIcon({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" className={`h-4 w-4 shrink-0 ${className}`} aria-hidden="true">
-      <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
-    </svg>
-  );
-}
-
-function TerminalIcon({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" className={`h-4 w-4 shrink-0 ${className}`} aria-hidden="true">
-      <polyline points="4 17 10 11 4 5" />
-      <line x1="12" y1="19" x2="20" y2="19" />
-    </svg>
-  );
-}
-
-function MenuIcon({ className = "" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" className={`h-5 w-5 shrink-0 ${className}`} aria-hidden="true">
-      <line x1="4" y1="12" x2="20" y2="12" />
-      <line x1="4" y1="6" x2="20" y2="6" />
-      <line x1="4" y1="18" x2="20" y2="18" />
-    </svg>
-  );
-}
+import "@/components/botsite/botsite.css";
 
 const SUPPORT_URL = "https://discord.gg/WvEcyBuP45";
+const TOPICS = CATEGORIES.filter((c) => c.id !== "settings").concat(CATEGORIES.filter((c) => c.id === "settings"));
+const TOPIC_BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c])) as Record<DocTopicId, (typeof CATEGORIES)[number]>;
+const TOPIC_ORDER = TOPICS.map((t) => t.id as DocTopicId);
+const SORTED_COMMANDS = [...DOC_COMMANDS].sort((x, y) => TOPIC_ORDER.indexOf(commandTopic(x)) - TOPIC_ORDER.indexOf(commandTopic(y)) || x.name.localeCompare(y.name));
 
-export default function DocumentationView() {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedGuide, setSelectedGuide] = useState<DocGuide | null>(null);
-  const [selectedModule, setSelectedModule] = useState<DocModule | null>(null);
-  const [copiedText, setCopiedText] = useState<string | null>(null);
-  const [activeSection, setActiveSection] = useState("accueil");
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [selectedCommandCategory, setSelectedCommandCategory] = useState<string>("Toutes");
-  const [commandSearch, setCommandSearch] = useState("");
+type Route =
+  | { kind: "home" }
+  | { kind: "topic"; id: DocTopicId }
+  | { kind: "guide"; id: string }
+  | { kind: "commands"; open?: string }
+  | { kind: "protections"; open?: string };
 
-  const handleCopy = useCallback((text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedText(text);
-    setTimeout(() => {
-      setCopiedText(null);
-    }, 2000);
-  }, []);
+function parseHash(hash: string): Route {
+  const [a, b] = decodeURIComponent(hash.replace(/^#\/?/, "")).split("/");
+  if (a === "commandes") return { kind: "commands", open: b };
+  if (a === "protections" || a === "modules") return { kind: "protections", open: b };
+  if (a === "theme" && b && b in TOPIC_BY_ID) return { kind: "topic", id: b as DocTopicId };
+  if (a === "guide" && GUIDES.some((g) => g.id === b)) return { kind: "guide", id: b };
+  if (a === "securite") return { kind: "topic", id: "security" };
+  return { kind: "home" };
+}
 
-  const allModules = useMemo(() => {
-    return MODULE_CATEGORIES.flatMap((c) => c.modules);
-  }, []);
+const routeKey = (r: Route) => (r.kind === "topic" || r.kind === "guide" ? `${r.kind}/${r.id}` : r.kind);
+const guideHref = (id: string) => `#guide/${id}`;
+const topicHref = (id: DocTopicId) => `#theme/${id}`;
+const normalize = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-  const searchResults = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    if (!q) return null;
+function parseExample(text: string) {
+  const tokens = text.split(" ");
+  const first = tokens.findIndex((t) => /^[\p{L}_]+:/u.test(t));
+  const path = (first < 0 ? tokens : tokens.slice(0, first)).join(" ");
+  const options = first < 0 ? [] : tokens.slice(first).join(" ").split(/ (?=[\p{L}_]+:)/u).map((o) => {
+    const i = o.indexOf(":");
+    return { name: o.slice(0, i), value: o.slice(i + 1), required: true };
+  });
+  return { path, options };
+}
 
-    const matchedGuides = [...STEP_BY_STEP_GUIDES, ...PRACTICAL_SECURITY_GUIDES].filter(
-      (g) =>
-        g.title.toLowerCase().includes(q) ||
-        g.description.toLowerCase().includes(q) ||
-        g.content.some((c) => c.toLowerCase().includes(q))
-    );
+function parseSyntax(syntax: string) {
+  const tokens = syntax.match(/<[^>]+>|\[[^\]]+\]|\S+/g) ?? [];
+  const path = tokens.filter((t) => !/^[<[]/.test(t)).join(" ");
+  const options = tokens
+    .filter((t) => /^[<[]/.test(t))
+    .map((t) => ({ name: t.slice(1, -1).split("|").join(" ou "), value: "", required: t.startsWith("<") }));
+  return { path, options };
+}
 
-    const matchedModules = allModules.filter(
-      (m) =>
-        m.name.toLowerCase().includes(q) ||
-        m.description.toLowerCase().includes(q) ||
-        m.categoryLabel.toLowerCase().includes(q) ||
-        m.behaviour.toLowerCase().includes(q)
-    );
-
-    const matchedCommands = DOC_COMMANDS.filter(
-      (cmd) =>
-        cmd.name.toLowerCase().includes(q) ||
-        cmd.syntax.toLowerCase().includes(q) ||
-        cmd.description.toLowerCase().includes(q) ||
-        cmd.category.toLowerCase().includes(q) ||
-        cmd.subcommands.some((s) => s.syntax.toLowerCase().includes(q) || s.description.toLowerCase().includes(q))
-    );
-
-    return {
-      guides: matchedGuides,
-      modules: matchedModules,
-      commands: matchedCommands,
-      total: matchedGuides.length + matchedModules.length + matchedCommands.length,
-    };
-  }, [searchQuery, allModules]);
-
-  const filteredCommands = useMemo(() => {
-    return DOC_COMMANDS.filter((cmd) => {
-      const matchCat =
-        selectedCommandCategory === "Toutes" || cmd.category === selectedCommandCategory;
-      const q = commandSearch.trim().toLowerCase();
-      const matchSearch =
-        !q ||
-        cmd.name.toLowerCase().includes(q) ||
-        cmd.syntax.toLowerCase().includes(q) ||
-        cmd.description.toLowerCase().includes(q);
-      return matchCat && matchSearch;
-    });
-  }, [selectedCommandCategory, commandSearch]);
-
-  useEffect(() => {
-    function handleKeyDown(e: KeyboardEvent) {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-        e.preventDefault();
-        const input =
-          document.getElementById("docs-search-input") ||
-          document.getElementById("docs-sidebar-search-input");
-        input?.focus();
-      }
-    }
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, []);
-
+function CopyButton({ text }: { text: string }) {
+  const [copied, setCopied] = useState(false);
   return (
-    <div className="min-h-screen bg-[#090d0b] text-zinc-100 selection:bg-emerald-500/30 selection:text-emerald-200">
-      <header className="sticky top-0 z-40 border-b border-[#18231c] bg-[#090d0b]/90 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-6">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="flex h-9 w-9 items-center justify-center rounded-lg border border-[#1f2d24] bg-[#0d1410] text-zinc-400 hover:text-white lg:hidden"
-              aria-label="Menu de navigation"
-            >
-              <MenuIcon />
-            </button>
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        navigator.clipboard?.writeText(text).then(() => {
+          setCopied(true);
+          setTimeout(() => setCopied(false), 1600);
+        });
+      }}
+      className="ml-1 inline-flex shrink-0 items-center gap-1 border-l border-white/10 pl-2.5 text-[12px] text-[#b5bac1] transition-colors hover:text-white"
+      aria-label={copied ? "Copié" : `Copier ${text}`}
+    >
+      <AnimatePresence mode="popLayout" initial={false}>
+        <motion.span key={copied ? "y" : "n"} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }} className="inline-flex items-center gap-1">
+          {copied ? <Check className="h-3.5 w-3.5 text-[var(--success)]" /> : <Copy className="h-3.5 w-3.5" />}
+          {copied ? "Copié" : "Copier"}
+        </motion.span>
+      </AnimatePresence>
+    </button>
+  );
+}
 
-            <Link href="/bot" className="flex items-center gap-3 group">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 ring-1 ring-emerald-500/30 text-emerald-400 shadow-[0_0_15px_rgba(34,197,94,0.2)] transition-transform group-hover:scale-105">
-                <ShieldIcon className="h-5 w-5" />
-              </div>
-              <div className="flex flex-col">
-                <div className="flex items-center gap-2">
-                  <span className="font-bold tracking-tight text-white text-base">Etho</span>
-                  <span className="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-400 border border-emerald-500/25">
-                    Docs
-                  </span>
-                </div>
-              </div>
-            </Link>
+function DiscordCommand({ example, syntax, copy = true, small }: { example?: string; syntax?: string; copy?: boolean; small?: boolean }) {
+  const { path, options } = example ? parseExample(example) : parseSyntax(syntax ?? "");
+  const shown = options.slice(0, 4);
+  return (
+    <span className={cn("inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-[10px] bg-[#383a40] font-[gg_sans,Segoe_UI,sans-serif] text-[#f2f3f5]", small ? "px-2.5 py-1 text-[13.5px]" : "px-3.5 py-2 text-[14.5px]")}>
+      <span className="font-semibold">{path}</span>
+      {shown.map((o, i) => (
+        <span key={i} className={cn("rounded-[5px] px-1.5 text-[13px]", o.required ? "bg-[#4e5058] text-[#dbdee1]" : "border border-dashed border-white/20 text-[#b5bac1]")}>
+          {o.value ? (
+            <>
+              <span className="text-[#b5bac1]">{o.name}:</span> {o.value}
+            </>
+          ) : (
+            o.name
+          )}
+        </span>
+      ))}
+      {options.length > shown.length && <span className="text-[12.5px] text-[#b5bac1]">+{options.length - shown.length}</span>}
+      {copy && <CopyButton text={example ?? path} />}
+    </span>
+  );
+}
 
-            <nav className="hidden items-center gap-1 md:flex text-xs font-medium text-zinc-400">
-              <Link href="/bot" className="rounded-lg px-3 py-1.5 transition-colors hover:text-white hover:bg-white/5">
-                Présentation
-              </Link>
-              <a href="#guides" className="rounded-lg px-3 py-1.5 transition-colors hover:text-white hover:bg-white/5">
-                Guides
-              </a>
-              <a href="#securite" className="rounded-lg px-3 py-1.5 transition-colors hover:text-white hover:bg-white/5">
-                Sécurité
-              </a>
-              <a href="#commandes" className="rounded-lg px-3 py-1.5 transition-colors hover:text-white hover:bg-white/5">
-                Commandes
-              </a>
-              <a href="#modules" className="rounded-lg px-3 py-1.5 transition-colors hover:text-white hover:bg-white/5">
-                Modules
-              </a>
-              <Link href="/discord" className="rounded-lg px-3 py-1.5 text-emerald-400 font-semibold transition-colors hover:bg-emerald-500/10">
-                Dashboard
-              </Link>
-            </nav>
-          </div>
+function RichText({ text }: { text: string }) {
+  const parts = text.split(/((?<=^|[\s(«])\/[a-z][a-z0-9-]*(?: [a-z][a-z0-9-]*)?)/g);
+  return (
+    <>
+      {parts.map((part, i) => {
+        if (!part.startsWith("/")) return <Fragment key={i}>{part}</Fragment>;
+        const [name, sub] = part.slice(1).split(" ");
+        if (!COMMAND_NAMES.has(name)) return <Fragment key={i}>{part}</Fragment>;
+        const cmd = DOC_COMMANDS.find((c) => c.name === name)!;
+        const keepSub = sub && cmd.subcommands.some((s) => s.name === sub);
+        return (
+          <Fragment key={i}>
+            <a href={`#commandes/${name}`} className="rounded-md bg-[var(--text-primary)]/[0.07] px-1.5 py-px font-semibold text-[var(--text-primary)] transition-colors hover:bg-[var(--accent-primary)]/15">
+              /{name}
+              {keepSub ? ` ${sub}` : ""}
+            </a>
+            {sub && !keepSub ? ` ${sub}` : ""}
+          </Fragment>
+        );
+      })}
+    </>
+  );
+}
 
-          <div className="flex items-center gap-3">
-            <div className="relative hidden sm:flex items-center w-52 md:w-64">
-              <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500" />
-              <input
-                id="docs-search-input"
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Rechercher dans la doc..."
-                className="w-full rounded-lg border border-[#1b261f] bg-[#0e1411] py-1.5 pl-9 pr-14 text-xs text-zinc-200 placeholder-zinc-500 transition-colors focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/30"
-              />
-              {searchQuery ? (
-                <button
-                  type="button"
-                  onClick={() => setSearchQuery("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
-                >
-                  <CloseIcon className="h-3.5 w-3.5" />
-                </button>
-              ) : (
-                <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 rounded border border-[#1f2d24] bg-white/5 px-1.5 py-0.5 text-[10px] font-mono text-zinc-400">
-                  Ctrl+K
-                </kbd>
-              )}
-            </div>
+function PageTitle({ title, lead, children }: { title: string; lead?: ReactNode; children?: ReactNode }) {
+  return (
+    <header>
+      <h1 className="botsite-display max-w-[18ch] text-[38px] font-extrabold leading-[1.04] tracking-[-0.035em] text-[var(--text-primary)] sm:text-[50px]">{title}</h1>
+      {lead && <p className="mt-4 max-w-[58ch] text-[16px] leading-relaxed text-[var(--text-muted)] sm:text-[17px]">{lead}</p>}
+      {children}
+    </header>
+  );
+}
 
-            <Link
-              href="/login"
-              className="hidden sm:inline-flex rounded-lg px-3 py-1.5 text-xs font-semibold text-zinc-300 hover:text-white hover:bg-white/5 transition-colors"
-            >
-              Connexion
-            </Link>
+function GuideRows({ guides }: { guides: DocGuide[] }) {
+  return (
+    <div className="border-b border-[var(--panel-border)]">
+      {guides.map((g) => (
+        <a key={g.id} href={guideHref(g.id)} className="group -mx-3 grid grid-cols-[1fr_auto] items-center gap-4 rounded-xl border-t border-[var(--panel-border)] px-3 py-4 transition-colors hover:bg-[var(--text-primary)]/[0.035]">
+          <span className="min-w-0">
+            <span className="block text-[15px] font-semibold text-[var(--text-primary)]">{g.title}</span>
+            <span className="mt-0.5 block text-[13.5px] text-[var(--text-muted)]">{g.description}</span>
+          </span>
+          <span className="flex items-center gap-3 text-[12.5px] text-[var(--text-muted)]">
+            <span className="hidden sm:inline">{g.readTime}</span>
+            <ChevronRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+          </span>
+        </a>
+      ))}
+    </div>
+  );
+}
 
-            <Link
-              href="/bot"
-              className="inline-flex h-8 items-center justify-center gap-1.5 rounded-lg bg-emerald-500 px-3.5 text-xs font-bold text-[#060a08] shadow-[0_0_15px_rgba(34,197,94,0.3)] transition-all hover:bg-emerald-400 hover:scale-105"
-            >
-              <span>+ Dashboard</span>
-            </Link>
-          </div>
-        </div>
-      </header>
+function Expand({ open, children }: { open: boolean; children: ReactNode }) {
+  const { reduced } = useMotionPref();
+  return (
+    <AnimatePresence initial={false}>
+      {open && (
+        <motion.div initial={reduced ? false : { height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={reduced ? undefined : { height: 0, opacity: 0 }} transition={{ duration: 0.26, ease: EASE_SNAP }} className="overflow-hidden">
+          {children}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
 
-      <div className="mx-auto flex max-w-[1440px] px-4 sm:px-6 lg:px-8">
-        <aside
-          className={`fixed inset-y-0 left-0 z-30 w-72 shrink-0 bg-[#090d0b] pt-20 transition-transform lg:static lg:block lg:pt-6 lg:translate-x-0 lg:w-72 xl:w-80 ${
-            mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
-        >
-          <div className="sticky top-20 flex h-[calc(100vh-5.5rem)] flex-col overflow-y-auto pr-3 pb-12 [scrollbar-width:thin] [scrollbar-color:#233228_transparent] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-track]:bg-transparent [&::-webkit-scrollbar-thumb]:bg-[#233228] [&::-webkit-scrollbar-thumb]:rounded-full hover:[&::-webkit-scrollbar-thumb]:bg-[#34483a]">
-            <div className="mb-3 px-1">
-              <label className="relative block">
-                <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 h-3.5 w-3.5" />
-                <input
-                  id="docs-sidebar-search-input"
-                  type="search"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Rechercher…"
-                  className="w-full rounded-md border border-[#1b261f] bg-[#0e1411] py-2 pl-9 pr-3 text-xs text-zinc-200 placeholder:text-zinc-500 outline-none transition-colors focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/30"
-                />
-                {searchQuery && (
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-white"
-                  >
-                    <CloseIcon className="h-3 w-3" />
-                  </button>
-                )}
-              </label>
-            </div>
-
-            <div className="space-y-4 text-xs">
-              <ul className="space-y-0.5">
-                <li>
-                  <a
-                    href="#accueil"
-                    onClick={() => {
-                      setActiveSection("accueil");
-                      setSelectedGuide(null);
-                      setSelectedModule(null);
-                      setMobileMenuOpen(false);
-                    }}
-                    className={`flex items-center justify-between gap-2 border-l-2 py-1.5 pl-3 pr-2 text-[13px] transition-colors ${
-                      activeSection === "accueil" && !selectedGuide && !selectedModule
-                        ? "border-emerald-500 font-semibold text-emerald-400"
-                        : "border-transparent text-zinc-400 hover:border-zinc-700 hover:text-zinc-200"
-                    }`}
-                  >
-                    <span className="truncate">Accueil</span>
-                  </a>
-                </li>
-              </ul>
-
-              <div>
-                <p className="mb-1 mt-4 px-3 text-[12px] font-semibold text-zinc-400">Guides</p>
-                <ul className="space-y-0.5">
-                  {STEP_BY_STEP_GUIDES.map((guide) => {
-                    const isActive = selectedGuide?.id === guide.id;
-                    return (
-                      <li key={guide.id}>
-                        <button
-                          type="button"
-                          title={guide.title}
-                          onClick={() => {
-                            setSelectedGuide(guide);
-                            setSelectedModule(null);
-                            setActiveSection(`guide-${guide.id}`);
-                            setMobileMenuOpen(false);
-                          }}
-                          className={`flex w-full items-center justify-between gap-2 border-l-2 py-1.5 pl-3 pr-2 text-[13px] text-left transition-colors ${
-                            isActive
-                              ? "border-emerald-500 font-semibold text-emerald-400"
-                              : "border-[#1c2820] text-zinc-400 hover:border-zinc-500 hover:text-zinc-100"
-                          }`}
-                        >
-                          <span className="truncate">{guide.title}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-
-              <div>
-                <p className="mb-1 mt-5 px-3 text-[12px] font-semibold text-zinc-400">Sécurité Discord</p>
-                <ul className="space-y-0.5">
-                  {PRACTICAL_SECURITY_GUIDES.map((guide) => {
-                    const isActive = selectedGuide?.id === guide.id;
-                    return (
-                      <li key={guide.id}>
-                        <button
-                          type="button"
-                          title={guide.title}
-                          onClick={() => {
-                            setSelectedGuide(guide);
-                            setSelectedModule(null);
-                            setActiveSection(`guide-${guide.id}`);
-                            setMobileMenuOpen(false);
-                          }}
-                          className={`flex w-full items-center justify-between gap-2 border-l-2 py-1.5 pl-3 pr-2 text-[13px] text-left transition-colors ${
-                            isActive
-                              ? "border-emerald-500 font-semibold text-emerald-400"
-                              : "border-[#1c2820] text-zinc-400 hover:border-zinc-500 hover:text-zinc-100"
-                          }`}
-                        >
-                          <span className="truncate">{guide.title}</span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-
-              <div>
-                <p className="mb-1 mt-5 px-3 text-[12px] font-semibold text-zinc-400">Référence</p>
-                <ul className="space-y-0.5">
-                  <li>
-                    <a
-                      href="#commandes"
-                      onClick={() => {
-                        setActiveSection("commandes");
-                        setSelectedGuide(null);
-                        setSelectedModule(null);
-                        setMobileMenuOpen(false);
-                      }}
-                      className={`flex w-full items-center justify-between gap-2 border-l-2 py-1.5 pl-3 pr-2 text-[13px] text-left transition-colors ${
-                        activeSection === "commandes"
-                          ? "border-emerald-500 font-semibold text-emerald-400"
-                          : "border-[#1c2820] text-zinc-400 hover:border-zinc-500 hover:text-zinc-100"
-                      }`}
-                    >
-                      <span className="truncate">Commandes ({DOC_COMMANDS.length})</span>
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="#modules"
-                      onClick={() => {
-                        setActiveSection("modules");
-                        setSelectedGuide(null);
-                        setSelectedModule(null);
-                        setMobileMenuOpen(false);
-                      }}
-                      className={`flex items-center justify-between gap-2 border-l-2 py-1.5 pl-3 pr-2 text-[13px] transition-colors ${
-                        activeSection === "modules"
-                          ? "border-emerald-500 font-semibold text-emerald-400"
-                          : "border-[#1c2820] text-zinc-400 hover:border-zinc-500 hover:text-zinc-100"
-                      }`}
-                    >
-                      <span className="truncate">Tous les modules</span>
-                    </a>
-                  </li>
-                </ul>
-              </div>
-
-              {MODULE_CATEGORIES.map((cat) => (
-                <div key={cat.id}>
-                  <a
-                    href={`#cat-${cat.id}`}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="mb-1 mt-5 block px-3 text-[12px] font-semibold text-zinc-400 hover:text-white transition-colors"
-                  >
-                    {cat.label}
-                  </a>
-                  <ul className="space-y-0.5">
-                    {cat.modules.map((mod) => {
-                      const isActive = selectedModule?.id === mod.id;
-                      return (
-                        <li key={mod.id}>
-                          <button
-                            type="button"
-                            title={mod.name}
-                            onClick={() => {
-                              setSelectedModule(mod);
-                              setSelectedGuide(null);
-                              setActiveSection(`mod-${mod.id}`);
-                              setMobileMenuOpen(false);
-                            }}
-                            className={`flex w-full items-center justify-between gap-2 border-l-2 py-1.5 pl-3 pr-2 text-[13px] text-left transition-colors ${
-                              isActive
-                                ? "border-emerald-500 font-semibold text-emerald-400"
-                                : "border-[#1c2820] text-zinc-400 hover:border-zinc-500 hover:text-zinc-100"
-                            }`}
-                          >
-                            <span className="truncate">{mod.name}</span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          </div>
-        </aside>
-
-        {mobileMenuOpen && (
-          <div
-            onClick={() => setMobileMenuOpen(false)}
-            className="fixed inset-0 z-20 bg-black/70 backdrop-blur-sm lg:hidden"
-            aria-hidden="true"
-          />
-        )}
-
-        <main className="min-w-0 flex-1 py-8 pl-0 lg:pl-10 xl:pl-12">
-          {searchResults ? (
-            <section className="mb-12">
-              <div className="mb-6 flex items-center justify-between">
-                <h2 className="text-xl font-bold text-white">
-                  Résultats de recherche pour <span className="text-emerald-400">« {searchQuery} »</span>
-                </h2>
-                <span className="rounded-full bg-[#121c16] border border-[#1f2d24] px-2.5 py-1 text-xs text-zinc-400">
-                  {searchResults.total} résultat{searchResults.total > 1 ? "s" : ""}
-                </span>
-              </div>
-
-              {searchResults.total === 0 ? (
-                <div className="rounded-2xl border border-[#18231c] bg-[#0d1410]/70 p-8 text-center">
-                  <p className="text-sm text-zinc-400">Aucun résultat trouvé pour cette recherche.</p>
-                  <button
-                    type="button"
-                    onClick={() => setSearchQuery("")}
-                    className="mt-3 text-xs text-emerald-400 hover:underline"
-                  >
-                    Effacer la recherche
-                  </button>
-                </div>
-              ) : (
-                <div className="space-y-6">
-                  {searchResults.guides.length > 0 && (
-                    <div>
-                      <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-zinc-400">Guides</h3>
-                      <div className="grid gap-3 sm:grid-cols-2">
-                        {searchResults.guides.map((g) => (
-                          <div
-                            key={g.id}
-                            onClick={() => setSelectedGuide(g)}
-                            className="cursor-pointer rounded-xl border border-[#18231c] bg-[#0d1410] p-4 transition-all hover:border-emerald-500/40 hover:bg-[#121c15]"
-                          >
-                            <div className="text-sm font-bold text-white">{g.title}</div>
-                            <div className="mt-1 text-xs text-zinc-400 line-clamp-2">{g.description}</div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {searchResults.modules.length > 0 && (
-                    <div>
-                      <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-zinc-400">Modules</h3>
-                      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        {searchResults.modules.map((m) => (
-                          <div
-                            key={m.id}
-                            onClick={() => setSelectedModule(m)}
-                            className="cursor-pointer rounded-xl border border-[#18231c] bg-[#0d1410] p-4 transition-all hover:border-emerald-500/40 hover:bg-[#121c15]"
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className="text-sm font-bold text-white">{m.name}</span>
-                              <span className="text-[10px] text-zinc-500">{m.categoryLabel}</span>
-                            </div>
-                            <div className="mt-1 text-xs text-zinc-400 line-clamp-2">{m.description}</div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-
-                  {searchResults.commands.length > 0 && (
-                    <div>
-                      <h3 className="mb-3 text-xs font-bold uppercase tracking-wider text-zinc-400">Commandes</h3>
-                      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        {searchResults.commands.map((cmd) => (
-                          <div
-                            key={cmd.name}
-                            onClick={() => {
-                              setSelectedCommandCategory(cmd.category);
-                              const el = document.getElementById("commandes");
-                              el?.scrollIntoView({ behavior: "smooth" });
-                            }}
-                            className="cursor-pointer rounded-xl border border-[#18231c] bg-[#0d1410] p-4 transition-all hover:border-emerald-500/40 hover:bg-[#121c15]"
-                          >
-                            <div className="flex items-center justify-between">
-                              <span className="text-sm font-mono font-bold text-emerald-400">/{cmd.name}</span>
-                              <span className="text-[10px] text-zinc-500">{cmd.category}</span>
-                            </div>
-                            <div className="mt-1 text-xs text-zinc-400 line-clamp-2">{cmd.description}</div>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  )}
-                </div>
-              )}
-            </section>
-          ) : null}
-
-          <section id="accueil" className="mb-14 scroll-mt-24">
-            <div className="max-w-3xl">
-              <div className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-400">
-                <ZapIcon className="h-3.5 w-3.5" />
-                <span>Documentation Officielle Etho</span>
-              </div>
-
-              <h1 className="mt-4 text-3xl font-extrabold tracking-tight text-white sm:text-4xl lg:text-5xl text-balance">
-                Documentation officielle d&apos;Etho
-              </h1>
-
-              <p className="mt-3 text-sm leading-relaxed text-zinc-400 sm:text-base">
-                Tout ce qu&apos;il faut savoir pour protéger ton serveur Discord : démarrer, comprendre chaque protection et son réglage par défaut, et retrouver toutes les commandes du bot.
-              </p>
-
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <a
-                  href="#guides"
-                  className="rounded-lg bg-emerald-500 px-5 py-2 text-xs font-bold text-[#060a08] shadow-[0_0_20px_rgba(34,197,94,0.3)] transition-all hover:bg-emerald-400 hover:scale-[1.02]"
-                >
-                  Commencer
-                </a>
-                <a
-                  href="#commandes"
-                  className="rounded-lg border border-[#1f2d24] bg-[#0d1410] px-5 py-2 text-xs font-semibold text-zinc-300 transition-all hover:border-zinc-700 hover:bg-[#121c15] hover:text-white"
-                >
-                  Toutes les commandes
-                </a>
-                <a
-                  href="#modules"
-                  className="rounded-lg border border-[#1f2d24] bg-[#0d1410] px-5 py-2 text-xs font-semibold text-zinc-300 transition-all hover:border-zinc-700 hover:bg-[#121c15] hover:text-white"
-                >
-                  Parcourir les modules
-                </a>
-              </div>
-            </div>
-          </section>
-
-          <section id="guides" className="mb-16 scroll-mt-24">
-            <div className="mb-6 flex items-center justify-between border-b border-[#18231c] pb-4">
-              <div>
-                <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
-                  Guides pas à pas
-                </h2>
-                <p className="mt-1 text-xs text-zinc-400">
-                  Les étapes clés pour installer Etho et régler la protection de ton serveur.
-                </p>
-              </div>
-              <span className="text-xs font-medium text-zinc-500">
-                {STEP_BY_STEP_GUIDES.length} guides
+function CommandList({ commands, openName }: { commands: DocCommand[]; openName?: string }) {
+  const [open, setOpen] = useState<string | null>(openName ?? null);
+  useEffect(() => {
+    if (!openName) return;
+    setOpen(openName);
+    requestAnimationFrame(() => document.getElementById(`cmd-${openName}`)?.scrollIntoView({ block: "center" }));
+  }, [openName]);
+  return (
+    <div className="border-b border-[var(--panel-border)]">
+      {commands.map((cmd) => {
+        const isOpen = open === cmd.name;
+        const variants = cmd.subcommands.length > 0 ? cmd.subcommands : [{ name: cmd.name, syntax: cmd.syntax, description: cmd.description }];
+        return (
+          <div key={cmd.name} id={`cmd-${cmd.name}`} className={cn("border-t border-[var(--panel-border)] transition-colors", isOpen && "-mx-3 rounded-2xl border-transparent bg-[var(--text-primary)]/[0.035] px-3")}>
+            <button type="button" onClick={() => setOpen(isOpen ? null : cmd.name)} aria-expanded={isOpen} className="grid w-full grid-cols-[1fr_20px] items-center gap-x-4 gap-y-1 py-3.5 text-left sm:grid-cols-[200px_1fr_auto_20px]">
+              <span className="font-[gg_sans,Segoe_UI,sans-serif] text-[15px] font-semibold text-[var(--text-primary)]">/{cmd.name}</span>
+              <ChevronDown className={cn("h-4 w-4 text-[var(--text-muted)] transition-transform duration-200 sm:order-last", isOpen && "rotate-180")} />
+              <span className="col-span-2 text-[14px] text-[var(--text-muted)] sm:col-span-1">{cmd.description}</span>
+              <span className="hidden sm:block">
+                {cmd.permissions[0] && <span className="whitespace-nowrap rounded-full border border-[var(--panel-border)] px-2.5 py-0.5 text-[12px] text-[var(--text-muted)]">{cmd.permissions[0]}</span>}
               </span>
-            </div>
-
-            <div className="divide-y divide-[#18231c] rounded-xl border border-[#18231c] bg-[#0d1410]/70 backdrop-blur-xl">
-              {STEP_BY_STEP_GUIDES.map((guide) => (
-                <div
-                  key={guide.id}
-                  onClick={() => setSelectedGuide(guide)}
-                  className="group grid grid-cols-1 md:grid-cols-[280px_1fr_90px] items-center gap-3 md:gap-6 p-4 sm:p-5 transition-colors hover:bg-white/[0.03] cursor-pointer"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-sm font-bold text-white group-hover:text-emerald-400 transition-colors truncate">
-                      {guide.title}
+            </button>
+            <Expand open={isOpen}>
+              <div className="pb-3">
+                {variants.map((s) => (
+                  <div key={s.syntax} className="grid items-center gap-2 border-t border-[var(--panel-border)] py-2.5 sm:grid-cols-[minmax(0,340px)_1fr] sm:gap-5">
+                    <span>
+                      <DiscordCommand syntax={s.syntax} small />
                     </span>
+                    <span className="text-[13.5px] text-[var(--text-muted)]">{s.description}</span>
                   </div>
-
-                  <div className="text-xs leading-relaxed text-zinc-400 sm:text-[13px] line-clamp-2 md:line-clamp-none">
-                    {guide.description}
-                  </div>
-
-                  <div className="flex items-center justify-between md:justify-end gap-2.5 text-xs shrink-0">
-                    <span className="text-zinc-500 font-mono text-[11px]">{guide.readTime}</span>
-                    <ChevronRightIcon className="text-zinc-600 transition-transform group-hover:translate-x-1 group-hover:text-zinc-300" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section id="securite" className="mb-16 scroll-mt-24">
-            <div className="mb-6 border-b border-[#18231c] pb-4">
-              <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
-                Protéger son serveur Discord
-              </h2>
-              <p className="mt-1 text-xs text-zinc-400">
-                Une page par problème concret : ce qu&apos;il faut faire tout de suite, puis comment l&apos;éviter.
-              </p>
-            </div>
-
-            <div className="divide-y divide-[#18231c] rounded-xl border border-[#18231c] bg-[#0d1410]/70 backdrop-blur-xl">
-              {PRACTICAL_SECURITY_GUIDES.map((guide) => (
-                <div
-                  key={guide.id}
-                  onClick={() => setSelectedGuide(guide)}
-                  className="group grid grid-cols-1 md:grid-cols-[320px_1fr_90px] items-center gap-3 md:gap-6 p-4 sm:p-5 transition-colors hover:bg-white/[0.03] cursor-pointer"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-sm font-bold text-white group-hover:text-emerald-400 transition-colors truncate">
-                      {guide.title}
-                    </span>
-                  </div>
-
-                  <div className="text-xs leading-relaxed text-zinc-400 sm:text-[13px] line-clamp-2 md:line-clamp-none">
-                    {guide.description}
-                  </div>
-
-                  <div className="flex items-center justify-between md:justify-end gap-2.5 text-xs shrink-0">
-                    <span className="text-zinc-500 font-mono text-[11px]">{guide.readTime}</span>
-                    <ChevronRightIcon className="text-zinc-600 transition-transform group-hover:translate-x-1 group-hover:text-zinc-300" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section id="commandes" className="mb-16 scroll-mt-24">
-            <div className="mb-6 border-b border-[#18231c] pb-4">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                <div>
-                  <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
-                    Toutes les commandes d&apos;Etho
-                  </h2>
-                  <p className="mt-1 text-xs text-zinc-400">
-                    Syntaxe détaillée, permissions requises et sous-commandes de chaque commande slash disponible.
-                  </p>
-                </div>
-                <div className="relative w-full sm:w-64">
-                  <SearchIcon className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-zinc-500 h-3.5 w-3.5" />
-                  <input
-                    type="text"
-                    value={commandSearch}
-                    onChange={(e) => setCommandSearch(e.target.value)}
-                    placeholder="Filtrer les commandes…"
-                    className="w-full rounded-lg border border-[#1b261f] bg-[#0e1411] py-1.5 pl-9 pr-3 text-xs text-zinc-200 placeholder-zinc-500 transition-colors focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500/30"
-                  />
-                </div>
-              </div>
-
-              <div className="mt-4 flex flex-wrap gap-1.5 pt-1">
-                {DOC_COMMAND_CATEGORIES.map((cat) => {
-                  const isActive = selectedCommandCategory === cat;
-                  return (
-                    <button
-                      key={cat}
-                      type="button"
-                      onClick={() => setSelectedCommandCategory(cat)}
-                      className={`rounded-md px-3 py-1 text-xs font-semibold transition-colors ${
-                        isActive
-                          ? "bg-emerald-500 text-[#060a08]"
-                          : "bg-[#0d1410] border border-[#18231c] text-zinc-400 hover:text-white hover:border-zinc-700"
-                      }`}
-                    >
-                      {cat}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-2">
-              {filteredCommands.map((cmd) => (
-                <div
-                  key={cmd.name}
-                  className="flex flex-col justify-between rounded-xl border border-[#18231c] bg-[#0d1410]/70 p-4 transition-all hover:border-emerald-500/30"
-                >
-                  <div>
-                    <div className="flex items-center justify-between gap-2 mb-2">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-sm font-bold text-emerald-400">/{cmd.name}</span>
-                        <span className="rounded bg-white/5 px-2 py-0.5 text-[10px] font-medium text-zinc-400">
-                          {cmd.category}
-                        </span>
-                      </div>
-                      {cmd.permissions.length > 0 && (
-                        <span className="rounded border border-[#1f2d24] bg-emerald-500/10 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
-                          {cmd.permissions.join(", ")}
-                        </span>
-                      )}
-                    </div>
-
-                    <p className="text-xs text-zinc-300 leading-relaxed mb-3">
-                      {cmd.description}
-                    </p>
-
-                    <div className="rounded-lg border border-[#18231c] bg-black/50 p-2.5 mb-2 flex items-center justify-between gap-2">
-                      <code className="font-mono text-[11px] text-emerald-300 truncate">
-                        {cmd.syntax}
-                      </code>
-                      <button
-                        type="button"
-                        onClick={() => handleCopy(cmd.syntax)}
-                        className="shrink-0 rounded p-1 text-zinc-400 hover:bg-white/10 hover:text-white transition-colors"
-                        title="Copier la syntaxe"
-                      >
-                        {copiedText === cmd.syntax ? (
-                          <CheckIcon className="h-3.5 w-3.5 text-emerald-400" />
-                        ) : (
-                          <CopyIcon className="h-3.5 w-3.5" />
-                        )}
-                      </button>
-                    </div>
-
-                    {cmd.subcommands.length > 0 && (
-                      <div className="mt-2.5 pt-2 border-t border-[#18231c]/60">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 block mb-1.5">
-                          Sous-commandes
-                        </span>
-                        <div className="space-y-1">
-                          {cmd.subcommands.map((sub) => (
-                            <div key={sub.name} className="flex items-start justify-between gap-2 text-[11px]">
-                              <code className="font-mono text-zinc-300 shrink-0">{sub.syntax}</code>
-                              <span className="text-zinc-500 text-right">{sub.description}</span>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <section id="modules" className="mb-20 scroll-mt-24">
-            <div className="mb-6 border-b border-[#18231c] pb-4">
-              <h2 className="text-xl font-bold tracking-tight text-white sm:text-2xl">
-                Les modules par catégorie
-              </h2>
-              <p className="mt-1 text-xs text-zinc-400">
-                Chaque protection avec ce qu&apos;elle fait par défaut et ce qu&apos;Etho répare après une attaque.
-              </p>
-            </div>
-
-            <div className="space-y-6">
-              {MODULE_CATEGORIES.map((cat) => (
-                <div
-                  key={cat.id}
-                  id={`cat-${cat.id}`}
-                  className="rounded-xl border border-[#18231c] bg-[#0d1410]/70 p-5 backdrop-blur-xl"
-                >
-                  <div className="mb-3 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <h3 className="text-base font-bold text-white">{cat.label}</h3>
-                      <span className="text-xs text-zinc-500">
-                        {cat.count} module{cat.count > 1 ? "s" : ""}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap gap-2 pt-2">
-                    {cat.modules.map((mod) => (
-                      <button
-                        key={mod.id}
-                        type="button"
-                        onClick={() => setSelectedModule(mod)}
-                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#1b2720] bg-[#111914] px-3 py-1.5 text-xs font-semibold text-zinc-300 transition-all hover:scale-[1.03] hover:border-emerald-500/40 hover:text-white"
-                      >
-                        <span>{mod.name}</span>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          <div className="mt-16 mb-8 flex flex-col gap-4 border-t border-[#18231c] pt-8 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="font-semibold text-white text-base">Prêt à protéger ton serveur ?</p>
-              <a
-                href={SUPPORT_URL}
-                target="_blank"
-                rel="noreferrer"
-                className="mt-1 inline-block text-xs text-zinc-400 underline underline-offset-4 hover:text-white transition-colors"
-              >
-                Besoin d&apos;aide ? Rejoins le serveur de support Discord.
-              </a>
-            </div>
-            <Link
-              href="/bot"
-              className="inline-flex h-10 shrink-0 items-center justify-center rounded-lg bg-emerald-500 px-5 text-xs font-bold text-[#060a08] transition-all hover:bg-emerald-400 shadow-[0_0_18px_rgba(34,197,94,0.3)] hover:scale-[1.02]"
-            >
-              Ajouter Etho
-            </Link>
-          </div>
-        </main>
-      </div>
-
-      <AnimatePresence>
-        {selectedGuide && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSelectedGuide(null)}
-              className="absolute inset-0 bg-black/75 backdrop-blur-md"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              transition={{ type: "spring", stiffness: 350, damping: 30 }}
-              className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#1f2d24] bg-[#0d1410] p-6 shadow-2xl [scrollbar-width:thin] [scrollbar-color:#233228_transparent]"
-            >
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-emerald-400">
-                      {selectedGuide.category === "guides" ? "Guide pas à pas" : "Sécurité Discord"}
-                    </span>
-                    <span className="text-xs text-zinc-500">• {selectedGuide.readTime}</span>
-                  </div>
-                  <h3 className="mt-1 text-xl font-bold text-white">{selectedGuide.title}</h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedGuide(null)}
-                  className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
-                >
-                  <CloseIcon className="h-5 w-5" />
-                </button>
-              </div>
-
-              <p className="mt-3 text-sm text-zinc-300 leading-relaxed">
-                {selectedGuide.description}
-              </p>
-
-              {selectedGuide.commandSnippet && (
-                <div className="mt-4 rounded-xl border border-[#1c2820] bg-black/60 p-3">
-                  <div className="flex items-center justify-between text-xs text-zinc-400 mb-1.5">
-                    <span className="flex items-center gap-1.5 font-mono text-[11px]">
-                      <TerminalIcon className="h-3.5 w-3.5 text-emerald-400" />
-                      Commande associée
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy(selectedGuide.commandSnippet!)}
-                      className="inline-flex items-center gap-1 rounded bg-white/5 px-2 py-0.5 text-[11px] text-zinc-300 hover:text-white transition-colors"
-                    >
-                      {copiedText === selectedGuide.commandSnippet ? (
-                        <>
-                          <CheckIcon className="h-3 w-3 text-emerald-400" />
-                          <span className="text-emerald-400">Copié !</span>
-                        </>
-                      ) : (
-                        <>
-                          <CopyIcon className="h-3 w-3" />
-                          <span>Copier</span>
-                        </>
-                      )}
-                    </button>
-                  </div>
-                  <code className="font-mono text-xs text-emerald-400 block overflow-x-auto">
-                    {selectedGuide.commandSnippet}
-                  </code>
-                </div>
-              )}
-
-              {selectedGuide.steps && (
-                <div className="mt-6 space-y-3">
-                  <div className="text-xs font-bold uppercase tracking-wider text-zinc-400">
-                    Étapes de configuration
-                  </div>
-                  <div className="space-y-2">
-                    {selectedGuide.steps.map((s) => (
-                      <div key={s.step} className="flex gap-3 rounded-xl border border-[#18231c] bg-[#111914]/50 p-3">
-                        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-xs font-bold text-emerald-400">
-                          {s.step}
-                        </span>
-                        <div>
-                          <div className="text-xs font-bold text-white">{s.title}</div>
-                          <div className="mt-0.5 text-xs text-zinc-400 leading-relaxed">{s.content}</div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              <div className="mt-6 space-y-2 text-xs leading-relaxed text-zinc-400">
-                <div className="text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2">
-                  Détails & Recommandations
-                </div>
-                {selectedGuide.content.map((p, i) => (
-                  <p key={i}>{p}</p>
                 ))}
               </div>
-
-              <div className="mt-6 flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => setSelectedGuide(null)}
-                  className="rounded-lg bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/15"
-                >
-                  Fermer
-                </button>
-              </div>
-            </motion.div>
+            </Expand>
           </div>
-        )}
-      </AnimatePresence>
+        );
+      })}
+    </div>
+  );
+}
 
-      <AnimatePresence>
-        {selectedModule && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setSelectedModule(null)}
-              className="absolute inset-0 bg-black/75 backdrop-blur-md"
-            />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 15 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              transition={{ type: "spring", stiffness: 350, damping: 30 }}
-              className="relative max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-[#1f2d24] bg-[#0d1410] p-6 shadow-2xl [scrollbar-width:thin] [scrollbar-color:#233228_transparent]"
-            >
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs font-semibold text-emerald-400">{selectedModule.categoryLabel}</span>
-                  </div>
-                  <h3 className="mt-1 text-xl font-bold text-white">{selectedModule.name}</h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedModule(null)}
-                  className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-white/10 hover:text-white"
-                >
-                  <CloseIcon className="h-5 w-5" />
-                </button>
-              </div>
-
-              <p className="mt-4 text-xs leading-relaxed text-zinc-300">
-                {selectedModule.description}
-              </p>
-
-              <div className="mt-4 rounded-xl border border-[#18231c] bg-[#111914]/50 p-3 text-xs">
-                <div className="text-zinc-500 text-[11px]">Par défaut</div>
-                <div className="mt-1 font-semibold text-zinc-200">{selectedModule.behaviour}</div>
-              </div>
-
-              {selectedModule.aftermath && (
-                <div className="mt-3 rounded-xl border border-[#18231c] bg-[#111914]/50 p-3 text-xs">
-                  <div className="text-zinc-500 text-[11px]">Ce qu&apos;Etho répare</div>
-                  <div className="mt-1 font-semibold text-emerald-400">{selectedModule.aftermath}</div>
-                </div>
-              )}
-
-              {(selectedModule.recommended || selectedModule.lockdownAdvised) && (
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {selectedModule.recommended && (
-                    <span className="rounded-md bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-400">Activée dans la base recommandée</span>
-                  )}
-                  {selectedModule.lockdownAdvised && (
-                    <span className="rounded-md bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-300">Verrouillage du serveur conseillé</span>
-                  )}
-                </div>
-              )}
-
-              <div className="mt-4 rounded-xl border border-[#1c2820] bg-black/60 p-3">
-                <div className="flex items-center justify-between text-xs text-zinc-400 mb-1.5">
-                  <span className="flex items-center gap-1.5 font-mono text-[11px]">
-                    <TerminalIcon className="h-3.5 w-3.5 text-emerald-400" />
-                    Commande Slash
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => handleCopy(selectedModule.commandSnippet)}
-                    className="inline-flex items-center gap-1 rounded bg-white/5 px-2 py-0.5 text-[11px] text-zinc-300 hover:text-white transition-colors"
-                  >
-                    {copiedText === selectedModule.commandSnippet ? (
-                      <>
-                        <CheckIcon className="h-3 w-3 text-emerald-400" />
-                        <span className="text-emerald-400">Copié !</span>
-                      </>
-                    ) : (
-                      <>
-                        <CopyIcon className="h-3 w-3" />
-                        <span>Copier</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-                <code className="font-mono text-xs text-emerald-400 block overflow-x-auto">
-                  {selectedModule.commandSnippet}
-                </code>
-              </div>
-
-              <div className="mt-6 flex justify-end">
-                <button
-                  type="button"
-                  onClick={() => setSelectedModule(null)}
-                  className="rounded-lg bg-white/10 px-4 py-2 text-xs font-semibold text-white hover:bg-white/15"
-                >
-                  Fermer
-                </button>
-              </div>
-            </motion.div>
-          </div>
-        )}
-      </AnimatePresence>
-
-      <footer className="border-t border-[#18231c] bg-[#090d0b] py-10 text-xs text-zinc-500">
-        <div className="mx-auto flex max-w-[1440px] flex-col items-center justify-between gap-4 px-4 sm:px-6 lg:px-8 sm:flex-row">
-          <div className="flex items-center gap-2">
-            <ShieldIcon className="h-4 w-4 text-emerald-400" />
-            <span className="font-bold text-zinc-300">Etho Documentation</span>
-            <span>—</span>
-            <span>Infrastructure haute disponibilité</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <Link href="/discord" className="hover:text-white transition-colors">
-              Tableau de bord
-            </Link>
-            <Link href="/bot" className="hover:text-white transition-colors">
-              Vitrine Bot
-            </Link>
-            <a href="https://discord.gg" target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:text-white transition-colors">
-              <span>Discord Support</span>
-              <ExternalIcon className="h-3 w-3" />
-            </a>
-          </div>
+function HomeView() {
+  const urgent = GUIDES.filter((g) => g.urgent);
+  return (
+    <>
+      <PageTitle title="Comment se servir d'Etho" lead="Chaque page dit quoi taper sur Discord et où le régler dans la console. Tout est gratuit, et tout est éteint au départ." />
+      <section className="mt-9 grid gap-5 rounded-[20px] border border-[var(--accent-primary)]/30 bg-gradient-to-r from-[var(--accent-primary)]/[0.15] to-[var(--accent-primary)]/[0.03] p-5 lg:grid-cols-[230px_1fr] lg:items-center">
+        <div>
+          <h2 className="botsite-display text-[20px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">Ton serveur est attaqué&nbsp;?</h2>
+          <p className="mt-1 text-[13px] text-[var(--text-muted)]">Les gestes à faire tout de suite.</p>
         </div>
-      </footer>
+        <div className="grid gap-2.5 sm:grid-cols-3">
+          {urgent.map((g) => (
+            <a key={g.id} href={guideHref(g.id)} className="group rounded-xl border border-[var(--panel-border)] bg-[var(--bg-main)]/60 px-4 py-3 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-primary)]/50">
+              <span className="flex items-center justify-between gap-2 text-[14px] font-semibold text-[var(--text-primary)]">
+                {g.title}
+                <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5" />
+              </span>
+              <span className="mt-0.5 block text-[12.5px] leading-snug text-[var(--text-muted)]">{g.description}</span>
+            </a>
+          ))}
+        </div>
+      </section>
+      <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-14">
+        <section>
+          <h2 className="botsite-display mb-3 text-[21px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">Démarrer en 3 étapes</h2>
+          <ol>
+            {START_STEPS.map((s, i) => (
+              <li key={s.title} className="grid grid-cols-[30px_1fr] gap-4 border-t border-[var(--panel-border)] py-4">
+                <span className="botsite-display flex h-[30px] w-[30px] items-center justify-center rounded-full border-[1.5px] border-[var(--panel-border)] text-[14px] font-bold text-[var(--text-primary)]">{i + 1}</span>
+                <span>
+                  <span className="block font-semibold text-[var(--text-primary)]">{s.title}</span>
+                  <span className="mt-0.5 block text-[13.5px] text-[var(--text-muted)]">
+                    <RichText text={s.command ? `${s.content} ${s.command}` : s.content} />
+                  </span>
+                </span>
+              </li>
+            ))}
+          </ol>
+          <a href={guideHref("bien-demarrer")} className="mt-2 inline-flex items-center gap-1 text-[13.5px] font-semibold text-[var(--text-primary)] underline-offset-4 hover:underline">
+            Le guide complet
+            <ChevronRight className="h-3.5 w-3.5" />
+          </a>
+        </section>
+        <section>
+          <h2 className="botsite-display mb-3 text-[21px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">Par thème</h2>
+          {TOPICS.map((t) => {
+            const count = GUIDES.filter((g) => g.topic === t.id).length;
+            const cmds = DOC_COMMANDS.filter((c) => commandTopic(c) === t.id).length;
+            return (
+              <a key={t.id} href={topicHref(t.id)} className="group grid grid-cols-[22px_1fr_auto] items-center gap-4 border-t border-[var(--panel-border)] py-3">
+                <t.icon className="h-5 w-5 text-[var(--text-muted)] transition-colors group-hover:text-[var(--accent-primary)]" strokeWidth={1.8} />
+                <span>
+                  <span className="block font-semibold text-[var(--text-primary)]">{t.title}</span>
+                  <span className="block text-[13px] text-[var(--text-muted)]">{t.goal}</span>
+                </span>
+                <span className="text-[12.5px] text-[var(--text-muted)]">
+                  {count > 0 ? `${count} guide${count > 1 ? "s" : ""}, ` : ""}
+                  {cmds} commandes
+                </span>
+              </a>
+            );
+          })}
+        </section>
+      </div>
+    </>
+  );
+}
+
+function TopicView({ id }: { id: DocTopicId }) {
+  const topic = TOPIC_BY_ID[id];
+  const guides = GUIDES.filter((g) => g.topic === id);
+  const commands = SORTED_COMMANDS.filter((c) => commandTopic(c) === id);
+  return (
+    <>
+      <PageTitle title={topic.title} lead={topic.lead} />
+      {guides.length > 0 && (
+        <section className="mt-10">
+          <h2 className="botsite-display mb-3 text-[21px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">Guides</h2>
+          <GuideRows guides={guides} />
+        </section>
+      )}
+      {id === "security" && (
+        <a href="#protections" className="group mt-8 flex items-center justify-between gap-4 rounded-2xl border border-[var(--panel-border)] px-5 py-4 transition-colors hover:border-[var(--text-primary)]/25">
+          <span>
+            <span className="block font-semibold text-[var(--text-primary)]">Les {PROTECTION_COUNT} protections</span>
+            <span className="text-[13.5px] text-[var(--text-muted)]">Ce que chacune fait par défaut et ce qu'Etho répare après une attaque.</span>
+          </span>
+          <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5" />
+        </a>
+      )}
+      {commands.length > 0 && (
+        <section className="mt-10">
+          <h2 className="botsite-display mb-3 text-[21px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">Commandes</h2>
+          <CommandList commands={commands} />
+        </section>
+      )}
+    </>
+  );
+}
+
+function GuideView({ id }: { id: string }) {
+  const { reduced } = useMotionPref();
+  const guide = GUIDES.find((g) => g.id === id)!;
+  const topic = TOPIC_BY_ID[guide.topic];
+  const siblings = GUIDES.filter((g) => g.topic === guide.topic);
+  const next = siblings[siblings.indexOf(guide) + 1] ?? GUIDES[(GUIDES.indexOf(guide) + 1) % GUIDES.length];
+  const outline = [...(guide.steps ?? []).map((s, i) => ({ id: `etape-${i + 1}`, label: s.title })), ...(guide.content.length ? [{ id: "a-savoir", label: "Bon à savoir" }] : [])];
+  const go = (anchor: string) => document.getElementById(anchor)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  return (
+    <div className="grid gap-12 xl:grid-cols-[minmax(0,700px)_250px] xl:gap-16">
+      <article>
+        <a href={topicHref(guide.topic)} className="group mb-5 inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">
+          <ChevronLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
+          {topic.title}
+        </a>
+        <PageTitle title={guide.title} lead={guide.description}>
+          <p className="mt-4 text-[13px] text-[var(--text-muted)]">{guide.readTime} de lecture</p>
+        </PageTitle>
+        {guide.steps && (
+          <motion.ol initial={reduced ? false : "hidden"} animate="show" variants={{ show: { transition: { staggerChildren: 0.06, delayChildren: 0.08 } } }} className="mt-8">
+            {guide.steps.map((s, i) => (
+              <motion.li
+                key={s.title}
+                id={`etape-${i + 1}`}
+                variants={{ hidden: { opacity: 0, y: 10 }, show: { opacity: 1, y: 0, transition: { duration: 0.32, ease: EASE_SNAP } } }}
+                className="grid scroll-mt-24 grid-cols-[32px_1fr] gap-4 border-t border-[var(--panel-border)] py-5"
+              >
+                <span className="botsite-display flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[var(--accent-primary)] text-[14px] font-bold text-white">{i + 1}</span>
+                <div className="min-w-0">
+                  <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">{s.title}</h2>
+                  <p className="mt-1 text-[14.5px] leading-relaxed text-[var(--text-muted)]">
+                    <RichText text={s.content} />
+                  </p>
+                  {s.command && (
+                    <div className="mt-3">
+                      <DiscordCommand example={s.command} />
+                    </div>
+                  )}
+                </div>
+              </motion.li>
+            ))}
+          </motion.ol>
+        )}
+        {guide.content.length > 0 && (
+          <section id="a-savoir" className={cn("scroll-mt-24", guide.steps ? "mt-4 rounded-2xl border border-[var(--panel-border)] bg-[var(--text-primary)]/[0.025] p-5" : "mt-8")}>
+            {guide.steps && <h2 className="botsite-display text-[17px] font-bold tracking-[-0.01em] text-[var(--text-primary)]">Bon à savoir</h2>}
+            {guide.content.map((c, i) => (
+              <p key={i} className={cn("text-[15px] leading-relaxed text-[var(--text-primary)]/85", guide.steps ? "mt-2 text-[14.5px]" : "mt-4 first:mt-0")}>
+                <RichText text={c} />
+              </p>
+            ))}
+          </section>
+        )}
+        {next && next.id !== guide.id && (
+          <a href={guideHref(next.id)} className="group mt-12 flex items-center justify-between gap-4 border-t border-[var(--panel-border)] pt-5">
+            <span>
+              <span className="block text-[12.5px] text-[var(--text-muted)]">Guide suivant</span>
+              <span className="botsite-display text-[19px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">{next.title}</span>
+            </span>
+            <ChevronRight className="h-5 w-5 text-[var(--text-muted)] transition-transform group-hover:translate-x-1" />
+          </a>
+        )}
+      </article>
+      <aside className="hidden xl:block">
+        <div className="sticky top-24">
+          {outline.length > 1 && (
+            <>
+              <p className="mb-2.5 text-[12.5px] font-semibold text-[var(--text-muted)]">Sur cette page</p>
+              {outline.map((o) => (
+                <button key={o.id} type="button" onClick={() => go(o.id)} className="block w-full border-l border-[var(--panel-border)] py-1.5 pl-3 text-left text-[13.5px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]">
+                  {o.label}
+                </button>
+              ))}
+            </>
+          )}
+          {guide.consoleHint && (
+            <div className="mt-7 rounded-2xl border border-[var(--panel-border)] p-4">
+              <p className="text-[14px] font-semibold text-[var(--text-primary)]">Dans la console</p>
+              <p className="mt-1 text-[12.5px] leading-snug text-[var(--text-muted)]">{guide.consoleHint}</p>
+              <Link href="/discord" className="mt-3 inline-flex h-9 items-center rounded-xl bg-[var(--accent-primary)] px-4 text-[13px] font-semibold text-white transition-[filter] hover:brightness-110">
+                Ouvrir la console
+              </Link>
+            </div>
+          )}
+        </div>
+      </aside>
+    </div>
+  );
+}
+
+function CommandsView({ open }: { open?: string }) {
+  const [topic, setTopic] = useState<DocTopicId | "all">("all");
+  const [query, setQuery] = useState("");
+  const list = useMemo(() => {
+    const q = normalize(query.trim().replace(/^\//, ""));
+    return SORTED_COMMANDS.filter((c) => (topic === "all" || commandTopic(c) === topic) && (!q || normalize(`${c.name} ${c.description} ${c.subcommands.map((s) => `${s.name} ${s.description}`).join(" ")}`).includes(q)));
+  }, [topic, query]);
+  const chips: { id: DocTopicId | "all"; label: string; count: number }[] = [
+    { id: "all", label: "Toutes", count: DOC_COMMANDS.length },
+    ...TOPICS.map((t) => ({ id: t.id, label: t.title, count: DOC_COMMANDS.filter((c) => commandTopic(c) === t.id).length })),
+  ];
+  return (
+    <>
+      <PageTitle title="Toutes les commandes" lead={<>Tape <b className="text-[var(--text-primary)]">/</b> dans un salon Discord pour les voir. Clique sur une commande pour voir ses variantes.</>} />
+      <div className="mt-7 flex flex-wrap items-center gap-2">
+        {chips.map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            onClick={() => setTopic(c.id)}
+            className={cn("relative rounded-full border px-3.5 py-1.5 text-[13px] transition-colors", topic === c.id ? "border-transparent font-semibold text-[var(--bg-main)]" : "border-[var(--panel-border)] text-[var(--text-muted)] hover:text-[var(--text-primary)]")}
+          >
+            {topic === c.id && <motion.span layoutId="docs-chip" className="absolute inset-0 rounded-full bg-[var(--text-primary)]" transition={{ type: "spring", stiffness: 500, damping: 38 }} />}
+            <span className="relative">
+              {c.label}
+              <span className="ml-1.5 opacity-60">{c.count}</span>
+            </span>
+          </button>
+        ))}
+      </div>
+      <label className="mt-5 flex h-10 max-w-md items-center gap-2 rounded-xl border border-[var(--panel-border)] px-3 text-[var(--text-muted)] focus-within:border-[var(--text-primary)]/30">
+        <Search className="h-4 w-4" />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filtrer les commandes" className="h-full flex-1 bg-transparent text-[14px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]" />
+      </label>
+      <div className="mt-5">
+        {list.length > 0 ? <CommandList commands={list} openName={open} /> : <p className="border-t border-[var(--panel-border)] py-10 text-center text-[14px] text-[var(--text-muted)]">Aucune commande ne correspond. Essaie un autre mot, ou choisis « Toutes ».</p>}
+      </div>
+    </>
+  );
+}
+
+function ProtectionsView({ open: initial }: { open?: string }) {
+  const [open, setOpen] = useState<string | null>(initial ?? null);
+  useEffect(() => {
+    if (!initial) return;
+    setOpen(initial);
+    requestAnimationFrame(() => document.getElementById(`prot-${initial}`)?.scrollIntoView({ block: "center" }));
+  }, [initial]);
+  return (
+    <>
+      <PageTitle title="Toutes les protections" lead={`Les ${PROTECTION_COUNT} protections d'Etho, ce que chacune fait par défaut et ce qu'il répare après une attaque. Toutes sont gratuites.`} />
+      {PROTECTION_GROUPS.map((group) => (
+        <section key={group.label} className="mt-10">
+          <h2 className="botsite-display mb-3 text-[19px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
+            {group.label}
+            <span className="ml-2 font-sans text-[13px] font-normal text-[var(--text-muted)]">{group.items.length}</span>
+          </h2>
+          <div className="border-b border-[var(--panel-border)]">
+            {group.items.map((p) => {
+              const isOpen = open === p.key;
+              return (
+                <div key={p.key} id={`prot-${p.key}`} className={cn("border-t border-[var(--panel-border)]", isOpen && "-mx-3 rounded-2xl border-transparent bg-[var(--text-primary)]/[0.035] px-3")}>
+                  <button type="button" onClick={() => setOpen(isOpen ? null : p.key)} aria-expanded={isOpen} className="grid w-full grid-cols-[1fr_auto_20px] items-center gap-4 py-3.5 text-left">
+                    <span className="min-w-0">
+                      <span className="block font-semibold text-[var(--text-primary)]">{p.label}</span>
+                      <span className="mt-0.5 block text-[13.5px] text-[var(--text-muted)]">{p.description}</span>
+                    </span>
+                    {p.recommended ? <span className="whitespace-nowrap rounded-full bg-[var(--success)]/12 px-2.5 py-0.5 text-[12px] font-medium text-[var(--success)]">Recommandée</span> : <span />}
+                    <ChevronDown className={cn("h-4 w-4 text-[var(--text-muted)] transition-transform duration-200", isOpen && "rotate-180")} />
+                  </button>
+                  <Expand open={isOpen}>
+                    <div className="grid gap-4 border-t border-[var(--panel-border)] py-4 sm:grid-cols-2">
+                      <div>
+                        <p className="text-[12.5px] font-semibold text-[var(--text-muted)]">Par défaut</p>
+                        <p className="mt-1 text-[14px] leading-relaxed text-[var(--text-primary)]/90">{p.behaviour}</p>
+                      </div>
+                      {p.aftermath && (
+                        <div>
+                          <p className="text-[12.5px] font-semibold text-[var(--text-muted)]">Après l'attaque</p>
+                          <p className="mt-1 text-[14px] leading-relaxed text-[var(--text-primary)]/90">{p.aftermath}</p>
+                        </div>
+                      )}
+                      {p.lockdownAdvised && <p className="text-[13px] text-[var(--warning)] sm:col-span-2">Etho conseille de verrouiller le serveur quand elle se déclenche.</p>}
+                      <div className="sm:col-span-2">
+                        <DiscordCommand example={`/protection voir protection:${p.key}`} small />
+                      </div>
+                    </div>
+                  </Expand>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      ))}
+    </>
+  );
+}
+
+type SearchItem = { kind: string; title: string; text: string; href: string };
+
+const SEARCH_INDEX: SearchItem[] = [
+  ...GUIDES.map((g) => ({ kind: "Guide", title: g.title, text: `${g.description} ${g.content.join(" ")} ${(g.steps ?? []).map((s) => `${s.title} ${s.content}`).join(" ")}`, href: guideHref(g.id) })),
+  ...DOC_COMMANDS.map((c) => ({ kind: "Commande", title: `/${c.name}`, text: `${c.description} ${c.subcommands.map((s) => `${s.name} ${s.description}`).join(" ")}`, href: `#commandes/${c.name}` })),
+  ...DOC_PROTECTIONS.map((p) => ({ kind: "Protection", title: p.label, text: `${p.description} ${p.behaviour} ${p.category}`, href: `#protections/${p.key}` })),
+];
+
+function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { reduced } = useMotionPref();
+  const [query, setQuery] = useState("");
+  const [active, setActive] = useState(0);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const results = useMemo(() => {
+    const q = normalize(query.trim().replace(/^\//, ""));
+    if (!q) return SEARCH_INDEX.filter((i) => i.kind === "Guide").slice(0, 8);
+    const words = q.split(/\s+/);
+    return SEARCH_INDEX.map((item) => {
+      const title = normalize(item.title);
+      const all = `${title} ${normalize(item.text)}`;
+      if (!words.every((w) => all.includes(w))) return null;
+      return { item, score: (title.includes(q) ? 0 : 10) + (title.startsWith(q) || title.startsWith(`/${q}`) ? -5 : 0) };
+    })
+      .filter((r): r is { item: SearchItem; score: number } => r !== null)
+      .sort((a, b) => a.score - b.score)
+      .slice(0, 12)
+      .map((r) => r.item);
+  }, [query]);
+  useEffect(() => {
+    if (open) {
+      setQuery("");
+      setActive(0);
+      requestAnimationFrame(() => inputRef.current?.focus());
+    }
+  }, [open]);
+  const pick = (item?: SearchItem) => {
+    if (!item) return;
+    window.location.hash = item.href;
+    onClose();
+  };
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 px-4 pt-[12vh] backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} onMouseDown={onClose}>
+          <motion.div
+            role="dialog"
+            aria-label="Recherche dans la documentation"
+            initial={reduced ? false : { opacity: 0, y: -8, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduced ? undefined : { opacity: 0, y: -6, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: EASE_SNAP }}
+            onMouseDown={(e) => e.stopPropagation()}
+            className="w-full max-w-xl overflow-hidden rounded-2xl border border-[var(--panel-border)] bg-[var(--bg-main)] shadow-2xl"
+          >
+            <div className="flex h-14 items-center gap-3 border-b border-[var(--panel-border)] px-4">
+              <Search className="h-4.5 w-4.5 text-[var(--text-muted)]" />
+              <input
+                ref={inputRef}
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActive(0);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+                    e.preventDefault();
+                    setActive((a) => (e.key === "ArrowDown" ? Math.min(a + 1, results.length - 1) : Math.max(a - 1, 0)));
+                  } else if (e.key === "Enter") pick(results[active]);
+                  else if (e.key === "Escape") onClose();
+                }}
+                placeholder="Un problème, une commande, une protection"
+                className="h-full flex-1 bg-transparent text-[15px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
+              />
+              <kbd className="rounded-md border border-[var(--panel-border)] px-1.5 text-[11px] text-[var(--text-muted)]">Échap</kbd>
+            </div>
+            <ul className="max-h-[52vh] overflow-y-auto p-2">
+              {results.length === 0 && <li className="px-3 py-8 text-center text-[14px] text-[var(--text-muted)]">Rien trouvé pour « {query} ». Essaie un mot plus court, comme « raid » ou « musique ».</li>}
+              {results.map((r, i) => (
+                <li key={r.href}>
+                  <button type="button" onMouseEnter={() => setActive(i)} onClick={() => pick(r)} className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors", i === active && "bg-[var(--text-primary)]/[0.06]")}>
+                    <span className="w-[76px] shrink-0 text-[12px] text-[var(--text-muted)]">{r.kind}</span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-[14px] font-semibold text-[var(--text-primary)]">{r.title}</span>
+                      <span className="block truncate text-[12.5px] text-[var(--text-muted)]">{r.text}</span>
+                    </span>
+                    {i === active && <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)]" />}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function NavLink({ href, active, icon: Icon, label, count, sub }: { href: string; active: boolean; icon?: React.ComponentType<{ className?: string; strokeWidth?: number }>; label: string; count?: number; sub?: boolean }) {
+  if (sub)
+    return (
+      <a href={href} className={cn("block py-1.5 pl-[42px] pr-2 text-[13.5px] transition-colors", active ? "text-[var(--text-primary)] shadow-[inset_2px_0_0_var(--accent-primary)]" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]")}>
+        {label}
+      </a>
+    );
+  return (
+    <a href={href} className={cn("relative flex items-center gap-3 rounded-[10px] px-2.5 py-2 text-[14.5px] font-medium transition-colors", active ? "text-[var(--text-primary)]" : "text-[var(--text-muted)] hover:text-[var(--text-primary)]")}>
+      {active && <motion.span layoutId="docs-nav-active" className="absolute inset-0 rounded-[10px] bg-[var(--text-primary)]/[0.07]" transition={{ type: "spring", stiffness: 520, damping: 40 }} />}
+      {Icon && <Icon className={cn("relative h-[18px] w-[18px] shrink-0", active && "text-[var(--accent-primary)]")} strokeWidth={1.8} />}
+      <span className="relative">{label}</span>
+      {count !== undefined && <span className="relative ml-auto text-[12px] text-[var(--text-muted)]/70">{count}</span>}
+    </a>
+  );
+}
+
+function Sidebar({ route, onSearch }: { route: Route; onSearch: () => void }) {
+  const currentTopic = route.kind === "topic" ? route.id : route.kind === "guide" ? GUIDES.find((g) => g.id === route.id)?.topic : undefined;
+  return (
+    <div className="flex h-full flex-col px-3.5 pb-4 pt-5">
+      <Link href="/bot" className="mb-5 flex items-center gap-2.5 px-2">
+        <img src="/branding/etho-mark.png" alt="" width={28} height={28} className="h-7 w-7 rounded-lg" />
+        <span className="botsite-display text-[17px] font-extrabold tracking-[-0.02em] text-[var(--text-primary)]">Etho</span>
+        <span className="text-[12px] font-medium text-[var(--text-muted)]">Documentation</span>
+      </Link>
+      <button type="button" onClick={onSearch} className="mb-4 flex h-9 items-center gap-2 rounded-[10px] border border-[var(--panel-border)] px-3 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--text-primary)]/25 lg:hidden">
+        <Search className="h-4 w-4" />
+        Chercher
+      </button>
+      <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
+        <NavLink href="#" active={route.kind === "home"} icon={House} label="Accueil" />
+        {TOPICS.map((t) => (
+          <Fragment key={t.id}>
+            <NavLink href={topicHref(t.id)} active={currentTopic === t.id} icon={t.icon} label={t.title} count={GUIDES.filter((g) => g.topic === t.id).length || undefined} />
+            {currentTopic === t.id && route.kind === "guide" && GUIDES.filter((g) => g.topic === t.id).map((g) => <NavLink key={g.id} sub href={guideHref(g.id)} active={route.id === g.id} label={g.title} />)}
+          </Fragment>
+        ))}
+        <hr className="mx-1 my-2.5 border-[var(--panel-border)]" />
+        <NavLink href="#commandes" active={route.kind === "commands"} icon={SquareSlash} label="Commandes" count={DOC_COMMANDS.length} />
+        <NavLink href="#protections" active={route.kind === "protections"} icon={ListChecks} label="Protections" count={PROTECTION_COUNT} />
+      </nav>
+      <div className="mt-4 flex flex-col gap-0.5 border-t border-[var(--panel-border)] pt-3 text-[13px]">
+        <Link href="/discord" className="rounded-lg px-2.5 py-1.5 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">Ouvrir la console</Link>
+        <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">
+          Serveur de support
+          <ExternalLink className="h-3.5 w-3.5" />
+        </a>
+        <Link href="/bot" className="rounded-lg px-2.5 py-1.5 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">Site du bot</Link>
+      </div>
+    </div>
+  );
+}
+
+export default function DocumentationView() {
+  const { reduced } = useMotionPref();
+  const [route, setRoute] = useState<Route>({ kind: "home" });
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const mainRef = useRef<HTMLDivElement>(null);
+
+  const sync = useCallback(() => {
+    const next = parseHash(window.location.hash);
+    setRoute(next);
+    setMenuOpen(false);
+    if (!("open" in next && next.open)) window.scrollTo({ top: 0 });
+  }, []);
+
+  useEffect(() => {
+    sync();
+    window.addEventListener("hashchange", sync);
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        e.stopPropagation();
+        setSearchOpen((v) => !v);
+      }
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => {
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("keydown", onKey, true);
+    };
+  }, [sync]);
+
+  const crumb =
+    route.kind === "guide"
+      ? [TOPIC_BY_ID[GUIDES.find((g) => g.id === route.id)!.topic].title, GUIDES.find((g) => g.id === route.id)!.title]
+      : route.kind === "topic"
+      ? [TOPIC_BY_ID[route.id].title]
+      : route.kind === "commands"
+      ? ["Commandes"]
+      : route.kind === "protections"
+      ? ["Protections"]
+      : ["Accueil"];
+
+  return (
+    <div className="min-h-dvh bg-[var(--bg-main)] text-[var(--text-primary)] lg:grid lg:grid-cols-[256px_1fr]">
+      <aside className="hidden border-r border-[var(--panel-border)] lg:sticky lg:top-0 lg:block lg:h-dvh">
+        <Sidebar route={route} onSearch={() => setSearchOpen(true)} />
+      </aside>
+      <AnimatePresence>
+        {menuOpen && (
+          <>
+            <motion.div className="fixed inset-0 z-40 bg-black/55 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setMenuOpen(false)} />
+            <motion.aside
+              className="fixed inset-y-0 left-0 z-50 w-[280px] border-r border-[var(--panel-border)] bg-[var(--bg-main)] lg:hidden"
+              initial={reduced ? false : { x: -290 }}
+              animate={{ x: 0 }}
+              exit={reduced ? undefined : { x: -290 }}
+              transition={{ duration: 0.28, ease: EASE_SNAP }}
+            >
+              <button type="button" onClick={() => setMenuOpen(false)} aria-label="Fermer le menu" className="absolute right-3 top-4 flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+                <X className="h-4 w-4" />
+              </button>
+              <Sidebar route={route} onSearch={() => setSearchOpen(true)} />
+            </motion.aside>
+          </>
+        )}
+      </AnimatePresence>
+
+      <div ref={mainRef} className="min-w-0">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[var(--panel-border)] bg-[var(--bg-main)]/85 px-4 backdrop-blur-md sm:px-8 lg:px-12">
+          <div className="flex min-w-0 items-center gap-2 text-[13px] text-[var(--text-muted)]">
+            <button type="button" onClick={() => setMenuOpen(true)} aria-label="Ouvrir le menu" className="-ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:text-[var(--text-primary)] lg:hidden">
+              <Menu className="h-4 w-4" />
+            </button>
+            {crumb.map((c, i) => (
+              <Fragment key={i}>
+                {i > 0 && <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 sm:block" />}
+                <span className={cn("truncate", i === crumb.length - 1 ? "font-medium text-[var(--text-primary)]" : "hidden sm:inline")}>{c}</span>
+              </Fragment>
+            ))}
+          </div>
+          <div className="flex items-center gap-3">
+            <button type="button" onClick={() => setSearchOpen(true)} className="flex h-9 items-center gap-2 rounded-[10px] border border-[var(--panel-border)] bg-[var(--text-primary)]/[0.03] px-3 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--text-primary)]/25 sm:w-[300px] xl:w-[380px]">
+              <Search className="h-4 w-4 shrink-0" />
+              <span className="hidden truncate sm:inline">Chercher un problème, une commande</span>
+              <kbd className="ml-auto hidden rounded-md border border-[var(--panel-border)] px-1.5 text-[11px] sm:inline">Ctrl K</kbd>
+            </button>
+            <Link href="/discord" className="hidden h-9 items-center rounded-[10px] border border-[var(--panel-border)] px-3.5 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--text-primary)]/25 md:inline-flex">
+              Ouvrir la console
+            </Link>
+          </div>
+        </header>
+        <main className="mx-auto w-full max-w-[1100px] px-5 pb-24 pt-10 sm:px-8 lg:px-14 lg:pt-12">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div key={routeKey(route)} initial={reduced ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={reduced ? undefined : { opacity: 0, transition: { duration: 0.1 } }} transition={{ duration: 0.3, ease: EASE_SNAP }}>
+              {route.kind === "home" && <HomeView />}
+              {route.kind === "topic" && <TopicView id={route.id} />}
+              {route.kind === "guide" && <GuideView id={route.id} />}
+              {route.kind === "commands" && <CommandsView open={route.open} />}
+              {route.kind === "protections" && <ProtectionsView open={route.open} />}
+            </motion.div>
+          </AnimatePresence>
+        </main>
+      </div>
+      <SearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>
   );
 }

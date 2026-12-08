@@ -1,5 +1,16 @@
 # Changelog
 
+## v1.98.0 — 2026-12-09
+
+**Nouvelle documentation d'Etho**
+
+- La documentation est rangée par thème, comme la console : Sécurité, Modération, Membres, Animation, Musique, Outils et Réglages, plus les pages Commandes et Protections.
+- L'accueil met en avant les gestes d'urgence quand le serveur est attaqué, puis les 3 étapes pour démarrer.
+- Les guides affichent chaque commande comme dans la barre de saisie de Discord, avec un bouton Copier, et indiquent où régler la même chose dans la console.
+- 9 nouveaux guides : sanctionner un membre, souhaiter la bienvenue, niveaux et rôles, giveaways, sondages, musique, Spotify, tickets, tags et rappels.
+- Les commandes sont triées par thème, filtrables, et chacune se déplie pour montrer ses variantes et la permission nécessaire.
+- Une seule recherche (Ctrl K) trouve un guide, une commande ou une protection. Les liens vers /docs#commandes fonctionnent toujours.
+
 ## v1.97.0 — 2026-12-09
 
 **Nouvelle console Etho, plus simple**

@@ -30,6 +30,9 @@ ok(Math.round(s.hs ?? 0) === 38, 'HS% = 15/40');
 ok(Math.round(s.acs ?? 0) === 100, 'ACS moyen = (200+100+0)/3');
 ok(s.main?.id === 'jett', 'main = agent le plus joué');
 
+const dm = { ...match(player('me', 'Reyna', 'reyna', 40, 20, 30, 10, 9000), 600), mode: 'deathmatch', rounds: [] };
+ok(profileStats('me', [...matches, dm]).games === 3, 'combat à mort ignoré');
+
 const empty = profileStats('me', []);
 ok(empty.games === 0 && empty.kd === null && empty.main === null, 'aucune partie : valeurs vides');
 

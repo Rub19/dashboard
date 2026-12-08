@@ -79,7 +79,7 @@ export function profileStats(puuid: string, matches: StoredMatch[]): ProfileStat
   const agents = new Map<string, { name: string; id: string; n: number }>();
   for (const match of matches) {
     const me = match.players?.find((p) => p.puuid === puuid);
-    if (!me) continue;
+    if (!me || !modeAllowed('no_deathmatch', match.mode ?? '')) continue;
     games++;
     seconds += Math.max(0, match.lengthSec || 0);
     kills += me.kills;

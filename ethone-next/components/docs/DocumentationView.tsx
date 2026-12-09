@@ -1,12 +1,15 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { Check, ChevronDown, ChevronLeft, ChevronRight, Copy, ExternalLink, House, ListChecks, Menu, Search, SquareSlash, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EASE_SNAP } from "@/lib/ease";
 import { useMotionPref } from "@/lib/hooks/useMotionPref";
+import { txIn } from "@/lib/tx";
+import { BOT_LANGS, BOT_LANG_KEY, detectBotLang, type BotLang } from "@/components/botsite/botLandingI18n";
+import botI18n from "@/data/botDocs.i18n.json";
 import { CATEGORIES } from "@/components/discord/console/catalog";
 import {
   COMMAND_NAMES,
@@ -27,6 +30,15 @@ const SUPPORT_URL = "https://discord.gg/WvEcyBuP45";
 const TOPICS = CATEGORIES.filter((c) => c.id !== "settings").concat(CATEGORIES.filter((c) => c.id === "settings"));
 const TOPIC_BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c])) as Record<DocTopicId, (typeof CATEGORIES)[number]>;
 const TOPIC_ORDER = TOPICS.map((t) => t.id as DocTopicId);
+const BOT_I18N = botI18n as Record<string, Record<string, string>>;
+const LANG_NAMES: Record<BotLang, string> = { fr: "Français", en: "English", es: "Español", de: "Deutsch" };
+type Tr = (fr: string, vars?: Record<string, unknown>) => string;
+const makeTr = (lang: BotLang): Tr => (fr, vars) => BOT_I18N[lang]?.[fr] ?? txIn(lang, fr, vars);
+const DocLang = createContext<BotLang>("fr");
+function useTr() {
+  const lang = useContext(DocLang);
+  return useMemo(() => makeTr(lang), [lang]);
+}
 const SORTED_COMMANDS = [...DOC_COMMANDS].sort((x, y) => TOPIC_ORDER.indexOf(commandTopic(x)) - TOPIC_ORDER.indexOf(commandTopic(y)) || x.name.localeCompare(y.name));
 
 type Route =
@@ -62,16 +74,17 @@ function parseExample(text: string) {
   return { path, options };
 }
 
-function parseSyntax(syntax: string) {
+function parseSyntax(syntax: string, or: string) {
   const tokens = syntax.match(/<[^>]+>|\[[^\]]+\]|\S+/g) ?? [];
   const path = tokens.filter((t) => !/^[<[]/.test(t)).join(" ");
   const options = tokens
     .filter((t) => /^[<[]/.test(t))
-    .map((t) => ({ name: t.slice(1, -1).split("|").join(" ou "), value: "", required: t.startsWith("<") }));
+    .map((t) => ({ name: t.slice(1, -1).split("|").join(` ${or} `), value: "", required: t.startsWith("<") }));
   return { path, options };
 }
 
 function CopyButton({ text }: { text: string }) {
+  const tr = useTr();
   const [copied, setCopied] = useState(false);
   return (
     <button
@@ -84,12 +97,12 @@ function CopyButton({ text }: { text: string }) {
         });
       }}
       className="ml-1 inline-flex shrink-0 items-center gap-1 border-l border-white/10 pl-2.5 text-[12px] text-[#b5bac1] transition-colors hover:text-white"
-      aria-label={copied ? "Copié" : `Copier ${text}`}
+      aria-label={copied ? tr("Copié") : tr("Copier {text}", { text })}
     >
       <AnimatePresence mode="popLayout" initial={false}>
         <motion.span key={copied ? "y" : "n"} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.18 }} className="inline-flex items-center gap-1">
           {copied ? <Check className="h-3.5 w-3.5 text-[var(--success)]" /> : <Copy className="h-3.5 w-3.5" />}
-          {copied ? "Copié" : "Copier"}
+          {copied ? tr("Copié") : tr("Copier")}
         </motion.span>
       </AnimatePresence>
     </button>
@@ -97,7 +110,8 @@ function CopyButton({ text }: { text: string }) {
 }
 
 function DiscordCommand({ example, syntax, copy = true, small }: { example?: string; syntax?: string; copy?: boolean; small?: boolean }) {
-  const { path, options } = example ? parseExample(example) : parseSyntax(syntax ?? "");
+  const tr = useTr();
+  const { path, options } = example ? parseExample(example) : parseSyntax(syntax ?? "", tr("ou"));
   const shown = options.slice(0, 4);
   return (
     <span className={cn("inline-flex max-w-full flex-wrap items-center gap-1.5 rounded-[10px] bg-[#383a40] font-[gg_sans,Segoe_UI,sans-serif] text-[#f2f3f5]", small ? "px-2.5 py-1 text-[13.5px]" : "px-3.5 py-2 text-[14.5px]")}>
@@ -154,13 +168,14 @@ function PageTitle({ title, lead, children }: { title: string; lead?: ReactNode;
 }
 
 function GuideRows({ guides }: { guides: DocGuide[] }) {
+  const tr = useTr();
   return (
     <div className="border-b border-[var(--panel-border)]">
       {guides.map((g) => (
         <a key={g.id} href={guideHref(g.id)} className="group -mx-3 grid grid-cols-[1fr_auto] items-center gap-4 rounded-xl border-t border-[var(--panel-border)] px-3 py-4 transition-colors hover:bg-[var(--text-primary)]/[0.035]">
           <span className="min-w-0">
-            <span className="block text-[15px] font-semibold text-[var(--text-primary)]">{g.title}</span>
-            <span className="mt-0.5 block text-[13.5px] text-[var(--text-muted)]">{g.description}</span>
+            <span className="block text-[15px] font-semibold text-[var(--text-primary)]">{tr(g.title)}</span>
+            <span className="mt-0.5 block text-[13.5px] text-[var(--text-muted)]">{tr(g.description)}</span>
           </span>
           <span className="flex items-center gap-3 text-[12.5px] text-[var(--text-muted)]">
             <span className="hidden sm:inline">{g.readTime}</span>
@@ -186,6 +201,7 @@ function Expand({ open, children }: { open: boolean; children: ReactNode }) {
 }
 
 function CommandList({ commands, openName }: { commands: DocCommand[]; openName?: string }) {
+  const tr = useTr();
   const [open, setOpen] = useState<string | null>(openName ?? null);
   useEffect(() => {
     if (!openName) return;
@@ -202,9 +218,9 @@ function CommandList({ commands, openName }: { commands: DocCommand[]; openName?
             <button type="button" onClick={() => setOpen(isOpen ? null : cmd.name)} aria-expanded={isOpen} className="grid w-full grid-cols-[1fr_20px] items-center gap-x-4 gap-y-1 py-3.5 text-left sm:grid-cols-[200px_1fr_auto_20px]">
               <span className="font-[gg_sans,Segoe_UI,sans-serif] text-[15px] font-semibold text-[var(--text-primary)]">/{cmd.name}</span>
               <ChevronDown className={cn("h-4 w-4 text-[var(--text-muted)] transition-transform duration-200 sm:order-last", isOpen && "rotate-180")} />
-              <span className="col-span-2 text-[14px] text-[var(--text-muted)] sm:col-span-1">{cmd.description}</span>
+              <span className="col-span-2 text-[14px] text-[var(--text-muted)] sm:col-span-1">{tr(cmd.description)}</span>
               <span className="hidden sm:block">
-                {cmd.permissions[0] && <span className="whitespace-nowrap rounded-full border border-[var(--panel-border)] px-2.5 py-0.5 text-[12px] text-[var(--text-muted)]">{cmd.permissions[0]}</span>}
+                {cmd.permissions[0] && <span className="whitespace-nowrap rounded-full border border-[var(--panel-border)] px-2.5 py-0.5 text-[12px] text-[var(--text-muted)]">{tr(cmd.permissions[0])}</span>}
               </span>
             </button>
             <Expand open={isOpen}>
@@ -214,7 +230,7 @@ function CommandList({ commands, openName }: { commands: DocCommand[]; openName?
                     <span>
                       <DiscordCommand syntax={s.syntax} small />
                     </span>
-                    <span className="text-[13.5px] text-[var(--text-muted)]">{s.description}</span>
+                    <span className="text-[13.5px] text-[var(--text-muted)]">{tr(s.description)}</span>
                   </div>
                 ))}
               </div>
@@ -227,50 +243,51 @@ function CommandList({ commands, openName }: { commands: DocCommand[]; openName?
 }
 
 function HomeView() {
+  const tr = useTr();
   const urgent = GUIDES.filter((g) => g.urgent);
   return (
     <>
-      <PageTitle title="Comment se servir d'Etho" lead="Chaque page dit quoi taper sur Discord et où le régler dans la console. Tout est gratuit, et tout est éteint au départ." />
-      <section className="mt-9 grid gap-5 rounded-[20px] border border-[var(--accent-primary)]/30 bg-gradient-to-r from-[var(--accent-primary)]/[0.15] to-[var(--accent-primary)]/[0.03] p-5 lg:grid-cols-[230px_1fr] lg:items-center">
+      <PageTitle title={tr("Comment se servir d'Etho")} lead={tr("Chaque page dit quoi taper sur Discord et où le régler dans la console. Tout est gratuit, et tout est éteint au départ.")} />
+      <section className="mt-9 grid gap-5 rounded-[20px] border border-[var(--accent-primary)]/30 bg-gradient-to-r from-[var(--accent-primary)]/[0.15] to-[var(--accent-primary)]/[0.03] p-5 xl:grid-cols-[230px_1fr] xl:items-center">
         <div>
-          <h2 className="botsite-display text-[20px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">Ton serveur est attaqué&nbsp;?</h2>
-          <p className="mt-1 text-[13px] text-[var(--text-muted)]">Les gestes à faire tout de suite.</p>
+          <h2 className="botsite-display text-[20px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">{tr("Ton serveur est attaqué ?").replace(" ?", "\u00a0?")}</h2>
+          <p className="mt-1 text-[13px] text-[var(--text-muted)]">{tr("Les gestes à faire tout de suite.")}</p>
         </div>
         <div className="grid gap-2.5 sm:grid-cols-3">
           {urgent.map((g) => (
             <a key={g.id} href={guideHref(g.id)} className="group rounded-xl border border-[var(--panel-border)] bg-[var(--bg-main)]/60 px-4 py-3 transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[var(--accent-primary)]/50">
               <span className="flex items-center justify-between gap-2 text-[14px] font-semibold text-[var(--text-primary)]">
-                {g.title}
+                {tr(g.title)}
                 <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5" />
               </span>
-              <span className="mt-0.5 block text-[12.5px] leading-snug text-[var(--text-muted)]">{g.description}</span>
+              <span className="mt-0.5 block text-[12.5px] leading-snug text-[var(--text-muted)]">{tr(g.description)}</span>
             </a>
           ))}
         </div>
       </section>
       <div className="mt-12 grid gap-12 lg:grid-cols-2 lg:gap-14">
         <section>
-          <h2 className="botsite-display mb-3 text-[21px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">Démarrer en 3 étapes</h2>
+          <h2 className="botsite-display mb-3 text-[21px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">{tr("Démarrer en 3 étapes")}</h2>
           <ol>
             {START_STEPS.map((s, i) => (
               <li key={s.title} className="grid grid-cols-[30px_1fr] gap-4 border-t border-[var(--panel-border)] py-4">
                 <span className="botsite-display flex h-[30px] w-[30px] items-center justify-center rounded-full border-[1.5px] border-[var(--panel-border)] text-[14px] font-bold text-[var(--text-primary)]">{i + 1}</span>
                 <span>
-                  <span className="block font-semibold text-[var(--text-primary)]">{s.title}</span>
+                  <span className="block font-semibold text-[var(--text-primary)]">{tr(s.title)}</span>
                   <span className="mt-0.5 block text-[13.5px] text-[var(--text-muted)]">
-                    <RichText text={s.command ? `${s.content} ${s.command}` : s.content} />
+                    <RichText text={s.command ? `${tr(s.content)} ${s.command}` : tr(s.content)} />
                   </span>
                 </span>
               </li>
             ))}
           </ol>
           <a href={guideHref("bien-demarrer")} className="mt-2 inline-flex items-center gap-1 text-[13.5px] font-semibold text-[var(--text-primary)] underline-offset-4 hover:underline">
-            Le guide complet
+            {tr("Le guide complet")}
             <ChevronRight className="h-3.5 w-3.5" />
           </a>
         </section>
         <section>
-          <h2 className="botsite-display mb-3 text-[21px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">Par thème</h2>
+          <h2 className="botsite-display mb-3 text-[21px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">{tr("Par thème")}</h2>
           {TOPICS.map((t) => {
             const count = GUIDES.filter((g) => g.topic === t.id).length;
             const cmds = DOC_COMMANDS.filter((c) => commandTopic(c) === t.id).length;
@@ -278,12 +295,12 @@ function HomeView() {
               <a key={t.id} href={topicHref(t.id)} className="group grid grid-cols-[22px_1fr_auto] items-center gap-4 border-t border-[var(--panel-border)] py-3">
                 <t.icon className="h-5 w-5 text-[var(--text-muted)] transition-colors group-hover:text-[var(--accent-primary)]" strokeWidth={1.8} />
                 <span>
-                  <span className="block font-semibold text-[var(--text-primary)]">{t.title}</span>
-                  <span className="block text-[13px] text-[var(--text-muted)]">{t.goal}</span>
+                  <span className="block font-semibold text-[var(--text-primary)]">{tr(t.title)}</span>
+                  <span className="block text-[13px] text-[var(--text-muted)]">{tr(t.goal)}</span>
                 </span>
                 <span className="text-[12.5px] text-[var(--text-muted)]">
-                  {count > 0 ? `${count} guide${count > 1 ? "s" : ""}, ` : ""}
-                  {cmds} commandes
+                  {count > 0 ? `${tr(count > 1 ? "{n} guides" : "{n} guide", { n: count })}, ` : ""}
+                  {tr("{n} commandes", { n: cmds })}
                 </span>
               </a>
             );
@@ -295,30 +312,31 @@ function HomeView() {
 }
 
 function TopicView({ id }: { id: DocTopicId }) {
+  const tr = useTr();
   const topic = TOPIC_BY_ID[id];
   const guides = GUIDES.filter((g) => g.topic === id);
   const commands = SORTED_COMMANDS.filter((c) => commandTopic(c) === id);
   return (
     <>
-      <PageTitle title={topic.title} lead={topic.lead} />
+      <PageTitle title={tr(topic.title)} lead={tr(topic.lead)} />
       {guides.length > 0 && (
         <section className="mt-10">
-          <h2 className="botsite-display mb-3 text-[21px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">Guides</h2>
+          <h2 className="botsite-display mb-3 text-[21px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">{tr("Guides")}</h2>
           <GuideRows guides={guides} />
         </section>
       )}
       {id === "security" && (
         <a href="#protections" className="group mt-8 flex items-center justify-between gap-4 rounded-2xl border border-[var(--panel-border)] px-5 py-4 transition-colors hover:border-[var(--text-primary)]/25">
           <span>
-            <span className="block font-semibold text-[var(--text-primary)]">Les {PROTECTION_COUNT} protections</span>
-            <span className="text-[13.5px] text-[var(--text-muted)]">Ce que chacune fait par défaut et ce qu'Etho répare après une attaque.</span>
+            <span className="block font-semibold text-[var(--text-primary)]">{tr("Les {n} protections", { n: PROTECTION_COUNT })}</span>
+            <span className="text-[13.5px] text-[var(--text-muted)]">{tr("Ce que chacune fait par défaut et ce qu'Etho répare après une attaque.")}</span>
           </span>
           <ChevronRight className="h-4 w-4 shrink-0 text-[var(--text-muted)] transition-transform group-hover:translate-x-0.5" />
         </a>
       )}
       {commands.length > 0 && (
         <section className="mt-10">
-          <h2 className="botsite-display mb-3 text-[21px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">Commandes</h2>
+          <h2 className="botsite-display mb-3 text-[21px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">{tr("Commandes")}</h2>
           <CommandList commands={commands} />
         </section>
       )}
@@ -327,22 +345,23 @@ function TopicView({ id }: { id: DocTopicId }) {
 }
 
 function GuideView({ id }: { id: string }) {
+  const tr = useTr();
   const { reduced } = useMotionPref();
   const guide = GUIDES.find((g) => g.id === id)!;
   const topic = TOPIC_BY_ID[guide.topic];
   const siblings = GUIDES.filter((g) => g.topic === guide.topic);
   const next = siblings[siblings.indexOf(guide) + 1] ?? GUIDES[(GUIDES.indexOf(guide) + 1) % GUIDES.length];
-  const outline = [...(guide.steps ?? []).map((s, i) => ({ id: `etape-${i + 1}`, label: s.title })), ...(guide.content.length ? [{ id: "a-savoir", label: "Bon à savoir" }] : [])];
+  const outline = [...(guide.steps ?? []).map((s, i) => ({ id: `etape-${i + 1}`, label: tr(s.title) })), ...(guide.content.length ? [{ id: "a-savoir", label: tr("Bon à savoir") }] : [])];
   const go = (anchor: string) => document.getElementById(anchor)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
   return (
     <div className="grid gap-12 xl:grid-cols-[minmax(0,700px)_250px] xl:gap-16">
       <article>
         <a href={topicHref(guide.topic)} className="group mb-5 inline-flex items-center gap-1 text-[13px] font-semibold text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">
           <ChevronLeft className="h-4 w-4 transition-transform group-hover:-translate-x-0.5" />
-          {topic.title}
+          {tr(topic.title)}
         </a>
-        <PageTitle title={guide.title} lead={guide.description}>
-          <p className="mt-4 text-[13px] text-[var(--text-muted)]">{guide.readTime} de lecture</p>
+        <PageTitle title={tr(guide.title)} lead={tr(guide.description)}>
+          <p className="mt-4 text-[13px] text-[var(--text-muted)]">{tr("{time} de lecture", { time: guide.readTime })}</p>
         </PageTitle>
         {guide.steps && (
           <motion.ol initial={reduced ? false : "hidden"} animate="show" variants={{ show: { transition: { staggerChildren: 0.06, delayChildren: 0.08 } } }} className="mt-8">
@@ -355,9 +374,9 @@ function GuideView({ id }: { id: string }) {
               >
                 <span className="botsite-display flex h-[30px] w-[30px] items-center justify-center rounded-full bg-[var(--accent-primary)] text-[14px] font-bold text-white">{i + 1}</span>
                 <div className="min-w-0">
-                  <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">{s.title}</h2>
+                  <h2 className="text-[16px] font-semibold text-[var(--text-primary)]">{tr(s.title)}</h2>
                   <p className="mt-1 text-[14.5px] leading-relaxed text-[var(--text-muted)]">
-                    <RichText text={s.content} />
+                    <RichText text={tr(s.content)} />
                   </p>
                   {s.command && (
                     <div className="mt-3">
@@ -371,10 +390,10 @@ function GuideView({ id }: { id: string }) {
         )}
         {guide.content.length > 0 && (
           <section id="a-savoir" className={cn("scroll-mt-24", guide.steps ? "mt-4 rounded-2xl border border-[var(--panel-border)] bg-[var(--text-primary)]/[0.025] p-5" : "mt-8")}>
-            {guide.steps && <h2 className="botsite-display text-[17px] font-bold tracking-[-0.01em] text-[var(--text-primary)]">Bon à savoir</h2>}
+            {guide.steps && <h2 className="botsite-display text-[17px] font-bold tracking-[-0.01em] text-[var(--text-primary)]">{tr("Bon à savoir")}</h2>}
             {guide.content.map((c, i) => (
               <p key={i} className={cn("text-[15px] leading-relaxed text-[var(--text-primary)]/85", guide.steps ? "mt-2 text-[14.5px]" : "mt-4 first:mt-0")}>
-                <RichText text={c} />
+                <RichText text={tr(c)} />
               </p>
             ))}
           </section>
@@ -382,8 +401,8 @@ function GuideView({ id }: { id: string }) {
         {next && next.id !== guide.id && (
           <a href={guideHref(next.id)} className="group mt-12 flex items-center justify-between gap-4 border-t border-[var(--panel-border)] pt-5">
             <span>
-              <span className="block text-[12.5px] text-[var(--text-muted)]">Guide suivant</span>
-              <span className="botsite-display text-[19px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">{next.title}</span>
+              <span className="block text-[12.5px] text-[var(--text-muted)]">{tr("Guide suivant")}</span>
+              <span className="botsite-display text-[19px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">{tr(next.title)}</span>
             </span>
             <ChevronRight className="h-5 w-5 text-[var(--text-muted)] transition-transform group-hover:translate-x-1" />
           </a>
@@ -393,7 +412,7 @@ function GuideView({ id }: { id: string }) {
         <div className="sticky top-24">
           {outline.length > 1 && (
             <>
-              <p className="mb-2.5 text-[12.5px] font-semibold text-[var(--text-muted)]">Sur cette page</p>
+              <p className="mb-2.5 text-[12.5px] font-semibold text-[var(--text-muted)]">{tr("Sur cette page")}</p>
               {outline.map((o) => (
                 <button key={o.id} type="button" onClick={() => go(o.id)} className="block w-full border-l border-[var(--panel-border)] py-1.5 pl-3 text-left text-[13.5px] text-[var(--text-muted)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)]">
                   {o.label}
@@ -403,10 +422,10 @@ function GuideView({ id }: { id: string }) {
           )}
           {guide.consoleHint && (
             <div className="mt-7 rounded-2xl border border-[var(--panel-border)] p-4">
-              <p className="text-[14px] font-semibold text-[var(--text-primary)]">Dans la console</p>
-              <p className="mt-1 text-[12.5px] leading-snug text-[var(--text-muted)]">{guide.consoleHint}</p>
+              <p className="text-[14px] font-semibold text-[var(--text-primary)]">{tr("Dans la console")}</p>
+              <p className="mt-1 text-[12.5px] leading-snug text-[var(--text-muted)]">{tr(guide.consoleHint)}</p>
               <Link href="/discord" className="mt-3 inline-flex h-9 items-center rounded-xl bg-[var(--accent-primary)] px-4 text-[13px] font-semibold text-white transition-[filter] hover:brightness-110">
-                Ouvrir la console
+                {tr("Ouvrir la console")}
               </Link>
             </div>
           )}
@@ -417,19 +436,20 @@ function GuideView({ id }: { id: string }) {
 }
 
 function CommandsView({ open }: { open?: string }) {
+  const tr = useTr();
   const [topic, setTopic] = useState<DocTopicId | "all">("all");
   const [query, setQuery] = useState("");
   const list = useMemo(() => {
     const q = normalize(query.trim().replace(/^\//, ""));
-    return SORTED_COMMANDS.filter((c) => (topic === "all" || commandTopic(c) === topic) && (!q || normalize(`${c.name} ${c.description} ${c.subcommands.map((s) => `${s.name} ${s.description}`).join(" ")}`).includes(q)));
-  }, [topic, query]);
+    return SORTED_COMMANDS.filter((c) => (topic === "all" || commandTopic(c) === topic) && (!q || normalize(`${c.name} ${tr(c.description)} ${c.subcommands.map((s) => `${s.name} ${tr(s.description)}`).join(" ")}`).includes(q)));
+  }, [topic, query, tr]);
   const chips: { id: DocTopicId | "all"; label: string; count: number }[] = [
-    { id: "all", label: "Toutes", count: DOC_COMMANDS.length },
-    ...TOPICS.map((t) => ({ id: t.id, label: t.title, count: DOC_COMMANDS.filter((c) => commandTopic(c) === t.id).length })),
+    { id: "all", label: tr("Toutes"), count: DOC_COMMANDS.length },
+    ...TOPICS.map((t) => ({ id: t.id, label: tr(t.title), count: DOC_COMMANDS.filter((c) => commandTopic(c) === t.id).length })),
   ];
   return (
     <>
-      <PageTitle title="Toutes les commandes" lead={<>Tape <b className="text-[var(--text-primary)]">/</b> dans un salon Discord pour les voir. Clique sur une commande pour voir ses variantes.</>} />
+      <PageTitle title={tr("Toutes les commandes")} lead={<>{tr("Tape {slash} dans un salon Discord pour les voir. Clique sur une commande pour voir ses variantes.").split("{slash}").map((part, i) => <Fragment key={i}>{i > 0 && <b className="text-[var(--text-primary)]">/</b>}{part}</Fragment>)}</>} />
       <div className="mt-7 flex flex-wrap items-center gap-2">
         {chips.map((c) => (
           <button
@@ -448,16 +468,17 @@ function CommandsView({ open }: { open?: string }) {
       </div>
       <label className="mt-5 flex h-10 max-w-md items-center gap-2 rounded-xl border border-[var(--panel-border)] px-3 text-[var(--text-muted)] focus-within:border-[var(--text-primary)]/30">
         <Search className="h-4 w-4" />
-        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filtrer les commandes" className="h-full flex-1 bg-transparent text-[14px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]" />
+        <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={tr("Filtrer les commandes")} className="h-full flex-1 bg-transparent text-[14px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]" />
       </label>
       <div className="mt-5">
-        {list.length > 0 ? <CommandList commands={list} openName={open} /> : <p className="border-t border-[var(--panel-border)] py-10 text-center text-[14px] text-[var(--text-muted)]">Aucune commande ne correspond. Essaie un autre mot, ou choisis « Toutes ».</p>}
+        {list.length > 0 ? <CommandList commands={list} openName={open} /> : <p className="border-t border-[var(--panel-border)] py-10 text-center text-[14px] text-[var(--text-muted)]">{tr("Aucune commande ne correspond. Essaie un autre mot, ou choisis « Toutes ».")}</p>}
       </div>
     </>
   );
 }
 
 function ProtectionsView({ open: initial }: { open?: string }) {
+  const tr = useTr();
   const [open, setOpen] = useState<string | null>(initial ?? null);
   useEffect(() => {
     if (!initial) return;
@@ -466,11 +487,11 @@ function ProtectionsView({ open: initial }: { open?: string }) {
   }, [initial]);
   return (
     <>
-      <PageTitle title="Toutes les protections" lead={`Les ${PROTECTION_COUNT} protections d'Etho, ce que chacune fait par défaut et ce qu'il répare après une attaque. Toutes sont gratuites.`} />
+      <PageTitle title={tr("Toutes les protections")} lead={tr("Les {n} protections d'Etho, ce que chacune fait par défaut et ce qu'il répare après une attaque. Toutes sont gratuites.", { n: PROTECTION_COUNT })} />
       {PROTECTION_GROUPS.map((group) => (
         <section key={group.label} className="mt-10">
           <h2 className="botsite-display mb-3 text-[19px] font-bold tracking-[-0.015em] text-[var(--text-primary)]">
-            {group.label}
+            {tr(group.label)}
             <span className="ml-2 font-sans text-[13px] font-normal text-[var(--text-muted)]">{group.items.length}</span>
           </h2>
           <div className="border-b border-[var(--panel-border)]">
@@ -480,25 +501,25 @@ function ProtectionsView({ open: initial }: { open?: string }) {
                 <div key={p.key} id={`prot-${p.key}`} className={cn("border-t border-[var(--panel-border)]", isOpen && "-mx-3 rounded-2xl border-transparent bg-[var(--text-primary)]/[0.035] px-3")}>
                   <button type="button" onClick={() => setOpen(isOpen ? null : p.key)} aria-expanded={isOpen} className="grid w-full grid-cols-[1fr_auto_20px] items-center gap-4 py-3.5 text-left">
                     <span className="min-w-0">
-                      <span className="block font-semibold text-[var(--text-primary)]">{p.label}</span>
-                      <span className="mt-0.5 block text-[13.5px] text-[var(--text-muted)]">{p.description}</span>
+                      <span className="block font-semibold text-[var(--text-primary)]">{tr(p.label)}</span>
+                      <span className="mt-0.5 block text-[13.5px] text-[var(--text-muted)]">{tr(p.description)}</span>
                     </span>
-                    {p.recommended ? <span className="whitespace-nowrap rounded-full bg-[var(--success)]/12 px-2.5 py-0.5 text-[12px] font-medium text-[var(--success)]">Recommandée</span> : <span />}
+                    {p.recommended ? <span className="whitespace-nowrap rounded-full bg-[var(--success)]/12 px-2.5 py-0.5 text-[12px] font-medium text-[var(--success)]">{tr("Recommandée")}</span> : <span />}
                     <ChevronDown className={cn("h-4 w-4 text-[var(--text-muted)] transition-transform duration-200", isOpen && "rotate-180")} />
                   </button>
                   <Expand open={isOpen}>
                     <div className="grid gap-4 border-t border-[var(--panel-border)] py-4 sm:grid-cols-2">
                       <div>
-                        <p className="text-[12.5px] font-semibold text-[var(--text-muted)]">Par défaut</p>
-                        <p className="mt-1 text-[14px] leading-relaxed text-[var(--text-primary)]/90">{p.behaviour}</p>
+                        <p className="text-[12.5px] font-semibold text-[var(--text-muted)]">{tr("Par défaut")}</p>
+                        <p className="mt-1 text-[14px] leading-relaxed text-[var(--text-primary)]/90">{tr(p.behaviour)}</p>
                       </div>
                       {p.aftermath && (
                         <div>
-                          <p className="text-[12.5px] font-semibold text-[var(--text-muted)]">Après l'attaque</p>
-                          <p className="mt-1 text-[14px] leading-relaxed text-[var(--text-primary)]/90">{p.aftermath}</p>
+                          <p className="text-[12.5px] font-semibold text-[var(--text-muted)]">{tr("Après l'attaque")}</p>
+                          <p className="mt-1 text-[14px] leading-relaxed text-[var(--text-primary)]/90">{tr(p.aftermath)}</p>
                         </div>
                       )}
-                      {p.lockdownAdvised && <p className="text-[13px] text-[var(--warning)] sm:col-span-2">Etho conseille de verrouiller le serveur quand elle se déclenche.</p>}
+                      {p.lockdownAdvised && <p className="text-[13px] text-[var(--warning)] sm:col-span-2">{tr("Etho conseille de verrouiller le serveur quand elle se déclenche.")}</p>}
                       <div className="sm:col-span-2">
                         <DiscordCommand example={`/protection voir protection:${p.key}`} small />
                       </div>
@@ -516,22 +537,24 @@ function ProtectionsView({ open: initial }: { open?: string }) {
 
 type SearchItem = { kind: string; title: string; text: string; href: string };
 
-const SEARCH_INDEX: SearchItem[] = [
-  ...GUIDES.map((g) => ({ kind: "Guide", title: g.title, text: `${g.description} ${g.content.join(" ")} ${(g.steps ?? []).map((s) => `${s.title} ${s.content}`).join(" ")}`, href: guideHref(g.id) })),
-  ...DOC_COMMANDS.map((c) => ({ kind: "Commande", title: `/${c.name}`, text: `${c.description} ${c.subcommands.map((s) => `${s.name} ${s.description}`).join(" ")}`, href: `#commandes/${c.name}` })),
-  ...DOC_PROTECTIONS.map((p) => ({ kind: "Protection", title: p.label, text: `${p.description} ${p.behaviour} ${p.category}`, href: `#protections/${p.key}` })),
+const buildIndex = (tr: Tr): SearchItem[] => [
+  ...GUIDES.map((g) => ({ kind: tr("Guide"), title: tr(g.title), text: `${tr(g.description)} ${g.content.map((c) => tr(c)).join(" ")} ${(g.steps ?? []).map((s) => `${tr(s.title)} ${tr(s.content)}`).join(" ")}`, href: guideHref(g.id) })),
+  ...DOC_COMMANDS.map((c) => ({ kind: tr("Commande"), title: `/${c.name}`, text: `${tr(c.description)} ${c.subcommands.map((s) => `${s.name} ${tr(s.description)}`).join(" ")}`, href: `#commandes/${c.name}` })),
+  ...DOC_PROTECTIONS.map((p) => ({ kind: tr("Protection"), title: tr(p.label), text: `${tr(p.description)} ${tr(p.behaviour)} ${tr(p.category)}`, href: `#protections/${p.key}` })),
 ];
 
 function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const tr = useTr();
   const { reduced } = useMotionPref();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const index = useMemo(() => buildIndex(tr), [tr]);
   const results = useMemo(() => {
     const q = normalize(query.trim().replace(/^\//, ""));
-    if (!q) return SEARCH_INDEX.filter((i) => i.kind === "Guide").slice(0, 8);
+    if (!q) return index.filter((i) => i.href.startsWith("#guide/")).slice(0, 8);
     const words = q.split(/\s+/);
-    return SEARCH_INDEX.map((item) => {
+    return index.map((item) => {
       const title = normalize(item.title);
       const all = `${title} ${normalize(item.text)}`;
       if (!words.every((w) => all.includes(w))) return null;
@@ -541,7 +564,7 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
       .sort((a, b) => a.score - b.score)
       .slice(0, 12)
       .map((r) => r.item);
-  }, [query]);
+  }, [query, index]);
   useEffect(() => {
     if (open) {
       setQuery("");
@@ -560,7 +583,7 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
         <motion.div className="fixed inset-0 z-50 flex items-start justify-center bg-black/55 px-4 pt-[12vh] backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.15 }} onMouseDown={onClose}>
           <motion.div
             role="dialog"
-            aria-label="Recherche dans la documentation"
+            aria-label={tr("Recherche dans la documentation")}
             initial={reduced ? false : { opacity: 0, y: -8, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduced ? undefined : { opacity: 0, y: -6, scale: 0.98 }}
@@ -584,13 +607,13 @@ function SearchPalette({ open, onClose }: { open: boolean; onClose: () => void }
                   } else if (e.key === "Enter") pick(results[active]);
                   else if (e.key === "Escape") onClose();
                 }}
-                placeholder="Un problème, une commande, une protection"
+                placeholder={tr("Un problème, une commande, une protection")}
                 className="h-full flex-1 bg-transparent text-[15px] text-[var(--text-primary)] outline-none placeholder:text-[var(--text-muted)]"
               />
-              <kbd className="rounded-md border border-[var(--panel-border)] px-1.5 text-[11px] text-[var(--text-muted)]">Échap</kbd>
+              <kbd className="rounded-md border border-[var(--panel-border)] px-1.5 text-[11px] text-[var(--text-muted)]">{tr("Échap")}</kbd>
             </div>
             <ul className="max-h-[52vh] overflow-y-auto p-2">
-              {results.length === 0 && <li className="px-3 py-8 text-center text-[14px] text-[var(--text-muted)]">Rien trouvé pour « {query} ». Essaie un mot plus court, comme « raid » ou « musique ».</li>}
+              {results.length === 0 && <li className="px-3 py-8 text-center text-[14px] text-[var(--text-muted)]">{tr("Rien trouvé pour « {q} ». Essaie un mot plus court, comme « raid » ou « musique ».", { q: query })}</li>}
               {results.map((r, i) => (
                 <li key={r.href}>
                   <button type="button" onMouseEnter={() => setActive(i)} onClick={() => pick(r)} className={cn("flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition-colors", i === active && "bg-[var(--text-primary)]/[0.06]")}>
@@ -629,37 +652,38 @@ function NavLink({ href, active, icon: Icon, label, count, sub }: { href: string
 }
 
 function Sidebar({ route, onSearch }: { route: Route; onSearch: () => void }) {
+  const tr = useTr();
   const currentTopic = route.kind === "topic" ? route.id : route.kind === "guide" ? GUIDES.find((g) => g.id === route.id)?.topic : undefined;
   return (
     <div className="flex h-full flex-col px-3.5 pb-4 pt-5">
       <Link href="/bot" className="mb-5 flex items-center gap-2.5 px-2">
         <img src="/branding/etho-mark.png" alt="" width={28} height={28} className="h-7 w-7 rounded-lg" />
         <span className="botsite-display text-[17px] font-extrabold tracking-[-0.02em] text-[var(--text-primary)]">Etho</span>
-        <span className="text-[12px] font-medium text-[var(--text-muted)]">Documentation</span>
+        <span className="text-[12px] font-medium text-[var(--text-muted)]">{tr("Documentation")}</span>
       </Link>
       <button type="button" onClick={onSearch} className="mb-4 flex h-9 items-center gap-2 rounded-[10px] border border-[var(--panel-border)] px-3 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--text-primary)]/25 lg:hidden">
         <Search className="h-4 w-4" />
-        Chercher
+        {tr("Chercher")}
       </button>
       <nav className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto">
-        <NavLink href="#" active={route.kind === "home"} icon={House} label="Accueil" />
+        <NavLink href="#" active={route.kind === "home"} icon={House} label={tr("Accueil")} />
         {TOPICS.map((t) => (
           <Fragment key={t.id}>
-            <NavLink href={topicHref(t.id)} active={currentTopic === t.id} icon={t.icon} label={t.title} count={GUIDES.filter((g) => g.topic === t.id).length || undefined} />
-            {currentTopic === t.id && route.kind === "guide" && GUIDES.filter((g) => g.topic === t.id).map((g) => <NavLink key={g.id} sub href={guideHref(g.id)} active={route.id === g.id} label={g.title} />)}
+            <NavLink href={topicHref(t.id)} active={currentTopic === t.id} icon={t.icon} label={tr(t.title)} count={GUIDES.filter((g) => g.topic === t.id).length || undefined} />
+            {currentTopic === t.id && route.kind === "guide" && GUIDES.filter((g) => g.topic === t.id).map((g) => <NavLink key={g.id} sub href={guideHref(g.id)} active={route.id === g.id} label={tr(g.title)} />)}
           </Fragment>
         ))}
         <hr className="mx-1 my-2.5 border-[var(--panel-border)]" />
-        <NavLink href="#commandes" active={route.kind === "commands"} icon={SquareSlash} label="Commandes" count={DOC_COMMANDS.length} />
-        <NavLink href="#protections" active={route.kind === "protections"} icon={ListChecks} label="Protections" count={PROTECTION_COUNT} />
+        <NavLink href="#commandes" active={route.kind === "commands"} icon={SquareSlash} label={tr("Commandes")} count={DOC_COMMANDS.length} />
+        <NavLink href="#protections" active={route.kind === "protections"} icon={ListChecks} label={tr("Protections")} count={PROTECTION_COUNT} />
       </nav>
       <div className="mt-4 flex flex-col gap-0.5 border-t border-[var(--panel-border)] pt-3 text-[13px]">
-        <Link href="/discord" className="rounded-lg px-2.5 py-1.5 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">Ouvrir la console</Link>
+        <Link href="/discord" className="rounded-lg px-2.5 py-1.5 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">{tr("Ouvrir la console")}</Link>
         <a href={SUPPORT_URL} target="_blank" rel="noopener noreferrer" className="flex items-center justify-between rounded-lg px-2.5 py-1.5 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">
-          Serveur de support
+          {tr("Serveur de support")}
           <ExternalLink className="h-3.5 w-3.5" />
         </a>
-        <Link href="/bot" className="rounded-lg px-2.5 py-1.5 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">Site du bot</Link>
+        <Link href="/bot" className="rounded-lg px-2.5 py-1.5 text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]">{tr("Site du bot")}</Link>
       </div>
     </div>
   );
@@ -670,6 +694,8 @@ export default function DocumentationView() {
   const [route, setRoute] = useState<Route>({ kind: "home" });
   const [searchOpen, setSearchOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [lang, setLang] = useState<BotLang>("fr");
+  const tr = useMemo(() => makeTr(lang), [lang]);
   const mainRef = useRef<HTMLDivElement>(null);
 
   const sync = useCallback(() => {
@@ -678,6 +704,17 @@ export default function DocumentationView() {
     setMenuOpen(false);
     if (!("open" in next && next.open)) window.scrollTo({ top: 0 });
   }, []);
+
+  useEffect(() => {
+    setLang(detectBotLang());
+  }, []);
+
+  const changeLang = (next: BotLang) => {
+    setLang(next);
+    try {
+      localStorage.setItem(BOT_LANG_KEY, next);
+    } catch {}
+  };
 
   useEffect(() => {
     sync();
@@ -707,8 +744,10 @@ export default function DocumentationView() {
       ? ["Protections"]
       : ["Accueil"];
 
+
   return (
-    <div className="min-h-dvh bg-[var(--bg-main)] text-[var(--text-primary)] lg:grid lg:grid-cols-[256px_1fr]">
+    <DocLang.Provider value={lang}>
+    <div key={lang} lang={lang} className="min-h-dvh bg-[var(--bg-main)] text-[var(--text-primary)] lg:grid lg:grid-cols-[256px_1fr]">
       <aside className="hidden border-r border-[var(--panel-border)] lg:sticky lg:top-0 lg:block lg:h-dvh">
         <Sidebar route={route} onSearch={() => setSearchOpen(true)} />
       </aside>
@@ -723,7 +762,7 @@ export default function DocumentationView() {
               exit={reduced ? undefined : { x: -290 }}
               transition={{ duration: 0.28, ease: EASE_SNAP }}
             >
-              <button type="button" onClick={() => setMenuOpen(false)} aria-label="Fermer le menu" className="absolute right-3 top-4 flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)]">
+              <button type="button" onClick={() => setMenuOpen(false)} aria-label={tr("Fermer le menu")} className="absolute right-3 top-4 flex h-8 w-8 items-center justify-center rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)]">
                 <X className="h-4 w-4" />
               </button>
               <Sidebar route={route} onSearch={() => setSearchOpen(true)} />
@@ -735,24 +774,36 @@ export default function DocumentationView() {
       <div ref={mainRef} className="min-w-0">
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-3 border-b border-[var(--panel-border)] bg-[var(--bg-main)]/85 px-4 backdrop-blur-md sm:px-8 lg:px-12">
           <div className="flex min-w-0 items-center gap-2 text-[13px] text-[var(--text-muted)]">
-            <button type="button" onClick={() => setMenuOpen(true)} aria-label="Ouvrir le menu" className="-ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:text-[var(--text-primary)] lg:hidden">
+            <button type="button" onClick={() => setMenuOpen(true)} aria-label={tr("Ouvrir le menu")} className="-ml-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg hover:text-[var(--text-primary)] lg:hidden">
               <Menu className="h-4 w-4" />
             </button>
             {crumb.map((c, i) => (
               <Fragment key={i}>
                 {i > 0 && <ChevronRight className="hidden h-3.5 w-3.5 shrink-0 sm:block" />}
-                <span className={cn("truncate", i === crumb.length - 1 ? "font-medium text-[var(--text-primary)]" : "hidden sm:inline")}>{c}</span>
+                <span className={cn("truncate", i === crumb.length - 1 ? "font-medium text-[var(--text-primary)]" : "hidden sm:inline")}>{tr(c)}</span>
               </Fragment>
             ))}
           </div>
           <div className="flex items-center gap-3">
-            <button type="button" onClick={() => setSearchOpen(true)} className="flex h-9 items-center gap-2 rounded-[10px] border border-[var(--panel-border)] bg-[var(--text-primary)]/[0.03] px-3 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--text-primary)]/25 sm:w-[300px] xl:w-[380px]">
+            <button type="button" onClick={() => setSearchOpen(true)} className="flex h-9 items-center gap-2 rounded-[10px] border border-[var(--panel-border)] bg-[var(--text-primary)]/[0.03] px-3 text-[13px] text-[var(--text-muted)] transition-colors hover:border-[var(--text-primary)]/25 sm:w-[260px] xl:w-[340px]">
               <Search className="h-4 w-4 shrink-0" />
-              <span className="hidden truncate sm:inline">Chercher un problème, une commande</span>
-              <kbd className="ml-auto hidden rounded-md border border-[var(--panel-border)] px-1.5 text-[11px] sm:inline">Ctrl K</kbd>
+              <span className="hidden truncate sm:inline">{tr("Chercher un problème, une commande")}</span>
+              <kbd className="ml-auto hidden whitespace-nowrap rounded-md border border-[var(--panel-border)] px-1.5 text-[11px] sm:inline">{tr("Ctrl K")}</kbd>
             </button>
-            <Link href="/discord" className="hidden h-9 items-center rounded-[10px] border border-[var(--panel-border)] px-3.5 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--text-primary)]/25 md:inline-flex">
-              Ouvrir la console
+            <select
+              value={lang}
+              onChange={(e) => changeLang(e.target.value as BotLang)}
+              aria-label={tr("Langue")}
+              className="h-9 cursor-pointer rounded-[10px] border border-[var(--panel-border)] bg-transparent px-2 text-[13px] text-[var(--text-primary)] outline-none transition-colors hover:border-[var(--text-primary)]/25 focus-visible:border-[var(--text-primary)]/40"
+            >
+              {BOT_LANGS.map((l) => (
+                <option key={l} value={l} className="bg-[var(--bg-main)]">
+                  {LANG_NAMES[l]}
+                </option>
+              ))}
+            </select>
+            <Link href="/discord" className="hidden h-9 items-center whitespace-nowrap rounded-[10px] border border-[var(--panel-border)] px-3.5 text-[13px] font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--text-primary)]/25 xl:inline-flex">
+              {tr("Ouvrir la console")}
             </Link>
           </div>
         </header>
@@ -770,5 +821,6 @@ export default function DocumentationView() {
       </div>
       <SearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
     </div>
+    </DocLang.Provider>
   );
 }

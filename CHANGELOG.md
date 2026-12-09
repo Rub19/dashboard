@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.99.0 — 2026-12-09
+
+**Documentation en 4 langues**
+
+- La documentation d'Etho existe maintenant en français, anglais, espagnol et allemand : guides, commandes, protections, menus et recherche.
+- Elle prend la langue choisie sur le site du bot, sinon celle du navigateur. Un sélecteur dans l'en-tête permet de la changer.
+- Les indications « Dans la console » reprennent les noms affichés par la console dans chaque langue.
+- Le bot connaît aussi la traduction de ses 50 protections et des permissions Discord.
+- Sur un écran moyen, l'en-tête de la doc ne déborde plus et le bloc « Ton serveur est attaqué ? » s'empile proprement.
+
 ## v1.98.0 — 2026-12-09
 
 **Nouvelle documentation d'Etho**

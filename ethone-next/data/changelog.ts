@@ -62852,4 +62852,61 @@ CHANGELOG_BY_LANG.en.unshift(v1_98_0_en);
 CHANGELOG_BY_LANG.es.unshift(v1_98_0_es);
 CHANGELOG_BY_LANG.de.unshift(v1_98_0_de);
 
+const v1_99_0_fr: ChangelogEntry = {
+  version: "v1.99.0",
+  date: "2026-12-09",
+  title: "Documentation en 4 langues",
+  items: [
+    "La documentation d'Etho existe maintenant en français, anglais, espagnol et allemand : guides, commandes, protections, menus et recherche.",
+    "Elle prend la langue choisie sur le site du bot, sinon celle du navigateur. Un sélecteur dans l'en-tête permet de la changer.",
+    "Les indications « Dans la console » reprennent les noms affichés par la console dans chaque langue.",
+    "Le bot connaît aussi la traduction de ses 50 protections et des permissions Discord.",
+    "Sur un écran moyen, l'en-tête de la doc ne déborde plus et le bloc « Ton serveur est attaqué ? » s'empile proprement.",
+  ],
+};
+
+const v1_99_0_en: ChangelogEntry = {
+  version: "v1.99.0",
+  date: "2026-12-09",
+  title: "Documentation in 4 languages",
+  items: [
+    "Etho's documentation is now available in French, English, Spanish and German: guides, commands, protections, menus and search.",
+    "It uses the language picked on the bot's website, otherwise the browser's. A selector in the header lets you change it.",
+    "\"In the console\" hints use the names the console shows in each language.",
+    "The bot also knows the translation of its 50 protections and of Discord permissions.",
+    "On medium screens, the docs header no longer overflows and the \"Is your server under attack?\" block stacks neatly.",
+  ],
+};
+
+const v1_99_0_es: ChangelogEntry = {
+  version: "v1.99.0",
+  date: "2026-12-09",
+  title: "Documentación en 4 idiomas",
+  items: [
+    "La documentación de Etho ya está en francés, inglés, español y alemán: guías, comandos, protecciones, menús y búsqueda.",
+    "Usa el idioma elegido en la web del bot o, si no, el del navegador. Un selector en la cabecera permite cambiarlo.",
+    "Las indicaciones «En la consola» usan los nombres que muestra la consola en cada idioma.",
+    "El bot también conoce la traducción de sus 50 protecciones y de los permisos de Discord.",
+    "En pantallas medianas, la cabecera de la documentación ya no se desborda y el bloque «¿Tu servidor está bajo ataque?» se apila bien.",
+  ],
+};
+
+const v1_99_0_de: ChangelogEntry = {
+  version: "v1.99.0",
+  date: "2026-12-09",
+  title: "Dokumentation in 4 Sprachen",
+  items: [
+    "Ethos Dokumentation gibt es jetzt auf Französisch, Englisch, Spanisch und Deutsch: Anleitungen, Befehle, Schutzfunktionen, Menüs und Suche.",
+    "Sie nutzt die auf der Bot-Website gewählte Sprache, sonst die des Browsers. Ein Auswahlfeld in der Kopfzeile ändert sie.",
+    "Die Hinweise „In der Konsole“ verwenden die Namen, die die Konsole in jeder Sprache zeigt.",
+    "Der Bot kennt jetzt auch die Übersetzung seiner 50 Schutzfunktionen und der Discord-Berechtigungen.",
+    "Auf mittelgroßen Bildschirmen läuft die Kopfzeile der Doku nicht mehr über und der Block „Wird dein Server angegriffen?“ stapelt sich sauber.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v1_99_0_fr);
+CHANGELOG_BY_LANG.en.unshift(v1_99_0_en);
+CHANGELOG_BY_LANG.es.unshift(v1_99_0_es);
+CHANGELOG_BY_LANG.de.unshift(v1_99_0_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

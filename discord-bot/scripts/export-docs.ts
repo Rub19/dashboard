@@ -10,6 +10,7 @@ import {
   describeProtection,
   type Punish,
 } from '../src/modules/protections/catalog.js';
+import { tr } from '../src/utils/tr.js';
 
 interface RawOption {
   type: number;
@@ -132,4 +133,31 @@ const payload = {
 };
 fs.writeFileSync(output, JSON.stringify(payload, null, 2) + '\n', 'utf-8');
 console.log(`${commands.length} commandes et ${protections.length} protections écrites dans ${output}`);
+
+const commandI18nFile = process.env.COMMAND_I18N ?? path.resolve(process.cwd(), 'data', 'command_i18n.json');
+const commandI18n: Record<string, Record<string, string>> = fs.existsSync(commandI18nFile) ? JSON.parse(fs.readFileSync(commandI18nFile, 'utf-8')) : {};
+const i18nOutput = output.replace(/\.json$/, '.i18n.json');
+const previousI18n: Record<string, Record<string, string>> = fs.existsSync(i18nOutput) ? JSON.parse(fs.readFileSync(i18nOutput, 'utf-8')) : {};
+const commandTexts = commands.flatMap((c) => [c.description, ...c.subcommands.map((s) => s.description)]);
+const protectionTexts = [
+  ...PROTECTION_CATEGORIES,
+  ...protections.flatMap((p) => [p.label, p.description, p.behaviour, p.aftermath ?? '']),
+];
+const permissionTexts = Object.values(PERMISSION_LABELS);
+const i18n: Record<string, Record<string, string>> = {};
+const untranslated: Record<string, string[]> = {};
+for (const lang of ['en', 'es', 'de']) {
+  const dict: Record<string, string> = {};
+  const add = (fr: string, value: string | undefined) => {
+    if (!fr) return;
+    if (value && value !== fr) dict[fr] = value;
+    else (untranslated[lang] ??= []).push(fr);
+  };
+  for (const t of new Set(commandTexts)) add(t, commandI18n[lang]?.[t] ?? previousI18n[lang]?.[t]);
+  for (const t of new Set([...protectionTexts, ...permissionTexts])) add(t, tr(lang, t));
+  i18n[lang] = dict;
+}
+fs.writeFileSync(i18nOutput, JSON.stringify(i18n, null, 1) + '\n', 'utf-8');
+console.log(`Traductions écrites dans ${i18nOutput} (${Object.entries(untranslated).map(([l, list]) => `${l} : ${list.length} sans traduction`).join(', ') || 'complètes'})`);
+if (process.env.SHOW_UNTRANSLATED) console.log(JSON.stringify(untranslated, null, 1));
 process.exit(0);

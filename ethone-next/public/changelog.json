@@ -1,5 +1,17 @@
 [
   {
+    "version": "v1.99.0",
+    "date": "2026-12-09",
+    "title": "Documentation en 4 langues",
+    "items": [
+      "La documentation d'Etho existe maintenant en français, anglais, espagnol et allemand : guides, commandes, protections, menus et recherche.",
+      "Elle prend la langue choisie sur le site du bot, sinon celle du navigateur. Un sélecteur dans l'en-tête permet de la changer.",
+      "Les indications « Dans la console » reprennent les noms affichés par la console dans chaque langue.",
+      "Le bot connaît aussi la traduction de ses 50 protections et des permissions Discord.",
+      "Sur un écran moyen, l'en-tête de la doc ne déborde plus et le bloc « Ton serveur est attaqué ? » s'empile proprement."
+    ]
+  },
+  {
     "version": "v1.98.0",
     "date": "2026-12-09",
     "title": "Nouvelle documentation d'Etho",
@@ -604,16 +616,6 @@
       "Le peak rank ouvre maintenant un résumé de carrière avec filtres par file et statistiques calculées à partir des parties chargées.",
       "Le détail de match reprend les onglets Duels, Performance et Économie sans inventer de données absentes de l’API.",
       "La boutique utilise désormais des cartes Liquid Glass cohérentes avec le reste de l’interface."
-    ]
-  },
-  {
-    "version": "v1.75.151",
-    "date": "2026-10-18",
-    "title": "Hub social sans données personnelles intégrées",
-    "items": [
-      "Le style des écrans Amis, Historique et détails de match sert uniquement de référence d’interface.",
-      "Les noms, avatars, groupes et historiques présents dans les captures ne sont pas intégrés dans l’application.",
-      "Les données de démonstration et les mises à jour aléatoires de présence ont été supprimées."
     ]
   }
 ]

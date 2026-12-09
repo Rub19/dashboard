@@ -16,7 +16,11 @@ export function setTxLang(lang: string) {
 
 /** Texte français traduit dans la langue du site (le français sert de clé), avec ses variables {nom}. */
 export function tx(fr: string, vars?: Record<string, unknown>): string {
-  const text = DICTS[current]?.[fr] ?? fr;
+  return txIn(current, fr, vars);
+}
+
+export function txIn(lang: string, fr: string, vars?: Record<string, unknown>): string {
+  const text = DICTS[lang]?.[fr] ?? fr;
   return vars ? text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k] ?? "") : m)) : text;
 }
 

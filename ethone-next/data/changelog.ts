@@ -63015,4 +63015,45 @@ CHANGELOG_BY_LANG.en.unshift(v1_99_2_en);
 CHANGELOG_BY_LANG.es.unshift(v1_99_2_es);
 CHANGELOG_BY_LANG.de.unshift(v1_99_2_de);
 
+const v1_99_3_fr: ChangelogEntry = {
+  version: "v1.99.3",
+  date: "2026-12-11",
+  title: "Titre de l'onglet du site du bot traduit",
+  items: [
+    "Le titre de l'onglet du site du bot suit maintenant la langue choisie (français, anglais, espagnol ou allemand) au lieu de rester en français.",
+  ],
+};
+
+const v1_99_3_en: ChangelogEntry = {
+  version: "v1.99.3",
+  date: "2026-12-11",
+  title: "Bot site tab title translated",
+  items: [
+    "The bot site's tab title now follows the chosen language (French, English, Spanish or German) instead of staying in French.",
+  ],
+};
+
+const v1_99_3_es: ChangelogEntry = {
+  version: "v1.99.3",
+  date: "2026-12-11",
+  title: "Título de la pestaña del sitio del bot traducido",
+  items: [
+    "El título de la pestaña del sitio del bot ahora sigue el idioma elegido (francés, inglés, español o alemán) en lugar de quedarse en francés.",
+  ],
+};
+
+const v1_99_3_de: ChangelogEntry = {
+  version: "v1.99.3",
+  date: "2026-12-11",
+  title: "Tab-Titel der Bot-Website übersetzt",
+  items: [
+    "Der Tab-Titel der Bot-Website folgt jetzt der gewählten Sprache (Französisch, Englisch, Spanisch oder Deutsch), statt auf Französisch zu bleiben.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v1_99_3_fr);
+CHANGELOG_BY_LANG.en.unshift(v1_99_3_en);
+CHANGELOG_BY_LANG.es.unshift(v1_99_3_es);
+CHANGELOG_BY_LANG.de.unshift(v1_99_3_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

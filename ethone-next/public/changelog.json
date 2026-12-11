@@ -1,5 +1,13 @@
 [
   {
+    "version": "v1.99.3",
+    "date": "2026-12-11",
+    "title": "Titre de l'onglet du site du bot traduit",
+    "items": [
+      "Le titre de l'onglet du site du bot suit maintenant la langue choisie (français, anglais, espagnol ou allemand) au lieu de rester en français."
+    ]
+  },
+  {
     "version": "v1.99.2",
     "date": "2026-12-11",
     "title": "Pages légales et bandeau des cookies dans ta langue",
@@ -608,16 +616,6 @@
       "Branchement du classement compétitif sur HenrikDev avec joueurs, rangs, RR et victoires réels.",
       "Ajout de la recherche du rang du compte connecté sans données fictives.",
       "Correction de la route Worker et validation des tests."
-    ]
-  },
-  {
-    "version": "v1.75.154",
-    "date": "2026-10-18",
-    "title": "E:Val : écrans secondaires sans données fictives",
-    "items": [
-      "Les écrans du Hub utilisent maintenant uniquement les données du compte actif ou un état indisponible explicite.",
-      "Le classement, l’historique des pseudos et les signets ne présentent plus de joueurs, scores ou historiques inventés.",
-      "La boutique ouvre une fiche détaillée par offre et les actions non exposées par l’API expliquent clairement leur limite."
     ]
   }
 ]

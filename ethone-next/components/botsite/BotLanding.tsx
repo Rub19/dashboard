@@ -1,6 +1,6 @@
 "use client";
 
-import { saveSiteLang } from "@/lib/siteLang";
+import { saveSiteLang, useDocTitle } from "@/lib/siteLang";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   motion,
@@ -91,6 +91,13 @@ const categoryLabel = (lang: BotLang, cat: string) => (lang === "fr" ? cat : CAT
 
 const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const numberFr = (n: number) => new Intl.NumberFormat("fr-FR").format(n);
+
+const TAB_TITLE: Record<BotLang, string> = {
+  fr: "Etho — Le bot Discord tout-en-un pour ta communauté",
+  en: "Etho — The all-in-one Discord bot for your community",
+  es: "Etho — El bot de Discord todo en uno para tu comunidad",
+  de: "Etho — Der All-in-One-Discord-Bot für deine Community",
+};
 
 function DiscordGlyph({ className = "" }: { className?: string }) {
   return (
@@ -798,6 +805,8 @@ export default function BotLanding() {
     window.addEventListener("pointermove", onMove, { passive: true });
     return () => window.removeEventListener("pointermove", onMove);
   }, [reduced, mx, my]);
+
+  useDocTitle(TAB_TITLE[lang]);
 
   const changeLang = (l: BotLang) => {
     setLang(l);

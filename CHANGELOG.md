@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.99.3 — 2026-12-11
+
+**Titre de l'onglet du site du bot traduit**
+
+- Le titre de l'onglet du site du bot suit maintenant la langue choisie (français, anglais, espagnol ou allemand) au lieu de rester en français.
+
 ## v1.99.2 — 2026-12-11
 
 **Pages légales et bandeau des cookies dans ta langue**

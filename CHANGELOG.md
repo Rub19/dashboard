@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.99.1 — 2026-12-11
+
+**Démo Discord refaite et radar synchronisé**
+
+- Site du bot : la démo en haut de page reproduit maintenant une vraie fenêtre Discord, avec la liste des serveurs, les salons, la barre de message et les cartes du bot comme dans l'app.
+- Chaque salon montre une fonction : #général rejoue un raid bloqué en direct, #modération un avertissement, #musique la lecture et les paroles, #bienvenue la carte d'accueil.
+- Sur mobile, la démo prend l'apparence de l'app Discord : le bouton à côté du nom du salon ouvre la liste des salons.
+- Radar anti-nuke : les points ne s'allument plus que lorsque le balayage passe dessus, puis s'estompent.
+
 ## v1.99.0 — 2026-12-09
 
 **Documentation en 4 langues**

@@ -62909,4 +62909,57 @@ CHANGELOG_BY_LANG.en.unshift(v1_99_0_en);
 CHANGELOG_BY_LANG.es.unshift(v1_99_0_es);
 CHANGELOG_BY_LANG.de.unshift(v1_99_0_de);
 
+const v1_99_1_fr: ChangelogEntry = {
+  version: "v1.99.1",
+  date: "2026-12-11",
+  title: "Démo Discord refaite et radar synchronisé",
+  items: [
+    "Site du bot : la démo en haut de page reproduit maintenant une vraie fenêtre Discord, avec la liste des serveurs, les salons, la barre de message et les cartes du bot comme dans l'app.",
+    "Chaque salon montre une fonction : #général rejoue un raid bloqué en direct, #modération un avertissement, #musique la lecture et les paroles, #bienvenue la carte d'accueil.",
+    "Sur mobile, la démo prend l'apparence de l'app Discord : le bouton à côté du nom du salon ouvre la liste des salons.",
+    "Radar anti-nuke : les points ne s'allument plus que lorsque le balayage passe dessus, puis s'estompent.",
+  ],
+};
+
+const v1_99_1_en: ChangelogEntry = {
+  version: "v1.99.1",
+  date: "2026-12-11",
+  title: "Rebuilt Discord demo and synced radar",
+  items: [
+    "Bot site: the demo at the top of the page now looks like a real Discord window, with the server list, channels, message bar and bot cards just like in the app.",
+    "Each channel shows one feature: #general replays a blocked raid live, #moderation a warning, #music playback and lyrics, #welcome the welcome card.",
+    "On mobile, the demo looks like the Discord app: the button next to the channel name opens the channel list.",
+    "Anti-nuke radar: dots now only light up when the sweep passes over them, then fade out.",
+  ],
+};
+
+const v1_99_1_es: ChangelogEntry = {
+  version: "v1.99.1",
+  date: "2026-12-11",
+  title: "Demo de Discord rehecha y radar sincronizado",
+  items: [
+    "Sitio del bot: la demo de la parte superior ahora reproduce una ventana real de Discord, con la lista de servidores, los canales, la barra de mensajes y las tarjetas del bot como en la app.",
+    "Cada canal muestra una función: #general reproduce un raid bloqueado en directo, #moderación una advertencia, #música la reproducción y la letra, #bienvenida la tarjeta de bienvenida.",
+    "En móvil, la demo se parece a la app de Discord: el botón junto al nombre del canal abre la lista de canales.",
+    "Radar anti-nuke: los puntos solo se encienden cuando el barrido pasa por encima y luego se desvanecen.",
+  ],
+};
+
+const v1_99_1_de: ChangelogEntry = {
+  version: "v1.99.1",
+  date: "2026-12-11",
+  title: "Neue Discord-Demo und synchronisiertes Radar",
+  items: [
+    "Bot-Website: Die Demo oben auf der Seite sieht jetzt wie ein echtes Discord-Fenster aus, mit Serverliste, Kanälen, Nachrichtenleiste und Bot-Karten wie in der App.",
+    "Jeder Kanal zeigt eine Funktion: #allgemein spielt einen blockierten Raid live ab, #moderation eine Verwarnung, #musik Wiedergabe und Songtext, #willkommen die Willkommenskarte.",
+    "Auf dem Handy sieht die Demo wie die Discord-App aus: Der Button neben dem Kanalnamen öffnet die Kanalliste.",
+    "Anti-Nuke-Radar: Die Punkte leuchten nur noch auf, wenn der Strahl über sie streicht, und verblassen dann.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v1_99_1_fr);
+CHANGELOG_BY_LANG.en.unshift(v1_99_1_en);
+CHANGELOG_BY_LANG.es.unshift(v1_99_1_es);
+CHANGELOG_BY_LANG.de.unshift(v1_99_1_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

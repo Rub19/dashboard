@@ -239,42 +239,52 @@ export function LanguageSelect({
   );
 }
 
+const RADAR_PERIOD = 4;
+const RADAR_BLIPS = [
+  { x: 35, y: 25, size: 8, color: "#92C8D2" },
+  { x: 62, y: 40, size: 6, color: "#92C8D2" },
+  { x: 70, y: 70, size: 5, color: "#92C8D2" },
+  { x: 27, y: 66, size: 10, color: "#ED4245", threat: true },
+];
+
 function RadarSweep() {
   const { reduced } = useMotionPref();
   return (
     <div className="relative mx-auto mt-6 h-40 w-40">
       <svg viewBox="0 0 160 160" className="h-full w-full" aria-hidden="true">
-        <circle cx="80" cy="80" r="70" fill="none" stroke="rgba(146,200,210,0.08)" strokeWidth="1" />
-        <circle cx="80" cy="80" r="50" fill="none" stroke="rgba(146,200,210,0.06)" strokeWidth="0.5" />
-        <circle cx="80" cy="80" r="30" fill="none" stroke="rgba(146,200,210,0.04)" strokeWidth="0.5" />
+        <circle cx="80" cy="80" r="70" fill="none" stroke="rgba(146,200,210,0.1)" strokeWidth="1" />
+        <circle cx="80" cy="80" r="50" fill="none" stroke="rgba(146,200,210,0.07)" strokeWidth="0.5" />
+        <circle cx="80" cy="80" r="30" fill="none" stroke="rgba(146,200,210,0.05)" strokeWidth="0.5" />
         <line x1="80" y1="10" x2="80" y2="150" stroke="rgba(146,200,210,0.05)" strokeWidth="0.5" />
         <line x1="10" y1="80" x2="150" y2="80" stroke="rgba(146,200,210,0.05)" strokeWidth="0.5" />
       </svg>
       {!reduced && (
-        <motion.div
-          className="absolute inset-0"
-          animate={{ rotate: 360 }}
-          transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-        >
+        <motion.div className="absolute inset-0" animate={{ rotate: 360 }} transition={{ duration: RADAR_PERIOD, repeat: Infinity, ease: "linear" }}>
           <svg viewBox="0 0 160 160" className="h-full w-full" aria-hidden="true">
-            <line x1="80" y1="80" x2="80" y2="12" stroke="#92C8D2" strokeWidth="1.5" strokeLinecap="round" opacity="0.6" />
             <defs>
-              <linearGradient id="radarFade" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#92C8D2" stopOpacity="0.3" />
+              <linearGradient id="radarTrail" x1="1" y1="0" x2="0" y2="0">
+                <stop offset="0%" stopColor="#92C8D2" stopOpacity="0.32" />
                 <stop offset="100%" stopColor="#92C8D2" stopOpacity="0" />
               </linearGradient>
             </defs>
-            <path d="M80,80 L80,12 A68,68 0 0,1 127,30 Z" fill="url(#radarFade)" />
+            <path d="M80,80 L80,10 A70,70 0 0,0 30.5,30.5 Z" fill="url(#radarTrail)" />
+            <line x1="80" y1="80" x2="80" y2="10" stroke="#92C8D2" strokeWidth="1.5" strokeLinecap="round" opacity="0.75" />
           </svg>
         </motion.div>
       )}
-      <div className="absolute left-[35%] top-[25%] h-2 w-2 rounded-full bg-[#92C8D2]/60" />
-      <div className="absolute left-[60%] top-[40%] h-1.5 w-1.5 rounded-full bg-[#92C8D2]/40" />
-      <motion.div
-        className="absolute left-[25%] top-[65%] h-2.5 w-2.5 rounded-full bg-red-500"
-        animate={reduced ? {} : { scale: [1, 1.5, 1], opacity: [1, 0.5, 1] }}
-        transition={{ duration: 2, repeat: Infinity }}
-      />
+      {RADAR_BLIPS.map((b) => {
+        const angle = ((Math.atan2(b.x - 50, 50 - b.y) * 180) / Math.PI + 360) % 360;
+        return (
+          <motion.span
+            key={`${b.x}-${b.y}`}
+            className="absolute rounded-full"
+            style={{ left: `${b.x}%`, top: `${b.y}%`, width: b.size, height: b.size, marginLeft: -b.size / 2, marginTop: -b.size / 2, background: b.color, boxShadow: b.threat ? `0 0 12px ${b.color}` : undefined }}
+            initial={{ opacity: reduced ? (b.threat ? 1 : 0.5) : 0 }}
+            animate={reduced ? undefined : { opacity: [1, 0.15, 0], scale: [1.5, 1, 1] }}
+            transition={reduced ? undefined : { duration: RADAR_PERIOD, times: [0, 0.6, 1], ease: "easeOut", repeat: Infinity, delay: (angle / 360) * RADAR_PERIOD }}
+          />
+        );
+      })}
     </div>
   );
 }
@@ -989,8 +999,8 @@ export default function BotLanding() {
 
       <main className="relative z-10">
         <section className="mx-auto w-full max-w-6xl px-6 pb-20 pt-12 md:pt-20">
-          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-2">
-            <div>
+          <div className="flex flex-col items-center gap-12 md:gap-16">
+            <div className="mx-auto max-w-3xl text-center">
               <motion.h1
                 initial={false}
                 animate={{ opacity: 1, y: 0 }}
@@ -1016,7 +1026,7 @@ export default function BotLanding() {
                 initial={false}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.7, delay: 0.3 }}
-                className="mt-8 flex flex-wrap items-center gap-4"
+                className="mt-8 flex flex-wrap items-center justify-center gap-4"
               >
                 <a
                   href={INVITE_URL}
@@ -1041,6 +1051,7 @@ export default function BotLanding() {
               initial={false}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ duration: 0.8, delay: 0.2 }}
+              className="w-full max-w-5xl"
             >
               <DiscordShowcase lang={lang} />
             </motion.div>

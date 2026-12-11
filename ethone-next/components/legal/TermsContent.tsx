@@ -1,11 +1,17 @@
 "use client";
 
 import Link from "next/link";
-import { useI18n } from "@/lib/hooks/useI18n";
+import { useSettings } from "@/components/SettingsProvider";
+import { t } from "@/lib/i18n";
+import { LEGAL_LINKS, useDocTitle, useSiteLang } from "@/lib/siteLang";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/support";
 
 export default function TermsContent() {
-  const i18n = useI18n();
+  const { settings } = useSettings();
+  const lang = useSiteLang(settings.language);
+  const i18n = (key: string, fallback: string) => t(lang, key, fallback);
+  const links = LEGAL_LINKS[lang];
+  useDocTitle(`${links.terms} — ETHONE`);
 
   return (
     <div className="h-full w-full overflow-y-auto os-scroll bg-[var(--bg-main)] text-[var(--text-primary)]">
@@ -84,13 +90,13 @@ export default function TermsContent() {
           <div className="pt-4 text-sm text-[var(--text-muted)] flex flex-wrap gap-4 border-t border-[var(--panel-border)]/60">
             <span>{i18n("termsSeeAlsoPrefix", "Voir aussi :")}</span>
             <Link href="/privacy" className="underline underline-offset-2 hover:text-[var(--text-primary)]">
-              {i18n("privacyLinkText", "Politique de confidentialité")}
+              {links.privacy}
             </Link>
             <Link href="/cookies" className="underline underline-offset-2 hover:text-[var(--text-primary)]">
-              Politique de cookies
+              {links.cookies}
             </Link>
             <Link href="/legal" className="underline underline-offset-2 hover:text-[var(--text-primary)]">
-              Mentions légales
+              {links.legal}
             </Link>
           </div>
         </div>

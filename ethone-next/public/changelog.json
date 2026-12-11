@@ -1,5 +1,16 @@
 [
   {
+    "version": "v1.99.2",
+    "date": "2026-12-11",
+    "title": "Pages légales et bandeau des cookies dans ta langue",
+    "items": [
+      "Les pages Confidentialité, Conditions, Cookies et Mentions légales et le bandeau des cookies suivent maintenant la langue choisie sur le site du bot et la doc (ou celle du navigateur), en français, anglais, espagnol et allemand.",
+      "Changer de langue sur le site du bot met aussi à jour le bandeau des cookies tout de suite.",
+      "Les derniers textes restés en français sont traduits : le tableau des traceurs, les liens « Voir aussi » et le titre de l'onglet.",
+      "Le tableau des traceurs liste aussi la mémorisation de la langue choisie."
+    ]
+  },
+  {
     "version": "v1.99.1",
     "date": "2026-12-11",
     "title": "Démo Discord refaite et radar synchronisé",
@@ -607,16 +618,6 @@
       "Les écrans du Hub utilisent maintenant uniquement les données du compte actif ou un état indisponible explicite.",
       "Le classement, l’historique des pseudos et les signets ne présentent plus de joueurs, scores ou historiques inventés.",
       "La boutique ouvre une fiche détaillée par offre et les actions non exposées par l’API expliquent clairement leur limite."
-    ]
-  },
-  {
-    "version": "v1.75.153",
-    "date": "2026-10-18",
-    "title": "E:Val : catalogue Valorant API",
-    "items": [
-      "Les écrans Cartes, Agents et Armes reprennent maintenant le layout des captures avec listes arrondies, séparateurs et navigation par fiche.",
-      "Les assets, rôles, portraits, capacités, images de cartes, statistiques d’armes et skins sont chargés depuis valorant-api.com.",
-      "La rotation compétitive des cartes continue d’être enrichie par HenrikDev quand la clé configurée est disponible."
     ]
   }
 ]

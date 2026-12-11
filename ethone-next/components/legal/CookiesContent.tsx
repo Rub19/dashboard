@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { SlidersHorizontal, ShieldCheck, CheckCircle2 } from "@/components/icons/ph";
 import { useSettings } from "@/components/SettingsProvider";
+import { LEGAL_LINKS, useDocTitle, useSiteLang } from "@/lib/siteLang";
+import type { BotLang } from "@/components/botsite/botLandingI18n";
 import { openCookieSettings } from "@/lib/cookie-consent";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/support";
 
@@ -36,6 +38,8 @@ interface ContentCopy {
   s7Title: string;
   s7P1: string;
   seeAlso: string;
+  manageHint: string;
+  complaint: string;
 }
 
 const DICT: Record<string, ContentCopy> = {
@@ -69,6 +73,8 @@ const DICT: Record<string, ContentCopy> = {
     s7Title: "7. Contact et réclamations",
     s7P1: "Pour toute question relative à cette politique ou pour exercer vos droits d'accès, d'opposition ou d'effacement, vous pouvez contacter l'administrateur à l'adresse suivante :",
     seeAlso: "Voir aussi :",
+    manageHint: "Gérez votre consentement par finalité à tout moment.",
+    complaint: "Vous disposez également du droit d'introduire une réclamation auprès de la CNIL (Commission Nationale de l'Informatique et des Libertés - cnil.fr).",
   },
   en: {
     backLink: "← Back to home",
@@ -100,6 +106,8 @@ const DICT: Record<string, ContentCopy> = {
     s7Title: "7. Contact and supervisory authority",
     s7P1: "For questions regarding this policy or to exercise your GDPR rights, contact the administrator at:",
     seeAlso: "See also:",
+    manageHint: "Manage your consent by purpose at any time.",
+    complaint: "You also have the right to lodge a complaint with the CNIL (French data protection authority - cnil.fr) or your local data protection authority.",
   },
   es: {
     backLink: "← Volver al inicio",
@@ -131,6 +139,8 @@ const DICT: Record<string, ContentCopy> = {
     s7Title: "7. Contacto",
     s7P1: "Para dudas o ejercicio de derechos, contacte al administrador:",
     seeAlso: "Ver también:",
+    manageHint: "Gestione su consentimiento por finalidad en cualquier momento.",
+    complaint: "También tiene derecho a presentar una reclamación ante la CNIL (autoridad francesa de protección de datos - cnil.fr) o ante su autoridad local de protección de datos.",
   },
   de: {
     backLink: "← Zurück zur Startseite",
@@ -162,65 +172,76 @@ const DICT: Record<string, ContentCopy> = {
     s7Title: "7. Kontakt",
     s7P1: "Bei Fragen wenden Sie sich an die Administration:",
     seeAlso: "Siehe auch:",
+    manageHint: "Verwalten Sie Ihre Einwilligung jederzeit nach Zweck.",
+    complaint: "Sie haben außerdem das Recht, Beschwerde bei der CNIL (französische Datenschutzbehörde - cnil.fr) oder Ihrer örtlichen Datenschutzbehörde einzulegen.",
   },
 };
 
-const TRACKERS_TABLE = [
+const TRACKERS_TABLE: Array<{ name: string; provider: string; category: string; purpose: Record<BotLang, string>; duration: Record<BotLang, string> }> = [
   {
     name: "sb-*-auth-token",
     provider: "Supabase Inc.",
-    purpose: "Jeton de session chiffré pour l'authentification de compte utilisateur.",
-    duration: "Session / Persistant",
+    purpose: { fr: "Jeton de session chiffré pour l'authentification de compte utilisateur.", en: "Encrypted session token for user account authentication.", es: "Token de sesión cifrado para la autenticación de la cuenta de usuario.", de: "Verschlüsseltes Sitzungstoken für die Anmeldung am Benutzerkonto." },
+    duration: { fr: "Session / Persistant", en: "Session / Persistent", es: "Sesión / Persistente", de: "Sitzung / Dauerhaft" },
     category: "necessary",
   },
   {
     name: "etho_bot_session",
     provider: "ETHONE Bot",
-    purpose: "Jeton d'autorisation sécurisé pour l'accès à la console de gestion du bot Discord.",
-    duration: "7 jours",
+    purpose: { fr: "Jeton d'autorisation sécurisé pour l'accès à la console de gestion du bot Discord.", en: "Secure authorization token for access to the Discord bot console.", es: "Token de autorización seguro para acceder a la consola del bot de Discord.", de: "Sicheres Autorisierungstoken für den Zugriff auf die Konsole des Discord-Bots." },
+    duration: { fr: "7 jours", en: "7 days", es: "7 días", de: "7 Tage" },
     category: "necessary",
   },
   {
     name: "cf_clearance, __cf_bm",
     provider: "Cloudflare Inc.",
-    purpose: "Protection anti-DDoS, filtrage des bots automatisés malveillants et intégrité réseau.",
-    duration: "Jusqu'à 30 jours",
+    purpose: { fr: "Protection anti-DDoS, filtrage des bots automatisés malveillants et intégrité réseau.", en: "Anti-DDoS protection, filtering of malicious automated bots and network integrity.", es: "Protección anti-DDoS, filtrado de bots automatizados maliciosos e integridad de la red.", de: "DDoS-Schutz, Filterung bösartiger automatisierter Bots und Netzwerkintegrität." },
+    duration: { fr: "Jusqu'à 30 jours", en: "Up to 30 days", es: "Hasta 30 días", de: "Bis zu 30 Tage" },
     category: "necessary",
   },
   {
     name: "ethone:cookie-consent",
     provider: "ETHONE",
-    purpose: "Enregistrement du choix de consentement aux traceurs (conformité CNIL/CEPD).",
-    duration: "6 mois",
+    purpose: { fr: "Enregistrement du choix de consentement aux traceurs (conformité CNIL/CEPD).", en: "Stores your tracker consent choice (CNIL/EDPB compliance).", es: "Registro de su elección de consentimiento a los rastreadores (conformidad CNIL/CEPD).", de: "Speichert Ihre Einwilligungsentscheidung zu Trackern (CNIL/EDSA-Konformität)." },
+    duration: { fr: "6 mois", en: "6 months", es: "6 meses", de: "6 Monate" },
     category: "necessary",
   },
   {
     name: "ethone:pending-update",
     provider: "ETHONE",
-    purpose: "Mémorisation de la détection de mise à jour logicielle lors de la navigation.",
-    duration: "Session",
+    purpose: { fr: "Mémorisation de la détection de mise à jour logicielle lors de la navigation.", en: "Remembers that a software update was detected while browsing.", es: "Recuerda que se detectó una actualización del software durante la navegación.", de: "Merkt sich, dass beim Surfen ein Software-Update erkannt wurde." },
+    duration: { fr: "Session", en: "Session", es: "Sesión", de: "Sitzung" },
     category: "necessary",
   },
   {
     name: "ethone_settings_v8",
     provider: "ETHONE",
-    purpose: "Préférences d'affichage locales : thème graphique, dispositions, langue, volume.",
-    duration: "Persistant local",
+    purpose: { fr: "Préférences d'affichage locales : thème graphique, dispositions, langue, volume.", en: "Local display preferences: theme, layouts, language, volume.", es: "Preferencias de visualización locales: tema, disposiciones, idioma, volumen.", de: "Lokale Anzeigeeinstellungen: Design, Layouts, Sprache, Lautstärke." },
+    duration: { fr: "Persistant local", en: "Persistent (local)", es: "Persistente (local)", de: "Dauerhaft (lokal)" },
+    category: "preferences",
+  },
+  {
+    name: "ethone-bot-lang",
+    provider: "ETHONE",
+    purpose: { fr: "Langue choisie sur le site du bot, la documentation et les pages légales.", en: "Language chosen on the bot site, the documentation and the legal pages.", es: "Idioma elegido en el sitio del bot, la documentación y las páginas legales.", de: "Gewählte Sprache auf der Bot-Website, in der Dokumentation und auf den rechtlichen Seiten." },
+    duration: { fr: "Persistant local", en: "Persistent (local)", es: "Persistente (local)", de: "Dauerhaft (lokal)" },
     category: "preferences",
   },
   {
     name: "ethone_client_diagnostics",
     provider: "ETHONE",
-    purpose: "Télémétrie d'erreur technique et métriques de latence anonymes (aucun tiers).",
-    duration: "Session",
+    purpose: { fr: "Télémétrie d'erreur technique et métriques de latence anonymes (aucun tiers).", en: "Anonymous technical error telemetry and latency metrics (no third parties).", es: "Telemetría anónima de errores técnicos y métricas de latencia (sin terceros).", de: "Anonyme technische Fehlertelemetrie und Latenzmetriken (keine Dritten)." },
+    duration: { fr: "Session", en: "Session", es: "Sesión", de: "Sitzung" },
     category: "analytics",
   },
 ];
 
 export default function CookiesContent() {
   const { settings } = useSettings();
-  const langKey = settings.language && DICT[settings.language] ? settings.language : "fr";
+  const langKey = useSiteLang(settings.language);
   const c = DICT[langKey] || DICT.fr;
+  const links = LEGAL_LINKS[langKey];
+  useDocTitle(`${links.cookies} — ETHONE`);
 
   return (
     <div className="h-full w-full overflow-y-auto os-scroll bg-[var(--bg-main)] text-[var(--text-primary)]">
@@ -242,7 +263,7 @@ export default function CookiesContent() {
           <div className="flex-1 min-w-[240px]">
             <h2 className="text-sm font-semibold text-[var(--text-primary)]">{c.s4Title}</h2>
             <p className="text-xs text-[var(--text-muted)] mt-0.5">
-              Gérez votre consentement par finalité à tout moment.
+              {c.manageHint}
             </p>
           </div>
           <button
@@ -296,8 +317,8 @@ export default function CookiesContent() {
                         {row.name}
                       </td>
                       <td className="px-4 py-3 text-[var(--text-primary)]">{row.provider}</td>
-                      <td className="px-4 py-3 text-[var(--text-muted)]">{row.purpose}</td>
-                      <td className="px-4 py-3 text-[var(--text-muted)] whitespace-nowrap">{row.duration}</td>
+                      <td className="px-4 py-3 text-[var(--text-muted)]">{row.purpose[langKey]}</td>
+                      <td className="px-4 py-3 text-[var(--text-muted)] whitespace-nowrap">{row.duration[langKey]}</td>
                       <td className="px-4 py-3 whitespace-nowrap">
                         <span
                           className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
@@ -344,20 +365,20 @@ export default function CookiesContent() {
               <a href={SUPPORT_MAILTO} className="underline underline-offset-2 text-[var(--accent-primary)]">
                 {SUPPORT_EMAIL}
               </a>
-              . Vous disposez également du droit d&apos;introduire une réclamation auprès de la CNIL (Commission Nationale de l&apos;Informatique et des Libertés - cnil.fr).
+              . {c.complaint}
             </p>
           </section>
 
           <div className="pt-4 text-sm text-[var(--text-muted)] flex flex-wrap gap-4 border-t border-[var(--panel-border)]/60">
             <span>{c.seeAlso}</span>
             <Link href="/privacy" className="underline underline-offset-2 hover:text-[var(--text-primary)]">
-              Politique de confidentialité
+              {links.privacy}
             </Link>
             <Link href="/terms" className="underline underline-offset-2 hover:text-[var(--text-primary)]">
-              Conditions d&apos;utilisation
+              {links.terms}
             </Link>
             <Link href="/legal" className="underline underline-offset-2 hover:text-[var(--text-primary)]">
-              Mentions légales
+              {links.legal}
             </Link>
           </div>
         </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { saveSiteLang } from "@/lib/siteLang";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   motion,
@@ -20,7 +21,7 @@ import FlagIcon, { LANGUAGE_LABELS } from "@/components/FlagIcon";
 import { ArrowUp } from "@/components/icons/ph";
 import { EASE_SNAP, SPRING_MOUSE } from "@/lib/ease";
 import { useMotionPref } from "@/lib/hooks/useMotionPref";
-import { BOT_COPY, BOT_LANGS, BOT_LANG_KEY, detectBotLang, type BotLang } from "./botLandingI18n";
+import { BOT_COPY, BOT_LANGS, detectBotLang, type BotLang } from "./botLandingI18n";
 import DiscordShowcase from "./DiscordShowcase";
 import botDocs from "@/data/botDocs.json";
 import "./botsite.css";
@@ -801,7 +802,7 @@ export default function BotLanding() {
   const changeLang = (l: BotLang) => {
     setLang(l);
     try {
-      localStorage.setItem(BOT_LANG_KEY, l);
+      saveSiteLang(l);
     } catch {}
   };
 

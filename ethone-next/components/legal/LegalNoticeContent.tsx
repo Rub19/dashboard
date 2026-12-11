@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useSettings } from "@/components/SettingsProvider";
+import { LEGAL_LINKS, useDocTitle, useSiteLang } from "@/lib/siteLang";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/support";
 
 interface LegalCopy {
@@ -100,8 +101,10 @@ const COPY: Record<string, LegalCopy> = {
 
 export default function LegalNoticeContent() {
   const { settings } = useSettings();
-  const langKey = settings.language && COPY[settings.language] ? settings.language : "fr";
+  const langKey = useSiteLang(settings.language);
   const c = COPY[langKey] || COPY.fr;
+  const links = LEGAL_LINKS[langKey];
+  useDocTitle(`${links.legal} — ETHONE`);
 
   return (
     <div className="h-full w-full overflow-y-auto os-scroll bg-[var(--bg-main)] text-[var(--text-primary)]">
@@ -156,13 +159,13 @@ export default function LegalNoticeContent() {
           <div className="pt-4 text-sm text-[var(--text-muted)] flex flex-wrap gap-4 border-t border-[var(--panel-border)]/60">
             <span>{c.seeAlso}</span>
             <Link href="/cookies" className="underline underline-offset-2 hover:text-[var(--text-primary)]">
-              Politique de cookies
+              {links.cookies}
             </Link>
             <Link href="/privacy" className="underline underline-offset-2 hover:text-[var(--text-primary)]">
-              Politique de confidentialité
+              {links.privacy}
             </Link>
             <Link href="/terms" className="underline underline-offset-2 hover:text-[var(--text-primary)]">
-              Conditions d&apos;utilisation
+              {links.terms}
             </Link>
           </div>
         </div>

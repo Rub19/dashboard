@@ -1,5 +1,6 @@
 "use client";
 
+import { saveSiteLang } from "@/lib/siteLang";
 import { Fragment, createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -8,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { EASE_SNAP } from "@/lib/ease";
 import { useMotionPref } from "@/lib/hooks/useMotionPref";
 import { txIn } from "@/lib/tx";
-import { BOT_LANGS, BOT_LANG_KEY, detectBotLang, type BotLang } from "@/components/botsite/botLandingI18n";
+import { BOT_LANGS, detectBotLang, type BotLang } from "@/components/botsite/botLandingI18n";
 import botI18n from "@/data/botDocs.i18n.json";
 import { CATEGORIES } from "@/components/discord/console/catalog";
 import {
@@ -712,7 +713,7 @@ export default function DocumentationView() {
   const changeLang = (next: BotLang) => {
     setLang(next);
     try {
-      localStorage.setItem(BOT_LANG_KEY, next);
+      saveSiteLang(next);
     } catch {}
   };
 

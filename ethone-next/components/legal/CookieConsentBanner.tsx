@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ShieldCheck, SlidersHorizontal, Check, X, ChevronRight } from "@/components/icons/ph";
 import { useSettings } from "@/components/SettingsProvider";
+import { useSiteLang } from "@/lib/siteLang";
 import { getCookieConsent, saveCookieConsent } from "@/lib/cookie-consent";
 import { SPRING_PANEL } from "@/lib/ease";
 
@@ -109,7 +110,7 @@ const COPY: Record<string, BannerCopy> = {
 
 export default function CookieConsentBanner() {
   const { settings } = useSettings();
-  const langKey = settings.language && COPY[settings.language] ? settings.language : "fr";
+  const langKey = useSiteLang(settings.language);
   const c = COPY[langKey] || COPY.fr;
 
   const [mounted, setMounted] = useState(false);

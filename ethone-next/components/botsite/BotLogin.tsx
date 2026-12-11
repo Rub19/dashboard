@@ -1,5 +1,6 @@
 "use client";
 
+import { saveSiteLang } from "@/lib/siteLang";
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -10,7 +11,7 @@ import { markLoginEntry } from "@/lib/login-entry";
 import { EASE_SNAP } from "@/lib/ease";
 import { useMotionPref } from "@/lib/hooks/useMotionPref";
 import { LanguageSelect } from "./BotLanding";
-import { BOT_LANG_KEY, detectBotLang, type BotLang } from "./botLandingI18n";
+import { detectBotLang, type BotLang } from "./botLandingI18n";
 import "./botsite.css";
 
 const DASHBOARD_URL = "/discord";
@@ -107,7 +108,7 @@ export default function BotLogin() {
   const changeLang = (l: BotLang) => {
     setLang(l);
     try {
-      localStorage.setItem(BOT_LANG_KEY, l);
+      saveSiteLang(l);
     } catch {}
   };
 

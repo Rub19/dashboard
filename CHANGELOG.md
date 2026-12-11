@@ -1,5 +1,14 @@
 # Changelog
 
+## v1.99.2 — 2026-12-11
+
+**Pages légales et bandeau des cookies dans ta langue**
+
+- Les pages Confidentialité, Conditions, Cookies et Mentions légales et le bandeau des cookies suivent maintenant la langue choisie sur le site du bot et la doc (ou celle du navigateur), en français, anglais, espagnol et allemand.
+- Changer de langue sur le site du bot met aussi à jour le bandeau des cookies tout de suite.
+- Les derniers textes restés en français sont traduits : le tableau des traceurs, les liens « Voir aussi » et le titre de l'onglet.
+- Le tableau des traceurs liste aussi la mémorisation de la langue choisie.
+
 ## v1.99.1 — 2026-12-11
 
 **Démo Discord refaite et radar synchronisé**

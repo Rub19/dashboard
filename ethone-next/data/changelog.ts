@@ -62962,4 +62962,57 @@ CHANGELOG_BY_LANG.en.unshift(v1_99_1_en);
 CHANGELOG_BY_LANG.es.unshift(v1_99_1_es);
 CHANGELOG_BY_LANG.de.unshift(v1_99_1_de);
 
+const v1_99_2_fr: ChangelogEntry = {
+  version: "v1.99.2",
+  date: "2026-12-11",
+  title: "Pages légales et bandeau des cookies dans ta langue",
+  items: [
+    "Les pages Confidentialité, Conditions, Cookies et Mentions légales et le bandeau des cookies suivent maintenant la langue choisie sur le site du bot et la doc (ou celle du navigateur), en français, anglais, espagnol et allemand.",
+    "Changer de langue sur le site du bot met aussi à jour le bandeau des cookies tout de suite.",
+    "Les derniers textes restés en français sont traduits : le tableau des traceurs, les liens « Voir aussi » et le titre de l'onglet.",
+    "Le tableau des traceurs liste aussi la mémorisation de la langue choisie.",
+  ],
+};
+
+const v1_99_2_en: ChangelogEntry = {
+  version: "v1.99.2",
+  date: "2026-12-11",
+  title: "Legal pages and cookie banner in your language",
+  items: [
+    "The Privacy, Terms, Cookies and Legal Notice pages and the cookie banner now follow the language chosen on the bot site and the docs (or your browser's), in French, English, Spanish and German.",
+    "Changing the language on the bot site also updates the cookie banner right away.",
+    "The last French-only texts are translated: the tracker table, the \"See also\" links and the tab title.",
+    "The tracker table now also lists where your chosen language is remembered.",
+  ],
+};
+
+const v1_99_2_es: ChangelogEntry = {
+  version: "v1.99.2",
+  date: "2026-12-11",
+  title: "Páginas legales y aviso de cookies en tu idioma",
+  items: [
+    "Las páginas de Privacidad, Condiciones, Cookies y Aviso legal y el aviso de cookies siguen ahora el idioma elegido en el sitio del bot y la documentación (o el del navegador), en francés, inglés, español y alemán.",
+    "Cambiar el idioma en el sitio del bot también actualiza el aviso de cookies al instante.",
+    "Se traducen los últimos textos que seguían en francés: la tabla de rastreadores, los enlaces «Ver también» y el título de la pestaña.",
+    "La tabla de rastreadores también indica dónde se guarda el idioma elegido.",
+  ],
+};
+
+const v1_99_2_de: ChangelogEntry = {
+  version: "v1.99.2",
+  date: "2026-12-11",
+  title: "Rechtliche Seiten und Cookie-Banner in deiner Sprache",
+  items: [
+    "Die Seiten Datenschutz, Nutzungsbedingungen, Cookies und Impressum sowie das Cookie-Banner folgen jetzt der auf der Bot-Website und in der Doku gewählten Sprache (oder der des Browsers), auf Französisch, Englisch, Spanisch und Deutsch.",
+    "Ein Sprachwechsel auf der Bot-Website aktualisiert auch sofort das Cookie-Banner.",
+    "Die letzten nur französischen Texte sind übersetzt: die Tracker-Tabelle, die Links „Siehe auch“ und der Tab-Titel.",
+    "Die Tracker-Tabelle nennt jetzt auch, wo die gewählte Sprache gespeichert wird.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v1_99_2_fr);
+CHANGELOG_BY_LANG.en.unshift(v1_99_2_en);
+CHANGELOG_BY_LANG.es.unshift(v1_99_2_es);
+CHANGELOG_BY_LANG.de.unshift(v1_99_2_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

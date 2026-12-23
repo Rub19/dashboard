@@ -22,6 +22,14 @@
 
 <br/>
 
+<div align="center">
+  <img src="docs/readme/connexion.jpg" alt="Page de connexion d’ETHONE" width="860" />
+</div>
+
+<p align="center"><a href="https://ethone.dev"><b>ethone.dev</b></a></p>
+
+<br/>
+
 ## Architecture du workspace
 
 | Module | Technologies | Rôle |
@@ -64,6 +72,21 @@ npm run test:e2e
 npm run audit:a11y
 npm run audit:responsive
 ```
+
+## Vue d’ensemble
+
+```mermaid
+flowchart LR
+    W[Web<br/>ethone-next] --> E[Worker Cloudflare]
+    D[Desktop] --> E
+    M[iOS et Android] --> E
+    X[Extension] --> E
+    B[Bot Discord] --> E
+    E --> S[(Supabase<br/>PostgreSQL + RLS)]
+    W --> S
+```
+
+<br/>
 
 <!-- ░░ FOOTER ░░ -->
 <div align="center">

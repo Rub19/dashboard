@@ -1,6 +1,6 @@
 {
   "name": "ethone-next",
-  "version": "1.99.3",
+  "version": "1.99.4",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -73,6 +73,9 @@
     "@istanbuljs/load-nyc-config": {
       "js-yaml": "^4.1.0"
     },
-    "cross-spawn": "^7.1.2"
+    "cross-spawn": "^7.1.2",
+    "glob@^13": "^14.0.6",
+    "minimatch@^10": "^11.0.8",
+    "glob@^10": "^14.0.6"
   }
 }

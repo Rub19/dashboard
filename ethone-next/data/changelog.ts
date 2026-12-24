@@ -63056,4 +63056,45 @@ CHANGELOG_BY_LANG.en.unshift(v1_99_3_en);
 CHANGELOG_BY_LANG.es.unshift(v1_99_3_es);
 CHANGELOG_BY_LANG.de.unshift(v1_99_3_de);
 
+const v12948_fr: ChangelogEntry = {
+  version: "v1.99.4",
+  date: "2026-12-24",
+  title: "Dépendances mises à jour pour la sécurité",
+  items: [
+    "Plusieurs composants internes du site et de l'application de bureau ont été mis à jour pour corriger des failles signalées.",
+  ],
+};
+
+const v12948_en: ChangelogEntry = {
+  version: "v1.99.4",
+  date: "2026-12-24",
+  title: "Dependencies updated for security",
+  items: [
+    "Several internal components of the site and the desktop app were updated to fix reported vulnerabilities.",
+  ],
+};
+
+const v12948_es: ChangelogEntry = {
+  version: "v1.99.4",
+  date: "2026-12-24",
+  title: "Dependencias actualizadas por seguridad",
+  items: [
+    "Varios componentes internos del sitio y de la aplicación de escritorio se actualizaron para corregir vulnerabilidades señaladas.",
+  ],
+};
+
+const v12948_de: ChangelogEntry = {
+  version: "v1.99.4",
+  date: "2026-12-24",
+  title: "Abhängigkeiten aus Sicherheitsgründen aktualisiert",
+  items: [
+    "Mehrere interne Komponenten der Website und der Desktop-App wurden aktualisiert, um gemeldete Sicherheitslücken zu schließen.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v12948_fr);
+CHANGELOG_BY_LANG.en.unshift(v12948_en);
+CHANGELOG_BY_LANG.es.unshift(v12948_es);
+CHANGELOG_BY_LANG.de.unshift(v12948_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

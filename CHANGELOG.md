@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.99.4 — 2026-12-24
+
+**Dépendances mises à jour pour la sécurité**
+
+- Plusieurs composants internes du site et de l'application de bureau ont été mis à jour pour corriger des failles signalées.
+
 ## v1.99.3 — 2026-12-11
 
 **Titre de l'onglet du site du bot traduit**

@@ -1,5 +1,13 @@
 [
   {
+    "version": "v2.3.2",
+    "date": "2026-12-31",
+    "title": "Panneaux plus courts",
+    "items": [
+      "Les familles de `/setup` n’affichent plus que les modules éteints, et les émojis en double sont retirés des tickets et du classement."
+    ]
+  },
+  {
     "version": "v2.3.1",
     "date": "2026-12-31",
     "title": "Panneau des modules réparé",
@@ -628,15 +636,6 @@
       "Les 50 protections sont décrites telles qu'elles fonctionnent : ce qu'Etho fait par défaut, ce qu'il répare après une attaque, et si elle fait partie de la base recommandée. Les faux temps de réaction sont supprimés.",
       "Les guides (démarrage, protections, whitelist, logs, AutoMod, raid, modérateur piraté, arnaques, spam, bot inconnu, sauvegardes) ne citent plus que des commandes et des écrans réels.",
       "Le lien du serveur de support fonctionne, et la vitrine du bot classe correctement les jeux, la bienvenue, les logs et les événements."
-    ]
-  },
-  {
-    "version": "v1.78.5",
-    "date": "2026-10-21",
-    "title": "Ancien dashboard du bot supprimé",
-    "items": [
-      "L'ancien dashboard Vite du bot (jamais servi, remplacé par le site) et son Dockerfile sont supprimés : les 3 alertes de sécurité GitHub qui le concernaient (vite, dont une haute) disparaissent avec lui.",
-      "L'API du bot n'essaie plus de servir ce dashboard ; sa page d'accueil reste en ligne."
     ]
   }
 ]

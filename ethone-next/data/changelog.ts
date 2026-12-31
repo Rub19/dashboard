@@ -63426,4 +63426,45 @@ CHANGELOG_BY_LANG.en.unshift(v2_3_1_en);
 CHANGELOG_BY_LANG.es.unshift(v2_3_1_es);
 CHANGELOG_BY_LANG.de.unshift(v2_3_1_de);
 
+const v2_3_2_fr: ChangelogEntry = {
+  version: "v2.3.2",
+  date: "2026-12-31",
+  title: "Panneaux plus courts",
+  items: [
+    "Les familles de `/setup` n’affichent plus que les modules éteints, et les émojis en double sont retirés des tickets et du classement.",
+  ],
+};
+
+const v2_3_2_en: ChangelogEntry = {
+  version: "v2.3.2",
+  date: "2026-12-31",
+  title: "Shorter panels",
+  items: [
+    "`/setup` groups now only list the modules that are off, and duplicate emojis are gone from tickets and the leaderboard.",
+  ],
+};
+
+const v2_3_2_es: ChangelogEntry = {
+  version: "v2.3.2",
+  date: "2026-12-31",
+  title: "Paneles más cortos",
+  items: [
+    "Los grupos de `/setup` solo muestran los módulos apagados, y ya no hay emojis repetidos en los tickets ni en la clasificación.",
+  ],
+};
+
+const v2_3_2_de: ChangelogEntry = {
+  version: "v2.3.2",
+  date: "2026-12-31",
+  title: "Kürzere Panels",
+  items: [
+    "Die Gruppen in `/setup` zeigen nur noch ausgeschaltete Module, und doppelte Emojis in Tickets und Rangliste sind weg.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v2_3_2_fr);
+CHANGELOG_BY_LANG.en.unshift(v2_3_2_en);
+CHANGELOG_BY_LANG.es.unshift(v2_3_2_es);
+CHANGELOG_BY_LANG.de.unshift(v2_3_2_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

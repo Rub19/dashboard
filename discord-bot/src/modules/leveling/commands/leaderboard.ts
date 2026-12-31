@@ -52,7 +52,7 @@ export const leaderboardCommand: Command = {
     // Podium + barres de progression par membre, en Components V2 — même
     // accent ambré que le module Niveaux.
     const card = container(parseInt(config.accentColor.slice(1), 16), [
-      text(`## 🏆 ${formatString(t.leveling_leaderboard_title, { guildName: guild.name })}`),
+      text(`## ${formatString(t.leveling_leaderboard_title, { guildName: guild.name })}`),
       separator(),
       text(lines.slice(0, 3).join('\n\n')),
       ...(lines.length > 3 ? [separator(false), text(lines.slice(3).join('\n\n'))] : []),

@@ -109,4 +109,4 @@ Animaux, maison et autocollants virtuels de Bleed, casino supplémentaire, suivi
 
 Les 29 modules sont éteints par défaut et décrits dans `src/modules/extras/catalog.ts`. Un descripteur de champ donne la validation, le panneau `/module nom:…`, l’API et la page de la console.
 
-« Ajouté » veut dire codé et couvert par des tests ou un aperçu local. Sur le vrai Discord, seuls l’ajout du bot, `/module`, `/help`, `/setup`, `/invitations voir`, `/stats croissance`, `/role` et `/snipe` éteint ont été essayés.
+« Ajouté » veut dire codé et couvert par des tests ou un aperçu local. Ce qui a été essayé sur le vrai Discord est listé dans `HANDOFF.md`.

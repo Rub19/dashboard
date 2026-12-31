@@ -1,4 +1,4 @@
-# ETHONE — passation (2026-12-31, version 2.3.1)
+# ETHONE — passation (2026-12-31, version 2.3.2)
 
 État du projet, règles et reste à faire. Le « comment travailler » détaillé (commandes, pièges, vérifications) est dans `HANDOFF-TUTORIAL.md`.
 
@@ -29,7 +29,7 @@ Musique du bot : Lavalink tourne sur le NAS (`ssh nas`), relié au VPS par des t
 - Ne jamais committer `discord-bot/scripts/etho-avatar-animated.gif` ni `.mcp.json`.
 - Déploiements autorisés (« je te laisse tout faire ») : les annoncer ; sauvegarder `discord-bot/data` avant toute opération risquée sur le VPS.
 
-## Etho 2.x : refonte du bot (2.0.0 → 2.3.1, décembre 2026)
+## Etho 2.x : refonte du bot (2.0.0 → 2.3.2, décembre 2026)
 
 Objectif de l'utilisateur : tout ce que font Bleed et Keeper, plus les nouveautés de Discord, avec des panneaux propres et faciles à lire. Le détail fonction par fonction est dans `discord-bot/docs/PARITE.md`.
 
@@ -42,10 +42,10 @@ Objectif de l'utilisateur : tout ce que font Bleed et Keeper, plus les nouveaut�
 - **Serveur d'essai** : « Test Etho » (`1588155964819898501`), privé. N'essayer le bot que là.
 
 ### Vérifié sur le vrai Discord
-Ajout du bot, `/module`, `/help`, `/setup`, `/invitations voir`, `/stats croissance`, `/role`, `/snipe` éteint, panneau d'un module. Le reste n'a que des tests automatiques.
+Ajout du bot, `/module` et ses formulaires, `/setup`, `/help`, `/invitations voir`, `/stats croissance`, `/role`, `/snipe` éteint, `/todo voir`, `/voice hasard`, `/server`, `/antiraid status`, `/ticket` (ouverture et fermeture), un message programmé réellement envoyé, accueil du lecteur `/music player`. Le reste n'a que des tests automatiques.
 
 ### À faire côté bot
-1. Essayer sur « Test Etho » : musique et paroles, `/ticket`, quarantaine, confession, niveaux, rôles par réaction, salons fermés la nuit, console en ligne.
+1. Essayer sur « Test Etho » : lecture d'un titre et paroles (demande un compte en vocal), quarantaine, confession, niveaux, rôles par réaction, salons fermés la nuit, console en ligne.
 2. Fonctions de Bleed et Keeper pas encore reprises : liste « Reste à faire » de `PARITE.md`.
 3. 19 alertes Dependabot sur `main` (12 hautes), pas encore examinées.
 

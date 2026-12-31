@@ -1613,5 +1613,15 @@
   "en": "`/setup` and `/module` open again: the panel was larger than Discord allows.",
   "es": "`/setup` y `/module` se abren de nuevo: el panel superaba el tamaño que acepta Discord.",
   "de": "`/setup` und `/module` öffnen sich wieder: Das Panel war größer, als Discord erlaubt."
+ },
+ "Panneaux plus courts": {
+  "en": "Shorter panels",
+  "es": "Paneles más cortos",
+  "de": "Kürzere Panels"
+ },
+ "Les familles de `/setup` n’affichent plus que les modules éteints, et les émojis en double sont retirés des tickets et du classement.": {
+  "en": "`/setup` groups now only list the modules that are off, and duplicate emojis are gone from tickets and the leaderboard.",
+  "es": "Los grupos de `/setup` solo muestran los módulos apagados, y ya no hay emojis repetidos en los tickets ni en la clasificación.",
+  "de": "Die Gruppen in `/setup` zeigen nur noch ausgeschaltete Module, und doppelte Emojis in Tickets und Rangliste sind weg."
  }
 }

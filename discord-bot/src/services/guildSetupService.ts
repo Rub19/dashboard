@@ -99,12 +99,13 @@ export const guildSetupService = {
     const on = new Set(MODULES.filter((m) => isModuleEnabled(guildId, m.id)).map((m) => m.id));
     const folds: Fold[] = FAMILIES.map((f) => {
       const defs = f.modules.map((id) => MODULES.find((m) => m.id === id)!);
+      const off = defs.filter((m) => !on.has(m.id));
       return {
         label: `${f.emoji} ${t(f.label)}`,
         description: t('{on} sur {total} allumés', { on: defs.filter((m) => on.has(m.id)).length, total: defs.length }),
         expanded: open === f.id,
         parts: [
-          text(defs.map((m) => `${on.has(m.id) ? '🟢' : '⚫'} ${m.emoji} ${on.has(m.id) ? `**${t(m.label)}**` : t(m.label)}`).join('\n')),
+          text(off.length ? `**${t('Éteints')}**\n${off.map((m) => `${m.emoji} ${t(m.label)}`).join('\n')}` : t('Tout est allumé dans cette famille.')),
           new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
             new StringSelectMenuBuilder()
               .setCustomId(`qsetup:sel:${f.id}`)

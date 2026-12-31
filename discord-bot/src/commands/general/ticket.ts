@@ -103,7 +103,7 @@ export const ticketCommand: Command = {
       const welcome = container(toneToColor('primary', config.primaryColor), [
         sectionWithThumbnail(
           [
-            `## 🎫 ${formatString(t.ticket_channel_embed_title, { user: ctx.author.username })}`,
+            `## ${formatString(t.ticket_channel_embed_title, { user: ctx.author.username })}`,
             formatString(t.ticket_welcome, { user: ctx.author.toString() }),
             formatString(t.ticketcmd_opened_at, { timestamp: Math.floor(Date.now() / 1000) }),
           ],

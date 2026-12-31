@@ -2,6 +2,14 @@ export type Release = { version: string; date: string; title: string; items: str
 
 export const NEWS: Release[] = [
   {
+    version: "2.3.2",
+    date: "2026-12-31",
+    title: "Panneaux plus courts",
+    items: [
+      "Les familles de `/setup` n’affichent plus que les modules éteints, et les émojis en double sont retirés des tickets et du classement.",
+    ],
+  },
+  {
     version: "2.3.1",
     date: "2026-12-31",
     title: "Panneau des modules réparé",

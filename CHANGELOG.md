@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.3.2 — 2026-12-31
+
+**Panneaux plus courts**
+
+- Les familles de `/setup` n’affichent plus que les modules éteints, et les émojis en double sont retirés des tickets et du classement.
+
 ## v2.3.1 — 2026-12-31
 
 **Panneau des modules réparé**

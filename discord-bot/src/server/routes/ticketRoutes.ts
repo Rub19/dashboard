@@ -21,6 +21,7 @@ import { rateLimit, idempotent } from '../middleware/antiAbuseMiddleware.js';
 import { handleRouteError, handleClientError } from '../utils/routeError.js';
 import { trq, trg } from '../../utils/tr.js';
 import { partialPatch } from '../../utils/partialPatch.js';
+import { visibleChannels } from '../../utils/hiddenChannels.js';
 
 export function createTicketRouter(discordClient: Client) {
   const router = express.Router({ mergeParams: true });
@@ -619,7 +620,7 @@ export function createTicketRouter(discordClient: Client) {
       return;
     }
 
-    const discordCats = guild.channels.cache
+    const discordCats = visibleChannels(guild)
       .filter((c) => c.type === ChannelType.GuildCategory)
       .map((c) => ({ id: c.id, name: c.name }));
 

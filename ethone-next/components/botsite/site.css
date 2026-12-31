@@ -134,6 +134,9 @@
 .et-news header span { display: block; font-variant-numeric: tabular-nums; }
 .et-news h2 { margin: 0; font-size: 1.7rem; }
 .et-news ul { margin-top: 16px; display: grid; gap: 9px; max-width: 68ch; color: var(--soft); list-style: square; padding-left: 1.1em; }
+.et-appeal { display: grid; justify-items: start; gap: 12px; max-width: 68ch; margin-top: 22px; }
+.et-appeal label { font-weight: 700; }
+.et-appeal .et-error { margin: 0; }
 .et-news li::marker { color: var(--amber); }
 
 .ed { padding-block: 34px 90px; width: min(1440px, 100% - 40px); margin-inline: auto; }

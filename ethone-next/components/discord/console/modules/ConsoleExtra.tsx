@@ -8,8 +8,9 @@ import { ChannelAdder, Chip, ConsolePage, EmptyLine, GhostButton, Panel, RoleChi
 import { tx } from "@/lib/tx";
 
 type Pair = { when: string; then: string; mode: "add" | "remove" };
-type Value = string | string[] | number | boolean | null | Pair[];
-type Field = { key: string; type: "channel" | "channels" | "role" | "roles" | "text" | "number" | "choice" | "switch" | "pairs"; label: string; hint?: string; min?: number; max?: number; unit?: string; options?: [string, string][] };
+type Reply = { word: string; text: string };
+type Value = string | string[] | number | boolean | null | Pair[] | Reply[];
+type Field = { key: string; type: "channel" | "channels" | "role" | "roles" | "text" | "number" | "choice" | "switch" | "pairs" | "replies"; label: string; hint?: string; min?: number; max?: number; unit?: string; options?: [string, string][] };
 type Extra = { id: string; label: string; description: string; enabled: boolean; commands: string[]; fields: Field[]; values: Record<string, Value>; missing: string[]; actions?: { id: string; label: string }[] };
 
 function TextArea({ value, max, label, onCommit }: { value: string; max: number; label: string; onCommit: (v: string) => void }) {
@@ -80,6 +81,42 @@ function Pairs({ guildId, value, max, onChange }: { guildId: string; value: Pair
   );
 }
 
+function Replies({ value, max, onChange }: { value: Reply[]; max: number; onChange: (v: Reply[]) => void }) {
+  const [draft, setDraft] = useState<Reply>({ word: "", text: "" });
+  const input = "w-full rounded-lg border border-[var(--panel-border)] bg-[var(--surface-base,var(--bg-main))] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]/70";
+  const word = draft.word.trim();
+  const taken = value.some((r) => r.word.toLowerCase() === word.toLowerCase());
+  return (
+    <div className="space-y-3">
+      <ul className="space-y-3">
+        {value.map((r, i) => (
+          <li key={r.word} className="flex items-start gap-2">
+            <div className="min-w-0 flex-1 space-y-1">
+              <p className="break-words text-[13px] font-semibold text-[var(--text-primary)]">{r.word}</p>
+              <TextArea value={r.text} max={1500} label={tx("Réponse à {word}", { word: r.word })} onCommit={(text) => text && onChange(value.map((x, n) => (n === i ? { ...x, text } : x)))} />
+            </div>
+            <button type="button" aria-label={tx("Supprimer la réponse à {word}", { word: r.word })} onClick={() => onChange(value.filter((_, n) => n !== i))} className="rounded p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--danger)]">
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </li>
+        ))}
+      </ul>
+      <input value={draft.word} maxLength={80} onChange={(e) => setDraft({ ...draft, word: e.target.value })} placeholder={tx("Mot qui déclenche")} aria-label={tx("Mot qui déclenche")} className={input} />
+      <textarea value={draft.text} maxLength={1500} rows={2} onChange={(e) => setDraft({ ...draft, text: e.target.value })} placeholder={tx("Réponse d’Etho")} aria-label={tx("Réponse d’Etho")} className={input} />
+      <GhostButton
+        disabled={!word || !draft.text.trim() || taken || value.length >= max}
+        onClick={() => {
+          onChange([...value, { word, text: draft.text.trim() }]);
+          setDraft({ word: "", text: "" });
+        }}
+      >
+        <Check className="h-3.5 w-3.5" />
+        {tx("Ajouter la réponse")}
+      </GhostButton>
+    </div>
+  );
+}
+
 function Control({ guildId, f, value, save }: { guildId: string; f: Field; value: Value; save: (v: Value) => void }) {
   if (f.type === "channel") return <ChannelPicker guildId={guildId} value={String(value ?? "")} filterTypes={[0, 5]} placeholder={tx("Choisir un salon")} onChange={(id) => save(id || null)} />;
   if (f.type === "channels") return <ChannelChips guildId={guildId} ids={value as string[]} onChange={save} />;
@@ -89,6 +126,7 @@ function Control({ guildId, f, value, save }: { guildId: string; f: Field; value
   if (f.type === "number") return <Stepper value={Number(value)} min={f.min ?? 0} max={f.max ?? 1000} unit={f.unit ? tx(f.unit) : undefined} onCommit={save} />;
   if (f.type === "choice") return <Select value={String(value)} options={(f.options ?? []).map(([v, l]) => [v, tx(l)] as const)} onChange={save} aria-label={tx(f.label)} />;
   if (f.type === "pairs") return <Pairs guildId={guildId} value={value as Pair[]} max={f.max ?? 25} onChange={save} />;
+  if (f.type === "replies") return <Replies value={value as Reply[]} max={f.max ?? 25} onChange={save} />;
   return <TextArea value={String(value ?? "")} max={f.max ?? 1000} label={tx(f.label)} onCommit={save} />;
 }
 

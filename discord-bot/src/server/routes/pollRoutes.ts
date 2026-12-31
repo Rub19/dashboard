@@ -12,6 +12,7 @@ import { handleRouteError } from '../utils/routeError.js';
 import { nativePollService, nativeIncompatibilityError, NATIVE_POLL_LOCKED_ERROR } from '../../modules/polls/services/nativePollService.js';
 import { DESTINATION_CHANNEL_TYPES, isSendableTarget, sendToConfiguredChannel } from '../../utils/channelSend.js';
 import { trq } from '../../utils/tr.js';
+import { visibleChannels } from '../../utils/hiddenChannels.js';
 
 export function createPollRouter(client: Client): Router {
   const router = Router({ mergeParams: true });
@@ -26,7 +27,7 @@ export function createPollRouter(client: Client): Router {
       res.json({ success: true, channels: [] });
       return;
     }
-    const channels = guild.channels.cache
+    const channels = visibleChannels(guild)
       .filter((c) => DESTINATION_CHANNEL_TYPES.includes(c.type))
       .map((c) => ({ id: c.id, name: c.name, type: c.type }))
       .sort((a, b) => a.name.localeCompare(b.name));

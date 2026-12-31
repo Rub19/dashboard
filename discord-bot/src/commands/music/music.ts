@@ -4,6 +4,7 @@ import { musicService } from '../../modules/music/services/musicService.js';
 import { DiscordMusicPanel } from '../../modules/music/ui/discordMusicPanel.js';
 import { RepeatMode } from '../../modules/music/types/music.js';
 import { liveLyricsFull } from '../../modules/music/services/liveLyrics.js';
+import { startJam } from '../../modules/music/services/jam.js';
 import { trg } from '../../utils/tr.js';
 import { formatString, getTranslation } from '../../utils/i18n.js';
 
@@ -88,6 +89,11 @@ export const musicCommand: Command = {
     .addSubcommand((sub) => sub.setName('filtres').setDescription('Nightcore, 8D, karaoké, basses et aigus'))
     .addSubcommand((sub) =>
       sub
+        .setName('jam')
+        .setDescription('Lance une soirée d\'écoute avec tes titres : Last.fm, favoris et historique')
+    )
+    .addSubcommand((sub) =>
+      sub
         .setName('fichier')
         .setDescription('Joue un fichier audio')
         .addAttachmentOption((opt) => opt.setName('audio').setDescription('mp3, ogg, wav, flac ou m4a').setRequired(true))
@@ -116,7 +122,7 @@ export const musicCommand: Command = {
     // Vérification stricte du salon vocal pour les actions de lecture et de contrôle
     const voiceRequiredSubcommands = [
       'play', 'p', 'pause', 'resume', 'skip', 's', 'previous', 'prev',
-      'stop', 'volume', 'vol', 'seek', 'shuffle', 'loop', 'remove', 'clear', 'paroles', 'filtres', 'fichier'
+      'stop', 'volume', 'vol', 'seek', 'shuffle', 'loop', 'remove', 'clear', 'paroles', 'filtres', 'fichier', 'jam'
     ];
 
     if (voiceRequiredSubcommands.includes(subcommand)) {
@@ -187,6 +193,17 @@ export const musicCommand: Command = {
           return;
         }
         await ctx.reply({ ...DiscordMusicPanel.buildQueuedCard(res.track, res.queuePosition ?? 0, guild.id), componentsV2: true });
+        break;
+      }
+
+      case 'jam': {
+        const res = await startJam(guild, member, ctx.channelId);
+        if (!res.ok) {
+          await replyError(ctx, res.error);
+          return;
+        }
+        const source = trg(guild, res.lastfm ? 'Titres venus de Last.fm.' : 'Titres venus de tes favoris et de l’historique du serveur.');
+        await replySuccess(ctx, `**${trg(guild, 'Soirée d’écoute de {who} : {n} titres', { who: member.displayName, n: res.count })}**\n${source} ${trg(guild, 'Rejoignez le vocal et ajoutez les vôtres avec `/music play`.')}`);
         break;
       }
 

@@ -8,6 +8,7 @@ import { emitConfigUpdated } from '../../services/syncConfigEmitter.js';
 import { handleClientError } from '../utils/routeError.js';
 import { trq } from '../../utils/tr.js';
 import { partialPatch } from '../../utils/partialPatch.js';
+import { visibleChannels } from '../../utils/hiddenChannels.js';
 
 /**
  * API Dashboard du module Server Stats.
@@ -118,7 +119,7 @@ export function createServerStatsRouter(client: Client) {
       res.json({ channels: [], roles: [] });
       return;
     }
-    const channels = guild.channels.cache
+    const channels = visibleChannels(guild)
       .filter((c) => c.type === ChannelType.GuildVoice || c.type === ChannelType.GuildText || c.type === ChannelType.GuildStageVoice)
       .map((c) => ({ id: c.id, name: c.name, type: c.type === ChannelType.GuildVoice ? 'voice' : c.type === ChannelType.GuildStageVoice ? 'stage' : 'text' }))
       .sort((a, b) => a.name.localeCompare(b.name));

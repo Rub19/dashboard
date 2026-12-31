@@ -27,6 +27,7 @@ import {
   ListOrdered,
   LockKeyhole,
   MailOpen,
+  MessageCircleReply,
   MessageSquareQuote,
   MessageSquareText,
   Mic,
@@ -213,6 +214,7 @@ export const CATEGORIES: Category[] = [
       { id: "ai", title: "Assistant IA", desc: "Etho répond aux questions dans un salon dédié.", icon: Brain, target: mod("ai"), toggle: "ai" },
       { id: "autochannels", title: "Salons automatiques", desc: "Images seulement, fils, réactions, publication et nettoyage, salon par salon.", icon: Images, target: mod("autochannels"), toggle: "autochannels" },
       { id: "modmail", title: "Messages à l’équipe", desc: "Un membre écrit à Etho en privé, ton équipe lui répond depuis un fil.", icon: MailOpen, target: mod("modmail"), toggle: "modmail" },
+      { id: "autoreply", title: "Réponses automatiques", desc: "Etho répond quand un message contient un mot choisi, avec un délai par membre.", icon: MessageCircleReply, target: mod("autoreply"), toggle: "autoreply" },
       { id: "bump", title: "Rappel de bump", desc: "Prévient deux heures après un bump réussi sur Disboard.", icon: BellRing, target: mod("bump"), toggle: "bump" },
       { id: "todo", title: "Liste de tâches", desc: "Chaque membre garde sa liste, visible par lui seul.", icon: ListChecks, target: mod("todo"), toggle: "todo" },
       { id: "ticketplus", title: "Tickets étendus", desc: "Horaires, note du membre, demande de fermeture, notes internes et fils privés.", icon: Ticket, target: mod("ticketplus"), toggle: "ticketplus" },
@@ -233,7 +235,7 @@ export const CATEGORIES: Category[] = [
   },
 ];
 
-export const EXTRA_IDS = ["honeypot", "quarantine", "stickyroles", "rolelinks", "personalroles", "rolerestore", "nicklock", "nickclean", "supportrole", "channeltools", "autochannels", "modmail", "confessions", "bump", "autoboards", "partygames", "todo", "ticketplus", "giveawayplus"];
+export const EXTRA_IDS = ["honeypot", "quarantine", "stickyroles", "rolelinks", "personalroles", "rolerestore", "nicklock", "nickclean", "supportrole", "channeltools", "autochannels", "modmail", "confessions", "autoreply", "bump", "autoboards", "partygames", "todo", "ticketplus", "giveawayplus"];
 export const EXTRA_FEATURES = CATEGORIES.flatMap((c) => c.features).filter((f) => EXTRA_IDS.includes(f.id));
 
 export const CATEGORY_BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c])) as Record<CategoryId, Category>;

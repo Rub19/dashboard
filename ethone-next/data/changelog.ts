@@ -63166,4 +63166,73 @@ CHANGELOG_BY_LANG.en.unshift(v2_0_0_en);
 CHANGELOG_BY_LANG.es.unshift(v2_0_0_es);
 CHANGELOG_BY_LANG.de.unshift(v2_0_0_de);
 
+const v2_1_0_fr: ChangelogEntry = {
+  version: "v2.1.0",
+  date: "2026-12-31",
+  title: "Formulaires, réponses automatiques et appels sur le site",
+  items: [
+    "Formulaires : couleur, choix unique, cases, liste déroulante et oui ou non, à régler dans la console.",
+    "Nouveau module Réponses automatiques, éteint par défaut, avec un délai par membre.",
+    "Page web pour faire appel d'une sanction, avec la connexion Discord.",
+    "`/music jam` lance une soirée d'écoute avec tes titres : Last.fm, favoris et historique du serveur.",
+    "Le journal note l'ordre des salons et des rôles.",
+    "Les salons que le bot ne peut pas voir ne sont plus listés ni recréés par les sauvegardes.",
+    "Les fichiers musique vont jusqu'à 20 Mo.",
+    "Les rôles requis d'un formulaire sont maintenant bien reconnus.",
+  ],
+};
+
+const v2_1_0_en: ChangelogEntry = {
+  version: "v2.1.0",
+  date: "2026-12-31",
+  title: "Forms, automatic replies and web appeals",
+  items: [
+    "Forms: colour, single choice, checkboxes, dropdown list and yes or no, set up in the console.",
+    "New Automatic replies module, off by default, with a delay per member.",
+    "Web page to appeal a sanction, with Discord sign-in.",
+    "`/music jam` starts a listening party with your tracks: Last.fm, favourites and server history.",
+    "The log records the order of channels and roles.",
+    "Channels the bot cannot see are no longer listed or recreated by backups.",
+    "Music files can be up to 20 MB.",
+    "A form's required roles are now recognised properly.",
+  ],
+};
+
+const v2_1_0_es: ChangelogEntry = {
+  version: "v2.1.0",
+  date: "2026-12-31",
+  title: "Formularios, respuestas automáticas y apelaciones en la web",
+  items: [
+    "Formularios: color, opción única, casillas, lista desplegable y sí o no, se ajustan en la consola.",
+    "Nuevo módulo Respuestas automáticas, desactivado por defecto, con una espera por miembro.",
+    "Página web para apelar una sanción, con inicio de sesión de Discord.",
+    "`/music jam` inicia una fiesta de escucha con tus temas: Last.fm, favoritos e historial del servidor.",
+    "El registro anota el orden de canales y roles.",
+    "Los canales que el bot no puede ver ya no se muestran ni se recrean con las copias de seguridad.",
+    "Los archivos de música pueden ocupar hasta 20 MB.",
+    "Los roles obligatorios de un formulario ya se reconocen bien.",
+  ],
+};
+
+const v2_1_0_de: ChangelogEntry = {
+  version: "v2.1.0",
+  date: "2026-12-31",
+  title: "Formulare, automatische Antworten und Einsprüche im Web",
+  items: [
+    "Formulare: Farbe, Einzelauswahl, Kästchen, Auswahlliste und Ja oder Nein, einstellbar in der Konsole.",
+    "Neues Modul Automatische Antworten, standardmäßig aus, mit Wartezeit pro Mitglied.",
+    "Webseite für Einsprüche gegen Strafen, mit Discord-Anmeldung.",
+    "`/music jam` startet eine Hörparty mit deinen Titeln: Last.fm, Favoriten und Serververlauf.",
+    "Das Protokoll hält die Reihenfolge von Kanälen und Rollen fest.",
+    "Kanäle, die der Bot nicht sehen kann, werden nicht mehr aufgelistet oder von Backups neu erstellt.",
+    "Musikdateien dürfen bis zu 20 MB groß sein.",
+    "Erforderliche Rollen eines Formulars werden jetzt richtig erkannt.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v2_1_0_fr);
+CHANGELOG_BY_LANG.en.unshift(v2_1_0_en);
+CHANGELOG_BY_LANG.es.unshift(v2_1_0_es);
+CHANGELOG_BY_LANG.de.unshift(v2_1_0_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

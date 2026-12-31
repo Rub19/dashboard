@@ -6,6 +6,7 @@ import { StickyMessageSchema } from '../../modules/stickyMessages/types/sticky.j
 import { emitConfigUpdated } from '../../services/syncConfigEmitter.js';
 import { trq } from '../../utils/tr.js';
 import { partialPatch } from '../../utils/partialPatch.js';
+import { visibleChannels } from '../../utils/hiddenChannels.js';
 
 /**
  * API Dashboard du module Sticky Messages.
@@ -99,7 +100,7 @@ export function createStickyRouter(discordClient: Client) {
       return;
     }
     const botMember = guild.members.me;
-    const channels = guild.channels.cache
+    const channels = visibleChannels(guild)
       .filter((c) => c.type === ChannelType.GuildText || c.type === ChannelType.GuildAnnouncement)
       .map((c) => {
         const perms = botMember && 'permissionsFor' in c ? c.permissionsFor(botMember) : null;

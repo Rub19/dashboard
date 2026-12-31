@@ -23,7 +23,7 @@ import { BRAND_ACCENT } from '../../utils/v2.js';
 import { trg } from '../../utils/tr.js';
 import { EXTRA_BY_ID } from './catalog.js';
 import { note, panel, publishPanel } from './community.js';
-import { missingFields, patchSchema, type ExtraDef, type Field, type FieldValue, type RolePair, type Values } from './fields.js';
+import { missingFields, patchSchema, type AutoReply, type ExtraDef, type Field, type FieldValue, type RolePair, type Values } from './fields.js';
 import { hideChannels } from './server.js';
 import { extrasStore } from './store.js';
 
@@ -40,6 +40,7 @@ function show(guild: Guild, f: Field, value: FieldValue): string {
   if (f.type === 'switch') return t(value ? 'Oui' : 'Non');
   if (f.type === 'choice') return t(f.options!.find(([v]) => v === value)?.[1] ?? String(value));
   if (f.type === 'pairs') return (value as RolePair[]).map((p) => `<@&${p.when}> → ${t(p.mode === 'add' ? 'donne' : 'retire')} <@&${p.then}>`).join('\n');
+  if (f.type === 'replies') return (value as AutoReply[]).map((r) => `\`${r.word.replaceAll('`', '')}\``).join(' ');
   return f.unit ? `${value} ${t(f.unit)}` : String(value).slice(0, 150);
 }
 
@@ -119,6 +120,22 @@ export function fieldModal(guild: Guild, def: ExtraDef, f: Field): ModalBuilder 
     }
     return modal;
   }
+  if (f.type === 'replies') {
+    const list = value as AutoReply[];
+    const input = (key: string, max: number, style: TextInputStyle) => new TextInputBuilder().setCustomId(key).setRequired(false).setMaxLength(max).setStyle(style);
+    modal.addLabelComponents(
+      label('Mot qui déclenche', '').setTextInputComponent(input('word', 80, TextInputStyle.Short)),
+      label('Réponse d’Etho', '{membre} est remplacé par le pseudo du membre.').setTextInputComponent(input('text', 1500, TextInputStyle.Paragraph))
+    );
+    if (list.length) {
+      modal.addLabelComponents(
+        label('Réponses à supprimer', '').setStringSelectMenuComponent(
+          new StringSelectMenuBuilder().setCustomId('drop').setMinValues(0).setMaxValues(list.length).setRequired(false).addOptions(list.map((r, n) => ({ value: String(n), label: r.word.slice(0, 100), description: r.text.slice(0, 100) })))
+        )
+      );
+    }
+    return modal;
+  }
   const input = new TextInputBuilder().setCustomId('v').setRequired(f.type === 'number').setMaxLength(f.type === 'number' ? 6 : f.max ?? 1000).setStyle((f.max ?? 0) > 200 && f.type === 'text' ? TextInputStyle.Paragraph : TextInputStyle.Short);
   if (value !== '' && value !== null) input.setValue(String(value));
   const range = f.type === 'number' ? `${f.min} – ${f.max}${f.unit ? ` ${t(f.unit)}` : ''}` : '';
@@ -142,6 +159,13 @@ function readModal(i: ModalSubmitInteraction, f: Field, before: FieldValue): Fie
     const [when, then] = [picked('when', 'roles')[0], picked('then', 'roles')[0]];
     const mode = fields.getStringSelectValues('mode')[0] as RolePair['mode'];
     return when && then ? [...kept.filter((p) => p.when !== when || p.then !== then), { when, then, mode }] : kept;
+  }
+  if (f.type === 'replies') {
+    const list = before as AutoReply[];
+    const drop = new Set(list.length ? fields.getStringSelectValues('drop') : []);
+    const kept = list.filter((_, n) => !drop.has(String(n)));
+    const [word, text] = [fields.getTextInputValue('word').trim(), fields.getTextInputValue('text').trim()];
+    return word && text ? [...kept.filter((r) => r.word.toLowerCase() !== word.toLowerCase()), { word, text }] : kept;
   }
   return fields.getTextInputValue('v').trim();
 }

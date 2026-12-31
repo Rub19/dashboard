@@ -4,6 +4,7 @@ import { DESTINATION_CHANNEL_TYPES, canBotSendTo, isSendableTarget, sendToConfig
 import { handleRouteError } from '../utils/routeError.js';
 import { trq } from '../../utils/tr.js';
 import { parsePlayers, parseRounds, recapButtons, valorantRecapStore } from '../../modules/valorantRecap/valorantRecapService.js';
+import { visibleChannels } from '../../utils/hiddenChannels.js';
 
 const text = (value: unknown, max: number): string => String(value ?? '').slice(0, max);
 const httpsUrl = (value: unknown): string | undefined => {
@@ -20,7 +21,7 @@ export function createValorantRecapRouter(discordClient: Client) {
       res.json({ channels: [] });
       return;
     }
-    const channels = guild.channels.cache
+    const channels = visibleChannels(guild)
       .filter((c) => DESTINATION_CHANNEL_TYPES.includes(c.type))
       .map((c) => ({ id: c.id, name: c.name, type: c.type }))
       .sort((a, b) => a.name.localeCompare(b.name));

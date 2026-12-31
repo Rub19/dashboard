@@ -6,8 +6,10 @@ import {
 } from 'discord.js';
 import { logService } from '../services/logService.js';
 import { DiscordAuditAdapter } from '../services/discordAuditAdapter.js';
+import { channelName, isHiddenChannel } from '../../../utils/hiddenChannels.js';
 
 export async function handleChannelCreate(channel: GuildChannel): Promise<void> {
+  if (isHiddenChannel(channel)) return;
   const auditRes = await DiscordAuditAdapter.resolveExecutor(
     channel.guild,
     AuditLogEvent.ChannelCreate,
@@ -51,6 +53,7 @@ export async function handleChannelDelete(
   channel: DMChannel | NonThreadGuildBasedChannel
 ): Promise<void> {
   if (!('guild' in channel) || !channel.guild) return;
+  const name = channelName(channel, '', 'salon masqué');
 
   const auditRes = await DiscordAuditAdapter.resolveExecutor(
     channel.guild,
@@ -71,11 +74,11 @@ export async function handleChannelDelete(
     target: {
       id: channel.id,
       type: 'CHANNEL',
-      name: channel.name,
+      name,
     },
-    reason: auditRes.reason || `Suppression du salon #${channel.name}`,
+    reason: auditRes.reason || `Suppression du salon #${name}`,
     before: {
-      name: channel.name,
+      name,
       id: channel.id,
     },
     metadata: {
@@ -90,6 +93,7 @@ export async function handleChannelUpdate(
   newChannel: DMChannel | NonThreadGuildBasedChannel
 ): Promise<void> {
   if (!('guild' in newChannel) || !newChannel.guild || !('name' in oldChannel) || !('name' in newChannel)) return;
+  if (isHiddenChannel(oldChannel) || isHiddenChannel(newChannel)) return;
 
   const diffs: { field: string; before: any; after: any }[] = [];
 

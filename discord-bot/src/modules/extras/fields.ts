@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export type FieldType = 'channel' | 'channels' | 'role' | 'roles' | 'text' | 'number' | 'choice' | 'switch' | 'pairs';
+export type FieldType = 'channel' | 'channels' | 'role' | 'roles' | 'text' | 'number' | 'choice' | 'switch' | 'pairs' | 'replies';
 
 export interface RolePair {
   when: string;
@@ -8,7 +8,12 @@ export interface RolePair {
   mode: 'add' | 'remove';
 }
 
-export type FieldValue = string | string[] | number | boolean | null | RolePair[];
+export interface AutoReply {
+  word: string;
+  text: string;
+}
+
+export type FieldValue = string | string[] | number | boolean | null | RolePair[] | AutoReply[];
 export type Values = Record<string, FieldValue>;
 
 export interface Field {
@@ -53,6 +58,11 @@ const TYPES: Record<FieldType, (f: Field) => z.ZodType> = {
   choice: (f) => z.enum((f.options ?? []).map(([v]) => v) as [string, ...string[]]),
   switch: () => z.boolean(),
   pairs: (f) => z.array(z.object({ when: id, then: id, mode: z.enum(['add', 'remove']) }).strict().refine((p) => p.when !== p.then)).max(f.max ?? 25),
+  replies: (f) =>
+    z
+      .array(z.object({ word: z.string().trim().min(1).max(80), text: z.string().trim().min(1).max(1500) }).strict())
+      .max(f.max ?? 25)
+      .refine((list) => new Set(list.map((r) => r.word.toLowerCase())).size === list.length),
 };
 
 export const fieldSchema = (f: Field): z.ZodType => TYPES[f.type](f);

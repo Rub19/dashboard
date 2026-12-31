@@ -6,6 +6,7 @@ import { emitConfigUpdated } from '../../services/syncConfigEmitter.js';
 import { handleRouteError } from '../utils/routeError.js';
 import { DESTINATION_CHANNEL_TYPES } from '../../utils/channelSend.js';
 import { trq } from '../../utils/tr.js';
+import { visibleChannels } from '../../utils/hiddenChannels.js';
 
 export function createGiveawayRouter(discordClient: Client) {
   const router = express.Router({ mergeParams: true });
@@ -31,7 +32,7 @@ export function createGiveawayRouter(discordClient: Client) {
       res.json({ channels: [] });
       return;
     }
-    const channels = guild.channels.cache
+    const channels = visibleChannels(guild)
       .filter((c) => DESTINATION_CHANNEL_TYPES.includes(c.type))
       .map((c) => ({ id: c.id, name: c.name, type: c.type }))
       .sort((a, b) => a.name.localeCompare(b.name));

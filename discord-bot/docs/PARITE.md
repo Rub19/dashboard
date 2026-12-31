@@ -9,16 +9,16 @@ Statuts : **existait** (déjà dans Etho), **ajouté** (codé dans cette refonte
 | Nouveauté | Statut |
 | --- | --- |
 | Menus « ⋯ », blocs repliables, tailles de vignette (17 décembre) | ajouté |
-| Sélecteur de couleur dans les formulaires (17 décembre) | reste |
-| Boutons radio et cases dans les formulaires (12 février) | reste |
+| Sélecteur de couleur dans les formulaires (17 décembre) | ajouté |
+| Boutons radio et cases dans les formulaires (12 février) | ajouté |
 | Aperçu de lien en Components V2 (`discord:component-embed`, 5 octobre) | ajouté : visible seulement une fois le site en ligne |
 | Profil du bot par serveur : avatar, bannière, bio | ajouté (`/apparence`) |
 | Style du nom du bot : police, effet, couleurs (champs non documentés par Discord) | ajouté, jamais essayé sur Discord |
 | Plaque de nom, décoration d'avatar | écarté : réservé aux comptes Nitro, l'astuce qui circulait a été retirée |
 | Statut du salon vocal (20 avril) | ajouté |
-| Salons masqués aux bots sans permission (16 novembre) | reste |
-| Journal des déplacements de salons et de rôles (29 octobre) | ajouté en partie : changement de catégorie d’un salon ; l’ordre des salons et des rôles reste à faire |
-| Envoi de fichiers jusqu'à 20 Mio (3 septembre) | reste |
+| Salons masqués aux bots sans permission (16 novembre) | ajouté : jamais listés, nommés ni recréés |
+| Journal des déplacements de salons et de rôles (29 octobre) | ajouté : catégorie, ordre des salons et ordre des rôles |
+| Envoi de fichiers jusqu'à 20 Mio (3 septembre) | ajouté : fichiers du lecteur musique |
 | Activité intégrée | ajouté, à activer dans le portail développeur |
 
 ## Musique
@@ -27,7 +27,7 @@ Statuts : **existait** (déjà dans Etho), **ajouté** (codé dans cette refonte
 | --- | --- | --- | --- |
 | Lecteur complet dans Discord (accueil, paroles, file, bibliothèque, duel) | oui | non | ajouté |
 | Filtres vitesse, espace, son, basses et aigus | oui | non | ajouté |
-| `/music jam`, `/music search`, `/music playlists`, lecture d'un fichier | oui | non | ajouté : recherche et playlists dans le lecteur, `/music fichier` ; `jam` reste |
+| `/music jam`, `/music search`, `/music playlists`, lecture d'un fichier | oui | non | ajouté : recherche et playlists dans le lecteur, `/music fichier` ; `/music jam` avec Last.fm, sinon favoris et historique |
 | 24h/24 et file gardée après redémarrage | oui | non | existait |
 | Statut du salon, débit maximal | oui | non | ajouté |
 | Fondu enchaîné, réverbération | oui | non | écarté : Lavalink ne le fait pas sans module payant ou tiers |
@@ -44,7 +44,7 @@ Statuts : **existait** (déjà dans Etho), **ajouté** (codé dans cette refonte
 | Pseudo verrouillé | non | oui | ajouté |
 | `/renew`, copie des permissions d'un salon | oui | oui | ajouté |
 | Anti-nuke, anti-raid, AutoMod natif, captcha, sauvegardes | oui | oui | existait |
-| Appels de sanction sur un site | non | oui | existait dans Discord ; la page web reste |
+| Appels de sanction sur un site | non | oui | existait dans Discord ; page web ajoutée sur /bot/appel |
 
 ## Communauté
 
@@ -62,7 +62,7 @@ Statuts : **existait** (déjà dans Etho), **ajouté** (codé dans cette refonte
 | Puissance 4, morpion, pierre-feuille-ciseaux, tu préfères | oui | activité | ajouté |
 | Liste de tâches personnelle | oui | non | ajouté |
 | Classements publiés automatiquement avec rôle du gagnant | oui | non | ajouté |
-| Délai entre deux réponses automatiques | oui | non | reste |
+| Délai entre deux réponses automatiques | oui | non | ajouté : module Réponses automatiques |
 | Rôles perdus rendus au retour d'un membre | oui | partiel | ajouté |
 | Tickets : horaires, note, demande de fermeture, notes, fils privés | oui | oui | ajouté |
 | Niveaux, statistiques, giveaways, suggestions, invitations, sondages, rappels, anniversaires | oui | oui | existait |

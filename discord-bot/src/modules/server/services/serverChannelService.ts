@@ -13,6 +13,7 @@ import { ForumPostItem, ChannelItem, CategoryTreeItem, ChannelTreeData, ChannelP
 import { logService } from '../../logs/services/logService.js';
 import { logger } from '../../../utils/logger.js';
 import { trg } from '../../../utils/tr.js';
+import { visibleChannels } from '../../../utils/hiddenChannels.js';
 
 export class ServerChannelService {
   /**
@@ -58,13 +59,13 @@ export class ServerChannelService {
     const orphanChannels: ChannelItem[] = [];
 
     // Filter categories
-    const categoryChannels = guild.channels.cache
+    const categoryChannels = visibleChannels(guild)
       .filter((ch) => ch.type === ChannelType.GuildCategory)
       .sort((a: any, b: any) => (a.rawPosition ?? a.position ?? 0) - (b.rawPosition ?? b.position ?? 0));
 
     // Populate categories
     categoryChannels.forEach((cat) => {
-      const children = guild.channels.cache
+      const children = visibleChannels(guild)
         .filter((ch) => ch.parentId === cat.id && (ch.type as any) !== ChannelType.GuildCategory)
         .sort((a: any, b: any) => (a.rawPosition ?? a.position ?? 0) - (b.rawPosition ?? b.position ?? 0))
         .map(mapItem);
@@ -78,7 +79,7 @@ export class ServerChannelService {
     });
 
     // Populate channels without category
-    guild.channels.cache
+    visibleChannels(guild)
       .filter((ch) => !ch.parentId && (ch.type as any) !== ChannelType.GuildCategory)
       .sort((a: any, b: any) => (a.rawPosition ?? a.position ?? 0) - (b.rawPosition ?? b.position ?? 0))
       .forEach((ch) => {

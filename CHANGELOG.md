@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.1.0 — 2026-12-31
+
+**Formulaires, réponses automatiques et appels sur le site**
+
+- Formulaires : couleur, choix unique, cases, liste déroulante et oui ou non, à régler dans la console.
+- Nouveau module Réponses automatiques, éteint par défaut, avec un délai par membre.
+- Page web pour faire appel d'une sanction, avec la connexion Discord.
+- `/music jam` lance une soirée d'écoute avec tes titres : Last.fm, favoris et historique du serveur.
+- Le journal note l'ordre des salons et des rôles.
+- Les salons que le bot ne peut pas voir ne sont plus listés ni recréés par les sauvegardes.
+- Les fichiers musique vont jusqu'à 20 Mo.
+- Les rôles requis d'un formulaire sont maintenant bien reconnus.
+
 ## v2.0.0 — 2026-12-31
 
 **Etho refait de fond en comble**

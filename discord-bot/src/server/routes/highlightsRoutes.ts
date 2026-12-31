@@ -9,6 +9,7 @@ import {
 import { emitConfigUpdated } from '../../services/syncConfigEmitter.js';
 import { trq } from '../../utils/tr.js';
 import { partialPatch } from '../../utils/partialPatch.js';
+import { visibleChannels } from '../../utils/hiddenChannels.js';
 
 /**
  * API Dashboard du module Highlights.
@@ -36,7 +37,7 @@ export function createHighlightsRouter(client: Client) {
       res.json({ channels: [] });
       return;
     }
-    const channels = guild.channels.cache
+    const channels = visibleChannels(guild)
       .filter((c) => c.type === ChannelType.GuildText || c.type === ChannelType.GuildAnnouncement)
       .map((c) => ({ id: c.id, name: c.name }))
       .sort((a, b) => a.name.localeCompare(b.name));

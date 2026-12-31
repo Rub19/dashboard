@@ -5,7 +5,7 @@ import path from 'node:path';
 const DIR = path.resolve('data', 'hub-files');
 const TTL = 24 * 3600_000;
 const PER_USER = 10;
-export const MAX_UPLOAD = 12 * 1024 * 1024;
+export const MAX_UPLOAD = 20 * 1024 * 1024;
 
 const uploads = new Map<string, number[]>();
 

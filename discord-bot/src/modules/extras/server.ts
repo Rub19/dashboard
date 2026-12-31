@@ -6,6 +6,7 @@ import { trg } from '../../utils/tr.js';
 import { applySanction } from '../moderation/services/sanctionPipeline.js';
 import { ownerImmunityService } from '../../services/ownerImmunityService.js';
 import type { RolePair } from './fields.js';
+import { autoReply } from './replies.js';
 import { extrasStore } from './store.js';
 
 export const on = (guildId: string, id: string): boolean => isModuleEnabled(guildId, id);
@@ -143,6 +144,7 @@ async function autoChannel(message: Message<true>): Promise<void> {
 export async function onGuildMessage(message: Message<true>): Promise<void> {
   if (!message.author.bot && !message.webhookId && (await honeypot(message))) return;
   await autoChannel(message);
+  if (!message.author.bot && !message.webhookId && !message.system && on(message.guildId, 'autoreply')) await autoReply(message, extrasStore.values(message.guildId, 'autoreply'));
 }
 
 export async function cleanChannels(client: Client): Promise<void> {

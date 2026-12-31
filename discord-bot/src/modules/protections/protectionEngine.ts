@@ -32,6 +32,7 @@ import { ownerImmunityService } from '../../services/ownerImmunityService.js';
 import { securityStorage } from '../security/storage/securityStorage.js';
 import { logger } from '../../utils/logger.js';
 import { trg } from '../../utils/tr.js';
+import { isHiddenChannel } from '../../utils/hiddenChannels.js';
 
 type Undo = () => Promise<unknown>;
 interface Hit {
@@ -782,7 +783,7 @@ class ProtectionEngine {
   // --- Instantanés (avant suppression) -----------------------------------------------------------------------------
 
   public snapChannel(channel: GuildBasedChannel) {
-    if (channel.isThread() || !('permissionOverwrites' in channel)) return;
+    if (channel.isThread() || !('permissionOverwrites' in channel) || isHiddenChannel(channel)) return;
     const c = channel as GuildChannel & { topic?: string | null; nsfw?: boolean; rateLimitPerUser?: number; bitrate?: number; userLimit?: number };
     this.channelSnaps.set(channel.id, {
       at: Date.now(),

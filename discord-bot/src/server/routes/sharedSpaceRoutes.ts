@@ -1,6 +1,7 @@
 import express, { Request, Response } from 'express';
 import { ChannelType, Client } from 'discord.js';
 import { DESTINATION_CHANNEL_TYPES } from '../../utils/channelSend.js';
+import { visibleChannels } from '../../utils/hiddenChannels.js';
 
 export interface PickableChannel {
   id: string;
@@ -13,7 +14,7 @@ export interface PickableChannel {
 export function listPickableChannels(discordClient: Client, guildId: string): PickableChannel[] {
   const guild = discordClient.guilds.cache.get(guildId);
   if (!guild) return [];
-  return guild.channels.cache
+  return visibleChannels(guild)
     .filter((c) => DESTINATION_CHANNEL_TYPES.includes(c.type))
     .map((c) => ({ id: c.id, name: c.name, type: c.type }))
     .sort((a, b) => a.name.localeCompare(b.name));

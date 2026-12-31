@@ -23,6 +23,7 @@ import { icon } from '../../../utils/v2.js';
 import { logger } from '../../../utils/logger.js';
 import { DiscordLogService } from '../../logs/services/discordLogService.js';
 import { trg } from '../../../utils/tr.js';
+import { visibleChannels } from '../../../utils/hiddenChannels.js';
 
 /**
  * Scan de sécurité réel : lit l'état du serveur Discord (rôles, salons, réglages, bots) et des modules de
@@ -202,7 +203,7 @@ export async function runSecurityScan(client: Client, guildId: string): Promise<
 
   // --- Salons : un membre lambda ne doit pas pouvoir modifier un salon ou ses webhooks ---
   const exposed: string[] = [];
-  for (const c of guild.channels.cache.values()) {
+  for (const c of visibleChannels(guild).values()) {
     if (c.type === ChannelType.GuildCategory || !('permissionOverwrites' in c)) continue;
     const ow = (c as any).permissionOverwrites.cache.get(guild.id);
     if (!ow) continue;

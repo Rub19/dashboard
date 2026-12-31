@@ -40,7 +40,7 @@ function getRedirectUri(req: Request): string {
   return `${protocol}://${host}/api/auth/callback`;
 }
 
-const ALLOWED_RETURN_ORIGINS = new Set(['https://ethone.dev', 'https://www.ethone.dev', ...(process.env.ALLOW_LOCALHOST_CORS === 'true' ? ['http://localhost:3000', 'http://localhost:5173'] : [])]);
+const ALLOWED_RETURN_ORIGINS = new Set(['https://ethone.dev', 'https://www.ethone.dev', 'https://discord.ethone.dev', ...(process.env.ALLOW_LOCALHOST_CORS === 'true' ? ['http://localhost:3000', 'http://localhost:5173'] : [])]);
 const RETURN_COOKIE = 'auth_return';
 const STATE_COOKIE = 'auth_state';
 

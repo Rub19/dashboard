@@ -21,6 +21,7 @@ export const FormFieldTypeSchema = z.enum([
   'IMAGE_UPLOAD',
   'SIGNATURE',
   'YES_NO',
+  'COLOR',
 ]);
 export type FormFieldType = z.infer<typeof FormFieldTypeSchema>;
 

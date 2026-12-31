@@ -8,6 +8,7 @@ import { rateLimit } from '../middleware/antiAbuseMiddleware.js';
 import { handleRouteError } from '../utils/routeError.js';
 import { trq, trg } from '../../utils/tr.js';
 import { partialPatch } from '../../utils/partialPatch.js';
+import { visibleChannels } from '../../utils/hiddenChannels.js';
 
 /**
  * API Dashboard du module Starboard.
@@ -57,7 +58,7 @@ export function createStarboardRouter(discordClient: Client) {
       return;
     }
     const botMember = guild.members.me;
-    const channels = guild.channels.cache
+    const channels = visibleChannels(guild)
       .filter((c) => DESTINATION_CHANNEL_TYPES.includes(c.type))
       .map((c) => {
         const perms = botMember && 'permissionsFor' in c ? c.permissionsFor(botMember) : null;

@@ -3,16 +3,15 @@ import {
   ActionRowBuilder,
   ButtonBuilder,
   ButtonStyle,
-  ModalBuilder,
-  TextInputBuilder,
-  TextInputStyle,
   ButtonInteraction,
   ModalSubmitInteraction,
   Client,
   ChatInputCommandInteraction,
   MessageFlags,
+  type APIModalInteractionResponseCallbackData,
 } from 'discord.js';
-import { DiscordForm, FormField, FormAnswer } from '../types/index.js';
+import { DiscordForm, FormAnswer } from '../types/index.js';
+import { isModalField, modalField, readModalField } from './formModalFields.js';
 import { formRepository } from '../storage/formRepository.js';
 import { formService } from '../services/formService.js';
 import { logger } from '../../../utils/logger.js';
@@ -80,41 +79,16 @@ export class DiscordFormPanel {
     return new ActionRowBuilder<ButtonBuilder>().addComponents(button);
   }
 
-  /**
-   * Check if a form qualifies for native Discord Modal (max 5 compatible text fields).
-   */
   public canUseDiscordModal(form: DiscordForm): boolean {
-    if (form.fields.length > 5) return false;
-    const allowedModalTypes = ['SHORT_TEXT', 'LONG_TEXT', 'NUMBER', 'EMAIL', 'URL', 'YES_NO', 'SELECT'];
-    return form.fields.every((f) => allowedModalTypes.includes(f.type));
+    return form.fields.length <= 5 && form.fields.every((f) => isModalField(f));
   }
 
-  /**
-   * Create a native Discord Modal for a form.
-   */
-  public buildDiscordModal(form: DiscordForm): ModalBuilder {
-    const modal = new ModalBuilder()
-      .setCustomId(`form_modal_submit:${form.id}`)
-      .setTitle(form.title.substring(0, 45));
-
-    const fieldsToShow = form.fields.slice(0, 5);
-    for (const field of fieldsToShow) {
-      const isParagraph = field.type === 'LONG_TEXT';
-      const input = new TextInputBuilder()
-        .setCustomId(`field_${field.id}`)
-        .setLabel(field.label.substring(0, 45))
-        .setStyle(isParagraph ? TextInputStyle.Paragraph : TextInputStyle.Short)
-        .setRequired(field.required)
-        .setPlaceholder(field.placeholder.substring(0, 100) || '');
-
-      if (field.minLength) input.setMinLength(field.minLength);
-      if (field.maxLength) input.setMaxLength(field.maxLength);
-
-      const row = new ActionRowBuilder<TextInputBuilder>().addComponents(input);
-      modal.addComponents(row);
-    }
-
-    return modal;
+  public buildDiscordModal(form: DiscordForm): APIModalInteractionResponseCallbackData {
+    return {
+      custom_id: `form_modal_submit:${form.id}`,
+      title: form.title.substring(0, 45),
+      components: form.fields.slice(0, 5).map((f) => modalField(form.guildId, f)),
+    };
   }
 
   /**
@@ -145,8 +119,7 @@ export class DiscordFormPanel {
 
     const mode = form.panelConfig.submissionMode || 'HYBRID';
 
-    // If modal mode or (hybrid mode with compatible fields)
-    if (mode === 'MODAL' || (mode === 'HYBRID' && this.canUseDiscordModal(form))) {
+    if (mode !== 'WEB' && this.canUseDiscordModal(form)) {
       const modal = this.buildDiscordModal(form);
       await interaction.showModal(modal);
       return;
@@ -178,7 +151,7 @@ export class DiscordFormPanel {
 
     const answers: FormAnswer[] = [];
     for (const field of form.fields.slice(0, 5)) {
-      const val = interaction.fields.getTextInputValue(`field_${field.id}`);
+      const val = readModalField(interaction, field);
       answers.push({
         fieldId: field.id,
         fieldLabel: field.label,
@@ -188,7 +161,7 @@ export class DiscordFormPanel {
     }
 
     const member = interaction.member;
-    const roles = member && 'roles' in member && Array.isArray(member.roles) ? (member.roles as string[]) : [];
+    const roles = !member ? [] : Array.isArray(member.roles) ? member.roles : [...member.roles.cache.keys()];
 
     const result = await formService.submitResponse({
       guildId: form.guildId,

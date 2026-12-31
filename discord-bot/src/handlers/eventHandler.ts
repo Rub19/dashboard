@@ -34,6 +34,7 @@ import {
   handleChannelDelete,
   handleChannelUpdate,
 } from '../modules/logs/events/channelLogs.js';
+import { handlePositionEntry, type PositionEntry } from '../modules/logs/events/positionLogs.js';
 import { handleVoiceStateUpdate } from '../modules/logs/events/voiceLogs.js';
 import { handleEmojiCreate, handleEmojiDelete } from '../modules/logs/events/emojiLogs.js';
 import { handleThreadCreate, handleThreadDelete } from '../modules/logs/events/threadLogs.js';
@@ -289,6 +290,7 @@ export function registerEvents(client: Client): void {
   client.on(Events.GuildAuditLogEntryCreate, (entry, guild) => {
     void protectionEngine.onAuditEntry(guild, entry as any);
     recordDiscordSanction(client, guild, entry as any);
+    handlePositionEntry(guild, entry as unknown as PositionEntry);
     if (moduleOn(guild.id, 'security')) raidDetectionService.handleAuditLog(guild, entry);
 
     if (

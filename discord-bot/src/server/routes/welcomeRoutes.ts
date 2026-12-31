@@ -16,6 +16,7 @@ import { emitConfigUpdated } from '../../services/syncConfigEmitter.js';
 import { handleRouteError, handleClientError, clientErrorMessage } from '../utils/routeError.js';
 import { DESTINATION_CHANNEL_TYPES, canBotSendTo } from '../../utils/channelSend.js';
 import { trq } from '../../utils/tr.js';
+import { visibleChannels } from '../../utils/hiddenChannels.js';
 
 export function createWelcomeRouter(discordClient: Client) {
   const router = express.Router({ mergeParams: true });
@@ -220,7 +221,7 @@ export function createWelcomeRouter(discordClient: Client) {
     }
 
     const botMember = guild.members.me;
-    const channels = guild.channels.cache
+    const channels = visibleChannels(guild)
       .filter((c) => DESTINATION_CHANNEL_TYPES.includes(c.type))
       .map((c) => {
         const perms = botMember && 'permissionsFor' in c ? c.permissionsFor(botMember) : null;

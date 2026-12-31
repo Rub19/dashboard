@@ -313,7 +313,7 @@ export function SearchView({ ctx, q }: { ctx: Ctx; q: string }) {
   const [mine, setMine] = useState<Card[]>([]);
   const give = async (file: File | undefined) => {
     if (!file || busy) return;
-    if (file.size > 12 * 1024 * 1024) return toast(ctx, t('Fichier trop lourd : 12 Mo maximum.'), true);
+    if (file.size > 20 * 1024 * 1024) return toast(ctx, t('Fichier trop lourd : 20 Mo maximum.'), true);
     setBusy(true);
     try {
       const { tracks } = await upload(file);
@@ -332,7 +332,7 @@ export function SearchView({ ctx, q }: { ctx: Ctx; q: string }) {
           <label class={`drop ${busy ? 'busy' : ''}`} onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); void give(e.dataTransfer?.files[0]); }}>
             <Icon n="upload" s={32} />
             <b>{busy ? t('Envoi en cours…') : t('Dépose un fichier audio ou choisis-en un')}</b>
-            <span>{t('mp3, ogg, wav, flac ou m4a, 12 Mo maximum. Effacé après 24 h.')}</span>
+            <span>{t('mp3, ogg, wav, flac ou m4a, 20 Mo maximum. Effacé après 24 h.')}</span>
             <input type="file" accept=".mp3,.ogg,.wav,.flac,.m4a,audio/*" disabled={busy} onChange={(e) => { void give(e.currentTarget.files?.[0]); e.currentTarget.value = ''; }} />
           </label>
           <ul class="rows">{mine.map((c) => <Row key={c.k} c={c} ctx={ctx} />)}</ul>

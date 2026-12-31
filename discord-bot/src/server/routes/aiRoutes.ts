@@ -8,6 +8,7 @@ import { requireStringParam } from '../utils/params.js';
 import { emitConfigUpdated } from '../../services/syncConfigEmitter.js';
 import { aiDailyBudget } from '../../modules/ai/services/aiDailyBudget.js';
 import { trq } from '../../utils/tr.js';
+import { visibleChannels } from '../../utils/hiddenChannels.js';
 
 const PersonalitySchema = z
   .object({
@@ -178,7 +179,7 @@ export function createAiRouter(client: Client): Router {
       const settings = aiRepository.getSettings(guildId);
       const guild = client.guilds.cache.get(guildId);
       const textChannels = guild
-        ? guild.channels.cache
+        ? visibleChannels(guild)
             .filter((c) => c.isTextBased() && !c.isThread())
             .map((c) => ({ id: c.id, name: c.name }))
             .sort((a, b) => a.name.localeCompare(b.name))

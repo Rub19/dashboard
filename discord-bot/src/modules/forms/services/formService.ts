@@ -135,7 +135,7 @@ export class FormService {
 
       const isRequired = formConditionService.isFieldRequired(field, form.conditions, answersMap);
       const val = answersMap[field.id];
-      if (isRequired && (val === undefined || val === null || val === '')) {
+      if (isRequired && (val === undefined || val === null || val === '' || (Array.isArray(val) && val.length === 0))) {
         return {
           success: false,
           error: `Le champ obligatoire "${field.label}" doit être renseigné.`,

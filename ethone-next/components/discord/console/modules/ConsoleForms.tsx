@@ -16,7 +16,7 @@ import { tx } from "@/lib/tx";
 type FormStatus = "DRAFT" | "PUBLISHED" | "CLOSED" | "ARCHIVED";
 type RespStatus = "PENDING" | "REVIEWING" | "APPROVED" | "REJECTED" | "CHANGES_REQUESTED" | "ARCHIVED" | "SPAM";
 type Form = { id: string; title: string; description: string; category: string; status: FormStatus; fields: unknown[]; panelConfig: { channelId: string; messageId?: string }; updatedAt: string };
-type Answer = { fieldId: string; fieldLabel: string; value: unknown };
+type Answer = { fieldId: string; fieldLabel: string; fieldType?: string; value: unknown };
 type Resp = { id: string; formId: string; userId: string; userTag: string; answers: Answer[]; status: RespStatus; decisionReason?: string; submittedAt: string; reviewedAt?: string; assignedReviewerTag?: string };
 type Stats = { totalForms: number; activeForms: number; totalResponses: number; pendingReviews: number; approvedCount: number; rejectedCount: number };
 
@@ -308,7 +308,7 @@ export default function ConsoleForms({ guildId }: { guildId: string }) {
                             {r.answers.map((a) => (
                               <div key={a.fieldId}>
                                 <dt className="text-[11px] font-semibold text-[var(--text-muted)]">{a.fieldLabel}</dt>
-                                <dd className="whitespace-pre-wrap text-sm text-[var(--text-primary)]">{showValue(a.value)}</dd>
+                                <dd className="whitespace-pre-wrap text-sm text-[var(--text-primary)]">{a.fieldType === "COLOR" && /^#[0-9a-f]{6}$/i.test(String(a.value)) && <span aria-hidden className="mr-1.5 inline-block h-3 w-3 rounded-sm align-middle" style={{ background: String(a.value) }} />}{a.fieldType === "YES_NO" && (a.value === "yes" || a.value === "no") ? tx(a.value === "yes" ? "Oui" : "Non") : showValue(a.value)}</dd>
                               </div>
                             ))}
                           </dl>

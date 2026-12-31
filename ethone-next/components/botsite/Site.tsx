@@ -79,6 +79,7 @@ export default function Site({ children }: { children: ReactNode }) {
         <div className="et-wrap">
           <nav aria-label={t("Bas de page")}>
             {links}
+            <Link href="/bot/appel">{t("Faire appel")}</Link>
             <a href={SUPPORT_URL} target="_blank" rel="noreferrer">{t("Serveur d’aide")}</a>
           </nav>
           <nav aria-label={t("Pages légales")}>

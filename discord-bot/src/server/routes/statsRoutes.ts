@@ -7,6 +7,7 @@ import { statsCollector } from '../../modules/stats/services/statsCollector.js';
 import { emitConfigUpdated } from '../../services/syncConfigEmitter.js';
 import type { RankedEntry } from '../../modules/stats/types/stats.js';
 import { trq } from '../../utils/tr.js';
+import { channelName } from '../../utils/hiddenChannels.js';
 
 const ALLOWED_DAYS = [7, 30, 60, 90, 180, 365];
 
@@ -43,7 +44,7 @@ async function resolveMembers(guild: Guild | undefined, ids: string[]): Promise<
 }
 
 function withChannels(guild: Guild | undefined, entries: RankedEntry[]) {
-  return entries.map((e) => ({ id: e.id, value: e.value, name: guild?.channels.cache.get(e.id)?.name ?? 'salon supprimé' }));
+  return entries.map((e) => ({ id: e.id, value: e.value, name: channelName(guild?.channels.cache.get(e.id), 'salon supprimé', 'salon masqué') }));
 }
 
 /** API Dashboard du module Statistiques (derrière authMiddleware + createGuildAuthMiddleware, cf. server/index.ts). */
@@ -153,7 +154,7 @@ export function createStatsRouter(client: Client) {
     const channelId = String(req.params.channelId);
     const stats = statsQueries.channel(guildId, channelId, parseDays(req.query.days));
     res.json({
-      channel: { id: channelId, name: guild?.channels.cache.get(channelId)?.name ?? 'salon supprimé' },
+      channel: { id: channelId, name: channelName(guild?.channels.cache.get(channelId), 'salon supprimé', 'salon masqué') },
       days: stats.days,
       totals: stats.totals,
       series: stats.series,

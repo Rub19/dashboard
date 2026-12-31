@@ -12,6 +12,7 @@ import { authRouter } from './routes/authRoutes.js';
 import { createGuildRouter } from './routes/guildRoutes.js';
 import { getModuleStatus, setModuleEnabled } from './moduleStatus.js';
 import { MODULES, applyModuleSelection } from '../services/moduleRegistry.js';
+import { createAppealRouter } from './routes/appealRoutes.js';
 import { createPublicRouter } from './routes/publicRoutes.js';
 import { createModuleRouter } from './routes/moduleRoutes.js';
 import { createSettingsRouter } from './routes/settingsRoutes.js';
@@ -203,6 +204,7 @@ export function startWebServer(client: Client): http.Server {
   });
   // Page vitrine du bot : compteurs globaux et liste des commandes (sans authentification, lecture seule).
   app.use('/api/public', createPublicRouter(client));
+  app.use('/api/appeals', createAppealRouter(client));
   app.use('/api/guilds', createGuildRouter(client));
   app.use('/api/guilds', createSettingsRouter(client));
   app.use('/api/guilds', createModuleRouter(client));

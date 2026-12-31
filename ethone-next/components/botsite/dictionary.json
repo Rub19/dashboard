@@ -1343,5 +1343,160 @@
   "en": "19 new modules, all off by default: honeypot channel, quarantine, confessions, games, to-do list and more.",
   "es": "19 módulos nuevos, todos desactivados por defecto: canal trampa, cuarentena, confesiones, juegos, lista de tareas y más.",
   "de": "19 neue Module, alle standardmäßig aus: Fallenkanal, Quarantäne, Beichten, Spiele, Aufgabenliste und mehr."
+ },
+ "Faire appel d’une sanction": {
+  "en": "Appeal a sanction",
+  "es": "Apelar una sanción",
+  "de": "Einspruch gegen eine Strafe"
+ },
+ "Fais appel d’une sanction.": {
+  "en": "Appeal a sanction.",
+  "es": "Apela una sanción.",
+  "de": "Lege Einspruch gegen eine Strafe ein."
+ },
+ "Connecte-toi avec Discord : tu vois tes sanctions sur les serveurs qui acceptent les appels, et l’équipe reçoit ta réponse dans son salon.": {
+  "en": "Sign in with Discord: you see your sanctions on servers that accept appeals, and the team gets your answer in its channel.",
+  "es": "Inicia sesión con Discord: ves tus sanciones en los servidores que aceptan apelaciones y el equipo recibe tu respuesta en su canal.",
+  "de": "Melde dich mit Discord an: Du siehst deine Strafen auf Servern, die Einsprüche annehmen, und das Team erhält deine Antwort in seinem Kanal."
+ },
+ "Chargement…": {
+  "en": "Loading…",
+  "es": "Cargando…",
+  "de": "Wird geladen…"
+ },
+ "Etho ne répond pas pour le moment.": {
+  "en": "Etho is not responding right now.",
+  "es": "Etho no responde por ahora.",
+  "de": "Etho antwortet gerade nicht."
+ },
+ "Réessayer": {
+  "en": "Try again",
+  "es": "Reintentar",
+  "de": "Erneut versuchen"
+ },
+ "La connexion a été annulée.": {
+  "en": "Sign-in was cancelled.",
+  "es": "Se canceló el inicio de sesión.",
+  "de": "Die Anmeldung wurde abgebrochen."
+ },
+ "Connecté : {name}.": {
+  "en": "Signed in: {name}.",
+  "es": "Sesión iniciada: {name}.",
+  "de": "Angemeldet: {name}."
+ },
+ "Connecté : {name}. Aucune sanction ne peut faire l’objet d’un appel.": {
+  "en": "Signed in: {name}. You have no sanction that can be appealed.",
+  "es": "Sesión iniciada: {name}. No tienes ninguna sanción que se pueda apelar.",
+  "de": "Angemeldet: {name}. Du hast keine Strafe, gegen die Einspruch möglich ist."
+ },
+ "Dossier n°{n}": {
+  "en": "Case no. {n}",
+  "es": "Expediente n.º {n}",
+  "de": "Fall Nr. {n}"
+ },
+ "Appel envoyé le {d}.": {
+  "en": "Appeal sent on {d}.",
+  "es": "Apelación enviada el {d}.",
+  "de": "Einspruch gesendet am {d}."
+ },
+ "En attente": {
+  "en": "Pending",
+  "es": "Pendiente",
+  "de": "Ausstehend"
+ },
+ "Acceptée": {
+  "en": "Accepted",
+  "es": "Aceptada",
+  "de": "Angenommen"
+ },
+ "Refusée": {
+  "en": "Refused",
+  "es": "Rechazada",
+  "de": "Abgelehnt"
+ },
+ "Pourquoi lever cette sanction ?": {
+  "en": "Why should this sanction be lifted?",
+  "es": "¿Por qué levantar esta sanción?",
+  "de": "Warum soll diese Strafe aufgehoben werden?"
+ },
+ "Envoi…": {
+  "en": "Sending…",
+  "es": "Enviando…",
+  "de": "Wird gesendet…"
+ },
+ "Envoyer l’appel": {
+  "en": "Send the appeal",
+  "es": "Enviar la apelación",
+  "de": "Einspruch senden"
+ },
+ "L’envoi a échoué. Réessaie dans un instant.": {
+  "en": "Sending failed. Try again in a moment.",
+  "es": "El envío ha fallado. Inténtalo de nuevo en un momento.",
+  "de": "Senden fehlgeschlagen. Versuche es gleich noch einmal."
+ },
+ "Faire appel": {
+  "en": "Appeal",
+  "es": "Apelar",
+  "de": "Einspruch"
+ },
+ "Mute": {
+  "en": "Mute",
+  "es": "Silencio",
+  "de": "Stummschaltung"
+ },
+ "Ban temporaire": {
+  "en": "Temporary ban",
+  "es": "Baneo temporal",
+  "de": "Temporärer Bann"
+ },
+ "Bannissement": {
+  "en": "Ban",
+  "es": "Baneo",
+  "de": "Bann"
+ },
+ "Formulaires, réponses automatiques et appels sur le site": {
+  "en": "Forms, automatic replies and web appeals",
+  "es": "Formularios, respuestas automáticas y apelaciones en la web",
+  "de": "Formulare, automatische Antworten und Einsprüche im Web"
+ },
+ "Formulaires : couleur, choix unique, cases, liste déroulante et oui ou non, à régler dans la console.": {
+  "en": "Forms: colour, single choice, checkboxes, dropdown list and yes or no, set up in the console.",
+  "es": "Formularios: color, opción única, casillas, lista desplegable y sí o no, se ajustan en la consola.",
+  "de": "Formulare: Farbe, Einzelauswahl, Kästchen, Auswahlliste und Ja oder Nein, einstellbar in der Konsole."
+ },
+ "Nouveau module Réponses automatiques, éteint par défaut, avec un délai par membre.": {
+  "en": "New Automatic replies module, off by default, with a delay per member.",
+  "es": "Nuevo módulo Respuestas automáticas, desactivado por defecto, con una espera por miembro.",
+  "de": "Neues Modul Automatische Antworten, standardmäßig aus, mit Wartezeit pro Mitglied."
+ },
+ "Page web pour faire appel d'une sanction, avec la connexion Discord.": {
+  "en": "Web page to appeal a sanction, with Discord sign-in.",
+  "es": "Página web para apelar una sanción, con inicio de sesión de Discord.",
+  "de": "Webseite für Einsprüche gegen Strafen, mit Discord-Anmeldung."
+ },
+ "`/music jam` lance une soirée d'écoute avec tes titres : Last.fm, favoris et historique du serveur.": {
+  "en": "`/music jam` starts a listening party with your tracks: Last.fm, favourites and server history.",
+  "es": "`/music jam` inicia una fiesta de escucha con tus temas: Last.fm, favoritos e historial del servidor.",
+  "de": "`/music jam` startet eine Hörparty mit deinen Titeln: Last.fm, Favoriten und Serververlauf."
+ },
+ "Le journal note l'ordre des salons et des rôles.": {
+  "en": "The log records the order of channels and roles.",
+  "es": "El registro anota el orden de canales y roles.",
+  "de": "Das Protokoll hält die Reihenfolge von Kanälen und Rollen fest."
+ },
+ "Les salons que le bot ne peut pas voir ne sont plus listés ni recréés par les sauvegardes.": {
+  "en": "Channels the bot cannot see are no longer listed or recreated by backups.",
+  "es": "Los canales que el bot no puede ver ya no se muestran ni se recrean con las copias de seguridad.",
+  "de": "Kanäle, die der Bot nicht sehen kann, werden nicht mehr aufgelistet oder von Backups neu erstellt."
+ },
+ "Les fichiers musique vont jusqu'à 20 Mo.": {
+  "en": "Music files can be up to 20 MB.",
+  "es": "Los archivos de música pueden ocupar hasta 20 MB.",
+  "de": "Musikdateien dürfen bis zu 20 MB groß sein."
+ },
+ "Les rôles requis d'un formulaire sont maintenant bien reconnus.": {
+  "en": "A form's required roles are now recognised properly.",
+  "es": "Los roles obligatorios de un formulario ya se reconocen bien.",
+  "de": "Erforderliche Rollen eines Formulars werden jetzt richtig erkannt."
  }
 }

@@ -11,7 +11,7 @@ export interface Ctx {
 export interface Toast { text: string; bad?: boolean; undo?: () => void }
 
 const known: Record<string, string> = {
-  too_big: 'Fichier trop lourd : 12 Mo maximum.',
+  too_big: 'Fichier trop lourd : 20 Mo maximum.',
   offline: 'Connexion perdue, nouvelle tentative…',
 };
 

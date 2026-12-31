@@ -149,6 +149,22 @@ export const EXTRAS: ExtraDef[] = [
     ],
   },
   {
+    id: 'autoreply',
+    label: 'Réponses automatiques',
+    emoji: '💬',
+    icon: 'MessageCircleReply',
+    category: 'tools',
+    description: 'Etho répond quand un message contient un mot choisi, avec un délai par membre.',
+    commands: [],
+    fields: [
+      { key: 'replies', type: 'replies', label: 'Réponses', hint: '{membre} est remplacé par le pseudo du membre.', required: true, fallback: [], max: 25 },
+      choice('match', 'Déclenchement', [['word', 'Le message contient ce mot'], ['exact', 'Le message est exactement ce mot']]),
+      number('cooldown', 'Délai entre deux réponses', 30, 0, 86400, 'secondes', 'Par membre et par réponse. Les autres membres ne sont pas concernés.'),
+      channels('channels', 'Salons concernés', 'Sans choix, tous les salons.'),
+      roles('exempt', 'Rôles ignorés'),
+    ],
+  },
+  {
     id: 'modmail',
     label: 'Messages à l’équipe',
     emoji: '📨',

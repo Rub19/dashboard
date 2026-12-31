@@ -5,6 +5,7 @@ import { parseDuration, reminderService } from '../../modules/reminders/services
 import { emitConfigUpdated } from '../../services/syncConfigEmitter.js';
 import { DESTINATION_CHANNEL_TYPES } from '../../utils/channelSend.js';
 import { trq } from '../../utils/tr.js';
+import { visibleChannels } from '../../utils/hiddenChannels.js';
 
 const MAX_PER_USER = 25;
 
@@ -30,7 +31,7 @@ export function createReminderRouter(client: Client) {
       res.json({ channels: [] });
       return;
     }
-    const channels = guild.channels.cache
+    const channels = visibleChannels(guild)
       .filter((c) => DESTINATION_CHANNEL_TYPES.includes(c.type))
       .map((c) => ({ id: c.id, name: c.name, type: c.type }))
       .sort((a, b) => a.name.localeCompare(b.name));

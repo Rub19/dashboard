@@ -12,11 +12,19 @@ const TYPES: [string, string][] = [
   ["NUMBER", "Nombre"],
   ["EMAIL", "E-mail"],
   ["URL", "Lien"],
+  ["RADIO", "Un seul choix"],
+  ["CHECKBOX", "Plusieurs choix"],
+  ["SELECT", "Liste déroulante"],
+  ["YES_NO", "Oui ou non"],
+  ["COLOR", "Couleur"],
 ];
-const MODAL_TYPES = new Set(TYPES.map(([t]) => t));
+const CHOICES: Record<string, [number, number]> = { RADIO: [2, 10], CHECKBOX: [1, 10], SELECT: [1, 25], MULTI_SELECT: [1, 25] };
+const MODAL_TYPES = new Set([...TYPES.map(([t]) => t), "MULTI_SELECT", "DISCORD_USER", "DISCORD_ROLE", "DISCORD_CHANNEL"]);
+const TEXT_TYPES = new Set(["SHORT_TEXT", "LONG_TEXT", "NUMBER", "EMAIL", "URL"]);
 const MAX_FIELDS = 5;
 
-type Field = { id: string; type: string; label: string; description: string; placeholder: string; required: boolean; minLength?: number; maxLength?: number; sectionId: string; order: number; options: unknown[] };
+type Option = { id: string; label: string; value: string; description?: string; points?: number };
+type Field = { id: string; type: string; label: string; description: string; placeholder: string; required: boolean; minLength?: number; maxLength?: number; sectionId: string; order: number; options: Option[] };
 type Panel = { channelId: string; embedTitle: string; embedDescription: string; embedColor: string; buttonText: string; buttonEmoji: string; submissionMode: string; [k: string]: unknown };
 type AntiSpam = { cooldownMinutes: number; maxSubmissionsPerUser: number; minAccountAgeDays: number; minGuildMembershipDays: number; requiredRoleIds: string[]; forbiddenRoleIds: string[]; blacklistUserIds: string[] };
 export type FullForm = { id: string; title: string; description: string; category: string; status: string; fields: Field[]; panelConfig: Panel; antiSpam: AntiSpam };
@@ -40,6 +48,16 @@ export default function FormEditor({ guildId, form, onSaved, onCancel }: { guild
     set({ fields: list.map((x, k) => ({ ...x, order: k })) });
   };
 
+  const setOptions = (i: number, text: string) => {
+    const known = new Map(f.fields[i].options.map((o) => [o.label, o]));
+    setField(i, { options: text.split("\n").map((label) => known.get(label) ?? { id: newId(), label, value: label }) });
+  };
+  const clean = (q: Field): Field => ({ ...q, label: q.label.trim(), options: CHOICES[q.type] ? q.options.filter((o, k, all) => o.label.trim() && all.findIndex((x) => x.label.trim() === o.label.trim()) === k).map((o) => ({ ...o, label: o.label.trim(), value: o.value.trim() || o.label.trim() })) : q.options });
+  const badChoices = f.fields.some((q) => {
+    const range = CHOICES[q.type];
+    const count = clean(q).options.length;
+    return range && (count < range[0] || count > range[1]);
+  });
   const incompatible = f.fields.length > MAX_FIELDS || f.fields.some((x) => !MODAL_TYPES.has(x.type));
   const save = async () => {
     setBusy(true);
@@ -49,7 +67,7 @@ export default function FormEditor({ guildId, form, onSaved, onCancel }: { guild
         title: f.title.trim(),
         description: f.description,
         category: f.category,
-        fields: f.fields.map((x, k) => ({ ...x, order: k, label: x.label.trim() })),
+        fields: f.fields.map((x, k) => ({ ...clean(x), order: k })),
         antiSpam: f.antiSpam,
         // Fenêtre Discord : les membres répondent sans quitter Discord.
         panelConfig: { ...f.panelConfig, submissionMode: "MODAL" },
@@ -73,7 +91,7 @@ export default function FormEditor({ guildId, form, onSaved, onCancel }: { guild
         <p className="mb-2 text-[11px] text-[var(--text-muted)]">{tx("Discord affiche 5 questions au maximum dans sa fenêtre de réponse.")}</p>
         {incompatible && (
           <p className="mb-2 rounded-lg border border-[var(--warning)]/30 bg-[var(--warning)]/[0.06] px-3 py-2 text-[11px] text-[var(--warning)]">
-            {tx("Ce formulaire a plus de 5 questions ou des types que Discord n'affiche pas : les membres ne peuvent pas y répondre. Garde 5 questions de texte au maximum.")}
+            {tx("Ce formulaire a plus de 5 questions ou des types que Discord n'affiche pas : les membres ne peuvent pas y répondre. Garde 5 questions au maximum.")}
           </p>
         )}
         <div className="space-y-2">
@@ -87,6 +105,7 @@ export default function FormEditor({ guildId, form, onSaved, onCancel }: { guild
                   options={[
                     ...(!MODAL_TYPES.has(q.type) ? [["", "Type non affiché par Discord"] as const] : []),
                     ...TYPES,
+                    ...(MODAL_TYPES.has(q.type) && !TYPES.some(([v]) => v === q.type) ? [[q.type, "Choix Discord"] as const] : []),
                   ]}
                   onChange={(v) => setField(i, { type: v })}
                   aria-label={tx("Type de réponse")}
@@ -103,7 +122,13 @@ export default function FormEditor({ guildId, form, onSaved, onCancel }: { guild
                 </button>
               </div>
               <div className="flex flex-wrap items-center gap-2 pl-6">
-                <input value={q.placeholder} maxLength={100} onChange={(e) => setField(i, { placeholder: e.target.value })} placeholder={tx("Exemple de réponse (facultatif)")} aria-label={tx("Exemple de réponse")} className={`${small} min-w-0 flex-1`} />
+                {TEXT_TYPES.has(q.type) && <input value={q.placeholder} maxLength={100} onChange={(e) => setField(i, { placeholder: e.target.value })} placeholder={tx("Exemple de réponse (facultatif)")} aria-label={tx("Exemple de réponse")} className={`${small} min-w-0 flex-1`} />}
+                {CHOICES[q.type] && (
+                  <span className="min-w-0 basis-full">
+                    <textarea value={q.options.map((o) => o.label).join("\n")} rows={3} onChange={(e) => setOptions(i, e.target.value)} placeholder={tx("Un choix par ligne")} aria-label={tx("Choix proposés")} className={field} />
+                    <span className="text-[11px] text-[var(--text-muted)]">{tx("Entre {min} et {max} choix.", { min: CHOICES[q.type][0], max: CHOICES[q.type][1] })}</span>
+                  </span>
+                )}
                 <label className="flex items-center gap-1.5 text-[11px] text-[var(--text-muted)]">
                   <Switch checked={q.required} onChange={(v) => setField(i, { required: v })} label={tx("Obligatoire")} />
                   {tx("Obligatoire")}
@@ -193,7 +218,7 @@ export default function FormEditor({ guildId, form, onSaved, onCancel }: { guild
       <div className="flex items-center gap-1.5 border-t border-[var(--panel-border)] px-5 py-3">
         <button
           type="button"
-          disabled={busy || !f.title.trim() || f.fields.length === 0 || f.fields.some((x) => !x.label.trim()) || incompatible}
+          disabled={busy || !f.title.trim() || f.fields.length === 0 || f.fields.some((x) => !x.label.trim()) || badChoices || incompatible}
           onClick={save}
           className="rounded-lg bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-white hover:opacity-90 disabled:opacity-40"
         >

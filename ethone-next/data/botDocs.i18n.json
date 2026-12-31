@@ -520,7 +520,8 @@
   "Déplacer des membres": "Move Members",
   "Rendre muets des membres": "Mute Members",
   "Mettre en sourdine des membres": "Deafen Members",
-  "Voir les logs d'audit": "View Audit Log"
+  "Voir les logs d'audit": "View Audit Log",
+  "Lance une soirée d'écoute avec tes titres : Last.fm, favoris et historique": "Start a listening party with your tracks: Last.fm, favourites and history"
  },
  "es": {
   "Configuration du salon IA public, humeur du Thon et sécurité": "Configuración del canal IA público, humor del Atún y seguridad",
@@ -1055,7 +1056,8 @@
   "Déplacer des membres": "Mover miembros",
   "Rendre muets des membres": "Silenciar miembros",
   "Mettre en sourdine des membres": "Ensordecer miembros",
-  "Voir les logs d'audit": "Ver el registro de auditoría"
+  "Voir les logs d'audit": "Ver el registro de auditoría",
+  "Lance une soirée d'écoute avec tes titres : Last.fm, favoris et historique": "Inicia una fiesta de escucha con tus temas: Last.fm, favoritos e historial"
  },
  "de": {
   "Configuration du salon IA public, humeur du Thon et sécurité": "Konfiguration des öffentlichen IA-Kanals, Thun-Stimmung und Sicherheit",
@@ -1594,6 +1596,7 @@
   "Déplacer des membres": "Mitglieder verschieben",
   "Rendre muets des membres": "Mitglieder stummschalten",
   "Mettre en sourdine des membres": "Mitglieder taubschalten",
-  "Voir les logs d'audit": "Audit-Log anzeigen"
+  "Voir les logs d'audit": "Audit-Log anzeigen",
+  "Lance une soirée d'écoute avec tes titres : Last.fm, favoris et historique": "Startet eine Hörparty mit deinen Titeln: Last.fm, Favoriten und Verlauf"
  }
 }

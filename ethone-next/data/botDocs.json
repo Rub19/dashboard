@@ -1400,7 +1400,7 @@
     },
     {
       "name": "music",
-      "syntax": "/music <play|pause|resume|skip|previous|stop|queue|nowplaying|volume|seek|shuffle|loop|remove|clear|panel|player|paroles|stats|filtres|fichier>",
+      "syntax": "/music <play|pause|resume|skip|previous|stop|queue|nowplaying|volume|seek|shuffle|loop|remove|clear|panel|player|paroles|stats|filtres|jam|fichier>",
       "category": "Musique",
       "description": "Centre de contrôle musical ETHONE",
       "permissions": [],
@@ -1499,6 +1499,11 @@
           "name": "filtres",
           "syntax": "/music filtres",
           "description": "Nightcore, 8D, karaoké, basses et aigus"
+        },
+        {
+          "name": "jam",
+          "syntax": "/music jam",
+          "description": "Lance une soirée d'écoute avec tes titres : Last.fm, favoris et historique"
         },
         {
           "name": "fichier",

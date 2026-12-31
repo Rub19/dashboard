@@ -18,6 +18,7 @@ import { BackupDiffService } from './backupDiffService.js';
 import { discordApiRetryManager } from '../../../services/resilience/discordApiRetryManager.js';
 import { logger } from '../../../utils/logger.js';
 import { trq } from '../../../utils/tr.js';
+import { isHiddenChannel } from '../../../utils/hiddenChannels.js';
 
 export class BackupRestoreService {
   /**
@@ -120,6 +121,7 @@ export class BackupRestoreService {
         );
 
         for (const bCat of backup.data.categories || []) {
+          if (isHiddenChannel(liveChannels?.get(bCat.id))) continue;
           const existing = liveCatMap.get(bCat.name.toLowerCase());
           if (!existing) {
             actions.push({
@@ -150,6 +152,7 @@ export class BackupRestoreService {
         );
 
         for (const bChan of backup.data.channels || []) {
+          if (isHiddenChannel(liveChannels?.get(bChan.id))) continue;
           const existing = liveTextVoiceMap.get(bChan.name.toLowerCase());
           if (!existing) {
             actions.push({
@@ -323,6 +326,10 @@ export class BackupRestoreService {
 
         for (const bCat of backup.data.categories) {
           try {
+            if (isHiddenChannel(guild.channels.cache.get(bCat.id))) {
+              categoryIdMapping.set(bCat.id, bCat.id);
+              continue;
+            }
             const existing = Array.from(guild.channels.cache.values()).find(
               (c: any) => c.type === ChannelType.GuildCategory && c.name.toLowerCase() === bCat.name.toLowerCase()
             );
@@ -417,6 +424,7 @@ export class BackupRestoreService {
         job.currentStep = 'Restauration des salons et permissions...';
         for (const bChan of backup.data.channels) {
           try {
+            if (isHiddenChannel(guild.channels.cache.get(bChan.id))) continue;
             const existing = Array.from(guild.channels.cache.values()).find(
               (c: any) => c.type !== ChannelType.GuildCategory && c.name.toLowerCase() === bChan.name.toLowerCase()
             );

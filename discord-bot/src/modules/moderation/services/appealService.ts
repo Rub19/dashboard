@@ -44,6 +44,7 @@ const STATUS_LABEL = { pending: 'En attente', accepted: 'Acceptée', refused: 'R
 
 class AppealService {
   private list: Appeal[] = [];
+  private sending = new Set<string>();
 
   constructor() {
     try {
@@ -135,35 +136,70 @@ class AppealService {
     await interaction.update(this.card(res.appeal));
   }
 
+  mine(client: Client, userId: string) {
+    return [...client.guilds.cache.values()].flatMap((guild) => {
+      const cfg = sanctionConfig.get(guild.id).appeals;
+      if (!cfg.enabled || !cfg.channelId) return [];
+      return moderationRepository
+        .getUserCases(guild.id, userId)
+        .filter((c) => (cfg.actions as string[]).includes(c.action))
+        .map((c) => {
+          const past = this.list.find((a) => a.guildId === guild.id && a.caseNumber === c.caseNumber);
+          return {
+            guild: { id: guild.id, name: guild.name, icon: guild.iconURL({ size: 128 }) },
+            caseNumber: c.caseNumber,
+            action: c.action,
+            reason: c.reason ?? '',
+            createdAt: c.createdAt,
+            question: cfg.question || '',
+            appeal: past ? { status: past.status, createdAt: past.createdAt, decidedAt: past.decidedAt ?? null } : null,
+            blocked: past ? null : this.blocker(guild.id, c.caseNumber, userId),
+          };
+        });
+    }).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  }
+
+  async submit(client: Client, guildId: string, caseNumber: number, user: { id: string; tag: string }, answer: string): Promise<string | null> {
+    const why = this.blocker(guildId, caseNumber, user.id);
+    if (why) return why;
+    const key = `${guildId}:${caseNumber}`;
+    if (this.sending.has(key)) return trg(guildId, 'Tu as déjà fait appel de cette sanction.');
+    this.sending.add(key);
+    try {
+      const guild = client.guilds.cache.get(guildId);
+      const cfg = sanctionConfig.get(guildId).appeals;
+      const channel = guild && cfg.channelId ? guild.channels.cache.get(cfg.channelId) : null;
+      if (!guild || !channel?.isSendable()) return trg(guildId, "Le salon des appels est introuvable : préviens l'équipe.");
+      const c = moderationRepository.getCaseByNumber(guildId, caseNumber)!;
+      const appeal: Appeal = {
+        id: `${guildId}-${caseNumber}-${Date.now().toString(36)}`,
+        guildId,
+        caseNumber,
+        userId: user.id,
+        userTag: user.tag,
+        action: c.action,
+        answer,
+        status: 'pending',
+        createdAt: new Date().toISOString(),
+      };
+      const mentions = cfg.mentionRoleIds.map((id) => `<@&${id}>`).join(' ');
+      const msg = await channel.send({ ...this.card(appeal), content: mentions || undefined, allowedMentions: { roles: cfg.mentionRoleIds } }).catch(() => null);
+      if (!msg) return trg(guildId, "Envoi impossible dans le salon des appels : préviens l'équipe.");
+      appeal.channelId = msg.channelId;
+      appeal.messageId = msg.id;
+      this.list.push(appeal);
+      this.save();
+      moderationRepository.updateCase(guildId, caseNumber, { appealStatus: 'PENDING' });
+      return null;
+    } finally {
+      this.sending.delete(key);
+    }
+  }
+
   async handleModal(interaction: ModalSubmitInteraction): Promise<void> {
     const [, , guildId, num] = interaction.customId.split(':');
-    const why = this.blocker(guildId, Number(num), interaction.user.id);
-    if (why) return void (await interaction.reply({ content: why, flags: MessageFlags.Ephemeral }));
-    const guild = interaction.client.guilds.cache.get(guildId);
-    const cfg = sanctionConfig.get(guildId).appeals;
-    const channel = guild && cfg.channelId ? guild.channels.cache.get(cfg.channelId) : null;
-    if (!guild || !channel?.isSendable()) return void (await interaction.reply({ content: trg(guildId, "Le salon des appels est introuvable : préviens l'équipe."), flags: MessageFlags.Ephemeral }));
-    const c = moderationRepository.getCaseByNumber(guildId, Number(num))!;
-    const appeal: Appeal = {
-      id: `${guildId}-${num}-${Date.now().toString(36)}`,
-      guildId,
-      caseNumber: Number(num),
-      userId: interaction.user.id,
-      userTag: interaction.user.tag,
-      action: c.action,
-      answer: interaction.fields.getTextInputValue('answer').trim(),
-      status: 'pending',
-      createdAt: new Date().toISOString(),
-    };
-    const mentions = cfg.mentionRoleIds.map((id) => `<@&${id}>`).join(' ');
-    const msg = await channel.send({ ...this.card(appeal), content: mentions || undefined, allowedMentions: { roles: cfg.mentionRoleIds } }).catch(() => null);
-    if (!msg) return void (await interaction.reply({ content: trg(guildId, "Envoi impossible dans le salon des appels : préviens l'équipe."), flags: MessageFlags.Ephemeral }));
-    appeal.channelId = msg.channelId;
-    appeal.messageId = msg.id;
-    this.list.push(appeal);
-    this.save();
-    moderationRepository.updateCase(guildId, appeal.caseNumber, { appealStatus: 'PENDING' });
-    await interaction.reply({ content: trg(guildId, "Ton appel a bien été envoyé à l'équipe. Tu recevras sa réponse en message privé."), flags: MessageFlags.Ephemeral });
+    const problem = await this.submit(interaction.client, guildId, Number(num), interaction.user, interaction.fields.getTextInputValue('answer').trim());
+    await interaction.reply({ content: problem ?? trg(guildId, "Ton appel a bien été envoyé à l'équipe. Tu recevras sa réponse en message privé."), flags: MessageFlags.Ephemeral });
   }
 
   /** Accepte (lève la sanction) ou refuse un appel, depuis Discord ou le dashboard. */

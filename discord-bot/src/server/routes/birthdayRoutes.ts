@@ -7,6 +7,7 @@ import { DESTINATION_CHANNEL_TYPES, sendToConfiguredChannel } from '../../utils/
 import { baseEmbed } from '../../utils/embeds.js';
 import { trq, trg } from '../../utils/tr.js';
 import { partialPatch } from '../../utils/partialPatch.js';
+import { visibleChannels } from '../../utils/hiddenChannels.js';
 
 /**
  * API Dashboard du module Birthdays.
@@ -96,7 +97,7 @@ export function createBirthdayRouter(client: Client) {
       res.json({ channels: [], roles: [] });
       return;
     }
-    const channels = guild.channels.cache
+    const channels = visibleChannels(guild)
       .filter((c) => DESTINATION_CHANNEL_TYPES.includes(c.type))
       .map((c) => ({ id: c.id, name: c.name, type: c.type }))
       .sort((a, b) => a.name.localeCompare(b.name));

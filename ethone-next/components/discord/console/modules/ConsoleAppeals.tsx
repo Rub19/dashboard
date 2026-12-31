@@ -113,6 +113,9 @@ export default function ConsoleAppeals({ guildId }: { guildId: string }) {
         <Row label={tx("Question posée")} hint={tx("Le titre du champ que remplit le membre (45 caractères). Vide : « Pourquoi lever cette sanction ? ».")}>
           <input value={ap.question} maxLength={45} onChange={(e) => setA({ question: e.target.value })} placeholder={tx("Pourquoi lever cette sanction ?")} className={cn(INPUT, "h-9")} />
         </Row>
+        <Row label={tx("Page d'appel")} hint={tx("À donner aux membres qui ne reçoivent pas le message privé. Ils se connectent avec Discord.")}>
+          <a href="https://ethone.dev/bot/appel" target="_blank" rel="noreferrer" className="break-all text-[13px] font-semibold text-[var(--accent-primary)] hover:underline">ethone.dev/bot/appel</a>
+        </Row>
         <Row label={tx("Délai pour faire appel")}>
           <Select value={ap.windowDays} options={[[1, "1 jour"], [3, "3 jours"], [7, "7 jours"], [14, "14 jours"], [30, "30 jours"]]} onChange={(v) => setA({ windowDays: v })} aria-label={tx("Délai pour faire appel")} />
         </Row>

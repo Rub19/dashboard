@@ -9,6 +9,7 @@ import { logStorage } from '../../logs/storage/logStorage.js';
 import { moderationRepository } from '../../moderation/storage/moderationRepository.js';
 import { raidConfigService } from '../../antiRaid/services/raidConfigService.js';
 import { autoModRepository } from '../../automod/storage/autoModRepository.js';
+import { visibleChannels } from '../../../utils/hiddenChannels.js';
 
 export class ServerOverviewService {
   /**
@@ -266,7 +267,7 @@ export class ServerOverviewService {
     const q = query.toLowerCase().trim();
 
     // 1. Channels
-    const channels = guild.channels.cache
+    const channels = visibleChannels(guild)
       .filter((ch) => ch.name.toLowerCase().includes(q))
       .map((ch) => ({
         id: ch.id,

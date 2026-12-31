@@ -48,6 +48,9 @@ Ajout du bot, `/module` et ses formulaires, `/setup`, `/help`, `/invitations voi
 1. Essayer sur « Test Etho » : lecture d'un titre et paroles (demande un compte en vocal), quarantaine, confession, niveaux, rôles par réaction, salons fermés la nuit, console en ligne.
 2. Fonctions de Bleed et Keeper pas encore reprises : liste « Reste à faire » de `PARITE.md`.
 3. 19 alertes Dependabot sur `main` (12 hautes), pas encore examinées.
+4. Remplacer l'icône de l'application dans le portail développeur Discord par `discord-bot/assets/etho-avatar.png` (l'ancien bouclier, plus petit, y est encore).
+5. Sur « Test Etho », éteindre le module « Messages programmés » ou supprimer son message de test : il part chaque jour à 13 h.
+6. Revoir sur Discord les retouches de la 2.3.2 : familles plus courtes dans `/setup`, émojis en double retirés de `/ticket` et du classement.
 
 ## Changements précédents (v1.75.109 → v1.78.3)
 

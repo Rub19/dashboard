@@ -93,9 +93,9 @@ function App() {
       disabled: ['Le module musique est désactivé ici', 'Un administrateur peut l’activer avec /module.'],
     };
     const [title, text] = copy[fail] ?? ['Impossible d’ouvrir le lecteur', 'Action impossible pour le moment.'];
-    return <main class="gate"><span class="mark">ETHONE</span><Empty title={t(title)} text={t(text)}>{!copy[fail] && <Btn label="" cls="solid" onClick={() => location.reload()}>{t('Réessayer')}</Btn>}</Empty></main>;
+    return <main class="gate"><span class="mark">ETHO</span><Empty title={t(title)} text={t(text)}>{!copy[fail] && <Btn label="" cls="solid" onClick={() => location.reload()}>{t('Réessayer')}</Btn>}</Empty></main>;
   }
-  if (!ctx || !state) return <main class="gate" aria-busy="true"><span class="mark pulse">ETHONE</span></main>;
+  if (!ctx || !state) return <main class="gate" aria-busy="true"><span class="mark pulse">ETHO</span></main>;
 
   const go = (to: Tab) => {
     setTab(to);

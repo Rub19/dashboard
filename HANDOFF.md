@@ -1,4 +1,4 @@
-# ETHONE — passation (2026-12-31, version 2.3.2)
+# ETHONE — passation (2026-12-31, version 2.3.3)
 
 État du projet, règles et reste à faire. Le « comment travailler » détaillé (commandes, pièges, vérifications) est dans `HANDOFF-TUTORIAL.md`.
 

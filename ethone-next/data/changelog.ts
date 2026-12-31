@@ -63467,4 +63467,45 @@ CHANGELOG_BY_LANG.en.unshift(v2_3_2_en);
 CHANGELOG_BY_LANG.es.unshift(v2_3_2_es);
 CHANGELOG_BY_LANG.de.unshift(v2_3_2_de);
 
+const v2_3_3_fr: ChangelogEntry = {
+  version: "v2.3.3",
+  date: "2026-12-31",
+  title: "Lecteur musique au nom d’Etho",
+  items: [
+    "L’écran d’ouverture du lecteur affiche ETHO.",
+  ],
+};
+
+const v2_3_3_en: ChangelogEntry = {
+  version: "v2.3.3",
+  date: "2026-12-31",
+  title: "Music player named Etho",
+  items: [
+    "The player’s opening screen now shows ETHO.",
+  ],
+};
+
+const v2_3_3_es: ChangelogEntry = {
+  version: "v2.3.3",
+  date: "2026-12-31",
+  title: "Reproductor con el nombre de Etho",
+  items: [
+    "La pantalla de apertura del reproductor muestra ETHO.",
+  ],
+};
+
+const v2_3_3_de: ChangelogEntry = {
+  version: "v2.3.3",
+  date: "2026-12-31",
+  title: "Musikplayer mit Ethos Namen",
+  items: [
+    "Der Startbildschirm des Players zeigt jetzt ETHO.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v2_3_3_fr);
+CHANGELOG_BY_LANG.en.unshift(v2_3_3_en);
+CHANGELOG_BY_LANG.es.unshift(v2_3_3_es);
+CHANGELOG_BY_LANG.de.unshift(v2_3_3_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

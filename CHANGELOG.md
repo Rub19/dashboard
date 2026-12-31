@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.3.3 — 2026-12-31
+
+**Lecteur musique au nom d’Etho**
+
+- L’écran d’ouverture du lecteur affiche ETHO.
+
 ## v2.3.2 — 2026-12-31
 
 **Panneaux plus courts**

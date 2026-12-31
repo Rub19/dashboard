@@ -1623,5 +1623,15 @@
   "en": "`/setup` groups now only list the modules that are off, and duplicate emojis are gone from tickets and the leaderboard.",
   "es": "Los grupos de `/setup` solo muestran los módulos apagados, y ya no hay emojis repetidos en los tickets ni en la clasificación.",
   "de": "Die Gruppen in `/setup` zeigen nur noch ausgeschaltete Module, und doppelte Emojis in Tickets und Rangliste sind weg."
+ },
+ "Lecteur musique au nom d’Etho": {
+  "en": "Music player named Etho",
+  "es": "Reproductor con el nombre de Etho",
+  "de": "Musikplayer mit Ethos Namen"
+ },
+ "L’écran d’ouverture du lecteur affiche ETHO.": {
+  "en": "The player’s opening screen now shows ETHO.",
+  "es": "La pantalla de apertura del reproductor muestra ETHO.",
+  "de": "Der Startbildschirm des Players zeigt jetzt ETHO."
  }
 }

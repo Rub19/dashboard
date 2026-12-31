@@ -2,6 +2,14 @@ export type Release = { version: string; date: string; title: string; items: str
 
 export const NEWS: Release[] = [
   {
+    version: "2.3.3",
+    date: "2026-12-31",
+    title: "Lecteur musique au nom d’Etho",
+    items: [
+      "L’écran d’ouverture du lecteur affiche ETHO.",
+    ],
+  },
+  {
     version: "2.3.2",
     date: "2026-12-31",
     title: "Panneaux plus courts",

@@ -1,22 +1,22 @@
 <!-- ░░ HEADER ░░ -->
 <div align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,50:38BDF8,100:0d1117&height=110&section=header" width="100%" />
+  <img src="docs/readme/wave-haut.svg" width="100%" />
 
   <h1>Ethone Dashboard</h1>
   <p><strong>Espace de travail multi-plateforme — Web, Worker, Desktop, Mobile, Extension &amp; Bot</strong></p>
 
-  <img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&size=14&pause=1400&color=38BDF8&center=true&vCenter=true&width=480&lines=Next.js+16+%7C+React+19+%7C+Tailwind+CSS+4;Cloudflare+Workers+%7C+Supabase+%7C+WebAuthn;Clients+Desktop%2C+iOS%2C+Android+%26+Extension" alt="Ethone Dashboard" />
+  <img src="docs/readme/texte.svg" alt="Ethone Dashboard" />
 
   <br/><br/>
 
   <p>
-    <img src="https://img.shields.io/badge/Workspace-v1.28.40-0d1117?style=for-the-badge&logo=nextdotjs&logoColor=38BDF8&labelColor=161b22" alt="Workspace" />
-    <img src="https://img.shields.io/badge/ethone--next-v1.99.3-0d1117?style=for-the-badge&logo=react&logoColor=38BDF8&labelColor=161b22" alt="Next.js" />
-    <img src="https://img.shields.io/badge/Worker-Cloudflare-0d1117?style=for-the-badge&logo=cloudflare&logoColor=38BDF8&labelColor=161b22" alt="Cloudflare" />
+    <img src="docs/readme/badge-1.svg" alt="Workspace" />
+    <img src="docs/readme/badge-2.svg" alt="Next.js" />
+    <img src="docs/readme/badge-3.svg" alt="Cloudflare" />
   </p>
 
   <p>
-    <img src="https://skillicons.dev/icons?i=nextjs,react,ts,tailwind,supabase,cloudflare,nodejs,rust,swift,kotlin,godot" alt="Stack" />
+    <img src="docs/readme/stack.svg" alt="Stack" />
   </p>
 </div>
 
@@ -91,5 +91,5 @@ flowchart LR
 <!-- ░░ FOOTER ░░ -->
 <div align="center">
   <br/>
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,50:38BDF8,100:0d1117&height=80&section=footer" width="100%" />
+  <img src="docs/readme/wave-bas.svg" width="100%" />
 </div>

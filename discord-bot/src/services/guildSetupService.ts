@@ -111,7 +111,7 @@ export const guildSetupService = {
               .setPlaceholder(t('Choisir les modules allumés'))
               .setMinValues(0)
               .setMaxValues(defs.length)
-              .addOptions(defs.map((m) => ({ label: t(m.label).slice(0, 100), value: m.id, description: t(m.description).slice(0, 100), emoji: m.emoji, default: on.has(m.id) })))
+              .addOptions(defs.map((m) => ({ label: t(m.label).slice(0, 100), value: m.id, emoji: m.emoji, default: on.has(m.id) })))
           ),
         ],
       };

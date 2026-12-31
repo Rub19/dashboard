@@ -1,5 +1,13 @@
 [
   {
+    "version": "v2.3.1",
+    "date": "2026-12-31",
+    "title": "Panneau des modules réparé",
+    "items": [
+      "`/setup` et `/module` s’ouvrent de nouveau : le panneau dépassait la taille acceptée par Discord."
+    ]
+  },
+  {
     "version": "v2.3.0",
     "date": "2026-12-31",
     "title": "Messages programmés, modules plus clairs et rôles par réaction",
@@ -629,16 +637,6 @@
     "items": [
       "L'ancien dashboard Vite du bot (jamais servi, remplacé par le site) et son Dockerfile sont supprimés : les 3 alertes de sécurité GitHub qui le concernaient (vite, dont une haute) disparaissent avec lui.",
       "L'API du bot n'essaie plus de servir ce dashboard ; sa page d'accueil reste en ligne."
-    ]
-  },
-  {
-    "version": "v1.78.4",
-    "date": "2026-10-21",
-    "title": "Documentation du dépôt remise à jour",
-    "items": [
-      "Les documents dépassés (anciens audits de migration, rapport d'architecture IA, plan de fonctionnalités, notes de refonte, ancienne passation) sont supprimés.",
-      "La passation, le tutoriel de travail et le prompt de reprise décrivent l'état actuel (v1.78) : E:VAL sur iPhone, sécurité du serveur, commandes et vérifications.",
-      "Politique de sécurité et README du Worker réécrits ; la version du bot est de nouveau alignée sur celle du site."
     ]
   }
 ]

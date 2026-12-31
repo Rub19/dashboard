@@ -63385,4 +63385,45 @@ CHANGELOG_BY_LANG.en.unshift(v2_3_0_en);
 CHANGELOG_BY_LANG.es.unshift(v2_3_0_es);
 CHANGELOG_BY_LANG.de.unshift(v2_3_0_de);
 
+const v2_3_1_fr: ChangelogEntry = {
+  version: "v2.3.1",
+  date: "2026-12-31",
+  title: "Panneau des modules réparé",
+  items: [
+    "`/setup` et `/module` s’ouvrent de nouveau : le panneau dépassait la taille acceptée par Discord.",
+  ],
+};
+
+const v2_3_1_en: ChangelogEntry = {
+  version: "v2.3.1",
+  date: "2026-12-31",
+  title: "Module panel fixed",
+  items: [
+    "`/setup` and `/module` open again: the panel was larger than Discord allows.",
+  ],
+};
+
+const v2_3_1_es: ChangelogEntry = {
+  version: "v2.3.1",
+  date: "2026-12-31",
+  title: "Panel de módulos reparado",
+  items: [
+    "`/setup` y `/module` se abren de nuevo: el panel superaba el tamaño que acepta Discord.",
+  ],
+};
+
+const v2_3_1_de: ChangelogEntry = {
+  version: "v2.3.1",
+  date: "2026-12-31",
+  title: "Modul-Panel repariert",
+  items: [
+    "`/setup` und `/module` öffnen sich wieder: Das Panel war größer, als Discord erlaubt.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v2_3_1_fr);
+CHANGELOG_BY_LANG.en.unshift(v2_3_1_en);
+CHANGELOG_BY_LANG.es.unshift(v2_3_1_es);
+CHANGELOG_BY_LANG.de.unshift(v2_3_1_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

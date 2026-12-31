@@ -113,7 +113,9 @@ def patch(path, pairs):
 - Une route du bot qui fait `res.json(promesse)` renvoie `{}` : penser à `await`.
 - `useSearchParams` sans `Suspense` casse le build statique.
 - Pas de fond noir en dur sur le site : utiliser les variables de thème (`bg-[var(--bg-main)]`).
-- Discord : noms de webhooks sans « clyde » ni « discord », `customId` ≤ 100 caractères, 100 commandes slash maximum (les raccourcis en trop restent en préfixe via `PREFIX_ONLY_SHORTCUTS`).
+- Discord : noms de webhooks sans « clyde » ni « discord », `customId` ≤ 100 caractères, 100 commandes slash maximum.
+- Discord refuse un message en composants V2 au-delà d'environ 16 Ko (erreur 40005 « Message size exceeds maximum allowed »), en plus des limites de 40 composants et 4000 caractères. Le test `test_guild_setup_v1.ts` garde le panneau des modules sous 14 Ko.
+- Essayer un panneau sur « Test Etho » avant de le dire terminé : les tests locaux ne voient pas les refus de Discord.
 - Validation Zod obligatoire sur tout `PUT`/`PATCH` du bot.
 - Tas mémoire : comparer `heapUsed` à `v8.getHeapStatistics().heap_size_limit`, pas à `heapTotal`.
 - Ne pas contourner la détection anti-bot de YouTube sans demande explicite.

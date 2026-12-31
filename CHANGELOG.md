@@ -1,5 +1,11 @@
 # Changelog
 
+## v2.3.1 — 2026-12-31
+
+**Panneau des modules réparé**
+
+- `/setup` et `/module` s’ouvrent de nouveau : le panneau dépassait la taille acceptée par Discord.
+
 ## v2.3.0 — 2026-12-31
 
 **Messages programmés, modules plus clairs et rôles par réaction**

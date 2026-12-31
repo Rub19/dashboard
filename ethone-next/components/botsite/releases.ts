@@ -2,6 +2,14 @@ export type Release = { version: string; date: string; title: string; items: str
 
 export const NEWS: Release[] = [
   {
+    version: "2.3.1",
+    date: "2026-12-31",
+    title: "Panneau des modules réparé",
+    items: [
+      "`/setup` et `/module` s’ouvrent de nouveau : le panneau dépassait la taille acceptée par Discord.",
+    ],
+  },
+  {
     version: "2.3.0",
     date: "2026-12-31",
     title: "Messages programmés, modules plus clairs et rôles par réaction",

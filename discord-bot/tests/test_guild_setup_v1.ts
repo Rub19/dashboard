@@ -35,6 +35,7 @@ const panel = guildSetupService.buildPanel(G, 'protect') as any;
 const card = panel.components[0].toJSON();
 const count = (c: any): number => 1 + [...(c.components ?? []), ...(c.items ?? []).flatMap((i: any) => i.components)].reduce((n: number, x: any) => n + count(x), 0);
 ok(count(card) <= 40, `au plus 40 composants (${count(card)})`);
+ok(Buffer.byteLength(JSON.stringify(card)) < 14_000, `au plus 14 Ko envoyés à Discord (${Buffer.byteLength(JSON.stringify(card))})`);
 const folds = card.components.find((c: any) => c.type === 24).items;
 ok(folds.length <= 10 && folds.filter((f: any) => f.expanded).length === 1 && folds[0].expanded, 'une famille par bloc, seule la famille modifiée reste ouverte');
 const selects = folds.flatMap((f: any) => f.components).flatMap((c: any) => c.components ?? []).filter((c: any) => c.type === 3);

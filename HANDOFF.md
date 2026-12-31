@@ -1,4 +1,4 @@
-# ETHONE — passation (2026-10-21, version 1.78.6)
+# ETHONE — passation (2026-12-31, version 2.3.1)
 
 État du projet, règles et reste à faire. Le « comment travailler » détaillé (commandes, pièges, vérifications) est dans `HANDOFF-TUTORIAL.md`.
 
@@ -29,7 +29,27 @@ Musique du bot : Lavalink tourne sur le NAS (`ssh nas`), relié au VPS par des t
 - Ne jamais committer `discord-bot/scripts/etho-avatar-animated.gif` ni `.mcp.json`.
 - Déploiements autorisés (« je te laisse tout faire ») : les annoncer ; sauvegarder `discord-bot/data` avant toute opération risquée sur le VPS.
 
-## Ce qui a changé récemment (v1.75.109 → v1.78.3)
+## Etho 2.x : refonte du bot (2.0.0 → 2.3.1, décembre 2026)
+
+Objectif de l'utilisateur : tout ce que font Bleed et Keeper, plus les nouveautés de Discord, avec des panneaux propres et faciles à lire. Le détail fonction par fonction est dans `discord-bot/docs/PARITE.md`.
+
+- **Modules génériques** : `discord-bot/src/modules/extras/`. Un module = un descripteur dans `catalog.ts` ; validation zod, panneau `/module nom:…`, API et page de la console en découlent. Types de champs dans `fields.ts` (dont `items`, une liste de lignes). Côté site : `ConsoleExtra.tsx`, `console/catalog.ts` (features et `EXTRA_IDS`), `app/discord/page.tsx` (`MODULE_CATEGORIES`).
+- **2.3.0** : messages programmés, rôles par réaction, réactions automatiques, salons fermés la nuit, archive des épingles (`automation.ts`), `/antiraid bannir`, `/voice deplacer`, `/invitations bonus`, invitations minimum et rôle des gagnants pour les giveaways, stock en boutique, bilan de fin de live.
+- **Panneaux** : `/module` et `/setup` partagent `guildSetupService.buildPanel` (blocs repliables Discord, type 24, `utils/components.ts`). `EXPERIMENTAL_COMPONENTS=0` revient à l'affichage classique.
+- **Identité** : photo et bannière fabriquées par `node discord-bot/scripts/make-etho-profile.cjs`. Le bot les envoie à Discord au démarrage seulement si le fichier a changé (`data/bot_profile_sync.json`), pareil pour la bio (`BOT_BIO` dans `ready.ts`). L'icône de l'application, elle, se change à la main dans le portail développeur.
+- **Commandes** : `/` uniquement, plus aucune en `!`. 98 sur 100 utilisées : une nouvelle fonction devient une sous-commande ou un module.
+- **Règles du bot** : passif par défaut (tout module neuf est éteint), aucun MP non sollicité, tutoiement partout, textes via `trg()` et `src/locales`.
+- **Serveur d'essai** : « Test Etho » (`1588155964819898501`), privé. N'essayer le bot que là.
+
+### Vérifié sur le vrai Discord
+Ajout du bot, `/module`, `/help`, `/setup`, `/invitations voir`, `/stats croissance`, `/role`, `/snipe` éteint, panneau d'un module. Le reste n'a que des tests automatiques.
+
+### À faire côté bot
+1. Essayer sur « Test Etho » : musique et paroles, `/ticket`, quarantaine, confession, niveaux, rôles par réaction, salons fermés la nuit, console en ligne.
+2. Fonctions de Bleed et Keeper pas encore reprises : liste « Reste à faire » de `PARITE.md`.
+3. 19 alertes Dependabot sur `main` (12 hautes), pas encore examinées.
+
+## Changements précédents (v1.75.109 → v1.78.3)
 
 ### App iOS — tracker E:VAL (v1.76 → v1.78)
 - E:VAL s'ouvre comme une app à part, en plein écran, avec sa propre barre d'onglets Liquid Glass (Jeu, Profil, Hub, Paramètres) ; retour à Ethone depuis Paramètres ou en glissant depuis le bord gauche.
@@ -44,14 +64,19 @@ Musique du bot : Lavalink tourne sur le NAS (`ssh nas`), relié au VPS par des t
 - Mail : le contenu, l'objet et l'expéditeur se sélectionnent de nouveau.
 
 ### Documentation du bot (/docs, /documentation)
-- Commandes et protections générées depuis le code du bot : `cd discord-bot && DISCORD_TOKEN=ci-placeholder-token CLIENT_ID=000000000000000000 npm run export:docs` écrit `ethone-next/data/botDocs.json` (91 commandes slash, 50 protections). À relancer après chaque ajout ou changement de commande ou de protection. Les guides sont écrits à la main dans `ethone-next/data/documentationData.ts` et ne citent que des commandes réelles.
+- Commandes et protections générées depuis le code du bot : `cd discord-bot && DISCORD_TOKEN=ci-placeholder-token CLIENT_ID=000000000000000000 npm run export:docs` écrit `ethone-next/data/botDocs.json` (98 commandes slash, 50 protections). À relancer après chaque ajout ou changement de commande ou de protection. Les guides sont écrits à la main dans `ethone-next/data/documentationData.ts` et ne citent que des commandes réelles.
 
 ### Sécurité (2026-10-21)
 - Pas de PHP dans le projet ni sur le serveur.
 - VPS : pare-feu ufw actif (seuls 22, 80, 443 ouverts), fail2ban sur SSH, mises à jour installées, redémarrage effectué. Cockpit (9090) et le bureau à distance (3389) ne sont plus joignables depuis Internet : passer par un tunnel SSH. Le bot redémarre seul au boot (`pm2-ubuntu`).
 - Workflows GitHub en lecture seule. Ancien dashboard Vite du bot (`discord-bot/web`) et son Dockerfile supprimés : 0 alerte Dependabot.
 
-## Qualité au 2026-10-21
+## Qualité au 2026-12-31
+
+- Bot : 98 fichiers de test sur 102 passent. Les 4 autres (`disaster_recovery_resilience`, `native_polls_v1`, `polls_create_route_v1`, `presence_v2`) réussissent leurs vérifications puis Node plante à la fermeture, sous Windows seulement.
+- Site : TypeScript 0 erreur, lint 0 erreur (1 avertissement), 391/391 tests, build OK.
+
+### Au 2026-10-21
 
 - Site : TypeScript 0 erreur, lint 0 avertissement, 387/387 tests unitaires, build OK.
 - Worker : 317/317 tests.

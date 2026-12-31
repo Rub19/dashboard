@@ -24,7 +24,10 @@ export const DEFAULT_MUSIC_SETTINGS: MusicSettings = {
   autoDisconnectSeconds: 300,
   stayChannelId: null,
   autoplay: false,
+  autoShuffle: false,
   defaultVolume: 75,
+  voiceStatus: false,
+  maxBitrate: false,
 };
 
 class MusicPersistence {

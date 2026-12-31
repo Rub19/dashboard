@@ -1,10 +1,17 @@
+import { getAppEmoji } from '../services/appEmojis.js';
 import {
+  BaseGuildTextChannel,
+  BaseGuildVoiceChannel,
   CommandInteraction,
+  DMChannel,
+  GuildMember,
   Message,
   MessageComponentInteraction,
   MessageFlags,
   MessageFlagsBitField,
   ModalSubmitInteraction,
+  ThreadChannel,
+  User,
 } from 'discord.js';
 
 type Json = Record<string, any>;
@@ -12,6 +19,22 @@ type Json = Record<string, any>;
 const MAX_TEXT = 4000;
 const MAX_COMPONENTS = 40;
 const STATE = Symbol('v2State');
+const CLASSIC = Symbol('classic');
+
+export const classic = <T extends object>(payload: T): T => Object.defineProperty(payload, CLASSIC, { value: true, enumerable: true });
+
+function looseFiles(files: any[], top: Json[]): Json[] | null {
+  const used = JSON.stringify(top);
+  const out: Json[] = [];
+  for (const file of files) {
+    const name = typeof file === 'string' ? file.split(/[\\/]/).pop() : file?.name;
+    if (!name) return null;
+    const url = `attachment://${name}`;
+    if (used.includes(url)) continue;
+    out.push(/\.(png|jpe?g|gif|webp)$/i.test(name) ? { type: 12, items: [{ media: { url } }] } : { type: 13, file: { url } });
+  }
+  return out;
+}
 
 const json = (v: any): any => (v && typeof v.toJSON === 'function' ? v.toJSON() : v);
 const textOf = (c: Json): number => (c.type === 10 ? String(c.content ?? '').length : 0);
@@ -53,10 +76,18 @@ function stamp(ts: unknown): string {
   return Number.isFinite(ms) ? `<t:${Math.floor(ms / 1000)}:f>` : '';
 }
 
+function headerOf(e: Json): string {
+  if (!e.author?.name) return '';
+  const key = String(e.author.icon_url ?? '').match(/\/bot-icons\/(\w+)\./)?.[1];
+  const emoji = key ? getAppEmoji(`etho_${key}`) : undefined;
+  const name = e.author.url ? `[${e.author.name}](${e.author.url})` : e.author.name;
+  return emoji ? `${emoji} **${name}**` : `-# ${name}`;
+}
+
 export function embedToContainer(raw: any): Json | null {
   const e: Json = json(raw) ?? {};
   const head = [
-    e.author?.name ? `-# ${e.author.url ? `[${e.author.name}](${e.author.url})` : e.author.name}` : '',
+    headerOf(e),
     e.title ? `### ${e.url ? `[${e.title}](${e.url})` : e.title}` : '',
     e.description ?? '',
   ]
@@ -75,7 +106,8 @@ export function embedToContainer(raw: any): Json | null {
     children.push({ type: 10, content: body });
   }
   if (e.image?.url) children.push({ type: 12, items: [{ media: { url: e.image.url } }] });
-  const foot = [e.footer?.text ?? '', stamp(e.timestamp)].filter(Boolean).join(' · ');
+  const brandOnly = /^ethone$/i.test(String(e.footer?.text ?? '').trim());
+  const foot = brandOnly ? '' : [e.footer?.text ?? '', stamp(e.timestamp)].filter(Boolean).join(' · ');
   if (foot) children.push({ type: 10, content: `-# ${foot}` });
   if (!children.length) return null;
   return { type: 17, ...(typeof e.color === 'number' ? { accent_color: e.color } : {}), components: children };
@@ -95,6 +127,9 @@ export function toV2(options: Json, force = false): Json | null {
   const last = embeds[embeds.length - 1];
   if (last && rows.length) last.components.push(...rows);
   else top.push(...rows);
+  const loose = looseFiles((options.files ?? []) as any[], top);
+  if (!loose) return null;
+  top.push(...loose);
   if (!top.length) return null;
   trimToBudget(top);
   if (measure(top).count > MAX_COMPONENTS && !force) return null;
@@ -129,7 +164,7 @@ export function adapt(options: unknown, mode: Mode, targetIsV2: boolean | undefi
     return { options: toV2(o, true) ?? options, v2: true };
   }
   if (mode === 'target' && targetIsV2 === false) return { options, v2: false };
-  if (!hasEmbeds(o)) return { options, v2: targetIsV2 };
+  if (!hasEmbeds(o) || o.poll || o.stickers?.length || (o as any)[CLASSIC]) return { options, v2: targetIsV2 };
   const converted = toV2(o);
   return converted ? { options: converted, v2: true } : { options, v2: false };
 }
@@ -179,8 +214,29 @@ export function installV2Adapter(): void {
     }
   }
 
+  for (const proto of [BaseGuildTextChannel.prototype, BaseGuildVoiceChannel.prototype, ThreadChannel.prototype, DMChannel.prototype, User.prototype, GuildMember.prototype] as any[]) {
+    const { send } = proto;
+    proto.send = function (this: any, options: unknown) {
+      return send.call(this, adapt(options, 'new', undefined).options);
+    };
+  }
+  const answer = Message.prototype.reply;
+  Message.prototype.reply = function (this: Message, options: any) {
+    return answer.call(this, adapt(options, 'new', undefined).options as any);
+  } as typeof answer;
+
   const edit = Message.prototype.edit;
   Message.prototype.edit = function (this: Message, options: any) {
     return edit.call(this, adapt(options, 'target', messageIsV2(this)).options as any);
+  };
+}
+
+export function acceptMenuItems(client: { actions?: any }): void {
+  const action = client.actions?.InteractionCreate;
+  if (!action) return;
+  const handle = action.handle;
+  action.handle = function (data: any) {
+    if (data?.type === 3 && data.data?.component_type === 26) data.data.component_type = 2;
+    return handle.call(this, data);
   };
 }

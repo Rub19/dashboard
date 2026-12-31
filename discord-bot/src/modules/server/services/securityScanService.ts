@@ -428,7 +428,7 @@ export function buildScanReport(guild: Guild, result: ScanResult, previous: Scan
         .setEmoji('📊')
     )
   );
-  return { components: [container(result.score >= 85 ? 0x10b981 : result.score >= 60 ? 0xf59e0b : 0xef4444, parts)], flags: MessageFlags.IsComponentsV2 } as const;
+  return { components: [container(result.score >= 85 ? 0x4cc38a : result.score >= 60 ? 0xffc53d : 0xf2555a, parts)], flags: MessageFlags.IsComponentsV2 } as const;
 }
 
 class AutoScanScheduler {

@@ -10,6 +10,16 @@ import { logger } from '../utils/logger.js';
 import { emitConfigUpdated } from './syncConfigEmitter.js';
 import { SyncSource } from './syncEngine.js';
 
+const OLD_PALETTE = { primaryColor: '#5865F2', secondaryColor: '#4752C4', successColor: '#57F287', errorColor: '#ED4245', infoColor: '#5865F2' };
+
+export function renewPalette<T extends object>(raw: T): T {
+  const old = Object.entries(OLD_PALETTE).every(([k, v]) => String((raw as Record<string, unknown>)[k] ?? v).toUpperCase() === v);
+  if (!old) return raw;
+  const kept = { ...raw } as Record<string, unknown>;
+  for (const k of Object.keys(OLD_PALETTE)) delete kept[k];
+  return kept as T;
+}
+
 class GuildConfigService {
   private cache = new Map<string, GuildConfig>();
   private filePath: string;
@@ -33,7 +43,7 @@ class GuildConfigService {
         for (const [guildId, rawData] of Object.entries(parsed)) {
           const validated = GuildConfigSchema.safeParse({
             ...defaultGuildConfig,
-            ...(typeof rawData === 'object' && rawData !== null ? rawData : {}),
+            ...(typeof rawData === 'object' && rawData !== null ? renewPalette(rawData) : {}),
             guildId,
           });
 

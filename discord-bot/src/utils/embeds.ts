@@ -1,22 +1,13 @@
 import { EmbedBuilder } from 'discord.js';
 import { resolveHexColor } from '../types/guildConfig.js';
 
-/**
- * Palette de marque ETHONE — chrome visuel générique des embeds du bot.
- *
- * Ces valeurs reprennent exactement les couleurs par défaut déclarées dans
- * `types/guildConfig.ts` (`defaultGuildConfig` / `GuildConfigSchema`), elles-mêmes
- * alignées sur la palette officielle Discord (Blurple / Green / Red). Cela garantit
- * que tout embed générique (pas de couleur de guilde personnalisée) affiche la même
- * identité visuelle que celle utilisée par défaut côté configuration serveur.
- */
 export const BRAND_COLORS = {
-  primary: 0x5865f2, // Discord Blurple — couleur de marque par défaut (= guildConfig.primaryColor)
-  secondary: 0x4752c4, // = guildConfig.secondaryColor
-  success: 0x57f287, // = guildConfig.successColor
-  error: 0xed4245, // = guildConfig.errorColor
-  warning: 0xf59e0b, // Ambre — pas de champ dédié dans guildConfig, convention interne du bot
-  info: 0x5865f2, // = guildConfig.infoColor
+  primary: 0xf4f4f6,
+  secondary: 0xb9bac4,
+  success: 0x4cc38a,
+  error: 0xf2555a,
+  warning: 0xffc53d,
+  info: 0xf4f4f6,
   neutral: 0x6b7280, // Gris ardoise — état "désactivé / inactif", pas de champ dédié dans guildConfig
 } as const;
 
@@ -150,7 +141,7 @@ const NOTICE_META: Record<NoticeKind, { label: string; color: number }> = {
   error: { label: 'Erreur', color: BRAND_COLORS.error },
   warning: { label: 'Attention', color: BRAND_COLORS.warning },
   info: { label: 'Information', color: BRAND_COLORS.info },
-  denied: { label: 'Accès refusé', color: 0xe11d48 },
+  denied: { label: 'Accès refusé', color: 0xf2555a },
   neutral: { label: 'Information', color: BRAND_COLORS.neutral },
 };
 

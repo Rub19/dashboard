@@ -225,7 +225,7 @@ class RolePanelService {
 
     // Construction de l'embed
     const embed = new EmbedBuilder()
-      .setColor((panel.color || '#5865F2') as `#${string}`)
+      .setColor((panel.color || '#F4F4F6') as `#${string}`)
       .setTitle(panel.title)
       .setDescription(panel.description || null)
       .setFooter({ text: panel.footer || `${guild.name} • Système de Rôles` })

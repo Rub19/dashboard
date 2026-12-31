@@ -25,6 +25,8 @@ import { streamerStorage } from '../modules/streamers/storage/streamerStorage.js
 import { gamesStorage } from '../modules/games/storage/gamesStorage.js';
 import { emitConfigUpdated } from './syncConfigEmitter.js';
 import { logger } from '../utils/logger.js';
+import { EXTRAS } from '../modules/extras/catalog.js';
+import { extrasStore } from '../modules/extras/store.js';
 
 /**
  * Registre central des modules du bot : UNE source de vérité pour « ce module est-il actif sur ce serveur ? ».
@@ -316,6 +318,14 @@ export const MODULES: ModuleDef[] = [
       set: (g, enabled) => void gamesStorage.updateConfig(g, { enabled }),
     },
   },
+  ...EXTRAS.map((e): ModuleDef => ({
+    id: e.id,
+    label: e.label,
+    emoji: e.emoji,
+    description: e.description,
+    commands: e.commands,
+    own: { get: (g) => extrasStore.enabled(g, e.id), set: (g, enabled) => extrasStore.setEnabled(g, e.id, enabled) },
+  })),
 ];
 
 const BY_ID = new Map(MODULES.map((m) => [m.id, m]));

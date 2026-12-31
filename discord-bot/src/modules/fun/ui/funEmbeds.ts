@@ -20,7 +20,7 @@ export function buildLyricsEmbed(lyrics: LyricsResult): EmbedBuilder {
 
 export function buildQuoteEmbed(text: string, authorName: string, authorAvatar?: string): EmbedBuilder {
   const embed = new EmbedBuilder()
-    .setColor(0x3b82f6)
+    .setColor(0xf4f4f6)
     .setDescription(`> *« ${text.trim()} »*`)
     .setFooter({
       text: `— ${authorName}`,
@@ -36,7 +36,7 @@ export function buildTvShowEmbed(show: TvShowResult): { embed: EmbedBuilder; row
   const ratingText = show.rating ? `⭐ **${show.rating}**/10` : 'Non noté';
 
   const embed = new EmbedBuilder()
-    .setColor(0x6366f1)
+    .setColor(0xf4f4f6)
     .setTitle(`📺 ${show.title}`)
     .setURL(show.url)
     .setDescription(show.summary.length > 2000 ? `${show.summary.slice(0, 2000)}…` : show.summary)
@@ -63,7 +63,7 @@ export function buildTvShowEmbed(show: TvShowResult): { embed: EmbedBuilder; row
 
 export function buildMovieEmbed(movie: MovieResult): { embed: EmbedBuilder; row: ActionRowBuilder<ButtonBuilder> } {
   const embed = new EmbedBuilder()
-    .setColor(0xef4444)
+    .setColor(0xf2555a)
     .setTitle(`🎬 ${movie.title}${movie.year ? ` (${movie.year})` : ''}`)
     .setURL(movie.url)
     .setDescription(movie.synopsis.length > 2000 ? `${movie.synopsis.slice(0, 2000)}…` : movie.synopsis)
@@ -89,7 +89,7 @@ export function buildGameEmbed(game: GameResult): { embed: EmbedBuilder; row: Ac
   const platformsStr = platformsList.length > 0 ? platformsList.join(', ') : 'PC';
 
   const embed = new EmbedBuilder()
-    .setColor(0x10b981)
+    .setColor(0x4cc38a)
     .setTitle(`🎮 ${game.title}`)
     .setDescription(game.description ? (game.description.length > 2000 ? `${game.description.slice(0, 2000)}…` : game.description) : 'Jeu vidéo')
     .addFields(
@@ -125,7 +125,7 @@ export function buildGameEmbed(game: GameResult): { embed: EmbedBuilder; row: Ac
 
 export function buildReverseImageEmbed(links: ReverseImageLinks): { embed: EmbedBuilder; row: ActionRowBuilder<ButtonBuilder> } {
   const embed = new EmbedBuilder()
-    .setColor(0x06b6d4)
+    .setColor(0xf4f4f6)
     .setTitle('🔍 Recherche Inversée d\'Image')
     .setDescription('Cliquez sur l\'un des moteurs de recherche ci-dessous pour analyser cette image et retrouver sa source originale.')
     .setImage(links.url)

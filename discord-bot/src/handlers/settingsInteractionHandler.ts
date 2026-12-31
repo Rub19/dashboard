@@ -41,7 +41,7 @@ function personalityOptions(t: TranslationDictionary) {
 
 function themeOptions(t: TranslationDictionary) {
   return [
-    { key: 'DEFAULT', label: t.settings_theme_default_label, emoji: '🎨', primary: '#5865F2', secondary: '#4752C4' },
+    { key: 'DEFAULT', label: t.settings_theme_default_label, emoji: '🎨', primary: '#F4F4F6', secondary: '#4752C4' },
     { key: 'CYBERPUNK', label: t.settings_theme_cyberpunk_label, emoji: '🌆', primary: '#00F0FF', secondary: '#7000FF' },
     { key: 'EMERALD', label: t.settings_theme_emerald_label, emoji: '💚', primary: '#10B981', secondary: '#047857' },
     { key: 'SUNSET', label: t.settings_theme_sunset_label, emoji: '🌅', primary: '#F59E0B', secondary: '#D97706' },

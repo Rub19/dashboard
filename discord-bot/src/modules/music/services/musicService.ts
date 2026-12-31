@@ -3,7 +3,9 @@ import { GuildMusicPlayer, IGuildMusicPlayer } from './guildMusicPlayer.js';
 import { LavalinkMusicPlayer } from './lavalinkMusicPlayer.js';
 import { lavalinkManager } from './lavalinkManager.js';
 import { config } from '../../../config.js';
-import { GuildMusicState, MusicPlaylist, MusicSettings, MusicStats, RepeatMode, Track } from '../types/music.js';
+import { normalizeFilter } from './musicFilters.js';
+import { voiceChannelTuner } from './voiceChannelTuner.js';
+import { GuildMusicState, MusicFilterState, MusicPlaylist, MusicSettings, MusicStats, RepeatMode, Track, TrackRequester } from '../types/music.js';
 import { musicPersistence } from '../storage/musicPersistence.js';
 import { musicProviderManager } from '../providers/musicProvider.js';
 import { describeYtDlpConfig } from '../providers/ytdlpStream.js';
@@ -22,6 +24,7 @@ class MusicService {
   public async initialize(client: Client): Promise<void> {
     this.client = client;
     musicNotifier.initialize(client);
+    voiceChannelTuner.initialize(client);
     logger.info(`[MusicService] Initialisé — backend audio : ${config.musicBackend}`);
     if (config.musicBackend === 'lavalink') {
       lavalinkManager.initialize(client);
@@ -95,7 +98,7 @@ class MusicService {
     guild: Guild,
     member: GuildMember | null,
     queryOrUrl: string,
-    options?: { playNext?: boolean; shuffle?: boolean; channelId?: string; textChannelId?: string | null }
+    options?: { playNext?: boolean; shuffle?: boolean; channelId?: string; textChannelId?: string | null; tracks?: Track[] }
   ): Promise<{ success: boolean; track?: Track; queuePosition?: number; playlistCount?: number; error?: string }> {
     musicNotifier.rememberChannel(guild.id, options?.textChannelId);
     // 1. Permissions
@@ -156,6 +159,8 @@ class MusicService {
       avatar: member?.user.displayAvatarURL?.() || null,
     };
 
+    const resolveTracks = (): Promise<Track[]> =>
+      options?.tracks ? Promise.resolve(options.tracks.map((t) => ({ ...t, requestedBy, addedAt: new Date().toISOString() }))) : musicProviderManager.resolveMany(queryOrUrl, requestedBy);
     const isLavalink = config.musicBackend === 'lavalink';
     const NO_CONNECTION = 'Impossible de se connecter au salon vocal.';
     let connectPromise: Promise<boolean> = Promise.resolve(true);
@@ -165,13 +170,13 @@ class MusicService {
       // arrière-plan pendant que le titre est résolu : la réponse n'attend plus qu'elle ait fini.
       connectPromise = player.connect(voiceChannel);
       connectPromise.catch(() => undefined);
-      tracks = await musicProviderManager.resolveMany(queryOrUrl, requestedBy);
+      tracks = await resolveTracks();
     } else if (voiceChannel) {
-      const [connected, resolved] = await Promise.all([player.connect(voiceChannel), musicProviderManager.resolveMany(queryOrUrl, requestedBy)]);
+      const [connected, resolved] = await Promise.all([player.connect(voiceChannel), resolveTracks()]);
       if (!connected) return { success: false, error: NO_CONNECTION };
       tracks = resolved;
     } else {
-      tracks = await musicProviderManager.resolveMany(queryOrUrl, requestedBy);
+      tracks = await resolveTracks();
     }
 
     if (tracks.length === 0) {
@@ -185,7 +190,7 @@ class MusicService {
       return { success: false, error: trg(guild, 'Aucun titre correspondant trouvé.') };
     }
     // Mode aléatoire : on mélange la playlist importée (Fisher-Yates) avant de la mettre en file.
-    if (options?.shuffle && tracks.length > 1) {
+    if ((options?.shuffle || musicPersistence.getSettings(guild.id).autoShuffle) && tracks.length > 1) {
       for (let i = tracks.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [tracks[i], tracks[j]] = [tracks[j], tracks[i]];
@@ -238,11 +243,20 @@ class MusicService {
     // L'ancienne limite par défaut (100) coupait les grosses playlists : pour un import
     // on autorise jusqu'à 500 titres tant que l'admin n'a pas choisi une valeur plus haute.
     const importCap = settings.maxQueueSize <= 100 ? 500 : settings.maxQueueSize;
-    for (let i = 1; i < tracks.length; i++) {
-      const addRes = player.queue.add(tracks[i], importCap, settings.allowDuplicates);
-      if (!addRes.success) break;
-      queuedFromPlaylist += 1;
+    const rest = tracks.slice(1);
+    if (options?.playNext) {
+      const kept = rest.slice(0, Math.max(0, importCap - player.queue.size()));
+      for (const t of [...kept].reverse()) player.queue.addNext(t);
+      if (queuePosition === 1 && kept.length) player.queue.reorder(kept.length, 0);
+      queuedFromPlaylist = kept.length;
+    } else {
+      for (const t of rest) {
+        const addRes = player.queue.add(t, importCap, settings.allowDuplicates);
+        if (!addRes.success) break;
+        queuedFromPlaylist += 1;
+      }
     }
+    if (queuePosition > 0 || queuedFromPlaylist > 0) musicEventBus.emitStateUpdate(player.getState());
 
     return {
       success: true,
@@ -384,6 +398,15 @@ class MusicService {
     return { success: !!removed, removed };
   }
 
+  public setFilter(guildId: string, filter: Partial<MusicFilterState>, member: GuildMember | null): { success: boolean; error?: string } {
+    const perm = MusicPermissionService.canExecuteAction(member, guildId, 'VOLUME');
+    if (!perm.allowed) return { success: false, error: perm.reason };
+    const player = this.getPlayer(guildId, false);
+    if (!player) return { success: false, error: trg(guildId, 'Aucun lecteur actif sur ce serveur.') };
+    if (!player.setFilter) return { success: false, error: trg(guildId, 'Les filtres demandent le lecteur Lavalink.') };
+    return { success: player.setFilter(normalizeFilter({ ...player.getState().filter, ...filter })) };
+  }
+
   public clearQueue(guildId: string, member: GuildMember | null): { success: boolean; error?: string } {
     const perm = MusicPermissionService.canExecuteAction(member, guildId, 'CLEAR');
     if (!perm.allowed) return { success: false, error: perm.reason };
@@ -406,6 +429,10 @@ class MusicService {
   }
 
   // Playlists
+  public resolveLink(url: string, requestedBy: TrackRequester): Promise<Track[]> {
+    return musicProviderManager.resolveMany(url, requestedBy);
+  }
+
   public getPlaylists(guildId: string): MusicPlaylist[] {
     return musicPersistence.getPlaylists(guildId);
   }

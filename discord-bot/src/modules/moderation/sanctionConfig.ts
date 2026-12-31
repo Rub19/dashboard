@@ -43,7 +43,7 @@ export const MESSAGE_KEYS = ['warn', 'note', 'ban', 'tempban', 'softban', 'kick'
 export type MessageKey = (typeof MESSAGE_KEYS)[number];
 export const EXTRA_KEYS = ['end', 'appealAccepted', 'appealRefused'] as const;
 
-const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#5865F2').catch('#5865F2');
+const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/).default('#F4F4F6').catch('#F4F4F6');
 export const MessageTemplateSchema = z.object({
   enabled: z.boolean().default(false),
   format: z.enum(['container', 'embed', 'text']).default('embed'),

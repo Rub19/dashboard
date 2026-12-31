@@ -1,3 +1,4 @@
+import { handleTicketNote } from '../../extras/tickets.js';
 import { ModalSubmitInteraction, MessageFlags } from 'discord.js';
 import { ticketService } from '../services/ticketService.js';
 import { logger } from '../../../utils/logger.js';
@@ -11,6 +12,8 @@ export async function handleTicketModal(interaction: ModalSubmitInteraction): Pr
   if (!guild) return;
 
   const t = getTranslation(guildConfigService.getConfig(guild.id).language);
+
+  if (await handleTicketNote(interaction)) return;
 
   // 1. Soumission d'un formulaire de création de ticket (modal_ticket_open:categoryId)
   if (customId.startsWith('modal_ticket_open:')) {

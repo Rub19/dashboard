@@ -273,7 +273,7 @@ function paintLayer(c: Ctx, layer: CardLayer, avatar: Image | null, images: Map<
     c.clip();
     if (avatar) c.drawImage(avatar, cx - r, cy - r, r * 2, r * 2);
     else {
-      c.fillStyle = '#5865F2';
+      c.fillStyle = '#F4F4F6';
       c.fillRect(cx - r, cy - r, r * 2, r * 2);
     }
   } else if (layer.type === 'image') {

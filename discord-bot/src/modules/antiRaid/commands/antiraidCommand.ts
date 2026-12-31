@@ -86,7 +86,7 @@ export const antiraidCommand: Command = {
       const levelColors: Record<string, number> = {
         SAFE: BRAND_COLORS.success,
         SUSPICIOUS: BRAND_COLORS.warning,
-        ELEVATED: 0xf97316, // Orange — palier d'escalade entre warning et error
+        ELEVATED: 0xffc53d, // Orange — palier d'escalade entre warning et error
         DANGEROUS: BRAND_COLORS.error,
         CRITICAL: 0x991b1b, // Rouge foncé — palier au-delà de error (menace confirmée)
       };

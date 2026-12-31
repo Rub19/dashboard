@@ -1,3 +1,4 @@
+import LinkEmbed from "@/components/LinkEmbed";
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Manrope, Nunito, Oswald, Outfit, Playfair_Display, Poppins, Sora, Space_Grotesk } from "next/font/google";
 import "./legacy-v8-tokens.css";
@@ -125,49 +126,7 @@ export default function RootLayout({
       <head>
         {/* En premier : si un fichier de code manque juste après une mise en ligne, recharge la page une fois. */}
         <script dangerouslySetInnerHTML={{ __html: CHUNK_RECOVERY_SCRIPT }} />
-        {/* Discord "Component Link Embeds" — when someone pastes an ethone.dev
-            link in Discord, this replaces the classic OpenGraph card with a
-            Components V2 layout. Must be static, server-rendered markup:
-            Discord's crawler reads the raw HTML and never executes JS. See
-            https://github.com/discord/discord-api-docs/pull/8606. */}
-        <script
-          id="discord:component-embed"
-          type="application/json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              component: {
-                type: 17,
-                accent_color: 12657487,
-                components: [
-                  {
-                    type: 9,
-                    components: [
-                      { type: 10, content: "# ETHONE" },
-                      {
-                        type: 10,
-                        content:
-                          "Dashboard Discord tout-en-un : modules, automatisations et pilotage en temps réel.",
-                      },
-                    ],
-                    accessory: {
-                      type: 11,
-                      media: { url: "https://ethone.dev/icons/ethone-icon-192.png" },
-                      description: "Logo ETHONE",
-                    },
-                  },
-                  { type: 14, divider: true, spacing: 1 },
-                  {
-                    type: 1,
-                    components: [
-                      { type: 2, style: 5, label: "Ouvrir le Dashboard", url: "https://ethone.dev/login" },
-                      { type: 2, style: 5, label: "Rejoindre le Discord", url: "https://discord.gg/WvEcyBuP45" },
-                    ],
-                  },
-                ],
-              },
-            }),
-          }}
-        />
+        <LinkEmbed />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){if(location.hostname==='discord.ethone.dev'){if(location.pathname==='/'||location.pathname==='/index.html')location.replace('/bot');else if(location.pathname==='/login'||location.pathname==='/login/')location.replace('/bot/connexion');}})();`,

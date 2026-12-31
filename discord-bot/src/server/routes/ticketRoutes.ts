@@ -409,7 +409,7 @@ export function createTicketRouter(discordClient: Client) {
 
     try {
       const embed = new EmbedBuilder()
-        .setColor((panel.color || '#5865F2') as `#${string}`)
+        .setColor((panel.color || '#F4F4F6') as `#${string}`)
         .setTitle(panel.title || trg(guild, '🎫 Support & Assistance'))
         .setDescription(
           panel.description ||

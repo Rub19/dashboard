@@ -139,7 +139,7 @@ export type CardLayer = z.infer<typeof CardLayerSchema>;
 export const CardBackgroundSchema = z.object({
   type: z.enum(['color', 'gradient', 'image']).default('gradient').catch('gradient'),
   color: hexColor('#1E1F22'),
-  color2: hexColor('#5865F2'),
+  color2: hexColor('#F4F4F6'),
   angle: num(0, 360, 135),
   url: z.union([z.string().max(2000).regex(/^https:\/\/\S+$/i), z.literal('')]).default('').catch(''),
   overlay: num(0, 90, 0),

@@ -8,7 +8,7 @@ import {
 import { Command, CommandContext } from '../../types/command.js';
 import { formatString, getTranslation } from '../../utils/i18n.js';
 import { container, footer, sectionWithThumbnail, separator, text } from '../../utils/components.js';
-import { BRAND_RED, icon, v2Container } from '../../utils/v2.js';
+import { BRAND_ACCENT, icon, v2Container } from '../../utils/v2.js';
 
 function formatUptime(seconds: number, dayUnit: string): string {
   const d = Math.floor(seconds / (3600 * 24));
@@ -98,7 +98,7 @@ ${value}`);
       case 'info': {
         const visibility = ctx.guildConfig.responseVisibility === 'EPHEMERAL' ? t.bot_visibility_private : t.bot_visibility_public;
         await send(
-          container(BRAND_RED, [
+          container(BRAND_ACCENT, [
             sectionWithThumbnail(
               [`## ${icon('ethone', '🤖')} ${ctx.guildConfig.botName} • Bot Control Center`, formatString(t.bot_info_long_desc, { botName: ctx.guildConfig.botName })],
               client.user?.displayAvatarURL() || 'https://ethone.dev/icons/ethone-icon-512.png?v=r2',

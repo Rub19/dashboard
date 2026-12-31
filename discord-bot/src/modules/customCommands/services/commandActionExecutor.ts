@@ -11,6 +11,7 @@ import { CommandAction, CommandResponseBlock } from '../types/customCommand.js';
 import { CommandVariableEngine, VariableContext } from './commandVariableEngine.js';
 import { logger } from '../../../utils/logger.js';
 import { isSensitiveRole } from '../../../utils/roleSafety.js';
+import { classic } from '../../../utils/v2Adapter.js';
 
 export class CommandActionExecutor {
   public static buildReply(
@@ -26,7 +27,7 @@ export class CommandActionExecutor {
     if (response.embed) {
       const e = response.embed;
       const embed = new EmbedBuilder()
-        .setColor((e.color || '#5865F2') as `#${string}`);
+        .setColor((e.color || '#F4F4F6') as `#${string}`);
 
       if (e.title) embed.setTitle(CommandVariableEngine.replace(e.title, ctx));
       if (e.description) embed.setDescription(CommandVariableEngine.replace(e.description, ctx));
@@ -44,6 +45,7 @@ export class CommandActionExecutor {
       }
 
       result.embeds = [embed];
+      classic(result);
     }
 
     if (response.buttons?.length) {

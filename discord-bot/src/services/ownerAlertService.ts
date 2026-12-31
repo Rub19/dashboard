@@ -19,7 +19,7 @@ export async function notifyOwnerByDm(guild: Guild, title: string, description: 
   try {
     const owner = await guild.fetchOwner();
     const embed = new EmbedBuilder()
-      .setColor(0xef4444)
+      .setColor(0xf2555a)
       .setTitle(`🚨 ${title}`)
       .setDescription(trg(guild, '{description}\n\nServeur : **{name}**', { description, name: guild.name }))
       .setFooter({ text: trg(guild, 'Désactivable dans la console Etho › Réglages') })

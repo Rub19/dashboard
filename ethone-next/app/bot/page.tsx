@@ -1,26 +1,26 @@
-import BotLanding from "@/components/botsite/BotLanding";
+import Home from "@/components/botsite/Home";
 
 export const metadata = {
-  title: "Etho — Le bot Discord tout-en-un pour ta communauté",
+  title: "Etho, le bot Discord qui fait tourner ton serveur",
   description:
-    "Protection anti-raid, modération, musique, pont vocal Spotify et commandes fun. Tout ce dont ton serveur a besoin, sans superflu.",
+    "Musique avec paroles en direct, protection, modération, tickets et niveaux. Tu allumes seulement ce qui te sert.",
   alternates: { canonical: "https://discord.ethone.dev/bot" },
   openGraph: {
-    title: "Etho — Le bot Discord tout-en-un",
+    title: "Etho, le bot Discord qui fait tourner ton serveur",
     description:
-      "Protection anti-raid, modération avancée, musique, Spotify et commandes fun pour Discord.",
+      "Musique avec paroles en direct, protection, modération, tickets et niveaux.",
     url: "https://discord.ethone.dev/bot",
     siteName: "Etho",
     images: ["https://discord.ethone.dev/branding/etho-banner.png"],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Etho — Le bot Discord tout-en-un",
-    description: "Protection anti-raid, modération, musique et Spotify pour ton serveur Discord.",
+    title: "Etho, le bot Discord qui fait tourner ton serveur",
+    description: "Musique avec paroles en direct, protection, modération, tickets et niveaux.",
     images: ["https://discord.ethone.dev/branding/etho-banner.png"],
   },
 };
 
 export default function BotPage() {
-  return <BotLanding />;
+  return <Home />;
 }

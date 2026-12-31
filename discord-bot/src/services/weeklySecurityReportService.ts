@@ -41,7 +41,7 @@ export function buildWeeklyReport(guild: Guild, now = Date.now()): EmbedBuilder 
   if (missing.length) todo.push(trg(guild, 'Permissions manquantes : {list}.', { list: missing.join(', ') }));
 
   return new EmbedBuilder()
-    .setColor(todo.length ? 0xf59e0b : 0x22c55e)
+    .setColor(todo.length ? 0xffc53d : 0x4cc38a)
     .setTitle(trg(guild, '🛡️ Rapport de sécurité — {name}', { name: guild.name }))
     .setDescription(
       [

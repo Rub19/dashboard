@@ -90,9 +90,9 @@ function contextFor(member: GuildMember): VariableContext {
 }
 
 function colorFor(guild: Guild): number {
-  const hex = guildConfigService.getConfig(guild.id).primaryColor || '#5865F2';
+  const hex = guildConfigService.getConfig(guild.id).primaryColor || '#F4F4F6';
   const n = parseInt(String(hex).replace('#', ''), 16);
-  return Number.isFinite(n) ? n : 0x5865f2;
+  return Number.isFinite(n) ? n : 0xf4f4f6;
 }
 
 const STEP_LABEL: Record<OnboardingStep['type'], { next: string; emoji: string }> = {
@@ -306,7 +306,7 @@ export class OnboardingRunner {
     }
     const ctx = contextFor(member);
     const done = new EmbedBuilder()
-      .setColor(0x57f287)
+      .setColor(0x4cc38a)
       .setTitle(trg(ctx, '🎉 Parcours terminé !'))
       .setDescription(
         `Bienvenue vraiment sur **${member.guild.name}**, ${member.displayName} ! ` +
@@ -400,7 +400,7 @@ export class OnboardingRunner {
       logger.error('[Onboarding] Finalisation impossible :', err);
     }
     const done = new EmbedBuilder()
-      .setColor(0x57f287)
+      .setColor(0x4cc38a)
       .setTitle(trg(interaction, '🎉 Parcours terminé !'))
       .setDescription(`Bienvenue vraiment sur **${member.guild.name}**, ${member.displayName} !` + (flow.completionRoleId ? ' Tes accès ont été débloqués.' : ''))
       .setFooter({ text: member.guild.name, iconURL: member.guild.iconURL() || undefined });

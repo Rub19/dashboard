@@ -29,7 +29,7 @@ export function createCalendarRouter(client?: Client): Router {
       }
 
       const calendarEntries = events.map((e) => {
-        let color = '#5865F2'; // Discord Blurple
+        let color = '#F4F4F6'; // Discord Blurple
         if (e.category === 'GAMING') color = '#8B5CF6'; // Purple
         if (e.category === 'TOURNAMENT') color = '#F59E0B'; // Amber
         if (e.category === 'COMMUNITY') color = '#10B981'; // Emerald

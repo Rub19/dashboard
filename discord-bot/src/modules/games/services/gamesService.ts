@@ -250,7 +250,7 @@ class GamesService {
       .setTimestamp();
 
     if (!isGameOver) {
-      embed.setColor(0x3b82f6);
+      embed.setColor(0xf4f4f6);
       embed.setDescription(
         `Mise en jeu : **${game.bet.toLocaleString('fr-FR')}** ${currencySymbol} ${currencyName}\n` +
         `Prenez une décision pour battre le croupier sans dépasser 21 !`
@@ -273,16 +273,16 @@ class GamesService {
     } else {
       let title = '';
       if (game.status === 'blackjack') {
-        embed.setColor(0xf59e0b);
+        embed.setColor(0xffc53d);
         title = `${sparkles} BLACKJACK NATUREL ! (+${(game.payout - game.bet).toLocaleString('fr-FR')} ${currencySymbol})`;
       } else if (game.status === 'player_win' || game.status === 'dealer_bust') {
-        embed.setColor(0x10b981);
+        embed.setColor(0x4cc38a);
         title = `🎉 VICTOIRE ! (+${(game.payout - game.bet).toLocaleString('fr-FR')} ${currencySymbol})`;
       } else if (game.status === 'push') {
         embed.setColor(0x64748b);
         title = `🤝 ÉGALITÉ (Mise de ${game.bet.toLocaleString('fr-FR')} ${currencySymbol} remboursée)`;
       } else {
-        embed.setColor(0xef4444);
+        embed.setColor(0xf2555a);
         title = game.status === 'player_bust' ? `💥 BUST ! (> 21)` : `💀 DÉFAITE contre le croupier`;
       }
 
@@ -557,7 +557,7 @@ class GamesService {
     const embed = new EmbedBuilder()
       .setAuthor({ name: trg(guildId, 'Roulette Royale · {username} · Ethone Coin System', { username: user.username }), iconURL: user.displayAvatarURL() })
       .setTitle(won ? trg(guildId, '{sparkles} GAGNÉ ! (+{v1} {currencySymbol} {currencyName})', { sparkles, v1: (payout - bet).toLocaleString('fr-FR'), currencySymbol, currencyName }) : trg(guildId, '💥 PERDU ! (-{v0} {currencySymbol} {currencyName})', { v0: bet.toLocaleString('fr-FR'), currencySymbol, currencyName }))
-      .setColor(won ? (isGreen ? 0x10b981 : isRed ? 0xef4444 : 0x0f172a) : 0x64748b)
+      .setColor(won ? (isGreen ? 0x4cc38a : isRed ? 0xf2555a : 0x0f172a) : 0x64748b)
       .setDescription(
         `La roue a tourné et la bille s'est arrêtée sur :\n` +
         `### **${numberColorStr}**\n\n` +
@@ -635,7 +635,7 @@ class GamesService {
 
     const embed = new EmbedBuilder()
       .setTitle(trg(guildId, '🎲 Défi Duel de Dés !'))
-      .setColor(0xf97316)
+      .setColor(0xffc53d)
       .setDescription(
         `<@${challenger.id}> défie <@${opponent.id}> en duel de dés !\n\n` +
         `💰 **Mise en jeu :** ${bet.toLocaleString('fr-FR')} ${currencySymbol} ${currencyName} chacun (Pot total : ${(bet * 2).toLocaleString('fr-FR')} ${currencySymbol})\n` +
@@ -752,7 +752,7 @@ class GamesService {
 
       const embed = new EmbedBuilder()
         .setTitle(trg(interaction, '🎲 RÉSULTAT DU DUEL DE DÉS !'))
-        .setColor(duel.winnerId ? 0x10b981 : 0x64748b)
+        .setColor(duel.winnerId ? 0x4cc38a : 0x64748b)
         .setDescription(
           `**${duel.challengerName}** a lancé : \`[${cD1}] + [${cD2}] = ${cTotal}\` 🎲\n` +
           `**${duel.opponentName}** a lancé : \`[${oD1}] + [${oD2}] = ${oTotal}\` 🎲\n\n` +

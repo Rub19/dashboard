@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { EASE_SNAP } from "@/lib/ease";
 import { useMotionPref } from "@/lib/hooks/useMotionPref";
 import { txIn } from "@/lib/tx";
-import { BOT_LANGS, detectBotLang, type BotLang } from "@/components/botsite/botLandingI18n";
+import { BOT_LANGS, detectBotLang, type BotLang } from "@/components/botsite/langs";
 import botI18n from "@/data/botDocs.i18n.json";
 import { CATEGORIES } from "@/components/discord/console/catalog";
 import {
@@ -26,6 +26,7 @@ import {
   type DocTopicId,
 } from "@/data/documentationData";
 import "@/components/botsite/botsite.css";
+import "@/components/discord/console.css";
 
 const SUPPORT_URL = "https://discord.gg/WvEcyBuP45";
 const TOPICS = CATEGORIES.filter((c) => c.id !== "settings").concat(CATEGORIES.filter((c) => c.id === "settings"));
@@ -748,7 +749,7 @@ export default function DocumentationView() {
 
   return (
     <DocLang.Provider value={lang}>
-    <div key={lang} lang={lang} className="min-h-dvh bg-[var(--bg-main)] text-[var(--text-primary)] lg:grid lg:grid-cols-[256px_1fr]">
+    <div key={lang} lang={lang} className="discord-route min-h-dvh bg-[var(--bg-main)] text-[var(--text-primary)] lg:grid lg:grid-cols-[256px_1fr]">
       <aside className="hidden border-r border-[var(--panel-border)] lg:sticky lg:top-0 lg:block lg:h-dvh">
         <Sidebar route={route} onSearch={() => setSearchOpen(true)} />
       </aside>

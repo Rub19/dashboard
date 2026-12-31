@@ -43,6 +43,7 @@ import { logger } from '../../../utils/logger.js';
 import { canBotSendTo, isForumLike, isSendableTarget, sendToConfiguredChannel } from '../../../utils/channelSend.js';
 import { cardFileName } from '../images/animatedCard.js';
 import { readLocalAsset } from '../storage/welcomeAssets.js';
+import { classic } from '../../../utils/v2Adapter.js';
 
 type Format = 'embed' | 'container' | 'text';
 
@@ -398,6 +399,7 @@ class WelcomeService {
       if (e.showTimestamp) embed.setTimestamp();
       for (const f of e.fields.slice(0, 10)) embed.addFields({ name: parse(f.name).slice(0, 256) || '​', value: parse(f.value).slice(0, 1024) || '​', inline: f.inline ?? false });
       payload.embeds = [embed];
+      classic(payload);
     }
     if (buttonRow) payload.components = [buttonRow];
     if (!payload.content && !payload.embeds && !files.length) payload.content = '​';

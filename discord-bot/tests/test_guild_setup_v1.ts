@@ -35,7 +35,7 @@ const panel = guildSetupService.buildPanel(G, true) as any;
 const rows = panel.components.map((r: any) => r.toJSON());
 ok(rows.length <= 5, `au plus 5 rangées (${rows.length})`);
 const selects = rows.flatMap((r: any) => r.components).filter((c: any) => c.type === 3);
-ok(selects.length === 2 && selects.every((s: any) => s.options.length <= 25), `2 menus de 25 options maximum (${selects.map((s: any) => s.options.length).join(' + ')})`);
+ok(selects.length === 3 && selects.every((s: any) => s.options.length <= 25), `3 menus de 25 options maximum (${selects.map((s: any) => s.options.length).join(' + ')})`);
 const total = selects.reduce((n: number, s: any) => n + s.options.length, 0);
 ok(total === reg.MODULES.length, `tous les modules sont proposés une seule fois (${total})`);
 const defaults = selects.flatMap((s: any) => s.options).filter((o: any) => o.default).map((o: any) => o.value).sort();

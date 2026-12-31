@@ -3,6 +3,8 @@ import { Command, CommandContext } from '../../types/command.js';
 import { musicService } from '../../modules/music/services/musicService.js';
 import { DiscordMusicPanel } from '../../modules/music/ui/discordMusicPanel.js';
 import { RepeatMode } from '../../modules/music/types/music.js';
+import { liveLyricsFull } from '../../modules/music/services/liveLyrics.js';
+import { trg } from '../../utils/tr.js';
 import { formatString, getTranslation } from '../../utils/i18n.js';
 
 const replyError = (ctx: CommandContext, msg: string) =>
@@ -79,7 +81,17 @@ export const musicCommand: Command = {
         )
     )
     .addSubcommand((sub) => sub.setName('clear').setDescription('Vide entièrement la file d\'attente'))
-    .addSubcommand((sub) => sub.setName('panel').setDescription('Affiche le panneau de contrôle interactif')),
+    .addSubcommand((sub) => sub.setName('panel').setDescription('Affiche le panneau de contrôle interactif'))
+    .addSubcommand((sub) => sub.setName('player').setDescription('Ouvre le lecteur plein écran : recherche, paroles, file, duel'))
+    .addSubcommand((sub) => sub.setName('paroles').setDescription('Affiche les paroles en direct, mot par mot'))
+    .addSubcommand((sub) => sub.setName('stats').setDescription('Titres les plus joués et temps d\'écoute du serveur'))
+    .addSubcommand((sub) => sub.setName('filtres').setDescription('Nightcore, 8D, karaoké, basses et aigus'))
+    .addSubcommand((sub) =>
+      sub
+        .setName('fichier')
+        .setDescription('Joue un fichier audio')
+        .addAttachmentOption((opt) => opt.setName('audio').setDescription('mp3, ogg, wav, flac ou m4a').setRequired(true))
+    ),
 
   execute: async (ctx: CommandContext) => {
     const guild = ctx.guild;
@@ -104,7 +116,7 @@ export const musicCommand: Command = {
     // Vérification stricte du salon vocal pour les actions de lecture et de contrôle
     const voiceRequiredSubcommands = [
       'play', 'p', 'pause', 'resume', 'skip', 's', 'previous', 'prev',
-      'stop', 'volume', 'vol', 'seek', 'shuffle', 'loop', 'remove', 'clear'
+      'stop', 'volume', 'vol', 'seek', 'shuffle', 'loop', 'remove', 'clear', 'paroles', 'filtres', 'fichier'
     ];
 
     if (voiceRequiredSubcommands.includes(subcommand)) {
@@ -122,6 +134,13 @@ export const musicCommand: Command = {
         );
         return;
       }
+    }
+
+    if (subcommand === 'player') return DiscordMusicPanel.openActivity(ctx.interaction);
+    if (subcommand === 'paroles') {
+      if (!musicService.getState(guild.id).currentTrack) return replyError(ctx, trg(guild, 'Rien ne joue pour le moment.'));
+      if (liveLyricsFull(guild.id)) return replyError(ctx, trg(guild, 'Trop de paroles en direct en ce moment. Ouvre le lecteur pour les voir.'));
+      return DiscordMusicPanel.sendLiveLyrics(ctx.interaction, guild.id);
     }
 
     // Différer immédiatement : la recherche/lecture d'une piste (providers YouTube/Spotify/SoundCloud)
@@ -153,6 +172,31 @@ export const musicCommand: Command = {
         } else {
           await ctx.reply({ ...DiscordMusicPanel.buildQueuedCard(track, res.queuePosition ?? 0, guild.id), componentsV2: true });
         }
+        break;
+      }
+
+      case 'fichier': {
+        const file = slash.options.getAttachment('audio');
+        if (!file || !/\.(mp3|ogg|wav|flac|m4a)$/i.test(file.name) || !/^https:\/\/cdn\.discordapp\.com\//.test(file.url)) {
+          await replyError(ctx, trg(guild, 'Fichier refusé : mp3, ogg, wav, flac ou m4a seulement.'));
+          return;
+        }
+        const res = await musicService.play(guild, member, file.url, { textChannelId: ctx.channelId });
+        if (!res.success || !res.track) {
+          await replyError(ctx, res.error || t.music_play_failed);
+          return;
+        }
+        await ctx.reply({ ...DiscordMusicPanel.buildQueuedCard(res.track, res.queuePosition ?? 0, guild.id), componentsV2: true });
+        break;
+      }
+
+      case 'stats': {
+        await ctx.reply({ ...DiscordMusicPanel.buildStatsCard(guild.id, ctx.author.id), componentsV2: true, allowedMentions: { parse: [] } });
+        break;
+      }
+
+      case 'filtres': {
+        await ctx.reply({ ...DiscordMusicPanel.buildFiltersCard(musicService.getState(guild.id)), componentsV2: true });
         break;
       }
 

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { SlidersHorizontal, ShieldCheck, CheckCircle2 } from "@/components/icons/ph";
 import { useSettings } from "@/components/SettingsProvider";
 import { LEGAL_LINKS, useDocTitle, useSiteLang } from "@/lib/siteLang";
-import type { BotLang } from "@/components/botsite/botLandingI18n";
+import type { BotLang } from "@/components/botsite/langs";
 import { openCookieSettings } from "@/lib/cookie-consent";
 import { SUPPORT_EMAIL, SUPPORT_MAILTO } from "@/lib/support";
 

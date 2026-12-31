@@ -1,0 +1,66 @@
+import { z } from 'zod';
+
+export type FieldType = 'channel' | 'channels' | 'role' | 'roles' | 'text' | 'number' | 'choice' | 'switch' | 'pairs';
+
+export interface RolePair {
+  when: string;
+  then: string;
+  mode: 'add' | 'remove';
+}
+
+export type FieldValue = string | string[] | number | boolean | null | RolePair[];
+export type Values = Record<string, FieldValue>;
+
+export interface Field {
+  key: string;
+  type: FieldType;
+  label: string;
+  hint?: string;
+  fallback: FieldValue;
+  required?: boolean;
+  min?: number;
+  max?: number;
+  unit?: string;
+  options?: Array<[string, string]>;
+}
+
+export interface ExtraAction {
+  id: string;
+  label: string;
+}
+
+export interface ExtraDef {
+  id: string;
+  label: string;
+  emoji: string;
+  icon: string;
+  category: 'security' | 'moderation' | 'members' | 'fun' | 'tools';
+  description: string;
+  commands: string[];
+  fields: Field[];
+  actions?: ExtraAction[];
+}
+
+const id = z.string().regex(/^\d{17,20}$/);
+
+const TYPES: Record<FieldType, (f: Field) => z.ZodType> = {
+  channel: () => id.nullable(),
+  role: () => id.nullable(),
+  channels: (f) => z.array(id).max(f.max ?? 25),
+  roles: (f) => z.array(id).max(f.max ?? 25),
+  text: (f) => z.string().trim().max(f.max ?? 1000),
+  number: (f) => z.number().int().min(f.min ?? 0).max(f.max ?? 1000),
+  choice: (f) => z.enum((f.options ?? []).map(([v]) => v) as [string, ...string[]]),
+  switch: () => z.boolean(),
+  pairs: (f) => z.array(z.object({ when: id, then: id, mode: z.enum(['add', 'remove']) }).strict().refine((p) => p.when !== p.then)).max(f.max ?? 25),
+};
+
+export const fieldSchema = (f: Field): z.ZodType => TYPES[f.type](f);
+
+export const patchSchema = (def: ExtraDef) => z.object(Object.fromEntries(def.fields.map((f) => [f.key, fieldSchema(f).optional()]))).strict();
+
+export const defaults = (def: ExtraDef): Values => Object.fromEntries(def.fields.map((f) => [f.key, f.fallback]));
+
+const empty = (v: FieldValue): boolean => v === null || v === '' || (Array.isArray(v) && v.length === 0);
+
+export const missingFields = (def: ExtraDef, values: Values): Field[] => def.fields.filter((f) => f.required && empty(values[f.key] ?? null));

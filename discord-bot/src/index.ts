@@ -2,6 +2,7 @@
 // reads process.env at import time, so it stays the very first import.
 import { config } from './config.js';
 import './utils/fsActivityCounter.js';
+import { startUptimeLog } from './modules/status/uptimeLog.js';
 // Purge des données des serveurs quittés depuis plus de 30 jours : doit s'exécuter AVANT le chargement des dépôts JSON.
 import './bootstrap/purgeDeparted.js';
 import { Client, GatewayIntentBits, Partials } from 'discord.js';
@@ -9,7 +10,7 @@ import { registerEvents } from './handlers/eventHandler.js';
 import { startWebServer } from './server/index.js';
 import { logger } from './utils/logger.js';
 import { installAnimatedEmojis } from './services/animatedEmojis.js';
-import { installV2Adapter } from './utils/v2Adapter.js';
+import { acceptMenuItems, installV2Adapter } from './utils/v2Adapter.js';
 
 // ==========================================
 // Gestion globale des exceptions (Résilience VPS)
@@ -50,12 +51,14 @@ const client = new Client({
 // Émojis animés (✅ ❌ ⚠️…) dans toutes les réponses du bot.
 installAnimatedEmojis(client);
 installV2Adapter();
+acceptMenuItems(client as unknown as { actions?: unknown });
 
 // Enregistrement des événements
 registerEvents(client);
 
 // Démarrage du serveur web Dashboard
 startWebServer(client);
+startUptimeLog(() => client.isReady());
 
 // ==========================================
 // Arrêt propre (redémarrage PM2, mise en ligne)

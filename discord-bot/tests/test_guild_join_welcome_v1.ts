@@ -120,7 +120,7 @@ async function run() {
 
   assert(msg.content === undefined && msg.embeds === undefined, 'Pas de content ni d\'embed (refusés avec Components V2)');
   assert(msg.flags === MessageFlags.IsComponentsV2, 'Drapeau IsComponentsV2 posé');
-  assert(msg.components.length === 1 && msg.components[0].toJSON().accent_color === 0x10b981, 'Une seule carte, barre émeraude quand tout est en place');
+  assert(msg.components.length === 1 && msg.components[0].toJSON().accent_color === 0x4cc38a, 'Une seule carte, barre verte quand tout est en place');
   assert(card.includes(`<@${inviterId}>`), 'La carte mentionne l\'inviteur');
   assert(card.includes('ajouté avec succès') && card.includes('toutes en place'), 'Titre et permissions toutes en place');
   assert(card.includes('Rôle de Etho') && card.includes('Salon système'), 'Rôle et salon système listés');
@@ -133,7 +133,7 @@ async function run() {
   const restricted: any = guildJoinService.buildJoinMessage(restrictedGuild, inviterId);
   const restrictedCard = JSON.stringify(restricted.components[0].toJSON());
   assert(restrictedCard.includes('manquante'), 'Statut adapté si les permissions principales manquent');
-  assert(restricted.components[0].toJSON().accent_color === 0xf59e0b, 'Barre orange quand il manque des permissions');
+  assert(restricted.components[0].toJSON().accent_color === 0xffc53d, 'Barre ambre quand il manque des permissions');
 
   console.log('\n--- 3. Résolution de l\'inviteur ---');
   const auditGuild = createMockGuild({ auditExecutorId: '825124006209388616' });

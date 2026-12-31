@@ -203,7 +203,7 @@ export const casinoCommand: Command = {
       const embed = new EmbedBuilder()
         .setAuthor({ name: trg(ctx, 'Roue de la Fortune · {username} · Ethone Coin', { username: ctx.author.username }), iconURL: ctx.author.displayAvatarURL() })
         .setTitle(res.isJackpot ? trg(ctx, '🎰 JACKPOT HISTORIQUE !') : trg(ctx, '🎡 Roue quotidienne tournée !'))
-        .setColor(res.isJackpot ? 0xf59e0b : 0x10b981)
+        .setColor(res.isJackpot ? 0xffc53d : 0x4cc38a)
         .setDescription(
           `Félicitations <@${ctx.author.id}> !\n\n` +
           `Vous avez remporté **${res.prize?.toLocaleString('fr-FR')} ${currencySymbol} ${currencyName}** !\n` +
@@ -220,7 +220,7 @@ export const casinoCommand: Command = {
       const jackpot = gamesStorage.getJackpot(ctx.guildId);
       const embed = new EmbedBuilder()
         .setTitle(trg(ctx, '{sparkles} CAGNOTTE PROGRESSIVE DU CASINO', { sparkles }))
-        .setColor(0xf59e0b)
+        .setColor(0xffc53d)
         .setDescription(
           `La cagnotte actuelle s'élève à :\n` +
           `# 💰 **${jackpot.toLocaleString('fr-FR')} ${currencySymbol} ${currencyName}**\n\n` +
@@ -240,7 +240,7 @@ export const casinoCommand: Command = {
       const overview = gamesStorage.getOverview(ctx.guildId);
       const embed = new EmbedBuilder()
         .setTitle(trg(ctx, '🏆 TOP GAGNANTS DU CASINO'))
-        .setColor(0x3b82f6)
+        .setColor(0xf4f4f6)
         .setDescription(
           overview.topWinners.length > 0
             ? overview.topWinners
@@ -259,7 +259,7 @@ export const casinoCommand: Command = {
       const overview = gamesStorage.getOverview(ctx.guildId);
       const embed = new EmbedBuilder()
         .setTitle(trg(ctx, '📊 STATISTIQUES DU CASINO'))
-        .setColor(0x8b5cf6)
+        .setColor(0xf4f4f6)
         .addFields(
           { name: trg(ctx, '💰 Cagnotte Jackpot'), value: `${overview.jackpotPool.toLocaleString('fr-FR')} ${currencySymbol}`, inline: true },
           { name: trg(ctx, '🎲 Parties jouées'), value: `${overview.totalGamesPlayed.toLocaleString('fr-FR')}`, inline: true },

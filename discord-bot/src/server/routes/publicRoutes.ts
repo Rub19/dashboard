@@ -3,6 +3,8 @@ import { Client } from 'discord.js';
 import express, { Request, Response } from 'express';
 import { commandRegistry } from '../../handlers/commandHandler.js';
 import { HIDDEN_COMMANDS, familyOf } from '../../services/publicCommandCatalog.js';
+import { lavalinkManager } from '../../modules/music/services/lavalinkManager.js';
+import { dayOf, lastDays, uptimeLog } from '../../modules/status/uptimeLog.js';
 import { levelingStorage } from '../../modules/leveling/storage/levelingStorage.js';
 
 /**
@@ -56,6 +58,20 @@ export function createPublicRouter(client: Client): express.Router {
       guilds: guilds.size,
       members: guilds.reduce((sum, g) => sum + (g.memberCount || 0), 0),
       commands: listPublicCommands().length,
+    });
+  });
+
+  router.get('/status', (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const online = client.isReady();
+    const ping = Math.round(client.ws.ping);
+    res.json({
+      online,
+      music: online && lavalinkManager.getNodeStats()?.connected === true,
+      pingMs: online && ping >= 0 ? ping : null,
+      uptimeMs: online ? (client.uptime ?? 0) : 0,
+      since: uptimeLog.since === null ? null : dayOf(uptimeLog.since),
+      days: lastDays(uptimeLog, Date.now()),
     });
   });
 

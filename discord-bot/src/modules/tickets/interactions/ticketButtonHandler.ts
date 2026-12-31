@@ -1,3 +1,4 @@
+import { handleTicketPlus, ticketRow } from '../../extras/tickets.js';
 import {
   ActionRowBuilder,
   AttachmentBuilder,
@@ -25,6 +26,8 @@ export async function handleTicketButton(interaction: ButtonInteraction): Promis
   if (!guild) return;
 
   const t = getTranslation(guildConfigService.getConfig(guild.id).language);
+
+  if (await handleTicketPlus(interaction)) return;
 
   // 1. Création d'un ticket (ticket_open:categoryId)
   if (customId.startsWith('ticket_open:')) {
@@ -106,7 +109,7 @@ export async function handleTicketButton(interaction: ButtonInteraction): Promis
           .setStyle(ButtonStyle.Secondary)
       );
 
-      await interaction.update({ components: [updatedButtons] });
+      await interaction.update({ components: [updatedButtons, ...ticketRow(guild, ticketId)] });
     } catch (err: any) {
       await interaction.reply({ embeds: [baseEmbed('error').setDescription(`❌ ${err.message}`)], flags: MessageFlags.Ephemeral });
     }
@@ -145,7 +148,7 @@ export async function handleTicketButton(interaction: ButtonInteraction): Promis
           .setStyle(ButtonStyle.Secondary)
       );
 
-      await interaction.update({ components: [updatedButtons] });
+      await interaction.update({ components: [updatedButtons, ...ticketRow(guild, ticketId)] });
     } catch (err: any) {
       await interaction.reply({ embeds: [baseEmbed('error').setDescription(`❌ ${err.message}`)], flags: MessageFlags.Ephemeral });
     }

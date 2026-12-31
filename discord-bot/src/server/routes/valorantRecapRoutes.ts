@@ -38,7 +38,7 @@ export function createValorantRecapRouter(discordClient: Client) {
       const won = req.body?.won === true;
       const title = text(req.body?.title, 200);
       const embed = new EmbedBuilder()
-        .setColor(won ? 0x35b86b : 0xe5484d)
+        .setColor(won ? 0x4cc38a : 0xf2555a)
         .setTitle(title)
         .setDescription(text(req.body?.description, 1000) || null)
         .setTimestamp(new Date());

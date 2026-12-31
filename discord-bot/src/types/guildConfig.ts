@@ -66,11 +66,11 @@ export const GuildConfigSchema = z.object({
 
   // Apparence
   botName: z.string().min(1).max(32).default('Etho'),
-  primaryColor: z.string().regex(HexColorRegex, 'Format HEX invalide (ex: #5865F2)').default('#5865F2'),
-  secondaryColor: z.string().regex(HexColorRegex, 'Format HEX invalide (ex: #4752C4)').default('#4752C4'),
-  successColor: z.string().regex(HexColorRegex, 'Format HEX invalide (ex: #57F287)').default('#57F287'),
-  errorColor: z.string().regex(HexColorRegex, 'Format HEX invalide (ex: #ED4245)').default('#ED4245'),
-  infoColor: z.string().regex(HexColorRegex, 'Format HEX invalide (ex: #5865F2)').default('#5865F2'),
+  primaryColor: z.string().regex(HexColorRegex, 'Format HEX invalide (ex: #5865F2)').default('#F4F4F6'),
+  secondaryColor: z.string().regex(HexColorRegex, 'Format HEX invalide (ex: #4752C4)').default('#B9BAC4'),
+  successColor: z.string().regex(HexColorRegex, 'Format HEX invalide (ex: #57F287)').default('#4CC38A'),
+  errorColor: z.string().regex(HexColorRegex, 'Format HEX invalide (ex: #ED4245)').default('#F2555A'),
+  infoColor: z.string().regex(HexColorRegex, 'Format HEX invalide (ex: #5865F2)').default('#F4F4F6'),
 
   // Emojis personnalisés
   emojis: z
@@ -138,11 +138,11 @@ export type GuildConfigInput = Partial<Omit<GuildConfig, 'guildId' | 'emojis' | 
 
 export const defaultGuildConfig: Omit<GuildConfig, 'guildId'> = {
   botName: 'Etho',
-  primaryColor: '#5865F2',
-  secondaryColor: '#4752C4',
-  successColor: '#57F287',
-  errorColor: '#ED4245',
-  infoColor: '#5865F2',
+  primaryColor: '#F4F4F6',
+  secondaryColor: '#B9BAC4',
+  successColor: '#4CC38A',
+  errorColor: '#F2555A',
+  infoColor: '#F4F4F6',
   emojis: {
     success: '✅',
     error: '❌',
@@ -187,7 +187,7 @@ export const defaultGuildConfig: Omit<GuildConfig, 'guildId'> = {
  * Convertit un code couleur hexadécimal (#RRGGBB) en nombre entier pour Discord.js
  * Fallback garanti sans aucun risque de crash.
  */
-export function resolveHexColor(hex: string, fallback = 0x5865f2): number {
+export function resolveHexColor(hex: string, fallback = 0xf4f4f6): number {
   if (!hex || !HexColorRegex.test(hex)) return fallback;
   try {
     return parseInt(hex.replace('#', ''), 16);

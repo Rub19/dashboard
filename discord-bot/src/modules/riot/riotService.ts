@@ -283,7 +283,7 @@ class RiotService {
     const agentIcon = me.agentId ? `https://media.valorant-api.com/agents/${me.agentId}/displayicon.png` : undefined;
 
     const embed = new EmbedBuilder()
-      .setColor(draw ? 0x8e8e93 : won ? 0x35b86b : 0xe5484d)
+      .setColor(draw ? 0x8e8e93 : won ? 0x4cc38a : 0xf2555a)
       .setAuthor({ name: `${me.name}#${me.tag}${mvp ? ` · ⭐ ${mvp}` : ''}`, iconURL: agentIcon })
       .setTitle(`${draw ? '⚪ ÉGALITÉ' : won ? '🟢 VICTOIRE' : '🔴 DÉFAITE'}  ${myTeam.rounds} — ${enemyTeam.rounds}`)
       .setDescription(`<@${link.userId}> · **${me.agent}** · ${mode} · ${match.map}`)

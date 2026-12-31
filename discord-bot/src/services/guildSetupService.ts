@@ -51,8 +51,7 @@ function persist(): void {
   }
 }
 
-/** Les deux familles de modules proposées dans les menus (36 modules → deux menus de 25 options maximum). */
-const GROUPS: Array<{ id: 'protect' | 'community'; placeholder: string; moduleIds: string[] }> = [
+const GROUPS: Array<{ id: 'protect' | 'community' | 'more'; placeholder: string; moduleIds: string[] }> = [
   { id: 'protect', placeholder: '🛡️ Protection, gestion & jeux', moduleIds: ['moderation', 'security', 'anti-nuke', 'automod', 'logs', 'tickets', 'reports', 'secureroles', 'backups', 'invites', 'serverstats', 'games', 'riot'] },
   {
     id: 'community',
@@ -60,6 +59,8 @@ const GROUPS: Array<{ id: 'protect' | 'community'; placeholder: string; moduleId
     moduleIds: ['welcome', 'roles', 'leveling', 'economy', 'suggestions', 'polls', 'giveaways', 'events', 'forms', 'starboard', 'highlights', 'birthdays', 'music', 'voice', 'commands', 'tags', 'reminders', 'sticky', 'afk', 'counting', 'stats', 'statroles', 'ai', 'streamers'],
   },
 ];
+const grouped = new Set(GROUPS.flatMap((g) => g.moduleIds));
+GROUPS.push({ id: 'more', placeholder: '✨ Autres modules', moduleIds: MODULES.filter((m) => !grouped.has(m.id)).map((m) => m.id) });
 
 const DASHBOARD_URL = 'https://ethone.dev/discord/setup';
 /** Serveurs rejoints à partir de cette date : initialisés « tout éteint » s'ils n'ont aucun enregistrement. */

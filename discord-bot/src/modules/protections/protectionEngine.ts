@@ -318,7 +318,7 @@ class ProtectionEngine {
   ) {
     const def = getProtection(key)!;
     const embed = new EmbedBuilder()
-      .setColor(0xef4444)
+      .setColor(0xf2555a)
       .setTitle(def.label)
       .setDescription(`**${a.tag}** (<@${a.id}>) · ${a.detail}`)
       .addFields(
@@ -843,7 +843,7 @@ class ProtectionEngine {
         if (!fix.length) return;
         await guild.roles.setPositions(fix.map(([role, position]) => ({ role, position }))).catch((err) => logger.warn('[Protections] Réorganisation :', err?.message));
         const ch = this.logChannel(guild, s);
-        await ch?.send({ embeds: [new EmbedBuilder().setColor(0xf59e0b).setTitle(trg(guild, 'Anti-réorganisation de rôle')).setDescription(trg(guild, '{length} rôle{v1} remis à leur place.', { length: fix.length, v1: fix.length > 1 ? 's' : '' })).setTimestamp()] }).catch(() => {});
+        await ch?.send({ embeds: [new EmbedBuilder().setColor(0xffc53d).setTitle(trg(guild, 'Anti-réorganisation de rôle')).setDescription(trg(guild, '{length} rôle{v1} remis à leur place.', { length: fix.length, v1: fix.length > 1 ? 's' : '' })).setTimestamp()] }).catch(() => {});
       }, 2000)
     );
   }
@@ -1001,7 +1001,7 @@ class ProtectionEngine {
     const ch = this.logChannel(message.guild, s);
     if (ch) {
       await ch
-        .send({ embeds: [new EmbedBuilder().setColor(0xf59e0b).setAuthor({ name: trg(message, 'Anti-suppression de réaction') }).setDescription(trg(message, '<@{id}> a retiré {emoji} sur [un message]({url}) dans <#{channelId}>.', { id: user.id, emoji, url: message.url, channelId: message.channelId })).setTimestamp()], allowedMentions: { parse: [] } })
+        .send({ embeds: [new EmbedBuilder().setColor(0xffc53d).setAuthor({ name: trg(message, 'Anti-suppression de réaction') }).setDescription(trg(message, '<@{id}> a retiré {emoji} sur [un message]({url}) dans <#{channelId}>.', { id: user.id, emoji, url: message.url, channelId: message.channelId })).setTimestamp()], allowedMentions: { parse: [] } })
         .catch(() => {});
     }
     await this.evaluate(message.guild, 'antiReactionRemove', user.id, { channelId: message.channelId, detail: `a retiré ${emoji} dans <#${message.channelId}>` });
@@ -1020,7 +1020,7 @@ class ProtectionEngine {
     if (await this.exemptAuthor(message.guild, 'antiGhostPing', s, message.author.id, message.member)) return;
     if (s.ghostNotify && message.channel.isSendable()) {
       await message.channel
-        .send({ embeds: [new EmbedBuilder().setColor(0xf59e0b).setDescription(trg(message, 'Ghost ping : <@{id}> a mentionné {v1} puis a supprimé son message.', { id: message.author.id, v1: targets.join(', ') }))], allowedMentions: { parse: [] } })
+        .send({ embeds: [new EmbedBuilder().setColor(0xffc53d).setDescription(trg(message, 'Ghost ping : <@{id}> a mentionné {v1} puis a supprimé son message.', { id: message.author.id, v1: targets.join(', ') }))], allowedMentions: { parse: [] } })
         .catch(() => {});
     }
     await this.evaluate(message.guild, 'antiGhostPing', message.author.id, { channelId: message.channelId, member: message.member, detail: `ghost ping sur ${targets.join(', ')}` });

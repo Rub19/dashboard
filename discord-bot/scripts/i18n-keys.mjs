@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import ts from 'typescript';
+import { tsImport } from 'tsx/esm/api';
 
 const root = path.resolve(import.meta.dirname, '../src');
 const keys = new Set();
@@ -47,6 +48,14 @@ for (const [f, re] of maps) {
   for (const l of block.matchAll(/(?:label|description|[A-Z_]+|light|medium|grave|pending|accepted|refused):\s*'([^']+)'/g)) keys.add(l[1]);
 }
 for (const extra of ['Ban temporaire', 'Softban']) keys.add(extra);
+
+const { EXTRAS } = await tsImport('../src/modules/extras/catalog.ts', import.meta.url);
+const { PREFERENCES } = await tsImport('../src/modules/extras/games.ts', import.meta.url);
+for (const e of EXTRAS) {
+  [e.label, e.description, ...(e.actions ?? []).map((a) => a.label)].forEach((s) => keys.add(s));
+  for (const f of e.fields) [f.label, f.hint, f.unit, f.type === 'text' && /[a-z]/i.test(f.fallback) && f.fallback, ...(f.options ?? []).map((o) => o[1])].filter(Boolean).forEach((s) => keys.add(s));
+}
+PREFERENCES.flat().concat('Pierre', 'Feuille', 'Ciseaux', 'Les plus actifs hier', 'Les plus actifs de la semaine', 'Les plus actifs du mois').forEach((s) => keys.add(s));
 
 const out = process.argv[2];
 const sorted = [...keys].sort();

@@ -11,6 +11,32 @@
       "subcommands": []
     },
     {
+      "name": "apparence",
+      "syntax": "/apparence <nom|profil|reset>",
+      "category": "Administration",
+      "description": "Personnalise le bot sur ce serveur",
+      "permissions": [
+        "Gérer le serveur"
+      ],
+      "subcommands": [
+        {
+          "name": "nom",
+          "syntax": "/apparence nom <police> <effet> <couleur> [couleur2]",
+          "description": "Police, effet et couleurs du nom du bot"
+        },
+        {
+          "name": "profil",
+          "syntax": "/apparence profil [pseudo] [bio] [avatar] [banniere]",
+          "description": "Pseudo, avatar, bannière et bio du bot"
+        },
+        {
+          "name": "reset",
+          "syntax": "/apparence reset",
+          "description": "Remet l'apparence d'origine"
+        }
+      ]
+    },
+    {
       "name": "bienvenue",
       "syntax": "/bienvenue <carte|apercu|test|salon|message>",
       "category": "Administration",
@@ -99,6 +125,37 @@
           "name": "disable",
           "syntax": "/logs disable",
           "description": "Désactive les journaux (la config est conservée)"
+        }
+      ]
+    },
+    {
+      "name": "message",
+      "syntax": "/message <editeur|envoyer|modifier|copier>",
+      "category": "Administration",
+      "description": "Messages créés dans l'éditeur",
+      "permissions": [
+        "Gérer les messages"
+      ],
+      "subcommands": [
+        {
+          "name": "editeur",
+          "syntax": "/message editeur",
+          "description": "Ouvre l'éditeur de messages"
+        },
+        {
+          "name": "envoyer",
+          "syntax": "/message envoyer [script] [fichier] [salon]",
+          "description": "Envoie un message à partir d'un script"
+        },
+        {
+          "name": "modifier",
+          "syntax": "/message modifier <lien> [script] [fichier]",
+          "description": "Remplace un message déjà envoyé par le bot"
+        },
+        {
+          "name": "copier",
+          "syntax": "/message copier <lien>",
+          "description": "Transforme un message existant en script"
         }
       ]
     },
@@ -207,6 +264,14 @@
       ]
     },
     {
+      "name": "confession",
+      "syntax": "/confession",
+      "category": "Communauté",
+      "description": "Publie un message sans montrer ton nom",
+      "permissions": [],
+      "subcommands": []
+    },
+    {
       "name": "counting",
       "syntax": "/counting <status|setup|reset>",
       "category": "Communauté",
@@ -306,6 +371,35 @@
       ]
     },
     {
+      "name": "jeu",
+      "syntax": "/jeu <morpion|puissance4|chifoumi|tu-preferes>",
+      "category": "Communauté",
+      "description": "Joue avec un autre membre",
+      "permissions": [],
+      "subcommands": [
+        {
+          "name": "morpion",
+          "syntax": "/jeu morpion <adversaire>",
+          "description": "Aligne trois symboles"
+        },
+        {
+          "name": "puissance4",
+          "syntax": "/jeu puissance4 <adversaire>",
+          "description": "Aligne quatre jetons"
+        },
+        {
+          "name": "chifoumi",
+          "syntax": "/jeu chifoumi <adversaire>",
+          "description": "Pierre, feuille, ciseaux"
+        },
+        {
+          "name": "tu-preferes",
+          "syntax": "/jeu tu-preferes",
+          "description": "Un choix difficile, tout le salon vote"
+        }
+      ]
+    },
+    {
       "name": "leaderboard",
       "syntax": "/leaderboard",
       "category": "Communauté",
@@ -356,6 +450,30 @@
       "description": "Affiche votre niveau, rang et progression d’XP.",
       "permissions": [],
       "subcommands": []
+    },
+    {
+      "name": "role-perso",
+      "syntax": "/role-perso <modifier|partager|supprimer>",
+      "category": "Communauté",
+      "description": "Crée ton rôle personnel et partage-le",
+      "permissions": [],
+      "subcommands": [
+        {
+          "name": "modifier",
+          "syntax": "/role-perso modifier [nom] [couleur]",
+          "description": "Crée ou modifie ton rôle"
+        },
+        {
+          "name": "partager",
+          "syntax": "/role-perso partager <membre>",
+          "description": "Partage ton rôle ou retire le partage"
+        },
+        {
+          "name": "supprimer",
+          "syntax": "/role-perso supprimer",
+          "description": "Supprime ton rôle"
+        }
+      ]
     },
     {
       "name": "starboard",
@@ -919,6 +1037,25 @@
       "subcommands": []
     },
     {
+      "name": "todo",
+      "syntax": "/todo <ajouter|voir>",
+      "category": "Général",
+      "description": "Ta liste de tâches, visible par toi seul",
+      "permissions": [],
+      "subcommands": [
+        {
+          "name": "ajouter",
+          "syntax": "/todo ajouter <tache>",
+          "description": "Ajoute une tâche"
+        },
+        {
+          "name": "voir",
+          "syntax": "/todo voir",
+          "description": "Affiche ta liste"
+        }
+      ]
+    },
+    {
       "name": "blackjack",
       "syntax": "/blackjack [mise]",
       "category": "Jeux",
@@ -1096,13 +1233,39 @@
     },
     {
       "name": "nickname",
-      "syntax": "/nickname <membre> [nouveau_nom]",
+      "syntax": "/nickname <membre> [nouveau_nom] [verrouiller]",
       "category": "Modération",
       "description": "Modifie ou réinitialise le surnom d’un membre",
       "permissions": [
         "Gérer les pseudos"
       ],
       "subcommands": []
+    },
+    {
+      "name": "quarantaine",
+      "syntax": "/quarantaine <isoler|liberer|liste>",
+      "category": "Modération",
+      "description": "Isole un membre et garde ses rôles, ou le libère",
+      "permissions": [
+        "Exclure temporairement des membres"
+      ],
+      "subcommands": [
+        {
+          "name": "isoler",
+          "syntax": "/quarantaine isoler <membre> [raison]",
+          "description": "Isole un membre"
+        },
+        {
+          "name": "liberer",
+          "syntax": "/quarantaine liberer <membre>",
+          "description": "Rend ses rôles à un membre isolé"
+        },
+        {
+          "name": "liste",
+          "syntax": "/quarantaine liste",
+          "description": "Membres isolés en ce moment"
+        }
+      ]
     },
     {
       "name": "report",
@@ -1125,6 +1288,27 @@
           "name": "status",
           "syntax": "/report status",
           "description": "Réglages actuels (Gérer le serveur)"
+        }
+      ]
+    },
+    {
+      "name": "salon",
+      "syntax": "/salon <renew|copierperms>",
+      "category": "Modération",
+      "description": "Recrée un salon vide ou copie ses permissions",
+      "permissions": [
+        "Gérer les salons"
+      ],
+      "subcommands": [
+        {
+          "name": "renew",
+          "syntax": "/salon renew [salon]",
+          "description": "Remplace ce salon par une copie vide"
+        },
+        {
+          "name": "copierperms",
+          "syntax": "/salon copierperms <depuis> <vers>",
+          "description": "Copie les permissions d’un salon vers un autre"
         }
       ]
     },
@@ -1216,7 +1400,7 @@
     },
     {
       "name": "music",
-      "syntax": "/music <play|pause|resume|skip|previous|stop|queue|nowplaying|volume|seek|shuffle|loop|remove|clear|panel>",
+      "syntax": "/music <play|pause|resume|skip|previous|stop|queue|nowplaying|volume|seek|shuffle|loop|remove|clear|panel|player|paroles|stats|filtres|fichier>",
       "category": "Musique",
       "description": "Centre de contrôle musical ETHONE",
       "permissions": [],
@@ -1295,16 +1479,33 @@
           "name": "panel",
           "syntax": "/music panel",
           "description": "Affiche le panneau de contrôle interactif"
+        },
+        {
+          "name": "player",
+          "syntax": "/music player",
+          "description": "Ouvre le lecteur plein écran : recherche, paroles, file, duel"
+        },
+        {
+          "name": "paroles",
+          "syntax": "/music paroles",
+          "description": "Affiche les paroles en direct, mot par mot"
+        },
+        {
+          "name": "stats",
+          "syntax": "/music stats",
+          "description": "Titres les plus joués et temps d'écoute du serveur"
+        },
+        {
+          "name": "filtres",
+          "syntax": "/music filtres",
+          "description": "Nightcore, 8D, karaoké, basses et aigus"
+        },
+        {
+          "name": "fichier",
+          "syntax": "/music fichier <audio>",
+          "description": "Joue un fichier audio"
         }
       ]
-    },
-    {
-      "name": "pause",
-      "syntax": "/pause",
-      "category": "Musique",
-      "description": "Met en pause la lecture de la musique actuelle",
-      "permissions": [],
-      "subcommands": []
     },
     {
       "name": "play",
@@ -1315,42 +1516,10 @@
       "subcommands": []
     },
     {
-      "name": "player",
-      "syntax": "/player",
-      "category": "Musique",
-      "description": "Ouvre le centre de contrôle musical (lecteur, file, volume, boucle…)",
-      "permissions": [],
-      "subcommands": []
-    },
-    {
       "name": "playlist",
       "syntax": "/playlist <lien>",
       "category": "Musique",
       "description": "Affiche les titres d'une playlist Spotify / YouTube et choisis lequel jouer",
-      "permissions": [],
-      "subcommands": []
-    },
-    {
-      "name": "queue",
-      "syntax": "/queue",
-      "category": "Musique",
-      "description": "Affiche la liste des morceaux dans la file d'attente musicale",
-      "permissions": [],
-      "subcommands": []
-    },
-    {
-      "name": "resume",
-      "syntax": "/resume",
-      "category": "Musique",
-      "description": "Reprend la lecture de la musique mise en pause",
-      "permissions": [],
-      "subcommands": []
-    },
-    {
-      "name": "skip",
-      "syntax": "/skip",
-      "category": "Musique",
-      "description": "Passe à la musique suivante dans la file d'attente",
       "permissions": [],
       "subcommands": []
     },
@@ -1462,14 +1631,6 @@
           "description": "Dissocie votre compte Spotify"
         }
       ]
-    },
-    {
-      "name": "stop",
-      "syntax": "/stop",
-      "category": "Musique",
-      "description": "Arrête la musique, vide la file et quitte le salon vocal",
-      "permissions": [],
-      "subcommands": []
     },
     {
       "name": "voice-status",
@@ -1604,6 +1765,16 @@
           "description": "Rend aux rôles les permissions retirées par un verrouillage"
         }
       ]
+    },
+    {
+      "name": "restaurer-role",
+      "syntax": "/restaurer-role <role>",
+      "category": "Sécurité",
+      "description": "Recrée un rôle supprimé avec ses membres et ses salons",
+      "permissions": [
+        "Gérer les rôles"
+      ],
+      "subcommands": []
     },
     {
       "name": "verification",

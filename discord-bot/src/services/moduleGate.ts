@@ -64,6 +64,7 @@ const COMPONENT_PREFIXES: Array<[string, string]> = [
   ['rep_', 'reports'],
   ['mod_btn_', 'moderation'],
   ['logs_', 'logs'],
+  ['music_', 'music'],
 ];
 
 /**
@@ -72,9 +73,9 @@ const COMPONENT_PREFIXES: Array<[string, string]> = [
  */
 export function disabledComponentEmbed(guildId: string | null | undefined, customId: string): EmbedBuilder | null {
   if (!guildId) return null;
-  const hit = COMPONENT_PREFIXES.find(([prefix]) => customId.startsWith(prefix));
-  if (!hit) return null;
-  const def = getModule(hit[1]);
+  const owner = customId.startsWith('x:') ? customId.split(':')[1] : COMPONENT_PREFIXES.find(([prefix]) => customId.startsWith(prefix))?.[1];
+  if (!owner) return null;
+  const def = getModule(owner);
   if (!def || isModuleEnabled(guildId, def.id)) return null;
   return noticeEmbed('error', trg(guildId, 'Le module **{emoji} {label}** est désactivé sur ce serveur : cette action n\'est pas disponible pour le moment.', { emoji: def.emoji, label: def.label }), { title: 'Module désactivé' });
 }

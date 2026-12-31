@@ -97,7 +97,7 @@ export function buildLogsPanel(guild: Guild, activeBucket: LogBucket = 'general'
     RETENTION_OPTIONS.find((o) => Number(o.value) === config.retentionDays)?.label ?? `${config.retentionDays} jours`;
 
   const embed: EmbedBuilder = baseEmbed(config.enabled ? 'primary' : 'neutral', {
-    color: config.enabled ? 0x5865f2 : 0x6b7280,
+    color: config.enabled ? 0xf4f4f6 : 0x6b7280,
     footerText: 'ETHONE • Logs',
   })
     .setTitle(trg(guild, '{v0} Configuration des logs', { v0: config.enabled ? '🟢' : '⚪' }))

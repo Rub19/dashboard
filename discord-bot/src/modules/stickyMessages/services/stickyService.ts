@@ -32,7 +32,7 @@ class StickyService {
   private buildPayload(sticky: StickyMessage): { content?: string; embeds?: EmbedBuilder[] } {
     if (!sticky.asEmbed) return { content: sticky.content };
     const embed = new EmbedBuilder()
-      .setColor((sticky.color as `#${string}`) ?? '#5865F2')
+      .setColor((sticky.color as `#${string}`) ?? '#F4F4F6')
       .setDescription(sticky.content);
     if (sticky.title) embed.setTitle(sticky.title);
     return { embeds: [embed] };

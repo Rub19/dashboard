@@ -110,8 +110,8 @@ export class CommandContext {
 
     return baseEmbed(tone, {
       color: hexColor,
-      footerText: `${this.guildConfig.botName} • Demandé par ${this.author.username}`,
-      footerIconURL: this.author.displayAvatarURL(),
+      footerText: null,
+      timestamp: false,
     });
   }
 

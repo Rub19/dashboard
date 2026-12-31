@@ -46,7 +46,7 @@ import ConsoleSanctionMessages from "@/components/discord/console/modules/Consol
 import ModuleEmbed, { hasNativePage } from "@/components/discord/console/ModuleEmbed";
 import GuildOverviewScreen from "@/components/discord/GuildOverviewScreen";
 import CategoryScreen, { FeatureBar } from "@/components/discord/console/CategoryScreen";
-import { CATEGORY_BY_ID, findFeature, type CategoryId, type Feature } from "@/components/discord/console/catalog";
+import { CATEGORY_BY_ID, EXTRA_FEATURES, findFeature, type CategoryId, type Feature } from "@/components/discord/console/catalog";
 import GuildAssistedSetup from "@/components/discord/GuildAssistedSetup";
 import GuildSecurityScan from "@/components/discord/GuildSecurityScan";
 import { motion, AnimatePresence } from "framer-motion";
@@ -158,10 +158,10 @@ const MODULE_PAGES: Record<string, string> = {
 };
 
 const MODULE_CATEGORIES: NavigatorCategory[] = [
-  { id: "protect", label: "Sécurité & modération", hint: "Protégez le serveur", modules: ["security", "secureroles", "moderation", "automodnative", "logs", "backups"] },
-  { id: "community", label: "Communauté", hint: "Accueille et anime tes membres", modules: ["welcome", "roles", "statroles", "leveling", "invites", "suggestions", "polls", "forms", "starboard", "highlights", "birthdays"] },
-  { id: "fun", label: "Fun & Divertissement", hint: "Paroles, médias, jeux et divertissement", modules: ["fun", "games", "spotify", "music", "streamers", "giveaways", "economy", "counting", "events", "calendar", "voice"] },
-  { id: "tools", label: "Outils du quotidien", hint: "Support et automatisations", modules: ["tickets", "commands", "tags", "reminders", "sticky", "afk", "serverstats"] },
+  { id: "protect", label: "Sécurité & modération", hint: "Protégez le serveur", modules: ["security", "secureroles", "moderation", "automodnative", "logs", "backups", "honeypot", "quarantine", "rolerestore", "nicklock", "nickclean", "channeltools"] },
+  { id: "community", label: "Communauté", hint: "Accueille et anime tes membres", modules: ["welcome", "roles", "statroles", "leveling", "invites", "suggestions", "polls", "forms", "starboard", "highlights", "birthdays", "stickyroles", "rolelinks", "personalroles", "supportrole"] },
+  { id: "fun", label: "Fun & Divertissement", hint: "Paroles, médias, jeux et divertissement", modules: ["fun", "games", "spotify", "music", "streamers", "giveaways", "economy", "counting", "events", "calendar", "voice", "confessions", "autoboards", "partygames", "giveawayplus"] },
+  { id: "tools", label: "Outils du quotidien", hint: "Support et automatisations", modules: ["tickets", "commands", "tags", "reminders", "sticky", "afk", "serverstats", "autochannels", "modmail", "bump", "todo", "ticketplus"] },
   { id: "manage", label: "Gestion & intelligence", hint: "Vue globale, IA et bot", modules: ["overview", "server", "settings", "analytics", "stats", "ai", "bot"] },
 ];
 
@@ -519,6 +519,7 @@ const NAV_MODULES_BASE: NavigatorModule[] = [
   { id: "automodnative", title: "AutoMod natif Discord", description: "Règles d'auto-modération intégrées à Discord (mots-clés, spam, mentions), exécutées même si le bot est hors ligne.", icon: MODULE_ICONS.security, tint: "text-red-300", href: MODULE_PAGES.automodnative },
   { id: "streamers", title: "Alertes Streamers", description: "Notifications en direct Twitch, YouTube & Kick avec rôle @En Live automatique et embeds animés.", icon: MODULE_ICONS.streamers, tint: "text-purple-400", href: MODULE_PAGES.streamers },
   { id: "games", title: "Mini-Jeux & Casino", description: "Blackjack 21, Roulette Royale, Duels de dés PvP, cagnotte progressive et quêtes actives.", icon: MODULE_ICONS.games, tint: "text-amber-400", href: MODULE_PAGES.games },
+  ...EXTRA_FEATURES.map((f) => ({ id: f.id, title: f.title, description: f.desc, icon: f.icon, tint: "text-[var(--accent-primary)]", href: `/discord?module=${f.id}` })),
 ];
 /** Modules affichés dans la console (page complète intégrée, voir ModuleEmbed). */
 const INLINE_MODULE_IDS = new Set<string>(NAV_MODULES_BASE.map((m) => m.id));

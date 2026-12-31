@@ -39,7 +39,7 @@ async function imageSearch(ctx: CommandContext, engine: 'google' | 'duckduckgo')
   const query = ctx.options.getString('search', true);
   await ctx.deferReply(false);
   const google = engine === 'google';
-  const color = google ? 0x4285f4 : 0xf97316;
+  const color = google ? 0x4285f4 : 0xffc53d;
   const galleryUrl = google
     ? `https://www.google.com/search?tbm=isch&q=${encodeURIComponent(query)}`
     : `https://duckduckgo.com/?q=${encodeURIComponent(query)}&iax=images&ia=images`;

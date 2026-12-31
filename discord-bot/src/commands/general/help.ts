@@ -3,7 +3,7 @@ import { Command, CommandContext } from '../../types/command.js';
 import { HelpPanel, HELP_CATEGORIES, catEmoji, getCommandSubcommandNames, localizeCategory } from './helpPanel.js';
 import { formatString, getTranslation } from '../../utils/i18n.js';
 import { container, footer, sectionWithThumbnail, separator, text } from '../../utils/components.js';
-import { BRAND_COLORS } from '../../utils/embeds.js';
+import { BRAND_ACCENT } from '../../utils/v2.js';
 import { cmd as cmdMention } from '../../services/commandMentions.js';
 
 export const helpCommand: Command = {
@@ -19,9 +19,9 @@ export const helpCommand: Command = {
         .setDescription('Ouvrir directement la page d\'un module spécifique')
         .setRequired(false)
         .addChoices(
-          { name: '🏠 Accueil (Vue d\'ensemble)', value: 'home' },
+          { name: 'Accueil', value: 'home' },
           ...HELP_CATEGORIES.map((c) => ({
-            name: `${c.emoji} ${c.name}`.slice(0, 100),
+            name: c.name,
             value: c.id,
           }))
         )
@@ -61,9 +61,9 @@ export const helpCommand: Command = {
             : `• ${cmdMention(cmd.name)}`;
 
         const cat = HELP_CATEGORIES.find((c) => c.commandNames.includes(cmd.name));
-        const card = container(cat?.color ?? BRAND_COLORS.info, [
+        const card = container(BRAND_ACCENT, [
           sectionWithThumbnail(
-            [`## 📖 /${cmd.name}`, cmd.description || t.help_no_description, `-# ${cat ? `${catEmoji(cat)}${localizeCategory(cat, t).name}` : cmd.category || t.help_default_category}`],
+            [`## /${cmd.name}`, cmd.description || t.help_no_description, `-# ${cat ? `${catEmoji(cat)} ${localizeCategory(cat, t).name}` : cmd.category || t.help_default_category}`],
             ctx.client.user?.displayAvatarURL() || 'https://ethone.dev/icons/ethone-icon-512.png?v=r2',
             cmd.name,
           ),
@@ -72,10 +72,10 @@ export const helpCommand: Command = {
           text(formatString(t.help_card_examples, { examples: examplesText })),
           separator(false),
           new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
-            new ButtonBuilder().setCustomId('help_btn_home').setLabel(t.help_btn_catalogue).setEmoji('📚').setStyle(ButtonStyle.Primary),
+            new ButtonBuilder().setCustomId('help_btn_home').setLabel(t.help_btn_catalogue).setStyle(ButtonStyle.Secondary),
             ...(cat ? [new ButtonBuilder().setCustomId(`help_btn_nav:${cat.id}`).setLabel(localizeCategory(cat, t).name).setEmoji(catEmoji(cat)).setStyle(ButtonStyle.Secondary)] : []),
           ),
-          footer(`${ctx.guildConfig.botName} · ${t.help_card_footer} · support@ethone.dev`),
+          footer(`${ctx.guildConfig.botName} · ${t.help_card_footer}`),
         ]);
         await ctx.reply({ components: [card], componentsV2: true });
         return;

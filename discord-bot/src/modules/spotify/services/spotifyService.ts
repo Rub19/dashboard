@@ -19,6 +19,8 @@ const SCOPES = [
   'user-modify-playback-state',
   'user-read-currently-playing',
   'user-library-read',
+  'playlist-read-private',
+  'playlist-read-collaborative',
   'user-library-modify',
   'user-top-read',
   'user-read-recently-played',

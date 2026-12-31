@@ -31,7 +31,7 @@ export const ACTION_LABEL: Record<CaseAction, string> = {
   QUARANTINE: 'Quarantaine',
 };
 
-const COLOR: Partial<Record<CaseAction, number>> = { WARN: 0xfacc15, TIMEOUT: 0xf97316, KICK: 0xf97316, SOFTBAN: 0xef4444, BAN: 0xef4444, TEMPBAN: 0xef4444, UNBAN: 0x22c55e, UNTIMEOUT: 0x22c55e };
+const COLOR: Partial<Record<CaseAction, number>> = { WARN: 0xffc53d, TIMEOUT: 0xffc53d, KICK: 0xffc53d, SOFTBAN: 0xf2555a, BAN: 0xf2555a, TEMPBAN: 0xf2555a, UNBAN: 0x4cc38a, UNTIMEOUT: 0x4cc38a };
 const REVERSIBLE: CaseAction[] = ['WARN', 'TIMEOUT', 'TEMPBAN', 'BAN'];
 
 export const human = (s: number, lang?: string) => {
@@ -80,7 +80,7 @@ export function memberDm(guild: Guild, c: ModerationCase, cfg: SanctionConfig): 
   }
   const who = cfg.replies.nameModerator && c.source !== 'SYSTEM' ? c.moderatorTag : t("L'équipe de modération");
   const e = new EmbedBuilder()
-    .setColor(COLOR[c.action] ?? 0x5865f2)
+    .setColor(COLOR[c.action] ?? 0xf4f4f6)
     .setAuthor({ name: guild.name, iconURL: guild.iconURL() ?? undefined })
     .setTitle(`${t(ACTION_LABEL[c.action])} · ${t('dossier n°{n}', { n: c.caseNumber })}`)
     .setDescription(c.reason || t('Aucune raison précisée.'))
@@ -239,7 +239,7 @@ export async function remindEnd(client: Client, guild: Guild, c: ModerationCase)
     return;
   }
   await user
-    ?.send({ embeds: [new EmbedBuilder().setColor(0x22c55e).setAuthor({ name: guild.name, iconURL: guild.iconURL() ?? undefined }).setDescription(trg(guild.id, c.action === 'TIMEOUT' ? 'Ton mute (dossier n°{n}) est terminé.' : 'Ton ban temporaire (dossier n°{n}) est terminé.', { n: c.caseNumber }))] })
+    ?.send({ embeds: [new EmbedBuilder().setColor(0x4cc38a).setAuthor({ name: guild.name, iconURL: guild.iconURL() ?? undefined }).setDescription(trg(guild.id, c.action === 'TIMEOUT' ? 'Ton mute (dossier n°{n}) est terminé.' : 'Ton ban temporaire (dossier n°{n}) est terminé.', { n: c.caseNumber }))] })
     .catch(() => null);
 }
 

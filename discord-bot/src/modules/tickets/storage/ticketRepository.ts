@@ -502,7 +502,7 @@ export class TicketRepository {
           title: '🎫 Centre d’Assistance & Support',
           description:
             'Besoin d’aide ou d’une réponse de notre équipe ?\nCliquez sur le bouton ci-dessous pour ouvrir un ticket d’assistance.',
-          color: '#5865F2',
+          color: '#F4F4F6',
           buttonLabel: 'Ouvrir un ticket',
           buttonEmoji: '🎫',
           categoryIds: ['cat-support'],
@@ -589,7 +589,7 @@ export class TicketRepository {
         logChannelId: null,
         transcriptChannelId: null,
         namingFormat: 'ticket-{username}',
-        embedColor: '#5865F2',
+        embedColor: '#F4F4F6',
         mode: 'channel',
       };
       this.configs.set(guildId, cfg);

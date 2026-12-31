@@ -53,6 +53,11 @@ import {
   WandSparkles,
   Flag,
   Moon,
+  Bug,
+  Eraser,
+  HeartHandshake,
+  Images,
+  Palette,
   type LucideIcon,
 } from "lucide-react";
 import type { ConsoleView } from "../HubSidebar";
@@ -105,6 +110,9 @@ export const CATEGORIES: Category[] = [
       { id: "whitelist", title: "Membres de confiance", desc: "Les protections laissent passer ces membres et ces bots.", icon: UsersRound, target: view("whitelist") },
       { id: "blacklist", title: "Comptes bannis d'office", desc: "Ces comptes sont bannis dès qu'ils reviennent sur le serveur.", icon: Ban, target: view("blacklist") },
       { id: "incidents", title: "Historique de sécurité", desc: "Chaque attaque bloquée, qui l'a faite et ce qui a été réparé.", icon: History, target: view("logs", "incidents") },
+      { id: "honeypot", title: "Salon piège", desc: "Un salon où personne ne doit écrire : les comptes robots qui y postent sont sanctionnés.", icon: Bug, target: mod("honeypot"), toggle: "honeypot" },
+      { id: "quarantine", title: "Quarantaine", desc: "Isole un membre sans le bannir : ses rôles sont gardés et rendus à sa sortie.", icon: LockKeyhole, target: mod("quarantine"), toggle: "quarantine" },
+      { id: "rolerestore", title: "Restauration de rôle", desc: "Retient les rôles supprimés pour les recréer avec leurs membres et leurs salons.", icon: History, target: mod("rolerestore"), toggle: "rolerestore" },
     ],
   },
   {
@@ -123,6 +131,9 @@ export const CATEGORIES: Category[] = [
       { id: "commands", title: "Accès aux commandes", desc: "Qui peut utiliser chaque commande, et dans quels salons.", icon: LockKeyhole, target: view("commands") },
       { id: "logs", title: "Historique du serveur", desc: "Messages supprimés, arrivées, départs et changements de rôles, salon par salon.", icon: ScrollText, target: view("logs", "journal"), toggle: "logs" },
       { id: "modstats", title: "Statistiques de modération", desc: "Qui modère le plus et quelles sanctions tombent.", icon: ChartColumn, target: view("modstats") },
+      { id: "nickclean", title: "Nettoyage des pseudos", desc: "Rend lisibles les pseudos en lettres spéciales et retire les symboles qui les font monter en haut de la liste.", icon: Eraser, target: mod("nickclean"), toggle: "nickclean" },
+      { id: "nicklock", title: "Verrouillage de pseudos", desc: "Un pseudo fixé par l’équipe revient tout seul si le membre le change.", icon: Tag, target: mod("nicklock"), toggle: "nicklock" },
+      { id: "channeltools", title: "Outils de salon", desc: "Recrée un salon vide à l’identique ou copie ses permissions vers un autre.", icon: Hash, target: mod("channeltools"), toggle: "channeltools" },
     ],
   },
   {
@@ -140,6 +151,10 @@ export const CATEGORIES: Category[] = [
       { id: "invites", title: "Invitations", desc: "Qui a invité qui, les faux comptes repérés et des récompenses.", icon: Link2, target: mod("invites"), toggle: "invites" },
       { id: "birthdays", title: "Anniversaires", desc: "Etho souhaite l'anniversaire des membres le jour J.", icon: CakeSlice, target: mod("birthdays"), toggle: "birthdays" },
       { id: "members", title: "Rôles et membres", desc: "Cherche un membre et gère ses rôles.", icon: BookUser, target: view("members") },
+      { id: "stickyroles", title: "Rôles persistants", desc: "Un membre qui part puis revient retrouve ses rôles.", icon: Pin, target: mod("stickyroles"), toggle: "stickyroles" },
+      { id: "supportrole", title: "Rôle de soutien", desc: "Donne un rôle aux membres qui portent le tag du serveur ou un texte dans leur statut.", icon: HeartHandshake, target: mod("supportrole"), toggle: "supportrole" },
+      { id: "rolelinks", title: "Liaisons de rôles", desc: "Donne ou retire un rôle quand un membre en reçoit un autre.", icon: Link2, target: mod("rolelinks"), toggle: "rolelinks" },
+      { id: "personalroles", title: "Rôles personnels", desc: "Chaque membre autorisé crée son rôle, choisit sa couleur et le partage.", icon: Palette, target: mod("personalroles"), toggle: "personalroles" },
     ],
   },
   {
@@ -161,6 +176,10 @@ export const CATEGORIES: Category[] = [
       { id: "highlights", title: "Mots surveillés", desc: "Chacun reçoit un message privé quand un mot choisi est écrit.", icon: BellRing, target: mod("highlights"), toggle: "highlights" },
       { id: "forms", title: "Formulaires", desc: "Candidatures et questionnaires remplis directement sur Discord.", icon: ClipboardList, target: mod("forms"), toggle: "forms" },
       { id: "fun", title: "Commandes fun", desc: "Paroles, films, jeux, images et réseaux sociaux.", icon: Gamepad2, target: mod("fun") },
+      { id: "confessions", title: "Confessions", desc: "Les membres publient un message sans montrer leur nom.", icon: MessageSquareQuote, target: mod("confessions"), toggle: "confessions" },
+      { id: "autoboards", title: "Classements automatiques", desc: "Publie le classement des membres les plus actifs et récompense le premier.", icon: Trophy, target: mod("autoboards"), toggle: "autoboards" },
+      { id: "partygames", title: "Jeux entre membres", desc: "Morpion, puissance 4, pierre-feuille-ciseaux et « tu préfères ».", icon: Gamepad2, target: mod("partygames"), toggle: "partygames" },
+      { id: "giveawayplus", title: "Giveaways étendus", desc: "Chances en plus, rôles exclus et activité minimale pour tous les giveaways.", icon: Gift, target: mod("giveawayplus"), toggle: "giveawayplus" },
     ],
   },
   {
@@ -192,6 +211,11 @@ export const CATEGORIES: Category[] = [
       { id: "serverstats", title: "Salons compteurs", desc: "Un salon dont le nom affiche le nombre de membres ou de boosts.", icon: Hash, target: mod("serverstats"), toggle: "serverstats" },
       { id: "stats", title: "Statistiques", desc: "Messages, vocal et membres jour après jour.", icon: ChartColumn, target: mod("stats"), toggle: "stats" },
       { id: "ai", title: "Assistant IA", desc: "Etho répond aux questions dans un salon dédié.", icon: Brain, target: mod("ai"), toggle: "ai" },
+      { id: "autochannels", title: "Salons automatiques", desc: "Images seulement, fils, réactions, publication et nettoyage, salon par salon.", icon: Images, target: mod("autochannels"), toggle: "autochannels" },
+      { id: "modmail", title: "Messages à l’équipe", desc: "Un membre écrit à Etho en privé, ton équipe lui répond depuis un fil.", icon: MailOpen, target: mod("modmail"), toggle: "modmail" },
+      { id: "bump", title: "Rappel de bump", desc: "Prévient deux heures après un bump réussi sur Disboard.", icon: BellRing, target: mod("bump"), toggle: "bump" },
+      { id: "todo", title: "Liste de tâches", desc: "Chaque membre garde sa liste, visible par lui seul.", icon: ListChecks, target: mod("todo"), toggle: "todo" },
+      { id: "ticketplus", title: "Tickets étendus", desc: "Horaires, note du membre, demande de fermeture, notes internes et fils privés.", icon: Ticket, target: mod("ticketplus"), toggle: "ticketplus" },
     ],
   },
   {
@@ -208,6 +232,9 @@ export const CATEGORIES: Category[] = [
     ],
   },
 ];
+
+export const EXTRA_IDS = ["honeypot", "quarantine", "stickyroles", "rolelinks", "personalroles", "rolerestore", "nicklock", "nickclean", "supportrole", "channeltools", "autochannels", "modmail", "confessions", "bump", "autoboards", "partygames", "todo", "ticketplus", "giveawayplus"];
+export const EXTRA_FEATURES = CATEGORIES.flatMap((c) => c.features).filter((f) => EXTRA_IDS.includes(f.id));
 
 export const CATEGORY_BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c])) as Record<CategoryId, Category>;
 

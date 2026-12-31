@@ -232,32 +232,25 @@ export default function ServerPicker({
         variants={consoleSidebar}
         initial={!reduced && playIntro ? "initial" : false}
         animate="animate"
-        className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-[var(--panel-border)] bg-[var(--surface-raised)]/95 flex flex-col justify-between p-4 md:h-dvh md:max-h-dvh"
+        className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-[var(--panel-border)] bg-[var(--bg-main)] flex flex-col justify-between p-4 md:h-dvh md:max-h-dvh"
       >
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto [scrollbar-width:none]">
           <div className="flex items-center gap-2.5 px-2 pt-1">
-            <motion.div
-              variants={consoleBrandMark}
-              whileHover={reduced ? undefined : { scale: 1.06 }}
-              transition={SPRING_PRESS}
-              className="relative flex h-8 w-8 items-center justify-center rounded-sm bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/30 cursor-pointer"
-            >
-              <ShieldCheck className="h-4 w-4 text-[var(--accent-primary)]" />
-            </motion.div>
-            <span className="font-bold text-base tracking-tight text-[var(--text-primary)]">{tx("Etho")}</span>
+            <motion.img variants={consoleBrandMark} src="/branding/etho-mark.png" alt="" width={30} height={30} className="h-[30px] w-[30px] rounded-lg" />
+            <span className="botsite-display text-lg font-bold text-[var(--text-primary)]">{tx("Etho")}</span>
           </div>
 
           <motion.button
             variants={consoleSidebarItem}
             type="button"
             onClick={() => openCommandPalette(true)}
-            className="w-full flex items-center justify-between rounded-sm border border-[var(--panel-border)] bg-[var(--surface-raised)] px-3 py-2 text-xs text-[var(--text-muted)] hover:border-[var(--accent-primary)]/40 hover:text-[var(--text-primary)] transition-all cursor-pointer"
+            className="w-full flex items-center justify-between rounded-xl border border-[var(--panel-border)] bg-[var(--surface-raised)] px-3 py-2 text-xs text-[var(--text-muted)] hover:border-[var(--accent-primary)]/40 hover:text-[var(--text-primary)] transition-all cursor-pointer"
           >
             <div className="flex items-center gap-2">
               <Search className="h-3.5 w-3.5" />
-              <span>{i18n("dSearchPlaceholder", "Rechercher réglage... Ctrl K")}</span>
+              <span>{tx("Chercher un réglage")}</span>
             </div>
-            <kbd className="rounded-sm border border-[var(--panel-border)] bg-[var(--background)] px-1.5 py-0.5 text-[10px] font-mono text-[var(--text-muted)]">
+            <kbd className="rounded-xl border border-[var(--panel-border)] bg-[var(--background)] px-1.5 py-0.5 text-[10px] font-mono text-[var(--text-muted)]">
               {tx("Ctrl K")}
             </kbd>
           </motion.button>
@@ -380,7 +373,7 @@ export default function ServerPicker({
             <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
               <span className="font-semibold text-[var(--text-primary)]">{tx("Etho")}</span>
               <ChevronRight className="h-3 w-3" />
-              <span className="text-[var(--accent-primary)] font-medium">{i18n("dMyServers", "Mes serveurs")}</span>
+              <span className="font-medium">{i18n("dMyServers", "Mes serveurs")}</span>
             </div>
             <div className="flex items-center gap-1.5 text-xs text-emerald-400 font-medium">
               <ShieldCheck className="h-3.5 w-3.5" />
@@ -438,7 +431,7 @@ export default function ServerPicker({
                 </div>
               )}
               <div className="min-w-0">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[var(--text-primary)]">
+                <h1 className="botsite-display text-[28px] font-extrabold leading-[1.05] sm:text-[40px] text-[var(--text-primary)]">
                   {tx("Bienvenue,")}{" "} {currentDisplayName}
                 </h1>
                 <p className="mt-0.5 text-xs sm:text-sm text-[var(--text-muted)]">
@@ -536,8 +529,8 @@ export default function ServerPicker({
 
             {filteredInstalled.length > 0 && (
               <motion.div variants={consoleFadeUp} className="space-y-3">
-                <div className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] px-0.5">
-                  {tx("SERVEURS GÉRÉS (")}{filteredInstalled.length})
+                <div className="text-[15px] font-semibold text-[var(--text-primary)] px-0.5">
+                  {tx("Tes serveurs")} <span className="tabular-nums text-[var(--text-muted)]">{filteredInstalled.length}</span>
                 </div>
                 <motion.div variants={consoleList} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
                   {filteredInstalled.map((guild) => {
@@ -602,8 +595,8 @@ export default function ServerPicker({
             )}
 
             <motion.div variants={consoleFadeUp} className="space-y-3">
-              <div className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)] px-0.5">
-                {tx("INVITER SUR UN AUTRE SERVEUR (")}{filteredUninstalled.length})
+              <div className="text-[15px] font-semibold text-[var(--text-primary)] px-0.5">
+                {tx("Inviter Etho ailleurs")} <span className="tabular-nums text-[var(--text-muted)]">{filteredUninstalled.length}</span>
               </div>
 
               {filteredUninstalled.length === 0 && guilds.length > 0 && (

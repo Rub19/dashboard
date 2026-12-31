@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { BOT_LANGS, BOT_LANG_KEY, type BotLang } from "@/components/botsite/botLandingI18n";
+import { BOT_LANG_KEY, detectBotLang, type BotLang } from "@/components/botsite/langs";
 
 const LANG_EVENT = "ethone-lang";
-
-const isLang = (v: unknown): v is BotLang => typeof v === "string" && (BOT_LANGS as readonly string[]).includes(v);
 
 export function saveSiteLang(lang: BotLang) {
   try {
@@ -14,20 +12,10 @@ export function saveSiteLang(lang: BotLang) {
   window.dispatchEvent(new Event(LANG_EVENT));
 }
 
-function pickLang(accountLang?: string): BotLang {
-  try {
-    const saved = localStorage.getItem(BOT_LANG_KEY);
-    if (isLang(saved)) return saved;
-  } catch {}
-  if (isLang(accountLang) && accountLang !== "fr") return accountLang;
-  const nav = (navigator.languages?.[0] || navigator.language || "").slice(0, 2).toLowerCase();
-  return isLang(nav) ? nav : "fr";
-}
-
 export function useSiteLang(accountLang?: string): BotLang {
   const [lang, setLang] = useState<BotLang>("fr");
   useEffect(() => {
-    const sync = () => setLang(pickLang(accountLang));
+    const sync = () => setLang(detectBotLang(accountLang));
     sync();
     window.addEventListener(LANG_EVENT, sync);
     window.addEventListener("storage", sync);

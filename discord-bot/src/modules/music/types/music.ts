@@ -30,6 +30,12 @@ export interface VoiceChannelInfo {
   name: string;
 }
 
+export interface MusicFilterState {
+  preset: string | null;
+  bass: number;
+  treble: number;
+}
+
 export interface GuildMusicState {
   guildId: string;
   voiceChannel: VoiceChannelInfo | null;
@@ -46,6 +52,8 @@ export interface GuildMusicState {
   queueLength: number;
   history: Track[];
   canSeek: boolean;
+  filter?: MusicFilterState;
+  speed?: number;
   updatedAt: string; // ISO
 }
 
@@ -89,7 +97,10 @@ export interface MusicSettings {
   /** Salon vocal où le bot doit rester en permanence (mode 24h/24) ; null = mode désactivé. */
   stayChannelId: string | null;
   autoplay: boolean;
+  autoShuffle: boolean;
   defaultVolume: number;
+  voiceStatus: boolean;
+  maxBitrate: boolean;
 }
 
 export interface TopTrackStat {
@@ -123,5 +134,8 @@ export const MusicSettingsSchema = z.object({
   autoDisconnectSeconds: z.number().min(0).max(3600).default(300),
   stayChannelId: z.string().nullable().default(null),
   autoplay: z.boolean().default(false),
+  autoShuffle: z.boolean().default(false),
   defaultVolume: z.number().min(0).max(100).default(75),
+  voiceStatus: z.boolean().default(false),
+  maxBitrate: z.boolean().default(false),
 });

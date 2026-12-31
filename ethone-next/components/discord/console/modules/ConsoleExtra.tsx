@@ -1,0 +1,162 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import ChannelPicker, { fetchGuildChannels, type ChannelOption } from "../../ChannelPicker";
+import { Check, X } from "@/components/icons/ph";
+import { useToast } from "@/components/ToastProvider";
+import { ChannelAdder, Chip, ConsolePage, EmptyLine, GhostButton, Panel, RoleChips, Row, Select, Stepper, Switch, useGuildApi } from "../kit";
+import { tx } from "@/lib/tx";
+
+type Pair = { when: string; then: string; mode: "add" | "remove" };
+type Value = string | string[] | number | boolean | null | Pair[];
+type Field = { key: string; type: "channel" | "channels" | "role" | "roles" | "text" | "number" | "choice" | "switch" | "pairs"; label: string; hint?: string; min?: number; max?: number; unit?: string; options?: [string, string][] };
+type Extra = { id: string; label: string; description: string; enabled: boolean; commands: string[]; fields: Field[]; values: Record<string, Value>; missing: string[]; actions?: { id: string; label: string }[] };
+
+function TextArea({ value, max, label, onCommit }: { value: string; max: number; label: string; onCommit: (v: string) => void }) {
+  const [draft, setDraft] = useState(value);
+  useEffect(() => setDraft(value), [value]);
+  return (
+    <textarea
+      value={draft}
+      maxLength={max}
+      rows={max > 200 ? 3 : 1}
+      aria-label={label}
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={() => draft.trim() !== value && onCommit(draft.trim())}
+      className="w-full resize-y rounded-lg border border-[var(--panel-border)] bg-[var(--surface-base,var(--bg-main))] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]/70"
+    />
+  );
+}
+
+function ChannelChips({ guildId, ids, onChange }: { guildId: string; ids: string[]; onChange: (ids: string[]) => void }) {
+  const [channels, setChannels] = useState<ChannelOption[]>([]);
+  useEffect(() => {
+    void fetchGuildChannels(guildId).then(setChannels);
+  }, [guildId]);
+  return (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {ids.map((id) => (
+        <Chip key={id} label={`#${channels.find((c) => c.id === id)?.name ?? id}`} onRemove={() => onChange(ids.filter((x) => x !== id))} />
+      ))}
+      <ChannelAdder guildId={guildId} label={tx("Salon")} excludeIds={ids} onPick={(c) => onChange([...ids, c.id])} />
+    </div>
+  );
+}
+
+function Pairs({ guildId, value, max, onChange }: { guildId: string; value: Pair[]; max: number; onChange: (v: Pair[]) => void }) {
+  const [draft, setDraft] = useState<Pair>({ when: "", then: "", mode: "add" });
+  const line = (p: Pair, set: (p: Pair) => void) => (
+    <>
+      <RoleChips guildId={guildId} ids={p.when ? [p.when] : []} max={1} addLabel={tx("Rôle reçu")} onChange={(ids) => set({ ...p, when: ids[0] ?? "" })} />
+      <Select value={p.mode} options={[["add", tx("donne")], ["remove", tx("retire")]] as const} onChange={(mode) => set({ ...p, mode: mode as Pair["mode"] })} aria-label={tx("Effet")} />
+      <RoleChips guildId={guildId} ids={p.then ? [p.then] : []} max={1} addLabel={tx("Rôle concerné")} onChange={(ids) => set({ ...p, then: ids[0] ?? "" })} />
+    </>
+  );
+  const ready = draft.when && draft.then && draft.when !== draft.then && value.length < max;
+  return (
+    <ul className="space-y-2">
+      {value.map((p, i) => (
+        <li key={`${p.when}-${p.then}-${i}`} className="flex flex-wrap items-center gap-2">
+          {line(p, (next) => next.when && next.then && next.when !== next.then && onChange(value.map((x, n) => (n === i ? next : x))))}
+          <button type="button" aria-label={tx("Supprimer la liaison")} onClick={() => onChange(value.filter((_, n) => n !== i))} className="rounded p-1.5 text-[var(--text-muted)] hover:bg-[var(--surface-hover)] hover:text-[var(--danger)]">
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </li>
+      ))}
+      <li className="flex flex-wrap items-center gap-2">
+        {line(draft, setDraft)}
+        <GhostButton
+          disabled={!ready}
+          onClick={() => {
+            onChange([...value, draft]);
+            setDraft({ when: "", then: "", mode: "add" });
+          }}
+        >
+          <Check className="h-3.5 w-3.5" />
+          {tx("Ajouter la liaison")}
+        </GhostButton>
+      </li>
+    </ul>
+  );
+}
+
+function Control({ guildId, f, value, save }: { guildId: string; f: Field; value: Value; save: (v: Value) => void }) {
+  if (f.type === "channel") return <ChannelPicker guildId={guildId} value={String(value ?? "")} filterTypes={[0, 5]} placeholder={tx("Choisir un salon")} onChange={(id) => save(id || null)} />;
+  if (f.type === "channels") return <ChannelChips guildId={guildId} ids={value as string[]} onChange={save} />;
+  if (f.type === "role") return <RoleChips guildId={guildId} ids={value ? [String(value)] : []} max={1} addLabel={tx("Rôle")} onChange={(ids) => save(ids[0] ?? null)} />;
+  if (f.type === "roles") return <RoleChips guildId={guildId} ids={value as string[]} max={f.max ?? 25} addLabel={tx("Rôle")} onChange={save} />;
+  if (f.type === "switch") return <Switch checked={value === true} onChange={save} label={tx(f.label)} />;
+  if (f.type === "number") return <Stepper value={Number(value)} min={f.min ?? 0} max={f.max ?? 1000} unit={f.unit ? tx(f.unit) : undefined} onCommit={save} />;
+  if (f.type === "choice") return <Select value={String(value)} options={(f.options ?? []).map(([v, l]) => [v, tx(l)] as const)} onChange={save} aria-label={tx(f.label)} />;
+  if (f.type === "pairs") return <Pairs guildId={guildId} value={value as Pair[]} max={f.max ?? 25} onChange={save} />;
+  return <TextArea value={String(value ?? "")} max={f.max ?? 1000} label={tx(f.label)} onCommit={save} />;
+}
+
+export default function ConsoleExtra({ guildId, id }: { guildId: string; id: string }) {
+  const api = useGuildApi(guildId);
+  const { success } = useToast();
+  const [extra, setExtra] = useState<Extra | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(async () => {
+    const r = await api<{ extras: Extra[] }>("/extras");
+    const found = r?.extras.find((e) => e.id === id) ?? null;
+    setExtra(found);
+    setFailed(!found);
+  }, [api, id]);
+  useEffect(() => {
+    void load();
+  }, [load]);
+
+  const save = async (key: string, value: Value) => {
+    setExtra((e) => (e ? { ...e, values: { ...e.values, [key]: value } } : e));
+    const r = await api<Extra>(`/extras/${id}`, { method: "PUT", json: { [key]: value } });
+    if (r) setExtra(r);
+    else void load();
+  };
+  const run = async (action: string) => {
+    setBusy(true);
+    const r = await api<{ message: string }>(`/extras/${id}/actions/${action}`, { method: "POST" });
+    setBusy(false);
+    if (r) success("Etho", r.message);
+  };
+
+  if (!extra) return <Panel>{failed ? <EmptyLine>{tx("Ce module n'a pas pu être chargé.")}</EmptyLine> : <EmptyLine>{tx("Chargement…")}</EmptyLine>}</Panel>;
+  const missing = extra.fields.filter((f) => extra.missing.includes(f.key));
+  return (
+    <ConsolePage
+      title={tx(extra.label)}
+      actions={
+        extra.actions?.length ? (
+          <div className="flex flex-wrap gap-2">
+            {extra.actions.map((a) => (
+              <GhostButton key={a.id} disabled={busy || missing.length > 0} onClick={() => void run(a.id)}>
+                {tx(a.label)}
+              </GhostButton>
+            ))}
+          </div>
+        ) : undefined
+      }
+    >
+      <p className="max-w-2xl text-sm leading-relaxed text-[var(--text-muted)]">{tx(extra.description)}</p>
+      {missing.length > 0 && (
+        <Panel>
+          <p className="px-5 py-3 text-[13px] text-[var(--warning)]">{tx("À régler pour que ce module fonctionne : {fields}", { fields: missing.map((f) => tx(f.label)).join(", ") })}</p>
+        </Panel>
+      )}
+      <Panel>
+        {extra.fields.length === 0 ? (
+          <EmptyLine>{tx("Rien à régler : allume le module et il fonctionne.")}</EmptyLine>
+        ) : (
+          extra.fields.map((f) => (
+            <Row key={f.key} label={tx(f.label)} hint={f.hint ? tx(f.hint) : undefined}>
+              <Control guildId={guildId} f={f} value={extra.values[f.key]} save={(v) => void save(f.key, v)} />
+            </Row>
+          ))
+        )}
+      </Panel>
+      {extra.commands.length > 0 && <p className="text-[13px] text-[var(--text-muted)]">{tx("Commandes sur Discord :")} {extra.commands.map((c) => `/${c}`).join("  ")}</p>}
+    </ConsolePage>
+  );
+}

@@ -1,5 +1,5 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags } from 'discord.js';
-import { adapt, embedToContainer, toV2 } from '../src/utils/v2Adapter.js';
+import { adapt, classic, embedToContainer, toV2 } from '../src/utils/v2Adapter.js';
 
 let fail = 0;
 const ok = (c: boolean, n: string) => {
@@ -47,6 +47,13 @@ ok(rows.embeds === undefined && rows.components.length === 1, 'message V2 : embe
 ok(adapt({ embeds: [embed] }, 'target', undefined).v2 === true, 'editReply après defer : converti');
 const already = { flags: MessageFlags.IsComponentsV2, components: [] };
 ok(adapt(already, 'new', undefined).options === already, 'déjà V2 : inchangé');
+
+const withFiles = toV2({ embeds: [embed], files: [{ name: 'script.txt', attachment: Buffer.from('x') }, { name: 'carte.png', attachment: Buffer.from('x') }] })!;
+ok(withFiles.components.at(-2).file.url === 'attachment://script.txt' && withFiles.components.at(-1).type === 12, 'fichiers joints : affichés dans le message V2');
+const linked = toV2({ embeds: [new EmbedBuilder().setImage('attachment://a.png')], files: [{ name: 'a.png', attachment: Buffer.from('x') }] })!;
+ok(linked.components.length === 1, 'image déjà utilisée : pas de doublon');
+const kept = classic({ embeds: [embed] });
+ok(adapt(kept, 'new', undefined).options === kept && adapt({ ...kept }, 'new', undefined).v2 === undefined, 'embed choisi par l’utilisateur : gardé');
 
 console.log(fail === 0 ? '\nTout est bon' : `\n${fail} échec(s)`);
 process.exit(fail ? 1 : 0);

@@ -19,7 +19,7 @@ async function run() {
 
   console.log('\n📦 2. Known real-world regressions (production crash 2026-09-11):');
   assert(commandRegistry.getCommand('status')?.name === 'status', '/status resolves to the real status command, not /bot');
-  assert(commandRegistry.getCommand('resume')?.name === 'resume', '/resume resolves to the real music resume command, not /summarize');
+  assert(commandRegistry.getCommand('resume') === undefined, '/resume was replaced by /music and does not resolve to /summarize');
 
   console.log('\n📦 3. Aliases still resolve correctly when they do not collide with a real command:');
   assert(commandRegistry.getCommand('stats')?.name === 'stats', '/stats is now the real Statistiques command (it no longer aliases /bot)');

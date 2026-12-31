@@ -101,6 +101,10 @@ export async function handleChannelUpdate(
     diffs.push({ field: 'topic', before: oldChannel.topic || null, after: newChannel.topic || null });
   }
 
+  if (oldChannel.parentId !== newChannel.parentId) {
+    diffs.push({ field: 'parent', before: oldChannel.parent?.name ?? null, after: newChannel.parent?.name ?? null });
+  }
+
   if (diffs.length === 0) return;
 
   const auditRes = await DiscordAuditAdapter.resolveExecutor(

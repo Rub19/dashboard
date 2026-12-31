@@ -1,6 +1,6 @@
 import { VoiceBasedChannel } from 'discord.js';
 import type { Player } from 'shoukaku';
-import { GuildMusicState, PlayerStatus, Track, VoiceChannelInfo } from '../types/music.js';
+import { GuildMusicState, MusicFilterState, PlayerStatus, Track, VoiceChannelInfo } from '../types/music.js';
 import { MusicQueue } from './musicQueue.js';
 import { musicPersistence } from '../storage/musicPersistence.js';
 import { musicProviderManager } from '../providers/musicProvider.js';
@@ -9,6 +9,7 @@ import { logger } from '../../../utils/logger.js';
 import { voiceStayService } from './voiceStayService.js';
 import { musicNotifier } from './musicNotifier.js';
 import type { IGuildMusicPlayer } from './guildMusicPlayer.js';
+import { buildFilters, filterSpeed, NO_FILTER, normalizeFilter } from './musicFilters.js';
 
 /**
  * Same public surface as GuildMusicPlayer (native backend) so musicService,
@@ -31,6 +32,8 @@ export class LavalinkMusicPlayer implements IGuildMusicPlayer {
   private onStateChangeCallback?: (state: GuildMusicState) => void;
   private listenersBound = false;
   private lastException = '';
+  private filter: MusicFilterState = { ...NO_FILTER };
+  private clip: { status: PlayerStatus; position: number } | null = null;
   /** URLs déjà essayées (et mortes) par titre : évite de reboucler sur le même résultat SoundCloud. */
   private triedUrls = new Map<string, Set<string>>();
   /** Filet de sécurité : si un `exception` n'est suivi d'aucun `end`/`start`, on lance le repli nous-mêmes. */
@@ -70,7 +73,7 @@ export class LavalinkMusicPlayer implements IGuildMusicPlayer {
 
   private currentPositionSeconds(): number {
     const base = this.position;
-    const extra = this.status === 'PLAYING' && this.positionAt ? Date.now() - this.positionAt : 0;
+    const extra = this.status === 'PLAYING' && this.positionAt ? (Date.now() - this.positionAt) * filterSpeed(this.filter) : 0;
     return Math.max(0, Math.floor((base + extra) / 1000));
   }
 
@@ -79,7 +82,7 @@ export class LavalinkMusicPlayer implements IGuildMusicPlayer {
     return {
       guildId: this.guildId,
       voiceChannel: this.currentVoiceChannel,
-      status: this.status,
+      status: this.clip ? 'PLAYING' : this.status,
       currentTrack,
       position: currentTrack ? this.currentPositionSeconds() : 0,
       duration: currentTrack ? currentTrack.duration : 0,
@@ -92,6 +95,8 @@ export class LavalinkMusicPlayer implements IGuildMusicPlayer {
       queueLength: this.queue.size(),
       history: this.queue.getHistory(),
       canSeek: currentTrack ? currentTrack.duration > 0 : false,
+      filter: { ...this.filter },
+      speed: filterSpeed(this.filter),
       updatedAt: new Date().toISOString(),
     };
   }
@@ -112,6 +117,7 @@ export class LavalinkMusicPlayer implements IGuildMusicPlayer {
       this.currentVoiceChannel = { id: channel.id, name: channel.name };
       this.bindListeners(player);
       await player.setGlobalVolume(this.muted ? 0 : this.volume).catch((err) => logger.warn(`[Lavalink] setGlobalVolume a échoué (guild ${this.guildId}) :`, err));
+      if (this.filter.preset || this.filter.bass || this.filter.treble) await player.setFilters(buildFilters(this.filter)).catch(() => undefined);
       this.cancelDisconnectTimer();
       this.emitState();
       logger.info(`[Lavalink] Connecté à "${channel.name}" (guild ${this.guildId}, ping ${player.ping} ms)`);
@@ -129,6 +135,7 @@ export class LavalinkMusicPlayer implements IGuildMusicPlayer {
     this.listenersBound = true;
 
     player.on('start', (data) => {
+      if (this.clip) return;
       this.clearExceptionTimer();
       this.status = 'PLAYING';
       this.position = 0;
@@ -140,11 +147,13 @@ export class LavalinkMusicPlayer implements IGuildMusicPlayer {
     });
 
     player.on('update', (data) => {
+      if (this.clip) return;
       this.position = data.state.position || 0;
       this.positionAt = Date.now();
     });
 
     player.on('end', (data) => {
+      if (this.clip) return;
       this.clearExceptionTimer();
       // 'replaced' = we called playTrack again, 'stopped' = we called stop():
       // both are driven by us, only natural ends advance the queue.
@@ -174,6 +183,7 @@ export class LavalinkMusicPlayer implements IGuildMusicPlayer {
     });
 
     player.on('exception', (data) => {
+      if (this.clip) return;
       logger.error(`[Lavalink] Exception (${data.exception.severity}) guild ${this.guildId} : ${data.exception.message} — ${data.exception.cause}`);
       // Pas de message ici : le 'end' (loadFailed) qui suit tente d'abord un
       // repli SoundCloud et n'alerte que si celui-ci échoue aussi.
@@ -192,6 +202,7 @@ export class LavalinkMusicPlayer implements IGuildMusicPlayer {
     });
 
     player.on('stuck', (data) => {
+      if (this.clip) return;
       const current = this.queue.getCurrentTrack();
       const key = current?.id ?? data.track.info.identifier;
       // Un blocage ponctuel (CPU du VPS saturé, réseau) ne doit pas sauter le morceau : on
@@ -216,6 +227,7 @@ export class LavalinkMusicPlayer implements IGuildMusicPlayer {
         this.player = null;
         this.listenersBound = false;
         this.currentVoiceChannel = null;
+        this.clip = null;
         this.status = 'IDLE';
         this.emitState();
       }
@@ -229,6 +241,7 @@ export class LavalinkMusicPlayer implements IGuildMusicPlayer {
     }
     try {
       // Le titre demandé apparaît tout de suite (panneau, dashboard) pendant que la source audio se prépare.
+      this.clip = null;
       this.queue.setCurrentTrack(track);
       this.position = 0;
       this.positionAt = Date.now();
@@ -359,7 +372,7 @@ export class LavalinkMusicPlayer implements IGuildMusicPlayer {
   }
 
   public pause(): boolean {
-    if (!this.player || this.status !== 'PLAYING') return false;
+    if (this.clip || !this.player || this.status !== 'PLAYING') return false;
     this.position = this.currentPositionSeconds() * 1000;
     this.positionAt = 0;
     this.status = 'PAUSED';
@@ -369,7 +382,7 @@ export class LavalinkMusicPlayer implements IGuildMusicPlayer {
   }
 
   public resume(): boolean {
-    if (!this.player || this.status !== 'PAUSED') return false;
+    if (this.clip || !this.player || this.status !== 'PAUSED') return false;
     this.positionAt = Date.now();
     this.status = 'PLAYING';
     void this.player.setPaused(false).catch((err) => logger.warn('[Lavalink] resume :', err));
@@ -398,6 +411,7 @@ export class LavalinkMusicPlayer implements IGuildMusicPlayer {
   }
 
   public stop(): void {
+    this.clip = null;
     this.queue.reset();
     void this.player?.stopTrack().catch(() => {});
     this.status = 'IDLE';
@@ -409,12 +423,67 @@ export class LavalinkMusicPlayer implements IGuildMusicPlayer {
 
   public seek(positionSeconds: number): boolean {
     const current = this.queue.getCurrentTrack();
-    if (!this.player || !current || positionSeconds < 0 || (current.duration > 0 && positionSeconds > current.duration)) return false;
+    if (this.clip || !this.player || !current || positionSeconds < 0 || (current.duration > 0 && positionSeconds > current.duration)) return false;
     this.position = positionSeconds * 1000;
     this.positionAt = this.status === 'PLAYING' ? Date.now() : 0;
     void this.player.seekTo(positionSeconds * 1000).catch((err) => logger.warn('[Lavalink] seek :', err));
     this.emitState();
     return true;
+  }
+
+  public setFilter(next: MusicFilterState): boolean {
+    this.position = this.currentPositionSeconds() * 1000;
+    this.positionAt = this.status === 'PLAYING' ? Date.now() : 0;
+    this.filter = normalizeFilter(next);
+    void this.player?.setFilters(buildFilters(this.filter)).catch((err) => logger.warn('[Lavalink] filtres :', err));
+    this.emitState();
+    return true;
+  }
+
+  public isClipping(): boolean {
+    return this.clip !== null;
+  }
+
+  public async playClip(track: Track, startSeconds: number): Promise<boolean> {
+    if (!this.player) return false;
+    const ready = await lavalinkManager.ensureEncoded(track, track.requestedBy);
+    if (!ready?.encoded || !this.player) return false;
+    if (!this.clip) {
+      this.clip = { status: this.status, position: this.currentPositionSeconds() };
+      this.cancelDisconnectTimer();
+      this.clearExceptionTimer();
+    }
+    try {
+      await this.player.setPaused(false);
+      await this.player.playTrack({ track: { encoded: ready.encoded }, position: Math.max(0, Math.floor(startSeconds * 1000)) });
+      return true;
+    } catch (err) {
+      logger.warn(`[Lavalink] Extrait impossible pour "${track.title}" (guild ${this.guildId}) :`, err);
+      return false;
+    }
+  }
+
+  public async endClips(): Promise<void> {
+    const saved = this.clip;
+    if (!saved || !this.player) return;
+    const current = this.queue.getCurrentTrack();
+    if (current?.encoded) {
+      try {
+        await this.player.playTrack({ track: { encoded: current.encoded }, position: saved.position * 1000 });
+        if (saved.status === 'PAUSED') await this.player.setPaused(true);
+        this.position = saved.position * 1000;
+        this.positionAt = saved.status === 'PLAYING' ? Date.now() : 0;
+        this.status = saved.status;
+        this.clip = null;
+        this.emitState();
+        return;
+      } catch (err) {
+        logger.warn(`[Lavalink] Reprise impossible après les extraits (guild ${this.guildId}) :`, err);
+      }
+    }
+    await this.player.stopTrack().catch(() => undefined);
+    this.clip = null;
+    await this.handleTrackEnd();
   }
 
   public setVolume(vol: number): void {
@@ -439,6 +508,7 @@ export class LavalinkMusicPlayer implements IGuildMusicPlayer {
   }
 
   public disconnect(): void {
+    this.clip = null;
     this.cancelDisconnectTimer();
     this.queue.reset();
     void lavalinkManager.leave(this.guildId);

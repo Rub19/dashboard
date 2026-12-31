@@ -330,7 +330,7 @@ export const streamerCommand: Command = {
       const status = await streamerService.fetchLiveStatus(platform, username);
 
       const embed = new EmbedBuilder()
-        .setColor(status.isLive ? 0x10b981 : 0x64748b)
+        .setColor(status.isLive ? 0x4cc38a : 0x64748b)
         .setTitle(`${status.isLive ? onlineEmoji : '⚫'} ${status.displayName} (${platform.toUpperCase()})`)
         .setURL(status.streamUrl)
         .setDescription(

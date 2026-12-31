@@ -129,6 +129,8 @@ function resolvePublicRoute(pathname: string | null): boolean {
   return false;
 }
 
+const isBotSite = (pathname: string | null) => /^\/bot(\/|$)/.test(pathname ?? "");
+
 const MFA_CHALLENGE_ROUTE = "/login/verify";
 
 function isMfaChallengeRoute(pathname: string | null): boolean {
@@ -386,6 +388,8 @@ export default function BootProvider({ children }: { children: ReactNode }) {
       if (timer) clearTimeout(timer);
     };
   }, [publicRoute, state, authLoading, authError, profileLoaded, shellLoaded, session]);
+
+  if (isBotSite(pathname)) return <BootContext.Provider value={{ state, retry, continueOffline }}>{children}</BootContext.Provider>;
 
   if (state === "error") {
     return (

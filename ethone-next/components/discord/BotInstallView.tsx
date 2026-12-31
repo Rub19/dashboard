@@ -3,7 +3,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ShieldCheck,
   Check,
   ExternalLink,
   ChevronRight,
@@ -267,26 +266,17 @@ export default function BotInstallView({
         variants={consoleSidebar}
         initial={!reduced && playIntro ? "initial" : false}
         animate="animate"
-        className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-[var(--panel-border)] bg-[var(--surface-raised)]/95 flex flex-col justify-between p-4 md:h-dvh md:max-h-dvh"
+        className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-[var(--panel-border)] bg-[var(--bg-main)] flex flex-col justify-between p-4 md:h-dvh md:max-h-dvh"
       >
         <div className="space-y-4">
           <div className="flex items-center gap-2.5 px-2 pt-1">
-            <motion.div
-              variants={consoleBrandMark}
-              whileHover={reduced ? undefined : { scale: 1.06 }}
-              transition={SPRING_PRESS}
-              className="relative flex h-8 w-8 items-center justify-center rounded-sm bg-[var(--accent-primary)]/10 border border-[var(--accent-primary)]/30 cursor-pointer"
-            >
-              <ShieldCheck className="h-4 w-4 text-[var(--accent-primary)]" />
-            </motion.div>
-            <span className="font-bold text-base tracking-tight text-[var(--text-primary)]">
-              {tx("Etho")}
-            </span>
+            <motion.img variants={consoleBrandMark} src="/branding/etho-mark.png" alt="" width={30} height={30} className="h-[30px] w-[30px] rounded-lg" />
+            <span className="botsite-display text-lg font-bold text-[var(--text-primary)]">{tx("Etho")}</span>
           </div>
 
           <motion.div
             variants={consoleSidebarItem}
-            className="rounded-sm border border-[var(--panel-border)] bg-[var(--surface-raised)] p-2.5 space-y-2"
+            className="rounded-xl border border-[var(--panel-border)] bg-[var(--surface-raised)] p-2.5 space-y-2"
           >
             <div className="flex items-center gap-2.5 min-w-0">
               {guild.icon ? (
@@ -295,10 +285,10 @@ export default function BotInstallView({
                   alt={guild.name}
                   width={32}
                   height={32}
-                  className="h-8 w-8 rounded-sm object-cover shrink-0"
+                  className="h-8 w-8 rounded-xl object-cover shrink-0"
                 />
               ) : (
-                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-sm bg-[var(--panel-border)] font-bold text-xs text-[var(--text-primary)]">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[var(--panel-border)] font-bold text-xs text-[var(--text-primary)]">
                   {initials}
                 </div>
               )}
@@ -315,7 +305,7 @@ export default function BotInstallView({
 
           <motion.div
             variants={consoleSidebarItem}
-            className="w-full flex items-center justify-between rounded-sm border border-[var(--panel-border)] bg-[var(--surface-raised)] px-3 py-2 text-xs text-[var(--text-muted)] select-none opacity-60"
+            className="w-full flex items-center justify-between rounded-xl border border-[var(--panel-border)] bg-[var(--surface-raised)] px-3 py-2 text-xs text-[var(--text-muted)] select-none opacity-60"
           >
             <div className="flex items-center gap-2">
               <Search className="h-3.5 w-3.5" />
@@ -381,14 +371,14 @@ export default function BotInstallView({
                     width={28}
                     height={28}
                     fallback={
-                      <div className="h-7 w-7 rounded-sm bg-[var(--panel-border)] flex items-center justify-center font-bold text-xs text-[var(--text-primary)] shrink-0">
+                      <div className="h-7 w-7 rounded-xl bg-[var(--panel-border)] flex items-center justify-center font-bold text-xs text-[var(--text-primary)] shrink-0">
                         {userInitials}
                       </div>
                     }
-                    className="h-7 w-7 rounded-sm object-cover shrink-0 border border-[var(--panel-border)]"
+                    className="h-7 w-7 rounded-xl object-cover shrink-0 border border-[var(--panel-border)]"
                   />
                 ) : (
-                  <div className="h-7 w-7 rounded-sm bg-[var(--panel-border)] flex items-center justify-center font-bold text-xs text-[var(--text-primary)] shrink-0">
+                  <div className="h-7 w-7 rounded-xl bg-[var(--panel-border)] flex items-center justify-center font-bold text-xs text-[var(--text-primary)] shrink-0">
                     {userInitials}
                   </div>
                 )}
@@ -466,13 +456,13 @@ export default function BotInstallView({
 
             <motion.div
               variants={consoleCard}
-              className="rounded-sm border border-[var(--panel-border)] bg-[var(--surface-raised)] shadow-2xl divide-y divide-[var(--panel-border)] overflow-hidden"
+              className="rounded-xl border border-[var(--panel-border)] bg-[var(--surface-raised)] shadow-2xl divide-y divide-[var(--panel-border)] overflow-hidden"
             >
               <motion.div variants={consoleStepRow} className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="flex items-start gap-4 min-w-0">
                   <div
                     className={cn(
-                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border text-xs font-semibold transition-colors duration-300",
+                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border text-xs font-semibold transition-colors duration-300",
                       inviteOpened
                         ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-400"
                         : "border-[var(--panel-border)] bg-[var(--background)] text-[var(--text-primary)]"
@@ -498,7 +488,7 @@ export default function BotInstallView({
                   whileHover={reduced ? undefined : { scale: 1.03 }}
                   whileTap={reduced ? undefined : { scale: 0.97 }}
                   transition={SPRING_PRESS}
-                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-sm bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-[var(--accent-contrast)] hover:opacity-90 transition-all shadow-md"
+                  className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent-primary)] px-4 py-2 text-xs font-bold text-[var(--accent-contrast)] hover:opacity-90 transition-all shadow-md"
                 >
                   <span>{i18n("dAddEtho", "Ajouter Etho ↗")}</span>
                   <ExternalLink className="h-3.5 w-3.5" />
@@ -506,7 +496,7 @@ export default function BotInstallView({
               </motion.div>
 
               <motion.div variants={consoleStepRow} className="p-5 flex items-start gap-4">
-                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border border-[var(--panel-border)] bg-[var(--background)] text-xs font-semibold text-[var(--text-primary)]">
+                <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border border-[var(--panel-border)] bg-[var(--background)] text-xs font-semibold text-[var(--text-primary)]">
                   2
                 </div>
                 <div className="min-w-0">
@@ -523,7 +513,7 @@ export default function BotInstallView({
                 <div className="flex items-start gap-4 min-w-0">
                   <div
                     className={cn(
-                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-sm border text-xs font-semibold transition-colors duration-300",
+                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-xl border text-xs font-semibold transition-colors duration-300",
                       detected
                         ? "border-emerald-500/50 bg-emerald-500/10 text-emerald-400 animate-pulse"
                         : "border-[var(--panel-border)] bg-[var(--background)] text-[var(--text-primary)]"
@@ -549,7 +539,7 @@ export default function BotInstallView({
                     whileHover={reduced || isChecking ? undefined : { scale: 1.03 }}
                     whileTap={reduced || isChecking ? undefined : { scale: 0.97 }}
                     transition={SPRING_PRESS}
-                    className="inline-flex items-center gap-1.5 rounded-sm border border-[var(--panel-border)] bg-[var(--surface-raised)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] transition-all disabled:opacity-50 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--panel-border)] bg-[var(--surface-raised)] px-3.5 py-2 text-xs font-semibold text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] transition-all disabled:opacity-50 cursor-pointer"
                   >
                     <RefreshCw
                       className={cn(
@@ -566,7 +556,7 @@ export default function BotInstallView({
                     whileHover={reduced ? undefined : { scale: 1.03 }}
                     whileTap={reduced ? undefined : { scale: 0.97 }}
                     transition={SPRING_PRESS}
-                    className="inline-flex items-center gap-1.5 rounded-sm border border-[var(--panel-border)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--panel-border)] bg-[var(--surface-raised)] px-3 py-2 text-xs font-semibold text-[var(--text-muted)] hover:border-[var(--accent-primary)] hover:text-[var(--text-primary)] transition-all cursor-pointer"
                     title={i18n("dSkipWait", "Passer l'attente")}
                   >
                     <SkipForward className="h-3.5 w-3.5" />
@@ -578,7 +568,7 @@ export default function BotInstallView({
 
             <motion.div
               variants={consoleFadeUp}
-              className="rounded-sm border border-[var(--panel-border)] bg-[var(--surface-raised)] px-4 py-3 text-center text-xs text-[var(--text-muted)]"
+              className="rounded-xl border border-[var(--panel-border)] bg-[var(--surface-raised)] px-4 py-3 text-center text-xs text-[var(--text-muted)]"
             >
               <span>{i18n("dDetectionDelay", "La détection peut prendre quelques secondes après l'ajout du bot.")}</span>
             </motion.div>

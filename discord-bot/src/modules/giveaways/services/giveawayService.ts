@@ -22,6 +22,7 @@ import { baseEmbed, noticeEmbed } from '../../../utils/embeds.js';
 import { guildConfigService } from '../../../services/guildConfigService.js';
 import { formatString, getTranslation, SupportedLanguage } from '../../../utils/i18n.js';
 import { isSendableTarget, sendToConfiguredChannel } from '../../../utils/channelSend.js';
+import { drawPool, giveawayRule } from '../../extras/giveaways.js';
 
 class GiveawayService {
   /**
@@ -230,6 +231,9 @@ class GiveawayService {
     language: SupportedLanguage = 'fr'
   ): { eligible: boolean; reason?: string } {
     const t = getTranslation(language);
+    const rule = giveawayRule(member);
+    if (rule === true) return { eligible: true };
+    if (rule) return { eligible: false, reason: rule };
 
     // 1. Rôles interdits
     if (req.excludedRoleIds.length > 0) {
@@ -409,12 +413,12 @@ class GiveawayService {
 
     // Tirage aléatoire sans doublon
     const selectedWinners: string[] = [];
-    const candidates = [...validCandidateIds];
+    let candidates = drawPool(guild, validCandidateIds);
 
     while (selectedWinners.length < winnersNeeded && candidates.length > 0) {
       const randIdx = randomInt(candidates.length);
       selectedWinners.push(candidates[randIdx]);
-      candidates.splice(randIdx, 1);
+      candidates = candidates.filter((id) => id !== candidates[randIdx]);
     }
 
     if (!isReroll) {

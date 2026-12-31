@@ -19,7 +19,7 @@ export const TicketCategorySchema = z.object({
   name: z.string().min(1).max(32),
   emoji: z.string().default('🎫'),
   description: z.string().default(''),
-  color: z.string().default('#5865F2'),
+  color: z.string().default('#F4F4F6'),
   discordCategoryId: z.string().nullable().default(null),
   supportRoleIds: z.array(z.string()).default([]),
   assignedTeamId: z.string().nullable().default(null),

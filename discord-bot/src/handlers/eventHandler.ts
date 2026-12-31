@@ -57,8 +57,13 @@ import { guildJoinService } from '../services/guildJoinService.js';
 import { statsCollector } from '../modules/stats/services/statsCollector.js';
 import { guardMemberUpdate as guardSecureRoles } from '../modules/secureroles/services/secureRolesService.js';
 import { logger } from '../utils/logger.js';
+import * as extras from '../modules/extras/server.js';
+import { onBump, onDirectMessage, onThreadReply } from '../modules/extras/community.js';
+import { config } from '../config.js';
 
 let isEventsRegistered = false;
+
+const quiet = (what: string) => (err: unknown) => logger.warn(`[Extras] ${what} :`, err);
 
 /** Un module désactivé sur un serveur ne réagit à aucun événement de ce serveur (le gestionnaire ne fait rien du tout). */
 const moduleOn = (guildId: string | null | undefined, moduleId: string): boolean => Boolean(guildId) && isModuleEnabled(guildId as string, moduleId);
@@ -153,6 +158,13 @@ export function registerEvents(client: Client): void {
   client.on(Events.InteractionCreate, (interaction) => onInteractionCreate(interaction));
   client.on(Events.MessageCreate, (message) => {
     onMessageCreate(message);
+    if (message.inGuild()) {
+      onBump(message);
+      void extras.onGuildMessage(message).catch(quiet('message'));
+      void onThreadReply(message).catch(quiet('réponse de l’équipe'));
+    } else if (message.author.id !== config.botOwnerId) {
+      void onDirectMessage(message).catch(quiet('message privé'));
+    }
     void protectionEngine.onMessage(message).catch((err) => logger.warn('[Protections] message :', err?.message));
   });
   client.on(Events.GuildMemberAdd, (member) => {
@@ -161,14 +173,22 @@ export function registerEvents(client: Client): void {
     void captchaOnJoin(member).catch((err) => logger.warn('[Captcha] arrivée :', err?.message));
     void syncSupporter(member);
     onGuildMemberAdd(member);
+    void extras.onJoin(member).catch(quiet('arrivée'));
     if (sanctionConfig.get(member.guild.id).history.joins) memberEvents.add(member.guild.id, member.id, { type: 'join' });
   });
   // Soutiens : tag du serveur affiché ou retiré du profil
-  client.on(Events.UserUpdate, (_old, user) => void supportersOnUserUpdate(client, user));
-  client.on(Events.PresenceUpdate, (_old, presence) => void supportersOnPresenceUpdate(presence));
+  client.on(Events.UserUpdate, (_old, user) => {
+    void supportersOnUserUpdate(client, user);
+    void extras.onUserUpdate(client, user.id).catch(quiet('profil'));
+  });
+  client.on(Events.PresenceUpdate, (_old, presence) => {
+    void supportersOnPresenceUpdate(presence);
+    if (presence.member) void extras.syncSupport(presence.member).catch(quiet('statut'));
+  });
   startSupportersSweep(client);
   client.on(Events.GuildMemberRemove, (member) => {
     onGuildMemberRemove(member);
+    void extras.onLeave(member).catch(quiet('départ'));
     if (sanctionConfig.get(member.guild.id).history.joins) memberEvents.add(member.guild.id, member.id, { type: 'leave' });
     ownerShieldService.handleGuildMemberRemove(member);
   });
@@ -203,11 +223,15 @@ export function registerEvents(client: Client): void {
   client.on(Events.MessageBulkDelete, (messages, channel) =>
     handleMessageDeleteBulk(messages, channel)
   );
-  client.on(Events.MessageUpdate, (oldMsg, newMsg) => handleMessageUpdate(oldMsg, newMsg));
+  client.on(Events.MessageUpdate, (oldMsg, newMsg) => {
+    handleMessageUpdate(oldMsg, newMsg);
+    if (!newMsg.partial && newMsg.inGuild()) onBump(newMsg);
+  });
 
   // Logs & Sécurité : Membres
   client.on(Events.GuildMemberUpdate, (oldMember, newMember) => {
     handleGuildMemberUpdate(oldMember, newMember);
+    void extras.onMemberUpdate(oldMember, newMember).catch(quiet('membre'));
     if (!oldMember.partial && oldMember.nickname !== newMember.nickname && sanctionConfig.get(newMember.guild.id).history.joins) memberEvents.add(newMember.guild.id, newMember.id, { type: 'nick', value: newMember.nickname });
     if (moduleOn(newMember.guild.id, 'automod')) autoModService.handleMemberProfile(newMember);
     ownerShieldService.handleGuildMemberUpdate(oldMember as GuildMember, newMember);
@@ -234,6 +258,7 @@ export function registerEvents(client: Client): void {
   });
   client.on(Events.GuildRoleDelete, (role) => {
     protectionEngine.snapRole(role);
+    extras.onRoleDeleted(role);
     handleRoleDelete(role);
     if (moduleOn(role.guild.id, 'security')) raidDetectionService.handleRoleEvent('ROLE_DELETE', role);
   });
@@ -246,6 +271,7 @@ export function registerEvents(client: Client): void {
   // Logs & Sécurité : Salons
   client.on(Events.ChannelCreate, (channel) => {
     handleChannelCreate(channel);
+    extras.onChannelCreated(channel);
     if ('guild' in channel && channel.guild && moduleOn(channel.guild.id, 'security')) {
       raidDetectionService.handleChannelEvent('CHANNEL_CREATE', channel as any);
     }

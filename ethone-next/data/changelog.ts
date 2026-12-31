@@ -63097,4 +63097,73 @@ CHANGELOG_BY_LANG.en.unshift(v12948_en);
 CHANGELOG_BY_LANG.es.unshift(v12948_es);
 CHANGELOG_BY_LANG.de.unshift(v12948_de);
 
+const v2_0_0_fr: ChangelogEntry = {
+  version: "v2.0.0",
+  date: "2026-12-31",
+  title: "Etho refait de fond en comble",
+  items: [
+    "Nouveau site du bot, ouvert à tous sans compte : accueil, commandes, nouveautés et statut mesuré sur 90 jours.",
+    "Éditeur de messages public : clique pour modifier, aperçu en direct, modèles, copie du script ou partage par lien.",
+    "Lecteur musique : recherche, file, paroles mot par mot, filtres, mélange, statistiques et duels de titres.",
+    "`/message` envoie ou copie un message créé dans l'éditeur, `/apparence` change le profil du bot sur ton serveur.",
+    "19 nouveaux modules, tous éteints par défaut : salon piège, quarantaine, messages à l'équipe, confessions, rappel de bump, salons automatiques, rôles personnels, jeux, liste de tâches et d'autres.",
+    "Tickets avec horaires, note et notes internes ; giveaways avec chances en plus et rôles exclus.",
+    "Les commandes /pause, /resume, /skip, /stop, /queue et /player sont regroupées dans /music.",
+    "Messages du bot, site et console partagent le même style.",
+  ],
+};
+
+const v2_0_0_en: ChangelogEntry = {
+  version: "v2.0.0",
+  date: "2026-12-31",
+  title: "Etho rebuilt from the ground up",
+  items: [
+    "New bot website, open to everyone without an account: home, commands, news and a status measured over 90 days.",
+    "Public message editor: click to edit, live preview, templates, copy the script or share a link.",
+    "Music player: search, queue, word-by-word lyrics, filters, shuffle, stats and track battles.",
+    "`/message` sends or copies a message made in the editor, `/apparence` changes the bot's profile on your server.",
+    "19 new modules, all off by default: honeypot channel, quarantine, messages to the team, confessions, bump reminder, automatic channels, personal roles, games, to-do list and more.",
+    "Tickets with opening hours, rating and internal notes; giveaways with extra chances and excluded roles.",
+    "The /pause, /resume, /skip, /stop, /queue and /player commands are now grouped in /music.",
+    "Bot messages, website and console share the same style.",
+  ],
+};
+
+const v2_0_0_es: ChangelogEntry = {
+  version: "v2.0.0",
+  date: "2026-12-31",
+  title: "Etho rehecho de arriba abajo",
+  items: [
+    "Nuevo sitio del bot, abierto a todos sin cuenta: inicio, comandos, novedades y estado medido en 90 días.",
+    "Editor de mensajes público: haz clic para modificar, vista previa en directo, plantillas, copia del script o enlace para compartir.",
+    "Reproductor de música: búsqueda, cola, letra palabra por palabra, filtros, aleatorio, estadísticas y duelos de canciones.",
+    "`/message` envía o copia un mensaje creado en el editor, `/apparence` cambia el perfil del bot en tu servidor.",
+    "19 módulos nuevos, todos desactivados por defecto: canal trampa, cuarentena, mensajes al equipo, confesiones, recordatorio de bump, canales automáticos, roles personales, juegos, lista de tareas y más.",
+    "Tickets con horarios, valoración y notas internas; sorteos con más posibilidades y roles excluidos.",
+    "Los comandos /pause, /resume, /skip, /stop, /queue y /player están reunidos en /music.",
+    "Mensajes del bot, sitio y consola comparten el mismo estilo.",
+  ],
+};
+
+const v2_0_0_de: ChangelogEntry = {
+  version: "v2.0.0",
+  date: "2026-12-31",
+  title: "Etho von Grund auf neu",
+  items: [
+    "Neue Website des Bots, für alle ohne Konto offen: Startseite, Befehle, Neuigkeiten und ein über 90 Tage gemessener Status.",
+    "Öffentlicher Nachrichteneditor: zum Ändern anklicken, Live-Vorschau, Vorlagen, Skript kopieren oder Link teilen.",
+    "Musik-Player: Suche, Warteschlange, Songtext Wort für Wort, Filter, Zufallswiedergabe, Statistiken und Titel-Duelle.",
+    "`/message` sendet oder kopiert eine im Editor erstellte Nachricht, `/apparence` ändert das Profil des Bots auf deinem Server.",
+    "19 neue Module, alle standardmäßig aus: Fallenkanal, Quarantäne, Nachrichten ans Team, Beichten, Bump-Erinnerung, automatische Kanäle, persönliche Rollen, Spiele, Aufgabenliste und mehr.",
+    "Tickets mit Öffnungszeiten, Bewertung und internen Notizen; Giveaways mit mehr Chancen und ausgeschlossenen Rollen.",
+    "Die Befehle /pause, /resume, /skip, /stop, /queue und /player sind jetzt in /music vereint.",
+    "Bot-Nachrichten, Website und Konsole teilen denselben Stil.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v2_0_0_fr);
+CHANGELOG_BY_LANG.en.unshift(v2_0_0_en);
+CHANGELOG_BY_LANG.es.unshift(v2_0_0_es);
+CHANGELOG_BY_LANG.de.unshift(v2_0_0_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

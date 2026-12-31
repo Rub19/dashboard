@@ -230,6 +230,11 @@ class LavalinkManager {
       .catch(() => [] as Track[]);
   }
 
+  public async searchSoundCloud(query: string, requestedBy: TrackRequester, limit: number): Promise<Track[]> {
+    const res = await this.getNode()?.rest.resolve(`scsearch:${query}`).catch(() => null);
+    return this.parseResolveResult(res, requestedBy, limit, limit);
+  }
+
   private parseResolveResult(
     res: any,
     requestedBy: TrackRequester,
@@ -490,14 +495,14 @@ class LavalinkManager {
     // (choisi par durée) pour les titres issus de recherches / playlists Spotify.
     // Avec le service yt-dlp, YouTube n'est PAS bloqué pour de bon (un échec y est passager) : on ne fait pas
     // de détour SoundCloud d'office, qui ajoutait ~9 s au lancement quand il ne trouvait rien.
-    if (this.youtubeBlocked && !config.ytResolverUrl && !/^https?:\/\/(?!open\.spotify)/i.test(track.url || '')) {
+    if (this.youtubeBlocked && !config.ytResolverUrl && !/^https?:\/\/(?!open\.spotify|www\.deezer)/i.test(track.url || '')) {
       const sc = await this.resolveSoundCloudFallback(track, requestedBy);
       if (sc?.encoded) return sc;
     }
     // Persisted/imported tracks may carry a yt-dlp search pseudo-URL
     // (ytsearch1:…) or a Spotify page URL — neither is playable by Lavalink,
     // so fall back to a text search on title + artist.
-    const usable = track.url && /^https?:\/\//i.test(track.url) && !/spotify\.com/i.test(track.url) ? track.url : `${track.title} ${track.artist}`.trim();
+    const usable = track.url && /^https?:\/\//i.test(track.url) && !/spotify\.com|deezer\.com/i.test(track.url) ? track.url : `${track.title} ${track.artist}`.trim();
     const t0 = Date.now();
     const [resolved] = await this.resolve(usable, requestedBy, { limit: 1, spotify: false });
     const t1 = Date.now();

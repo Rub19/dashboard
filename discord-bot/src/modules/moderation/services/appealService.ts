@@ -70,7 +70,7 @@ class AppealService {
     const c = moderationRepository.getCaseByNumber(a.guildId, a.caseNumber);
     const t = (s: string, v?: Record<string, string | number>) => trg(a.guildId, s, v);
     const e = new EmbedBuilder()
-      .setColor(a.status === 'pending' ? 0xf59e0b : a.status === 'accepted' ? 0x22c55e : 0xef4444)
+      .setColor(a.status === 'pending' ? 0xffc53d : a.status === 'accepted' ? 0x4cc38a : 0xf2555a)
       .setTitle(`📨 ${t('Appel')} · ${t('dossier n°{n}', { n: a.caseNumber })}`)
       .setDescription(`<@${a.userId}> (${a.userTag}) ${t('conteste :')} **${t(ACTION_LABEL[(c?.action ?? a.action) as keyof typeof ACTION_LABEL] ?? a.action)}**\n> ${(c?.reason ?? '').slice(0, 300)}`)
       .addFields({ name: sanctionConfig.get(a.guildId).appeals.question || t('Pourquoi lever cette sanction ?'), value: a.answer.slice(0, 1024) || '—' })
@@ -190,7 +190,7 @@ class AppealService {
       ?.send({
         embeds: [
           new EmbedBuilder()
-            .setColor(accept ? 0x22c55e : 0xef4444)
+            .setColor(accept ? 0x4cc38a : 0xf2555a)
             .setAuthor({ name: guild?.name ?? trg(guildId, 'Serveur'), iconURL: guild?.iconURL() ?? undefined })
             .setDescription(trg(guildId, accept ? 'Ton appel du dossier n°{n} est **accepté** : la sanction est levée.' : 'Ton appel du dossier n°{n} est **refusé** : la sanction est maintenue.', { n: appeal.caseNumber })),
         ],

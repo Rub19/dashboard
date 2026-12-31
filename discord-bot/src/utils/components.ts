@@ -135,9 +135,15 @@ export interface MenuItem {
   label: string;
   emoji?: string;
   description?: string;
+  danger?: boolean;
 }
 
-export const experimentalComponents = (): boolean => process.env.EXPERIMENTAL_COMPONENTS === '1';
+export const experimentalComponents = (): boolean => process.env.EXPERIMENTAL_COMPONENTS !== '0';
+
+const emojiPart = (value: string): Record<string, unknown> => {
+  const m = value.match(/^<(a?):(\w+):(\d+)>$/);
+  return m ? { animated: Boolean(m[1]), name: m[2], id: m[3] } : { name: value };
+};
 
 const raw = (json: Record<string, unknown>): RawPart => ({ toJSON: () => json });
 
@@ -150,39 +156,50 @@ export function collapsible(label: string, parts: ContainerPart[], options: { de
   return [
     raw({
       type: 24,
-      label,
-      ...(options.description ? { description: options.description } : {}),
-      expanded: options.expanded ?? false,
-      components: kept.map((p) => p.toJSON()),
+      items: [
+        {
+          label: label.slice(0, 100),
+          ...(options.description ? { description: options.description.slice(0, 100) } : {}),
+          expanded: options.expanded ?? false,
+          components: kept.map((p) => p.toJSON()),
+        },
+      ],
     }),
   ];
 }
 
-export function overflowMenu(customId: string, placeholder: string, items: MenuItem[]): ContainerPart {
+export function menuRow(customId: string, placeholder: string, items: MenuItem[], buttons: ButtonBuilder[] = []): ContainerPart[] {
   const list = items.slice(0, 25);
-  if (experimentalComponents()) {
-    return raw({
-      type: 1,
-      components: [
-        {
-          type: 25,
-          custom_id: customId,
-          items: list.map((i) => ({
-            type: 26,
-            custom_id: `${customId}:${i.value}`,
-            label: i.label,
-            ...(i.emoji ? { emoji: { name: i.emoji } } : {}),
-            ...(i.description ? { description: i.description } : {}),
-          })),
-        },
-      ],
-    });
+  if (experimentalComponents() && list.length <= 8) {
+    return [
+      raw({
+        type: 1,
+        components: [
+          ...buttons.map((b) => b.toJSON()),
+          {
+            type: 25,
+            groups: [
+              {
+                components: list.map((i) => ({
+                  type: 26,
+                  custom_id: `${customId}:${i.value}`,
+                  label: i.label.slice(0, 80),
+                  ...(i.danger ? { style: 2 } : {}),
+                  ...(i.emoji ? { emoji: emojiPart(i.emoji) } : {}),
+                  ...(i.description ? { description: i.description.slice(0, 100) } : {}),
+                })),
+              },
+            ],
+          },
+        ],
+      }),
+    ];
   }
   const select = new StringSelectMenuBuilder()
     .setCustomId(customId)
-    .setPlaceholder(placeholder)
-    .addOptions(list.map((i) => ({ value: i.value, label: i.label, ...(i.emoji ? { emoji: i.emoji } : {}), ...(i.description ? { description: i.description } : {}) })));
-  return new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(select);
+    .setPlaceholder(placeholder.slice(0, 150))
+    .addOptions(list.map((i) => ({ value: i.value, label: i.label.slice(0, 100), ...(i.emoji ? { emoji: i.emoji } : {}), ...(i.description ? { description: i.description.slice(0, 100) } : {}) })));
+  return [buttons.length > 0 && buttonRow(...buttons), new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(select)];
 }
 
 export function menuChoice(interaction: MessageComponentInteraction): string {

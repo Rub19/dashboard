@@ -42,7 +42,7 @@ export class DiscordPollPanel {
                 .join('\n')
             : '')
       )
-      .setColor((config.embedColor as any) || '#5865F2')
+      .setColor((config.embedColor as any) || '#F4F4F6')
       .setFooter({
         text:
           config.footerText ||

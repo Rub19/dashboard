@@ -1,0 +1,1347 @@
+{
+ "Etho refait de fond en comble": {
+  "en": "Etho rebuilt from the ground up",
+  "es": "Etho rehecho de arriba abajo",
+  "de": "Etho von Grund auf neu"
+ },
+ "Un lecteur musique complet s’ouvre dans le salon vocal : recherche, file, paroles mot par mot, filtres et duels.": {
+  "en": "A full music player opens in the voice channel: search, queue, word-by-word lyrics, filters and battles.",
+  "es": "Un reproductor completo se abre en el canal de voz: búsqueda, cola, letra palabra por palabra, filtros y duelos.",
+  "de": "Ein vollständiger Musikplayer öffnet sich im Sprachkanal: Suche, Warteschlange, Liedtext Wort für Wort, Filter und Duelle."
+ },
+ "Les paroles défilent aussi en direct dans le salon, sous le lecteur.": {
+  "en": "Lyrics also scroll live in the channel, under the player.",
+  "es": "La letra también avanza en directo en el canal, debajo del reproductor.",
+  "de": "Liedtexte laufen auch live im Kanal mit, unter dem Player."
+ },
+ "Un éditeur de messages public : clique pour modifier, copie le script ou partage le lien, sans compte.": {
+  "en": "A public message editor: click to edit, copy the script or share the link, no account needed.",
+  "es": "Un editor de mensajes público: haz clic para editar, copia el script o comparte el enlace, sin cuenta.",
+  "de": "Ein öffentlicher Nachrichten-Editor: klicken und bearbeiten, Skript kopieren oder Link teilen, ohne Konto."
+ },
+ "`/message` envoie, modifie ou copie un message créé dans l’éditeur.": {
+  "en": "`/message` sends, edits or copies a message made in the editor.",
+  "es": "`/message` envía, modifica o copia un mensaje creado en el editor.",
+  "de": "`/message` sendet, ändert oder kopiert eine Nachricht aus dem Editor."
+ },
+ "`/apparence` change l’avatar, la bannière et la bio du bot sur ton serveur.": {
+  "en": "`/apparence` changes the bot's avatar, banner and bio on your server.",
+  "es": "`/apparence` cambia el avatar, el banner y la biografía del bot en tu servidor.",
+  "de": "`/apparence` ändert Avatar, Banner und Bio des Bots auf deinem Server."
+ },
+ "Site, console et messages du bot partagent le même style.": {
+  "en": "Website, console and bot messages share the same style.",
+  "es": "El sitio, la consola y los mensajes del bot comparten el mismo estilo.",
+  "de": "Website, Konsole und Bot-Nachrichten haben denselben Stil."
+ },
+ "Documentation en quatre langues": {
+  "en": "Documentation in four languages",
+  "es": "Documentación en cuatro idiomas",
+  "de": "Dokumentation in vier Sprachen"
+ },
+ "Guides, commandes, protections et recherche existent en français, anglais, espagnol et allemand.": {
+  "en": "Guides, commands, protections and search are available in French, English, Spanish and German.",
+  "es": "Las guías, los comandos, las protecciones y la búsqueda existen en francés, inglés, español y alemán.",
+  "de": "Anleitungen, Befehle, Schutzfunktionen und Suche gibt es auf Französisch, Englisch, Spanisch und Deutsch."
+ },
+ "Le bot connaît la traduction de ses 50 protections et des permissions Discord.": {
+  "en": "The bot knows the translation of its 50 protections and of Discord's permissions.",
+  "es": "El bot conoce la traducción de sus 50 protecciones y de los permisos de Discord.",
+  "de": "Der Bot kennt die Übersetzung seiner 50 Schutzfunktionen und der Discord-Berechtigungen."
+ },
+ "Nouvelle documentation": {
+  "en": "New documentation",
+  "es": "Nueva documentación",
+  "de": "Neue Dokumentation"
+ },
+ "Les guides sont rangés par thème et commencent par les gestes d’urgence en cas d’attaque.": {
+  "en": "Guides are sorted by topic and start with what to do when you are under attack.",
+  "es": "Las guías están ordenadas por tema y empiezan por qué hacer en caso de ataque.",
+  "de": "Die Anleitungen sind nach Themen sortiert und beginnen mit den Notfallschritten bei einem Angriff."
+ },
+ "Une seule recherche trouve un guide, une commande ou une protection.": {
+  "en": "A single search finds a guide, a command or a protection.",
+  "es": "Una sola búsqueda encuentra una guía, un comando o una protección.",
+  "de": "Eine einzige Suche findet Anleitungen, Befehle und Schutzfunktionen."
+ },
+ "Console plus simple": {
+  "en": "Simpler console",
+  "es": "Consola más sencilla",
+  "de": "Einfachere Konsole"
+ },
+ "Les réglages sont regroupés en catégories, avec un interrupteur par fonction.": {
+  "en": "Settings are grouped into categories, with one switch per feature.",
+  "es": "Los ajustes están agrupados en categorías, con un interruptor por función.",
+  "de": "Einstellungen sind in Kategorien gruppiert, mit einem Schalter pro Funktion."
+ },
+ "L’accueil coche tout seul les étapes de démarrage déjà faites.": {
+  "en": "The home page ticks off the setup steps you have already done.",
+  "es": "El inicio marca solo los pasos de configuración ya hechos.",
+  "de": "Die Startseite hakt bereits erledigte Einrichtungsschritte selbst ab."
+ },
+ "Carte Valorant": {
+  "en": "Valorant card",
+  "es": "Tarjeta de Valorant",
+  "de": "Valorant-Karte"
+ },
+ "`/riot profil` affiche le rang, l’agent principal et les statistiques d’un joueur qui a lié son compte.": {
+  "en": "`/riot profil` shows the rank, main agent and stats of a player who has linked their account.",
+  "es": "`/riot profil` muestra el rango, el agente principal y las estadísticas de un jugador que ha vinculado su cuenta.",
+  "de": "`/riot profil` zeigt Rang, Hauptagent und Statistiken eines Spielers mit verknüpftem Konto."
+ },
+ "Réponses au nouveau format Discord": {
+  "en": "Replies in Discord's new format",
+  "es": "Respuestas en el nuevo formato de Discord",
+  "de": "Antworten im neuen Discord-Format"
+ },
+ "Titre, texte, images et boutons tiennent dans un seul bloc.": {
+  "en": "Title, text, images and buttons fit in a single block.",
+  "es": "Título, texto, imágenes y botones caben en un solo bloque.",
+  "de": "Titel, Text, Bilder und Buttons stehen in einem einzigen Block."
+ },
+ "Tout en commandes slash": {
+  "en": "Slash commands only",
+  "es": "Todo con comandos slash",
+  "de": "Nur noch Slash-Befehle"
+ },
+ "Les commandes à préfixe disparaissent.": {
+  "en": "Prefix commands are gone.",
+  "es": "Los comandos con prefijo desaparecen.",
+  "de": "Präfix-Befehle entfallen."
+ },
+ "Les commandes personnalisées deviennent de vraies commandes, avec leurs options.": {
+  "en": "Custom commands become real commands, with their options.",
+  "es": "Los comandos personalizados se convierten en comandos de verdad, con sus opciones.",
+  "de": "Eigene Befehle werden zu echten Befehlen mit Optionen."
+ },
+ "Connexion à la console d’Etho": {
+  "en": "Sign in to the Etho console",
+  "es": "Acceso a la consola de Etho",
+  "de": "Anmeldung zur Etho-Konsole"
+ },
+ "Entre dans la console.": {
+  "en": "Step into the console.",
+  "es": "Entra en la consola.",
+  "de": "Rein in die Konsole."
+ },
+ "Discord nous dit qui tu es et quels serveurs tu gères. La connexion ne donne pas accès à tes messages ni à ton mot de passe.": {
+  "en": "Discord tells us who you are and which servers you manage. Signing in does not give access to your messages or your password.",
+  "es": "Discord nos dice quién eres y qué servidores gestionas. La conexión no da acceso a tus mensajes ni a tu contraseña.",
+  "de": "Discord sagt uns, wer du bist und welche Server du verwaltest. Die Anmeldung gibt keinen Zugriff auf deine Nachrichten oder dein Passwort."
+ },
+ "Redirection vers Discord…": {
+  "en": "Redirecting to Discord…",
+  "es": "Redirigiendo a Discord…",
+  "de": "Weiterleitung zu Discord…"
+ },
+ "Continuer avec Discord": {
+  "en": "Continue with Discord",
+  "es": "Continuar con Discord",
+  "de": "Mit Discord fortfahren"
+ },
+ "La connexion n’a pas démarré. Vérifie ta connexion internet et réessaie.": {
+  "en": "Sign-in did not start. Check your internet connection and try again.",
+  "es": "La conexión no se ha iniciado. Comprueba tu conexión a internet e inténtalo de nuevo.",
+  "de": "Die Anmeldung wurde nicht gestartet. Prüfe deine Internetverbindung und versuche es erneut."
+ },
+ "Commandes d’Etho": {
+  "en": "Etho commands",
+  "es": "Comandos de Etho",
+  "de": "Befehle von Etho"
+ },
+ "Commandes": {
+  "en": "Commands",
+  "es": "Comandos",
+  "de": "Befehle"
+ },
+ "{n} commandes, avec leurs options et les permissions qu’elles demandent.": {
+  "en": "{n} commands, with their options and the permissions they require.",
+  "es": "{n} comandos, con sus opciones y los permisos que piden.",
+  "de": "{n} Befehle mit ihren Optionen und den nötigen Berechtigungen."
+ },
+ "Chercher une commande": {
+  "en": "Search for a command",
+  "es": "Buscar un comando",
+  "de": "Befehl suchen"
+ },
+ "Catégorie": {
+  "en": "Category",
+  "es": "Categoría",
+  "de": "Kategorie"
+ },
+ "Toutes les catégories": {
+  "en": "All categories",
+  "es": "Todas las categorías",
+  "de": "Alle Kategorien"
+ },
+ "{n} résultats": {
+  "en": "{n} results",
+  "es": "{n} resultados",
+  "de": "{n} Treffer"
+ },
+ "Aucune commande ne correspond. Essaie un autre mot.": {
+  "en": "No command matches. Try another word.",
+  "es": "Ningún comando coincide. Prueba con otra palabra.",
+  "de": "Kein passender Befehl. Versuche ein anderes Wort."
+ },
+ "Permission demandée : {p}": {
+  "en": "Permission required: {p}",
+  "es": "Permiso necesario: {p}",
+  "de": "Nötige Berechtigung: {p}"
+ },
+ "Ouverte à tous les membres.": {
+  "en": "Open to all members.",
+  "es": "Abierto a todos los miembros.",
+  "de": "Für alle Mitglieder offen."
+ },
+ "Paroles en direct": {
+  "en": "Live lyrics",
+  "es": "Letra en directo",
+  "de": "Live-Liedtext"
+ },
+ "File ({n})": {
+  "en": "Queue ({n})",
+  "es": "Cola ({n})",
+  "de": "Warteschlange ({n})"
+ },
+ "Stats": {
+  "en": "Stats",
+  "es": "Estadísticas",
+  "de": "Statistiken"
+ },
+ "Salon ouvert": {
+  "en": "Open channel",
+  "es": "Canal abierto",
+  "de": "Offener Kanal"
+ },
+ "Exemple de titre": {
+  "en": "Sample track",
+  "es": "Título de ejemplo",
+  "de": "Beispieltitel"
+ },
+ "Ajouté par {nom}": {
+  "en": "Added by {nom}",
+  "es": "Añadido por {nom}",
+  "de": "Hinzugefügt von {nom}"
+ },
+ "Ouvrir le lecteur": {
+  "en": "Open the player",
+  "es": "Abrir el reproductor",
+  "de": "Player öffnen"
+ },
+ "Protection": {
+  "en": "Protection",
+  "es": "Protección",
+  "de": "Schutz"
+ },
+ "Il annule, puis il t’explique.": {
+  "en": "It undoes the damage, then explains.",
+  "es": "Lo deshace y luego te lo explica.",
+  "de": "Er macht es rückgängig und erklärt es dir dann."
+ },
+ "Bans en série, salons supprimés, bots inconnus : {n} protections, chacune avec son seuil et sa réponse. Etho retire les rôles de l’auteur et répare ce qui peut l’être.": {
+  "en": "Mass bans, deleted channels, unknown bots: {n} protections, each with its own threshold and response. Etho strips the author's roles and repairs what can be repaired.",
+  "es": "Baneos en serie, canales borrados, bots desconocidos: {n} protecciones, cada una con su umbral y su respuesta. Etho retira los roles del autor y repara lo que se puede reparar.",
+  "de": "Massenbanns, gelöschte Kanäle, unbekannte Bots: {n} Schutzfunktionen, jede mit eigenem Schwellenwert und eigener Reaktion. Etho entzieht dem Verursacher die Rollen und repariert, was sich reparieren lässt."
+ },
+ "Bans en série arrêtés": {
+  "en": "Mass ban stopped",
+  "es": "Baneos en serie detenidos",
+  "de": "Massenbann gestoppt"
+ },
+ "**@ancien-modo** a banni 5 membres en 40 secondes.": {
+  "en": "**@former-mod** banned 5 members in 40 seconds.",
+  "es": "**@ex-mod** baneó a 5 miembros en 40 segundos.",
+  "de": "**@ex-mod** hat 5 Mitglieder in 40 Sekunden gebannt."
+ },
+ "Rôles retirés": {
+  "en": "Roles removed",
+  "es": "Roles retirados",
+  "de": "Rollen entzogen"
+ },
+ "5 membres débannis": {
+  "en": "5 members unbanned",
+  "es": "5 miembros desbaneados",
+  "de": "5 Mitglieder entbannt"
+ },
+ "Voir le détail": {
+  "en": "View details",
+  "es": "Ver los detalles",
+  "de": "Details ansehen"
+ },
+ "Modération": {
+  "en": "Moderation",
+  "es": "Moderación",
+  "de": "Moderation"
+ },
+ "Chaque sanction laisse une trace.": {
+  "en": "Every action leaves a trace.",
+  "es": "Cada sanción deja huella.",
+  "de": "Jede Maßnahme hinterlässt eine Spur."
+ },
+ "Avertissements, exclusions, expulsions et bannissements, avec raison et historique. Les membres peuvent contester, l’équipe voit qui a fait quoi.": {
+  "en": "Warnings, timeouts, kicks and bans, with a reason and a history. Members can appeal, and the team sees who did what.",
+  "es": "Advertencias, silencios, expulsiones y baneos, con motivo e historial. Los miembros pueden apelar y el equipo ve quién hizo qué.",
+  "de": "Verwarnungen, Timeouts, Kicks und Banns mit Grund und Verlauf. Mitglieder können Einspruch einlegen, das Team sieht, wer was getan hat."
+ },
+ "Avertissement": {
+  "en": "Warning",
+  "es": "Advertencia",
+  "de": "Verwarnung"
+ },
+ "**Membre** : @membre\n**Raison** : publicité dans le salon général": {
+  "en": "**Member**: @member\n**Reason**: advertising in the general channel",
+  "es": "**Miembro**: @miembro\n**Motivo**: publicidad en el canal general",
+  "de": "**Mitglied**: @mitglied\n**Grund**: Werbung im allgemeinen Kanal"
+ },
+ "2e avertissement en 30 jours": {
+  "en": "2nd warning in 30 days",
+  "es": "2.ª advertencia en 30 días",
+  "de": "2. Verwarnung in 30 Tagen"
+ },
+ "Tickets": {
+  "en": "Tickets",
+  "es": "Tickets",
+  "de": "Tickets"
+ },
+ "Une demande, un salon, une équipe.": {
+  "en": "One request, one channel, one team.",
+  "es": "Una petición, un canal, un equipo.",
+  "de": "Eine Anfrage, ein Kanal, ein Team."
+ },
+ "Les membres ouvrent un ticket d’un bouton. L’équipe prend en charge, répond, ferme, et garde la transcription.": {
+  "en": "Members open a ticket with one button. The team claims it, replies, closes it and keeps the transcript.",
+  "es": "Los miembros abren un ticket con un botón. El equipo lo atiende, responde, lo cierra y guarda la transcripción.",
+  "de": "Mitglieder öffnen ein Ticket per Button. Das Team übernimmt, antwortet, schließt und behält das Protokoll."
+ },
+ "Besoin d’aide ?": {
+  "en": "Need help?",
+  "es": "¿Necesitas ayuda?",
+  "de": "Brauchst du Hilfe?"
+ },
+ "Choisis un sujet, l’équipe te répond dans un salon privé.": {
+  "en": "Pick a topic and the team will reply in a private channel.",
+  "es": "Elige un tema y el equipo te responderá en un canal privado.",
+  "de": "Wähle ein Thema, das Team antwortet dir in einem privaten Kanal."
+ },
+ "Ouvrir un ticket": {
+  "en": "Open a ticket",
+  "es": "Abrir un ticket",
+  "de": "Ticket öffnen"
+ },
+ "Accueil": {
+  "en": "Welcome",
+  "es": "Bienvenida",
+  "de": "Willkommen"
+ },
+ "La première minute compte.": {
+  "en": "The first minute counts.",
+  "es": "El primer minuto cuenta.",
+  "de": "Die erste Minute zählt."
+ },
+ "Message et carte d’accueil, rôles automatiques, vérification avant d’entrer, règlement à accepter.": {
+  "en": "Welcome message and card, automatic roles, verification before entry, rules to accept.",
+  "es": "Mensaje y tarjeta de bienvenida, roles automáticos, verificación antes de entrar y normas que aceptar.",
+  "de": "Willkommensnachricht und -karte, automatische Rollen, Verifizierung vor dem Eintritt, Regeln zum Akzeptieren."
+ },
+ "Bienvenue {user}": {
+  "en": "Welcome {user}",
+  "es": "Te damos la bienvenida, {user}",
+  "de": "Willkommen {user}"
+ },
+ "Tu es le membre n° {count}. Lis le règlement puis choisis tes rôles.": {
+  "en": "You are member no. {count}. Read the rules, then pick your roles.",
+  "es": "Eres el miembro n.º {count}. Lee las normas y luego elige tus roles.",
+  "de": "Du bist Mitglied Nr. {count}. Lies die Regeln und wähle dann deine Rollen."
+ },
+ "Lire le règlement": {
+  "en": "Read the rules",
+  "es": "Leer las normas",
+  "de": "Regeln lesen"
+ },
+ "Choisir mes rôles": {
+  "en": "Pick my roles",
+  "es": "Elegir mis roles",
+  "de": "Meine Rollen wählen"
+ },
+ "Communauté": {
+  "en": "Community",
+  "es": "Comunidad",
+  "de": "Community"
+ },
+ "De quoi revenir demain.": {
+  "en": "A reason to come back tomorrow.",
+  "es": "Motivos para volver mañana.",
+  "de": "Ein Grund, morgen wiederzukommen."
+ },
+ "Niveaux, monnaie, sondages, concours, anniversaires, suggestions et mini-jeux. Tu allumes seulement ce qui va à ton serveur.": {
+  "en": "Levels, currency, polls, giveaways, birthdays, suggestions and mini-games. You only turn on what suits your server.",
+  "es": "Niveles, moneda, encuestas, sorteos, cumpleaños, sugerencias y minijuegos. Solo activas lo que le va bien a tu servidor.",
+  "de": "Level, Währung, Umfragen, Verlosungen, Geburtstage, Vorschläge und Minispiele. Du schaltest nur ein, was zu deinem Server passt."
+ },
+ "Concours : un mois de Nitro": {
+  "en": "Giveaway: one month of Nitro",
+  "es": "Sorteo: un mes de Nitro",
+  "de": "Verlosung: ein Monat Nitro"
+ },
+ "Fin dans 2 jours · 1 gagnant": {
+  "en": "Ends in 2 days · 1 winner",
+  "es": "Termina en 2 días · 1 ganador",
+  "de": "Endet in 2 Tagen · 1 Gewinner"
+ },
+ "Participer": {
+  "en": "Enter",
+  "es": "Participar",
+  "de": "Teilnehmen"
+ },
+ "{n} participants": {
+  "en": "{n} entries",
+  "es": "{n} participantes",
+  "de": "{n} Teilnehmer"
+ },
+ "Ce qu’il fait pour toi": {
+  "en": "What it does for you",
+  "es": "Lo que hace por ti",
+  "de": "Was er für dich tut"
+ },
+ "Fonctions": {
+  "en": "Features",
+  "es": "Funciones",
+  "de": "Funktionen"
+ },
+ "Etho, le bot Discord qui fait tourner ton serveur": {
+  "en": "Etho, the Discord bot that keeps your server running",
+  "es": "Etho, el bot de Discord que hace funcionar tu servidor",
+  "de": "Etho, der Discord-Bot, der deinen Server am Laufen hält"
+ },
+ "Etho fait tourner ton serveur.": {
+  "en": "Etho keeps your server running.",
+  "es": "Etho hace funcionar tu servidor.",
+  "de": "Etho hält deinen Server am Laufen."
+ },
+ "Inviter Etho": {
+  "en": "Invite Etho",
+  "es": "Invitar a Etho",
+  "de": "Etho einladen"
+ },
+ "Ouvrir la console": {
+  "en": "Open the console",
+  "es": "Abrir la consola",
+  "de": "Konsole öffnen"
+ },
+ "En ce moment : {g} serveurs, {m} membres, {c} commandes.": {
+  "en": "Right now: {g} servers, {m} members, {c} commands.",
+  "es": "Ahora mismo: {g} servidores, {m} miembros, {c} comandos.",
+  "de": "Gerade jetzt: {g} Server, {m} Mitglieder, {c} Befehle."
+ },
+ "Dessine tes messages, sans compte.": {
+  "en": "Design your messages, no account needed.",
+  "es": "Diseña tus mensajes, sin cuenta.",
+  "de": "Gestalte deine Nachrichten, ohne Konto."
+ },
+ "Clique sur un élément pour le modifier, regarde le résultat en direct, puis colle le script dans Etho ou partage le lien.": {
+  "en": "Click an element to edit it, watch the result live, then paste the script into Etho or share the link.",
+  "es": "Haz clic en un elemento para editarlo, mira el resultado en directo y pega el script en Etho o comparte el enlace.",
+  "de": "Klicke auf ein Element, um es zu bearbeiten, sieh das Ergebnis live und füge das Skript in Etho ein oder teile den Link."
+ },
+ "Ouvrir l’éditeur": {
+  "en": "Open the editor",
+  "es": "Abrir el editor",
+  "de": "Editor öffnen"
+ },
+ "Un lecteur à écran partagé.": {
+  "en": "A player you share.",
+  "es": "Un reproductor para compartir.",
+  "de": "Ein Player für alle im Kanal."
+ },
+ "Ouvre-le dans un salon vocal avec `/music player` : recherche, file, paroles mot par mot, filtres, et duels où le salon vote pour le meilleur titre.": {
+  "en": "Open it in a voice channel with `/music player`: search, queue, word-by-word lyrics, filters, and battles where the channel votes for the best track.",
+  "es": "Ábrelo en un canal de voz con `/music player`: búsqueda, cola, letra palabra por palabra, filtros y duelos en los que el canal vota la mejor canción.",
+  "de": "Öffne ihn im Sprachkanal mit `/music player`: Suche, Warteschlange, Liedtext Wort für Wort, Filter und Duelle, bei denen der Kanal über den besten Titel abstimmt."
+ },
+ "La ville dort encore": {
+  "en": "The city is still asleep",
+  "es": "La ciudad aún duerme",
+  "de": "Die Stadt schläft noch"
+ },
+ "Nos voix montent dans le salon": {
+  "en": "Our voices rise in the channel",
+  "es": "Nuestras voces suben en el canal",
+  "de": "Unsere Stimmen steigen im Kanal"
+ },
+ "Et tout le monde chante": {
+  "en": "And everyone sings along",
+  "es": "Y todo el mundo canta",
+  "de": "Und alle singen mit"
+ },
+ "Bouton": {
+  "en": "Button",
+  "es": "Botón",
+  "de": "Button"
+ },
+ "Lien": {
+  "en": "Link",
+  "es": "Enlace",
+  "de": "Link"
+ },
+ "Conteneur": {
+  "en": "Container",
+  "es": "Contenedor",
+  "de": "Container"
+ },
+ "Nouveau texte": {
+  "en": "New text",
+  "es": "Texto nuevo",
+  "de": "Neuer Text"
+ },
+ "Texte": {
+  "en": "Text",
+  "es": "Texto",
+  "de": "Text"
+ },
+ "Texte et vignette": {
+  "en": "Text and thumbnail",
+  "es": "Texto y miniatura",
+  "de": "Text und Vorschaubild"
+ },
+ "Images": {
+  "en": "Images",
+  "es": "Imágenes",
+  "de": "Bilder"
+ },
+ "Séparateur": {
+  "en": "Separator",
+  "es": "Separador",
+  "de": "Trennlinie"
+ },
+ "Boutons": {
+  "en": "Buttons",
+  "es": "Botones",
+  "de": "Buttons"
+ },
+ "Blocs repliables": {
+  "en": "Collapsible blocks",
+  "es": "Bloques plegables",
+  "de": "Aufklappbare Blöcke"
+ },
+ "Titre du bloc": {
+  "en": "Block title",
+  "es": "Título del bloque",
+  "de": "Blocktitel"
+ },
+ "Couleur de la bordure": {
+  "en": "Border colour",
+  "es": "Color del borde",
+  "de": "Randfarbe"
+ },
+ "Retirer la couleur": {
+  "en": "Remove the colour",
+  "es": "Quitar el color",
+  "de": "Farbe entfernen"
+ },
+ "Ajouter": {
+  "en": "Add",
+  "es": "Añadir",
+  "de": "Hinzufügen"
+ },
+ "Texte du bouton": {
+  "en": "Button text",
+  "es": "Texto del botón",
+  "de": "Button-Text"
+ },
+ "Emoji": {
+  "en": "Emoji",
+  "es": "Emoji",
+  "de": "Emoji"
+ },
+ "Description": {
+  "en": "Description",
+  "es": "Descripción",
+  "de": "Beschreibung"
+ },
+ "Titre du groupe": {
+  "en": "Group title",
+  "es": "Título del grupo",
+  "de": "Gruppentitel"
+ },
+ "Retirer ce lien": {
+  "en": "Remove this link",
+  "es": "Quitar este enlace",
+  "de": "Diesen Link entfernen"
+ },
+ "Ajouter un lien": {
+  "en": "Add a link",
+  "es": "Añadir un enlace",
+  "de": "Link hinzufügen"
+ },
+ "Ajouter un groupe": {
+  "en": "Add a group",
+  "es": "Añadir un grupo",
+  "de": "Gruppe hinzufügen"
+ },
+ "Retirer ce bouton": {
+  "en": "Remove this button",
+  "es": "Quitar este botón",
+  "de": "Diesen Button entfernen"
+ },
+ "Ajouter un bouton": {
+  "en": "Add a button",
+  "es": "Añadir un botón",
+  "de": "Button hinzufügen"
+ },
+ "Ajouter un menu •••": {
+  "en": "Add a ••• menu",
+  "es": "Añadir un menú •••",
+  "de": "•••-Menü hinzufügen"
+ },
+ "Retirer ce texte": {
+  "en": "Remove this text",
+  "es": "Quitar este texto",
+  "de": "Diesen Text entfernen"
+ },
+ "Ajouter un texte": {
+  "en": "Add a text",
+  "es": "Añadir un texto",
+  "de": "Text hinzufügen"
+ },
+ "À droite du texte": {
+  "en": "To the right of the text",
+  "es": "A la derecha del texto",
+  "de": "Rechts vom Text"
+ },
+ "Vignette": {
+  "en": "Thumbnail",
+  "es": "Miniatura",
+  "de": "Vorschaubild"
+ },
+ "Menu •••": {
+  "en": "••• menu",
+  "es": "Menú •••",
+  "de": "•••-Menü"
+ },
+ "Adresse de l’image": {
+  "en": "Image address",
+  "es": "Dirección de la imagen",
+  "de": "Bildadresse"
+ },
+ "Description de l’image": {
+  "en": "Image description",
+  "es": "Descripción de la imagen",
+  "de": "Bildbeschreibung"
+ },
+ "Retirer cette image": {
+  "en": "Remove this image",
+  "es": "Quitar esta imagen",
+  "de": "Dieses Bild entfernen"
+ },
+ "Ajouter une image": {
+  "en": "Add an image",
+  "es": "Añadir una imagen",
+  "de": "Bild hinzufügen"
+ },
+ "Ouvert au départ": {
+  "en": "Open at first",
+  "es": "Abierto al principio",
+  "de": "Anfangs geöffnet"
+ },
+ "Retirer ce bloc": {
+  "en": "Remove this block",
+  "es": "Quitar este bloque",
+  "de": "Diesen Block entfernen"
+ },
+ "Ajouter un bloc": {
+  "en": "Add a block",
+  "es": "Añadir un bloque",
+  "de": "Block hinzufügen"
+ },
+ "Titre": {
+  "en": "Title",
+  "es": "Título",
+  "de": "Titel"
+ },
+ "Lien du titre": {
+  "en": "Title link",
+  "es": "Enlace del título",
+  "de": "Titel-Link"
+ },
+ "Image": {
+  "en": "Image",
+  "es": "Imagen",
+  "de": "Bild"
+ },
+ "Auteur": {
+  "en": "Author",
+  "es": "Autor",
+  "de": "Autor"
+ },
+ "Icône de l’auteur": {
+  "en": "Author icon",
+  "es": "Icono del autor",
+  "de": "Autor-Symbol"
+ },
+ "Pied de page": {
+  "en": "Footer",
+  "es": "Pie",
+  "de": "Fußzeile"
+ },
+ "Icône du pied de page": {
+  "en": "Footer icon",
+  "es": "Icono del pie",
+  "de": "Fußzeilen-Symbol"
+ },
+ "Nom du champ": {
+  "en": "Field name",
+  "es": "Nombre del campo",
+  "de": "Feldname"
+ },
+ "Contenu du champ": {
+  "en": "Field content",
+  "es": "Contenido del campo",
+  "de": "Feldinhalt"
+ },
+ "Côte à côte": {
+  "en": "Side by side",
+  "es": "Uno al lado del otro",
+  "de": "Nebeneinander"
+ },
+ "Retirer ce champ": {
+  "en": "Remove this field",
+  "es": "Quitar este campo",
+  "de": "Dieses Feld entfernen"
+ },
+ "Nom": {
+  "en": "Name",
+  "es": "Nombre",
+  "de": "Name"
+ },
+ "Contenu": {
+  "en": "Content",
+  "es": "Contenido",
+  "de": "Inhalt"
+ },
+ "Ajouter un champ": {
+  "en": "Add a field",
+  "es": "Añadir un campo",
+  "de": "Feld hinzufügen"
+ },
+ "Ligne visible": {
+  "en": "Visible line",
+  "es": "Línea visible",
+  "de": "Sichtbare Linie"
+ },
+ "Grand espace": {
+  "en": "Large gap",
+  "es": "Espacio grande",
+  "de": "Großer Abstand"
+ },
+ "Éditeur de messages Discord": {
+  "en": "Discord message editor",
+  "es": "Editor de mensajes de Discord",
+  "de": "Discord-Nachrichten-Editor"
+ },
+ "Ce lien de partage est illisible.": {
+  "en": "This share link cannot be read.",
+  "es": "Este enlace no se puede leer.",
+  "de": "Dieser Link kann nicht gelesen werden."
+ },
+ "Lien copié. Toute personne qui l’ouvre voit ce message.": {
+  "en": "Link copied. Anyone who opens it sees this message.",
+  "es": "Enlace copiado. Quien lo abra verá este mensaje.",
+  "de": "Link kopiert. Wer ihn öffnet, sieht diese Nachricht."
+ },
+ "Script copié. Il est long : enregistre-le dans un fichier .txt et envoie-le avec l’option `fichier`.": {
+  "en": "Script copied. It is long: save it in a .txt file and send it with the `fichier` option.",
+  "es": "Script copiado. Es largo: guárdalo en un archivo .txt y envíalo con la opción `fichier`.",
+  "de": "Skript kopiert. Es ist lang: Speichere es in einer .txt-Datei und sende es mit der Option `fichier`."
+ },
+ "Script copié. Colle-le dans la commande /message envoyer.": {
+  "en": "Script copied. Paste it into the /message envoyer command.",
+  "es": "Script copiado. Pégalo en el comando /message envoyer.",
+  "de": "Skript kopiert. Füge es in den Befehl /message envoyer ein."
+ },
+ "La copie automatique est bloquée. Le script est dans la case « Importer ».": {
+  "en": "Automatic copying is blocked. The script is in the “Import” box.",
+  "es": "La copia automática está bloqueada. El script está en la casilla «Importar».",
+  "de": "Automatisches Kopieren ist blockiert. Das Skript steht im Feld „Importieren“."
+ },
+ "Script illisible. Il commence par etho1.": {
+  "en": "Unreadable script. It starts with etho1.",
+  "es": "Script ilegible. Empieza por etho1.",
+  "de": "Skript nicht lesbar. Es beginnt mit etho1."
+ },
+ "Toi": {
+  "en": "You",
+  "es": "Tú",
+  "de": "Du"
+ },
+ "Ton serveur": {
+  "en": "Your server",
+  "es": "Tu servidor",
+  "de": "Dein Server"
+ },
+ "mentionne le membre": {
+  "en": "mentions the member",
+  "es": "menciona al miembro",
+  "de": "erwähnt das Mitglied"
+ },
+ "son pseudo": {
+  "en": "their display name",
+  "es": "su nombre visible",
+  "de": "sein Anzeigename"
+ },
+ "son avatar, dans un champ image": {
+  "en": "their avatar, in an image field",
+  "es": "su avatar, en un campo de imagen",
+  "de": "sein Avatar, in einem Bildfeld"
+ },
+ "le nom du serveur": {
+  "en": "the server name",
+  "es": "el nombre del servidor",
+  "de": "der Servername"
+ },
+ "l’icône du serveur, dans un champ image": {
+  "en": "the server icon, in an image field",
+  "es": "el icono del servidor, en un campo de imagen",
+  "de": "das Server-Symbol, in einem Bildfeld"
+ },
+ "le nombre de membres": {
+  "en": "the number of members",
+  "es": "el número de miembros",
+  "de": "die Anzahl der Mitglieder"
+ },
+ "le salon d’envoi": {
+  "en": "the channel it is sent to",
+  "es": "el canal de envío",
+  "de": "der Zielkanal"
+ },
+ "Éditeur de messages": {
+  "en": "Message editor",
+  "es": "Editor de mensajes",
+  "de": "Nachrichten-Editor"
+ },
+ "Clique sur un élément du message pour le modifier.": {
+  "en": "Click any part of the message to edit it.",
+  "es": "Haz clic en un elemento del mensaje para editarlo.",
+  "de": "Klicke auf ein Element der Nachricht, um es zu bearbeiten."
+ },
+ "Partager le lien": {
+  "en": "Share the link",
+  "es": "Compartir el enlace",
+  "de": "Link teilen"
+ },
+ "Copier le script": {
+  "en": "Copy the script",
+  "es": "Copiar el script",
+  "de": "Skript kopieren"
+ },
+ "Modèles": {
+  "en": "Templates",
+  "es": "Plantillas",
+  "de": "Vorlagen"
+ },
+ "Annuler": {
+  "en": "Undo",
+  "es": "Deshacer",
+  "de": "Rückgängig"
+ },
+ "Vider": {
+  "en": "Clear",
+  "es": "Vaciar",
+  "de": "Leeren"
+ },
+ "Le message est vide. Ajoute un élément ou choisis un modèle.": {
+  "en": "The message is empty. Add an element or pick a template.",
+  "es": "El mensaje está vacío. Añade un elemento o elige una plantilla.",
+  "de": "Die Nachricht ist leer. Füge ein Element hinzu oder wähle eine Vorlage."
+ },
+ "À corriger": {
+  "en": "To fix",
+  "es": "Por corregir",
+  "de": "Zu korrigieren"
+ },
+ "Position": {
+  "en": "Position",
+  "es": "Posición",
+  "de": "Position"
+ },
+ "Message": {
+  "en": "Message",
+  "es": "Mensaje",
+  "de": "Nachricht"
+ },
+ "Monter": {
+  "en": "Move up",
+  "es": "Subir",
+  "de": "Nach oben"
+ },
+ "Descendre": {
+  "en": "Move down",
+  "es": "Bajar",
+  "de": "Nach unten"
+ },
+ "Dupliquer": {
+  "en": "Duplicate",
+  "es": "Duplicar",
+  "de": "Duplizieren"
+ },
+ "Supprimer": {
+  "en": "Delete",
+  "es": "Eliminar",
+  "de": "Löschen"
+ },
+ "Format": {
+  "en": "Format",
+  "es": "Formato",
+  "de": "Format"
+ },
+ "Nouveaux composants": {
+  "en": "New components",
+  "es": "Nuevos componentes",
+  "de": "Neue Komponenten"
+ },
+ "Embed classique": {
+  "en": "Classic embed",
+  "es": "Embed clásico",
+  "de": "Klassisches Embed"
+ },
+ "Ajouter un embed": {
+  "en": "Add an embed",
+  "es": "Añadir un embed",
+  "de": "Embed hinzufügen"
+ },
+ "Ajouter des boutons": {
+  "en": "Add buttons",
+  "es": "Añadir botones",
+  "de": "Buttons hinzufügen"
+ },
+ "{n} éléments sur 40, {c} caractères sur 4000.": {
+  "en": "{n} of 40 elements, {c} of 4000 characters.",
+  "es": "{n} de 40 elementos, {c} de 4000 caracteres.",
+  "de": "{n} von 40 Elementen, {c} von 4000 Zeichen."
+ },
+ "{n} embeds sur 10, {c} caractères sur 6000.": {
+  "en": "{n} of 10 embeds, {c} of 6000 characters.",
+  "es": "{n} de 10 embeds, {c} de 6000 caracteres.",
+  "de": "{n} von 10 Embeds, {c} von 6000 Zeichen."
+ },
+ "Variables": {
+  "en": "Variables",
+  "es": "Variables",
+  "de": "Variablen"
+ },
+ "Importer": {
+  "en": "Import",
+  "es": "Importar",
+  "de": "Importieren"
+ },
+ "Script ou lien de partage": {
+  "en": "Script or share link",
+  "es": "Script o enlace compartido",
+  "de": "Skript oder geteilter Link"
+ },
+ "Ouvrir ce script": {
+  "en": "Open this script",
+  "es": "Abrir este script",
+  "de": "Dieses Skript öffnen"
+ },
+ "Pour partir d’un message existant : clic droit sur le message dans Discord, Applications, « Copier le script ».": {
+  "en": "To start from an existing message: right-click it in Discord, Apps, “Copier le script”.",
+  "es": "Para partir de un mensaje existente: clic derecho sobre él en Discord, Aplicaciones, «Copier le script».",
+  "de": "Um von einer bestehenden Nachricht auszugehen: Rechtsklick in Discord, Apps, „Copier le script“."
+ },
+ "Il manque du contenu.": {
+  "en": "Some content is missing.",
+  "es": "Falta contenido.",
+  "de": "Es fehlt Inhalt."
+ },
+ "Un texte est vide.": {
+  "en": "A text is empty.",
+  "es": "Hay un texto vacío.",
+  "de": "Ein Text ist leer."
+ },
+ "Un lien n’est pas valide. Il doit commencer par https://": {
+  "en": "A link is not valid. It must start with https://",
+  "es": "Un enlace no es válido. Debe empezar por https://",
+  "de": "Ein Link ist ungültig. Er muss mit https:// beginnen"
+ },
+ "Un bouton ou un bloc n’a pas de titre.": {
+  "en": "A button or block has no title.",
+  "es": "Un botón o un bloque no tiene título.",
+  "de": "Ein Button oder Block hat keinen Titel."
+ },
+ "Trop d’éléments : Discord en accepte 40.": {
+  "en": "Too many elements: Discord accepts 40.",
+  "es": "Demasiados elementos: Discord acepta 40.",
+  "de": "Zu viele Elemente: Discord erlaubt 40."
+ },
+ "Trop de texte pour un seul message.": {
+  "en": "Too much text for a single message.",
+  "es": "Demasiado texto para un solo mensaje.",
+  "de": "Zu viel Text für eine einzelne Nachricht."
+ },
+ "Bienvenue": {
+  "en": "Welcome",
+  "es": "Bienvenida",
+  "de": "Willkommen"
+ },
+ "Bienvenue sur {server}": {
+  "en": "Welcome to {server}",
+  "es": "Te damos la bienvenida a {server}",
+  "de": "Willkommen auf {server}"
+ },
+ "Salut {user}, tu es le membre n° {count}.": {
+  "en": "Hi {user}, you are member no. {count}.",
+  "es": "Hola {user}, eres el miembro n.º {count}.",
+  "de": "Hallo {user}, du bist Mitglied Nr. {count}."
+ },
+ "**Pour commencer**\n1. Lis le règlement\n2. Choisis tes rôles\n3. Présente-toi dans {channel}": {
+  "en": "**To get started**\n1. Read the rules\n2. Pick your roles\n3. Introduce yourself in {channel}",
+  "es": "**Para empezar**\n1. Lee las normas\n2. Elige tus roles\n3. Preséntate en {channel}",
+  "de": "**So geht es los**\n1. Lies die Regeln\n2. Wähle deine Rollen\n3. Stell dich in {channel} vor"
+ },
+ "Règlement": {
+  "en": "Rules",
+  "es": "Normas",
+  "de": "Regeln"
+ },
+ "Rester ici, c’est accepter ces règles.": {
+  "en": "By staying here, you accept these rules.",
+  "es": "Quedarse aquí es aceptar estas normas.",
+  "de": "Wer hier bleibt, akzeptiert diese Regeln."
+ },
+ "Respect": {
+  "en": "Respect",
+  "es": "Respeto",
+  "de": "Respekt"
+ },
+ "Pas d’insulte, de harcèlement ni de propos haineux.": {
+  "en": "No insults, harassment or hate speech.",
+  "es": "Sin insultos, acoso ni discursos de odio.",
+  "de": "Keine Beleidigungen, Belästigungen oder Hassrede."
+ },
+ "Publicité": {
+  "en": "Advertising",
+  "es": "Publicidad",
+  "de": "Werbung"
+ },
+ "Aucun lien promotionnel sans l’accord de l’équipe.": {
+  "en": "No promotional links without the team's approval.",
+  "es": "Ningún enlace promocional sin el permiso del equipo.",
+  "de": "Keine Werbelinks ohne Zustimmung des Teams."
+ },
+ "Bon salon": {
+  "en": "Right channel",
+  "es": "Canal adecuado",
+  "de": "Richtiger Kanal"
+ },
+ "Lis le sujet du salon avant d’écrire.": {
+  "en": "Read the channel topic before you post.",
+  "es": "Lee el tema del canal antes de escribir.",
+  "de": "Lies das Kanalthema, bevor du schreibst."
+ },
+ "L’équipe peut sanctionner sans avertissement en cas d’abus.": {
+  "en": "The team may act without warning in case of abuse.",
+  "es": "El equipo puede sancionar sin aviso en caso de abuso.",
+  "de": "Bei Missbrauch kann das Team ohne Vorwarnung handeln."
+ },
+ "Annonce": {
+  "en": "Announcement",
+  "es": "Anuncio",
+  "de": "Ankündigung"
+ },
+ "Titre de l’annonce": {
+  "en": "Announcement title",
+  "es": "Título del anuncio",
+  "de": "Titel der Ankündigung"
+ },
+ "Explique ce qui change, pour qui, et à partir de quand.": {
+  "en": "Explain what changes, for whom, and from when.",
+  "es": "Explica qué cambia, para quién y desde cuándo.",
+  "de": "Erkläre, was sich ändert, für wen und ab wann."
+ },
+ "En savoir plus": {
+  "en": "Learn more",
+  "es": "Más información",
+  "de": "Mehr erfahren"
+ },
+ "Questions fréquentes": {
+  "en": "Frequently asked questions",
+  "es": "Preguntas frecuentes",
+  "de": "Häufige Fragen"
+ },
+ "Comment obtenir un rôle ?": {
+  "en": "How do I get a role?",
+  "es": "¿Cómo consigo un rol?",
+  "de": "Wie bekomme ich eine Rolle?"
+ },
+ "Explique ici la marche à suivre.": {
+  "en": "Explain the steps here.",
+  "es": "Explica aquí los pasos.",
+  "de": "Erkläre hier die Schritte."
+ },
+ "Comment contacter l’équipe ?": {
+  "en": "How do I contact the team?",
+  "es": "¿Cómo contacto con el equipo?",
+  "de": "Wie erreiche ich das Team?"
+ },
+ "Indique le salon ou la commande à utiliser.": {
+  "en": "Say which channel or command to use.",
+  "es": "Indica el canal o el comando que hay que usar.",
+  "de": "Nenne den Kanal oder Befehl dafür."
+ },
+ "Liens utiles": {
+  "en": "Useful links",
+  "es": "Enlaces útiles",
+  "de": "Nützliche Links"
+ },
+ "Site": {
+  "en": "Website",
+  "es": "Sitio web",
+  "de": "Website"
+ },
+ "Boutique": {
+  "en": "Shop",
+  "es": "Tienda",
+  "de": "Shop"
+ },
+ "Réseaux": {
+  "en": "Socials",
+  "es": "Redes",
+  "de": "Social Media"
+ },
+ "Ton texte ici.": {
+  "en": "Your text here.",
+  "es": "Tu texto aquí.",
+  "de": "Dein Text hier."
+ },
+ "Date": {
+  "en": "Date",
+  "es": "Fecha",
+  "de": "Datum"
+ },
+ "Samedi": {
+  "en": "Saturday",
+  "es": "Sábado",
+  "de": "Samstag"
+ },
+ "Lieu": {
+  "en": "Place",
+  "es": "Lugar",
+  "de": "Ort"
+ },
+ "Nouveautés d’Etho": {
+  "en": "What's new in Etho",
+  "es": "Novedades de Etho",
+  "de": "Neues bei Etho"
+ },
+ "Nouveautés": {
+  "en": "What's new",
+  "es": "Novedades",
+  "de": "Neuigkeiten"
+ },
+ "Ce qui a changé dans le bot, version par version.": {
+  "en": "What has changed in the bot, version by version.",
+  "es": "Lo que ha cambiado en el bot, versión a versión.",
+  "de": "Was sich im Bot geändert hat, Version für Version."
+ },
+ "Langue": {
+  "en": "Language",
+  "es": "Idioma",
+  "de": "Sprache"
+ },
+ "Aller au contenu": {
+  "en": "Skip to content",
+  "es": "Ir al contenido",
+  "de": "Zum Inhalt springen"
+ },
+ "Navigation principale": {
+  "en": "Main navigation",
+  "es": "Navegación principal",
+  "de": "Hauptnavigation"
+ },
+ "Console": {
+  "en": "Console",
+  "es": "Consola",
+  "de": "Konsole"
+ },
+ "Inviter": {
+  "en": "Invite",
+  "es": "Invitar",
+  "de": "Einladen"
+ },
+ "Fermer le menu": {
+  "en": "Close the menu",
+  "es": "Cerrar el menú",
+  "de": "Menü schließen"
+ },
+ "Ouvrir le menu": {
+  "en": "Open the menu",
+  "es": "Abrir el menú",
+  "de": "Menü öffnen"
+ },
+ "Menu": {
+  "en": "Menu",
+  "es": "Menú",
+  "de": "Menü"
+ },
+ "Bas de page": {
+  "en": "Footer",
+  "es": "Pie de página",
+  "de": "Fußzeile"
+ },
+ "Serveur d’aide": {
+  "en": "Support server",
+  "es": "Servidor de ayuda",
+  "de": "Support-Server"
+ },
+ "Pages légales": {
+  "en": "Legal pages",
+  "es": "Páginas legales",
+  "de": "Rechtliche Seiten"
+ },
+ "Etho n’est pas affilié à Discord Inc.": {
+  "en": "Etho is not affiliated with Discord Inc.",
+  "es": "Etho no está afiliado a Discord Inc.",
+  "de": "Etho steht in keiner Verbindung zu Discord Inc."
+ },
+ "Éditeur": {
+  "en": "Editor",
+  "es": "Editor",
+  "de": "Editor"
+ },
+ "Statut": {
+  "en": "Status",
+  "es": "Estado",
+  "de": "Status"
+ },
+ "Documentation": {
+  "en": "Documentation",
+  "es": "Documentación",
+  "de": "Dokumentation"
+ },
+ "Statut d’Etho": {
+  "en": "Etho status",
+  "es": "Estado de Etho",
+  "de": "Status von Etho"
+ },
+ "j": {
+  "en": "d",
+  "es": "d",
+  "de": "T"
+ },
+ "Vérification…": {
+  "en": "Checking…",
+  "es": "Comprobando…",
+  "de": "Wird geprüft…"
+ },
+ "Etho répond.": {
+  "en": "Etho is up.",
+  "es": "Etho responde.",
+  "de": "Etho antwortet."
+ },
+ "Etho ne répond pas.": {
+  "en": "Etho is not responding.",
+  "es": "Etho no responde.",
+  "de": "Etho antwortet nicht."
+ },
+ "Le serveur du bot n’a pas répondu depuis ton navigateur. Nouvel essai chaque minute.": {
+  "en": "The bot's server did not respond to your browser. Trying again every minute.",
+  "es": "El servidor del bot no ha respondido a tu navegador. Nuevo intento cada minuto.",
+  "de": "Der Bot-Server hat deinem Browser nicht geantwortet. Neuer Versuch jede Minute."
+ },
+ "Dernière vérification à {h}.": {
+  "en": "Last checked at {h}.",
+  "es": "Última comprobación a las {h}.",
+  "de": "Zuletzt geprüft um {h}."
+ },
+ "Le bot est déconnecté de Discord. Il se reconnecte tout seul.": {
+  "en": "The bot is disconnected from Discord. It reconnects by itself.",
+  "es": "El bot está desconectado de Discord. Se vuelve a conectar solo.",
+  "de": "Der Bot ist von Discord getrennt. Er verbindet sich von selbst neu."
+ },
+ "Discord": {
+  "en": "Discord",
+  "es": "Discord",
+  "de": "Discord"
+ },
+ "Connecté": {
+  "en": "Connected",
+  "es": "Conectado",
+  "de": "Verbunden"
+ },
+ "Déconnecté": {
+  "en": "Disconnected",
+  "es": "Desconectado",
+  "de": "Getrennt"
+ },
+ "Musique": {
+  "en": "Music",
+  "es": "Música",
+  "de": "Musik"
+ },
+ "Disponible": {
+  "en": "Available",
+  "es": "Disponible",
+  "de": "Verfügbar"
+ },
+ "Indisponible": {
+  "en": "Unavailable",
+  "es": "No disponible",
+  "de": "Nicht verfügbar"
+ },
+ "Latence": {
+  "en": "Latency",
+  "es": "Latencia",
+  "de": "Latenz"
+ },
+ "Allumé depuis": {
+  "en": "Up for",
+  "es": "Encendido desde hace",
+  "de": "Online seit"
+ },
+ "90 derniers jours": {
+  "en": "Last 90 days",
+  "es": "Últimos 90 días",
+  "de": "Letzte 90 Tage"
+ },
+ "Disponibilité moyenne : {p}": {
+  "en": "Average availability: {p}",
+  "es": "Disponibilidad media: {p}",
+  "de": "Durchschnittliche Verfügbarkeit: {p}"
+ },
+ "Pas encore de mesure.": {
+  "en": "Nothing measured yet.",
+  "es": "Aún no hay mediciones.",
+  "de": "Noch keine Messung."
+ },
+ "pas mesuré": {
+  "en": "not measured",
+  "es": "sin medir",
+  "de": "nicht gemessen"
+ },
+ "Mesuré chaque minute depuis le {d}. Les jours gris n’ont pas été mesurés.": {
+  "en": "Measured every minute since {d}. Grey days were not measured.",
+  "es": "Medido cada minuto desde el {d}. Los días grises no se midieron.",
+  "de": "Seit dem {d} jede Minute gemessen. Graue Tage wurden nicht gemessen."
+ },
+ "Musique avec paroles en direct, protection, modération, tickets, niveaux. Tu allumes seulement ce qui te sert.": {
+  "en": "Music with live lyrics, protection, moderation, tickets, levels. You only turn on what you need.",
+  "es": "Música con letra en directo, protección, moderación, tickets, niveles. Solo activas lo que te sirve.",
+  "de": "Musik mit Live-Liedtext, Schutz, Moderation, Tickets, Level. Du schaltest nur ein, was du brauchst."
+ },
+ "Rien ne change sans toi.": {
+  "en": "Nothing changes without you.",
+  "es": "Nada cambia sin ti.",
+  "de": "Nichts ändert sich ohne dich."
+ },
+ "À son arrivée, Etho poste un seul message, pour choisir ta langue et tes modules. Il ne sanctionne personne et ne touche à aucun salon avant que tu le décides. Chaque module s’allume et s’éteint en un clic, et tes réglages sont effacés 30 jours après son départ.": {
+  "en": "When it arrives, Etho posts a single message to let you pick your language and modules. It sanctions no one and touches no channel until you decide. Each module turns on and off in one click, and your settings are erased 30 days after it leaves.",
+  "es": "Al llegar, Etho publica un único mensaje para elegir tu idioma y tus módulos. No sanciona a nadie ni toca ningún canal hasta que tú lo decidas. Cada módulo se activa y desactiva con un clic, y tus ajustes se borran 30 días después de su salida.",
+  "de": "Bei der Ankunft postet Etho eine einzige Nachricht, damit du Sprache und Module wählst. Er bestraft niemanden und ändert keinen Kanal, bevor du es entscheidest. Jedes Modul lässt sich mit einem Klick ein- und ausschalten, und deine Einstellungen werden 30 Tage nach seinem Weggang gelöscht."
+ },
+ "19 nouveaux modules, tous éteints par défaut : salon piège, quarantaine, confessions, jeux, liste de tâches et d’autres.": {
+  "en": "19 new modules, all off by default: honeypot channel, quarantine, confessions, games, to-do list and more.",
+  "es": "19 módulos nuevos, todos desactivados por defecto: canal trampa, cuarentena, confesiones, juegos, lista de tareas y más.",
+  "de": "19 neue Module, alle standardmäßig aus: Fallenkanal, Quarantäne, Beichten, Spiele, Aufgabenliste und mehr."
+ }
+}

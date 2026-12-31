@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.0.0 — 2026-12-31
+
+**Etho refait de fond en comble**
+
+- Nouveau site du bot, ouvert à tous sans compte : accueil, commandes, nouveautés et statut mesuré sur 90 jours.
+- Éditeur de messages public : clique pour modifier, aperçu en direct, modèles, copie du script ou partage par lien.
+- Lecteur musique : recherche, file, paroles mot par mot, filtres, mélange, statistiques et duels de titres.
+- `/message` envoie ou copie un message créé dans l'éditeur, `/apparence` change le profil du bot sur ton serveur.
+- 19 nouveaux modules, tous éteints par défaut : salon piège, quarantaine, messages à l'équipe, confessions, rappel de bump, salons automatiques, rôles personnels, jeux, liste de tâches et d'autres.
+- Tickets avec horaires, note et notes internes ; giveaways avec chances en plus et rôles exclus.
+- Les commandes /pause, /resume, /skip, /stop, /queue et /player sont regroupées dans /music.
+- Messages du bot, site et console partagent le même style.
+
 ## v1.99.4 — 2026-12-24
 
 **Dépendances mises à jour pour la sécurité**

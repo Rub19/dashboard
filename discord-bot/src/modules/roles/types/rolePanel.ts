@@ -42,7 +42,7 @@ export const RolePanelSchema = z.object({
   description: z
     .string()
     .default('Cliquez sur les boutons ci-dessous pour obtenir ou retirer vos rôles de profil et notifications.'),
-  color: z.string().default('#5865F2'),
+  color: z.string().default('#F4F4F6'),
   thumbnail: z.string().nullable().default(null),
   image: z.string().nullable().default(null),
   footer: z.string().default('Système de Rôles'),

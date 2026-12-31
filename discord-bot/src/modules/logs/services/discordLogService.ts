@@ -232,10 +232,10 @@ export class DiscordLogService {
 
   private static createEmbed(event: AuditEvent): EmbedBuilder {
     const colorMap: Record<AuditSeverity, number> = {
-      CRITICAL: 0xef4444,
-      HIGH: 0xf97316,
-      MEDIUM: 0xeab308,
-      LOW: 0x3b82f6,
+      CRITICAL: 0xf2555a,
+      HIGH: 0xffc53d,
+      MEDIUM: 0xffc53d,
+      LOW: 0xf4f4f6,
       INFO: 0x2b2d31,
     };
 

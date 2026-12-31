@@ -52,11 +52,13 @@ import { createReminderRouter } from './routes/reminderRoutes.js';
 import { reminderService } from '../modules/reminders/services/reminderService.js';
 import { createAfkRouter } from './routes/afkRoutes.js';
 import { createCountingRouter } from './routes/countingRoutes.js';
+import { createExtrasRouter } from './routes/extrasRoutes.js';
 import { createStatsRouter } from './routes/statsRoutes.js';
 import { createStatrolesRouter } from './routes/statrolesRoutes.js';
 import { createSecureRolesRouter } from './routes/secureRolesRoutes.js';
 import { createReportSystemRouter } from './routes/reportsRoutes.js';
 import { createBirthdayRouter } from './routes/birthdayRoutes.js';
+import { createHubRouter } from '../modules/hub/hubRoutes.js';
 import { createTagRouter } from './routes/tagRoutes.js';
 import { createServerStatsRouter } from './routes/serverStatsRoutes.js';
 import { serverStatsService } from '../modules/serverStats/services/serverStatsService.js';
@@ -150,6 +152,8 @@ export function startWebServer(client: Client): http.Server {
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.sendFile(file);
   });
+
+  app.use('/hub', createHubRouter(client));
 
   // Protection volumétrique globale (Rate limit baseline 120 req/min par IP/User)
   app.use('/api', rateLimit('READ', { customLimit: 120, customWindowMs: 60000 }));
@@ -421,6 +425,7 @@ export function startWebServer(client: Client): http.Server {
     createGuildAuthMiddleware(client),
     createStatsRouter(client)
   );
+  app.use('/api/guilds/:guildId/extras', authMiddleware, createGuildAuthMiddleware(client), createExtrasRouter(client));
   app.use(
     '/api/guilds/:guildId/counting',
     authMiddleware,

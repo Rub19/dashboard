@@ -23,7 +23,7 @@ export const StickyMessageSchema = z.object({
   color: z
     .string()
     .regex(/^#([0-9A-Fa-f]{6})$/)
-    .default('#5865F2'),
+    .default('#F4F4F6'),
   /** Sticky actif. Mettre à faux met en pause sans perdre le contenu. */
   enabled: z.boolean().default(true),
   /** Délai anti-rebond en secondes entre deux repositionnements (2–120). */

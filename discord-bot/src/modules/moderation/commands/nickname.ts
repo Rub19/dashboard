@@ -2,6 +2,9 @@ import { SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
 import { Command, CommandContext } from '../../../types/command.js';
 import { checkHierarchy } from '../permissions/hierarchy.js';
 import { formatString, getTranslation } from '../../../utils/i18n.js';
+import { isModuleEnabled } from '../../../services/moduleRegistry.js';
+import { trg } from '../../../utils/tr.js';
+import { lockNick } from '../../extras/server.js';
 
 export const nicknameCommand: Command = {
   name: 'nickname',
@@ -13,6 +16,7 @@ export const nicknameCommand: Command = {
     .setDescription('Modifie ou réinitialise le surnom d’un membre')
     .addUserOption((opt) => opt.setName('membre').setDescription('Membre ciblé').setRequired(true))
     .addStringOption((opt) => opt.setName('nouveau_nom').setDescription('Nouveau pseudo (laisser vide pour réinitialiser)').setRequired(false))
+    .addBooleanOption((opt) => opt.setName('verrouiller').setDescription('Remettre ce pseudo si le membre le change'))
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageNicknames),
 
   async execute(ctx: CommandContext): Promise<void> {
@@ -35,6 +39,12 @@ export const nicknameCommand: Command = {
       return;
     }
 
+    const lock = ctx.interaction.options.getBoolean('verrouiller') === true;
+    if (lock && !isModuleEnabled(ctx.guild.id, 'nicklock')) {
+      await ctx.reply({ embeds: [ctx.createEmbed('warning').setDescription(trg(ctx.guild, 'Allume d’abord le module avec `/module nom:nicklock activer:True`.'))], ephemeral: true });
+      return;
+    }
+
     await ctx.deferReply();
 
     const targetMember = await ctx.guild.members.fetch(targetId).catch(() => null);
@@ -50,6 +60,7 @@ export const nicknameCommand: Command = {
     }
 
     try {
+      lockNick(ctx.guild.id, targetId, lock ? newNick : null);
       await targetMember.setNickname(newNick);
       if (newNick) {
         const embed = ctx.createEmbed('success').setDescription(formatString(t.nickname_changed, { target: targetMember.toString(), nick: newNick }));

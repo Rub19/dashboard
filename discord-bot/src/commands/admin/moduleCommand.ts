@@ -4,6 +4,9 @@ import { MODULES, getModule, isModuleEnabled, setModuleEnabled } from '../../ser
 import { noticeEmbed } from '../../utils/embeds.js';
 import { formatString, getTranslation } from '../../utils/i18n.js';
 import { guildConfigService } from '../../services/guildConfigService.js';
+import { EXTRA_BY_ID } from '../../modules/extras/catalog.js';
+import { settingsView } from '../../modules/extras/panel.js';
+import { trg } from '../../utils/tr.js';
 
 /**
  * /module — Active ou désactive un module entier du bot sur ce serveur. C'est le même interrupteur que celui du hub du
@@ -55,17 +58,19 @@ export const moduleCommand: Command = {
     moduleKey = ctx.interaction.options.getString('nom');
     active = ctx.interaction.options.getBoolean('activer');
 
-    // Sans argument (ou sans état demandé) : liste de tous les modules avec leur état
+    const extra = moduleKey ? EXTRA_BY_ID.get(findModule(moduleKey)?.id ?? '') : undefined;
+    if (extra) {
+      if (active !== null) setModuleEnabled(guildId, extra.id, active, 'DISCORD_COMMAND', ctx.author.id);
+      await ctx.interaction.reply(settingsView(ctx.guild, extra));
+      return;
+    }
+
     if (!moduleKey || active === null) {
-      const lines = MODULES.map((m) => `${isModuleEnabled(guildId, m.id) ? '🟢' : '⚫'} ${m.emoji} **${m.label}** \`${m.id}\``);
-      const half = Math.ceil(lines.length / 2);
+      const lines = MODULES.map((m) => `${isModuleEnabled(guildId, m.id) ? '🟢' : '⚫'} ${m.emoji} **${trg(ctx.guild, m.label)}** \`${m.id}\``);
       const embed = ctx
         .createEmbed('info')
         .setTitle(t.module_list_title)
-        .addFields(
-          { name: '​', value: lines.slice(0, half).join('\n'), inline: true },
-          { name: '​', value: lines.slice(half).join('\n'), inline: true }
-        )
+        .setDescription(lines.join('\n'))
         .setFooter({ text: t.module_list_footer });
       await ctx.reply({ embeds: [embed] });
       return;

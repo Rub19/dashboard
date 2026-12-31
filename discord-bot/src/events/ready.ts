@@ -1,3 +1,5 @@
+import { everyMinute } from '../modules/extras/community.js';
+import { cleanChannels } from '../modules/extras/server.js';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -161,6 +163,17 @@ async function syncBotProfile(client: Client<true>): Promise<void> {
   }
 }
 
+let extrasTimer: NodeJS.Timeout | undefined;
+
+function startExtras(client: Client): void {
+  clearInterval(extrasTimer);
+  extrasTimer = setInterval(() => {
+    void everyMinute(client).catch((err) => logger.warn('[Extras] tâche périodique :', err));
+    void cleanChannels(client).catch((err) => logger.warn('[Extras] nettoyage :', err));
+  }, 60_000);
+  extrasTimer.unref();
+}
+
 export async function onReady(client: Client<true>) {
   logger.success(`Connecté avec succès en tant que ${client.user.tag} !`);
 
@@ -188,6 +201,7 @@ export async function onReady(client: Client<true>) {
   initSecureRoles(client);
   levelingService.initialize(client);
   initEmergency(client);
+  startExtras(client);
 
   // Déploiement automatique des slash commands au démarrage
   await commandRegistry.deploySlashCommands();

@@ -1,3 +1,4 @@
+import { copyScriptMenu } from '../commands/admin/messageCommand.js';
 import { appealService } from '../modules/moderation/services/appealService.js';
 import { handleServerSelect } from '../modules/serverInfo/serverCommand.js';
 import { Interaction, MessageFlags } from 'discord.js';
@@ -59,6 +60,9 @@ import { guildJoinService } from '../services/guildJoinService.js';
 import { reportsService } from '../modules/reports/services/reportsService.js';
 import { REPORT_CONTEXT_MENUS } from '../modules/reports/commands/reportCommands.js';
 import { logger } from '../utils/logger.js';
+import { handleCommunity } from '../modules/extras/community.js';
+import { handleChannelTools } from '../modules/extras/commands.js';
+import { handleSettings } from '../modules/extras/panel.js';
 
 const botCommandStatsService = BotCommandStatsService.getInstance();
 const botTelemetryService = BotTelemetryService.getInstance();
@@ -118,6 +122,14 @@ export async function onInteractionCreate(interaction: Interaction) {
       return;
     }
   }
+  if ((interaction.isButton() || interaction.isAnySelectMenu() || interaction.isModalSubmit()) && /^xs?:/.test(interaction.customId)) {
+    await safeHandleComponent(interaction, 'extras', async () => {
+      if (interaction.customId.startsWith('xs:')) await handleSettings(interaction);
+      else if (interaction.customId.startsWith('x:channeltools:') && interaction.isButton()) await handleChannelTools(interaction);
+      else await handleCommunity(interaction);
+    });
+    return;
+  }
   // 1. Gestion des composants d'interaction (Boutons, Menus déroulants, Modals)
   if (interaction.isAnySelectMenu()) {
     if (interaction.customId.startsWith('srv:') && interaction.isStringSelectMenu()) {
@@ -134,6 +146,10 @@ export async function onInteractionCreate(interaction: Interaction) {
     }
     if (interaction.customId.startsWith('qsetup:') && interaction.isStringSelectMenu()) {
       await safeHandleComponent(interaction, 'quick_setup', () => guildSetupService.handle(interaction));
+      return;
+    }
+    if (interaction.customId.startsWith('music_')) {
+      await safeHandleComponent(interaction, 'music_select', () => DiscordMusicPanel.handleButtonInteraction(interaction));
       return;
     }
     if (interaction.customId.startsWith('plbrowse:') && interaction.isStringSelectMenu()) {
@@ -324,7 +340,7 @@ export async function onInteractionCreate(interaction: Interaction) {
 
   // 1.8 Menus contextuels (clic droit sur un message ou un membre)
   if (interaction.isContextMenuCommand()) {
-    const menu = REPORT_CONTEXT_MENUS.find((m) => m.data.name === interaction.commandName);
+    const menu = [...REPORT_CONTEXT_MENUS, copyScriptMenu].find((m) => m.data.name === interaction.commandName);
     if (menu && interaction.guildId) await safeHandleComponent(interaction, 'context_menu', () => menu.run(interaction as any));
     return;
   }

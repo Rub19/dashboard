@@ -1,3 +1,6 @@
+import { ratingView, ticketHours, ticketRating, ticketRow, ticketThreads } from '../../extras/tickets.js';
+import { panel } from '../../extras/community.js';
+import { text } from '../../../utils/components.js';
 import fs from 'fs';
 import path from 'path';
 import {
@@ -78,6 +81,9 @@ class TicketService {
         throw new Error('Catégorie de ticket introuvable.');
       }
 
+      const hours = ticketHours(guild.id);
+      if (hours?.block) throw new Error(hours.text);
+
       // Vérification anti-doublon et limite de tickets ouverts
       const openUserTickets = ticketRepository
         .getTickets(guild.id, { userId: user.id })
@@ -95,8 +101,11 @@ class TicketService {
       const ticketId = `TICKET-${totalTickets.toString().padStart(4, '0')}`;
 
       // Création du salon privé (mode "channel") ou du post de forum (mode "forum")
-      const forumMode = config.mode === 'forum';
-      const channel = forumMode
+      const threads = ticketThreads(guild);
+      const forumMode = config.mode === 'forum' || Boolean(threads);
+      const channel = threads
+        ? await this.createPrivateThread(threads, user, category, ticketId, formAnswers)
+        : forumMode
         ? await this.createForumPost(guild, user, category, ticketId, formAnswers, config)
         : await this.createPrivateChannel(guild, user, category, ticketId, totalTickets, config);
 
@@ -147,6 +156,7 @@ class TicketService {
 
       // Envoi du message de bienvenue et panel de contrôles
       if (!forumMode) await this.sendTicketChannelPanel(channel as TextChannel, ticket, category, user);
+      if (hours) await (channel as TextChannel).send(panel([text(hours.text)])).catch((err) => logger.warn('[TicketService] Message hors horaires :', err));
 
       // Exécution des règles d'automatisation
       ticket = await TicketAutomationEngine.executeTrigger(this.discordClient, 'TICKET_CREATED', ticket);
@@ -330,6 +340,26 @@ class TicketService {
     return thread;
   }
 
+  private async createPrivateThread(base: TextChannel, user: User, category: TicketCategory, ticketId: string, answers: Record<string, any>): Promise<ThreadChannel> {
+    const { guild } = base;
+    const team = category.assignedTeamId ? ticketRepository.getTeams(guild.id).find((t) => t.id === category.assignedTeamId) : undefined;
+    const roleIds = [...new Set([...(category.supportRoleIds ?? []), ...(team?.roleIds ?? [])])];
+    const thread = await base.threads.create({
+      name: buildForumPostName(ticketId, answers, category.name),
+      type: ChannelType.PrivateThread,
+      invitable: false,
+      reason: `Ticket ${ticketId} • ${user.tag}`,
+    });
+    const draft = { id: ticketId, guildId: guild.id, priority: category.defaultPriority || 'NORMAL', status: 'OPEN', answers } as Ticket;
+    const message = this.buildTicketPanelMessage(guild, draft, category, user);
+    await thread.send({
+      ...message,
+      content: [message.content, ...roleIds.map((id) => `<@&${id}>`)].join(' '),
+      allowedMentions: { users: [user.id], roles: roleIds },
+    });
+    return thread as ThreadChannel;
+  }
+
   // --- Envoi du panel interactif dans le salon Discord ---
 
   private async sendTicketChannelPanel(
@@ -361,7 +391,7 @@ class TicketService {
       .replace('{server}', guild.name);
 
     const embed = new EmbedBuilder()
-      .setColor(category.color as `#${string}` || '#5865F2')
+      .setColor(category.color as `#${string}` || '#F4F4F6')
       .setTitle(`${category.emoji} ${ticket.id} • ${category.name}`)
       .setDescription(renderedWelcome)
       .addFields(
@@ -414,7 +444,7 @@ class TicketService {
     return {
       content: `<@${user.id}>`,
       embeds: [embed],
-      components: [row1],
+      components: [row1, ...ticketRow(guild, ticket.id)],
     };
   }
 
@@ -686,11 +716,13 @@ class TicketService {
       reason: `Fermeture ticket ${ticket.id} (${reason})`,
     });
 
-    // Envoi de la notification et demande d'avis
+    const rating = ticketRating(guild.id);
     if (channel) {
       try {
         const embed = baseEmbed('error', {
-          footerText: forumPost
+          footerText: rating
+            ? trg(guild, 'Le ticket disparaît dans deux minutes.')
+            : forumPost
             ? 'Ce post est archivé et verrouillé.'
             : 'Le salon sera supprimé automatiquement dans 5 secondes.',
         })
@@ -698,12 +730,13 @@ class TicketService {
           .setDescription(trg(guild, 'Ce ticket a été clôturé par **{tag}**.\n**Motif** : {reason}', { tag: closedBy.tag, reason }));
 
         await channel.send({ embeds: [embed] });
+        if (rating) await channel.send(ratingView(ticket));
 
         // Suppression différée du salon Discord (5 secondes pour laisser lire)
         if (!forumPost) {
           setTimeout(() => {
             channel.delete(`Fermeture ticket ${ticket.id} par ${closedBy.tag}`).catch(() => {});
-          }, 5000);
+          }, rating ? 120_000 : 5000);
         }
       } catch (err) {
         logger.warn(`[TicketService] Notification de fermeture non envoyée pour ${ticket.id} :`, err);
@@ -716,7 +749,9 @@ class TicketService {
         } catch (err) {
           logger.warn(`[TicketService] Tag "Fermé" non appliqué sur ${ticket.id} :`, err);
         }
-        await archiveForumPost(channel, `Fermeture ticket ${ticket.id} par ${closedBy.tag}`);
+        const archive = () => archiveForumPost(channel, `Fermeture ticket ${ticket.id} par ${closedBy.tag}`);
+        if (rating) setTimeout(() => void archive().catch((err) => logger.warn(`[TicketService] Archivage de ${ticket.id} :`, err)), 120_000);
+        else await archive();
       }
     }
 

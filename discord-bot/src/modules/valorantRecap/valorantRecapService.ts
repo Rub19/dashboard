@@ -133,7 +133,7 @@ export async function handleRecapButton(interaction: ButtonInteraction): Promise
     await interaction.reply({ content: 'Ce récap a expiré.', flags: MessageFlags.Ephemeral });
     return;
   }
-  const embed = new EmbedBuilder().setColor(record.won ? 0x35b86b : 0xe5484d).setTitle(record.title);
+  const embed = new EmbedBuilder().setColor(record.won ? 0x4cc38a : 0xf2555a).setTitle(record.title);
   if (kind === 'sb') {
     const allies = record.players.filter((p) => p.ally);
     const enemies = record.players.filter((p) => !p.ally);

@@ -40,7 +40,7 @@ export class DiscordFormPanel {
           (form.description ? `${form.description}\n\n` : '') +
             formatString(t.form_panel_default_desc, { category: form.category })
       )
-      .setColor((config.embedColor as any) || '#5865F2')
+      .setColor((config.embedColor as any) || '#F4F4F6')
       .setFooter({
         text: config.footerText || 'ETHONE Application Center',
         iconURL: 'https://ethone.dev/icons/ethone-icon-512.png?v=r2',

@@ -96,7 +96,7 @@ export const guildJoinService = {
       ? 'toutes en place'
       : `${missing} manquante${missing > 1 ? 's' : ''}`;
 
-    const card = container(hasCorePerms ? 0x10b981 : 0xf59e0b, [
+    const card = container(hasCorePerms ? 0x4cc38a : 0xffc53d, [
       inviterId ? text(`<@${inviterId}>`) : null,
       text(`## ${icon('a_logo', '🛡️')} | ${botName} ajouté avec succès`),
       separator(),
@@ -261,7 +261,7 @@ export const guildJoinService = {
       }
 
       const embed = new EmbedBuilder()
-        .setColor(0x10b981)
+        .setColor(0x4cc38a)
         .setTitle(trg(interaction, '✅ Salon système configuré'))
         .setDescription(trg(interaction, 'Le salon <#{channelId}> a été défini comme salon système pour les alertes et notifications.', { channelId }))
         .setFooter({
@@ -288,7 +288,7 @@ export const guildJoinService = {
       };
 
       const embed = new EmbedBuilder()
-        .setColor(0x10b981)
+        .setColor(0x4cc38a)
         .setTitle(trg(interaction, '⚙️ Langue mise à jour'))
         .setDescription(confirmationTexts[lang] || confirmationTexts.fr)
         .setFooter({
@@ -374,7 +374,7 @@ export const guildJoinService = {
       }
 
       const embed = new EmbedBuilder()
-        .setColor(0x10b981)
+        .setColor(0x4cc38a)
         .setTitle(trg(interaction, '⚡ Salon système créé'))
         .setDescription(trg(interaction, 'Le salon {targetChannel} a été créé et défini comme salon système pour ETHONE.', { targetChannel }))
         .setFooter({

@@ -11,7 +11,7 @@ import {
   VoiceConnectionStatus,
 } from '@discordjs/voice';
 import { Guild, VoiceBasedChannel } from 'discord.js';
-import { GuildMusicState, PlayerStatus, RepeatMode, Track, VoiceChannelInfo } from '../types/music.js';
+import { GuildMusicState, MusicFilterState, PlayerStatus, RepeatMode, Track, VoiceChannelInfo } from '../types/music.js';
 import { MusicQueue } from './musicQueue.js';
 import { musicPersistence } from '../storage/musicPersistence.js';
 import { musicProviderManager } from '../providers/musicProvider.js';
@@ -71,6 +71,10 @@ export interface IGuildMusicPlayer {
   setVolume(vol: number): void;
   toggleMute(): void;
   disconnect(): void;
+  setFilter?(filter: MusicFilterState): boolean;
+  playClip?(track: Track, startSeconds: number): Promise<boolean>;
+  endClips?(): Promise<void>;
+  isClipping?(): boolean;
 }
 
 export class GuildMusicPlayer implements IGuildMusicPlayer {

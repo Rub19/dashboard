@@ -4,6 +4,7 @@ import { Suspense, type ComponentType } from "react";
 import dynamic from "next/dynamic";
 import ModuleSkeleton from "@/components/discord/ModuleSkeleton";
 import { EmbedContext } from "./embedContext";
+import { EXTRA_IDS } from "./catalog";
 import { tx } from "@/lib/tx";
 
 /**
@@ -71,11 +72,14 @@ const NATIVE: Record<string, ComponentType<{ guildId: string }>> = {
   settings: native(() => import("./ConsoleSettings")),
 };
 
-export const hasEmbeddedPage = (moduleId: string) => moduleId in PAGES || moduleId in NATIVE;
+const Extra = dynamic(() => import("./modules/ConsoleExtra"), { ssr: false, loading: () => <ModuleSkeleton label={tx("Chargement du module")} /> });
+
+export const hasEmbeddedPage = (moduleId: string) => moduleId in PAGES || hasNativePage(moduleId);
 /** Module refait dans la console : son ancienne adresse ne fait que rediriger ici (pas de lien « Pleine page »). */
-export const hasNativePage = (moduleId: string) => moduleId in NATIVE;
+export const hasNativePage = (moduleId: string) => moduleId in NATIVE || EXTRA_IDS.includes(moduleId);
 
 export default function ModuleEmbed({ moduleId, guildId }: { moduleId: string; guildId: string }) {
+  if (EXTRA_IDS.includes(moduleId)) return <Extra guildId={guildId} id={moduleId} />;
   const Native = NATIVE[moduleId];
   if (Native) return <Native guildId={guildId} />;
   const Page = PAGES[moduleId];

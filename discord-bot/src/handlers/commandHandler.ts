@@ -1,3 +1,4 @@
+import { EXTRA_COMMANDS } from '../modules/extras/commands.js';
 import { Collection, REST, Routes } from 'discord.js';
 import { helpCommand } from '../commands/general/help.js';
 import { pingCommand } from '../commands/general/ping.js';
@@ -17,6 +18,8 @@ import { godmodeCommand } from '../commands/admin/godmodeCommand.js';
 import { rescueCommand } from '../commands/admin/rescueCommand.js';
 import { moduleCommand } from '../commands/admin/moduleCommand.js';
 import { setupCommand } from '../commands/admin/setupCommand.js';
+import { appearanceCommand } from '../commands/admin/appearanceCommand.js';
+import { copyScriptMenu, messageCommand } from '../commands/admin/messageCommand.js';
 import { languageCommand } from '../commands/general/language.js';
 import { warnCommand } from '../modules/moderation/commands/warn.js';
 import { warningsCommand } from '../modules/moderation/commands/warnings.js';
@@ -52,12 +55,6 @@ import { automodCommand } from '../modules/automod/commands/automodCommand.js';
 import { musicCommand } from '../commands/music/music.js';
 import {
   playCommand,
-  skipCommand,
-  pauseCommand,
-  resumeCommand,
-  stopCommand,
-  queueCommand,
-  playerCommand,
 } from '../commands/music/musicShortcuts.js';
 import { playlistCommand } from '../commands/music/playlistBrowser.js';
 import { joinCommand, disconnectCommand, voiceStatusCommand } from '../commands/music/voiceCommands.js';
@@ -118,6 +115,8 @@ class CommandRegistry {
     this.register(moduleCommand);
     this.register(setupCommand);
     this.register(languageCommand);
+    this.register(messageCommand);
+    this.register(appearanceCommand);
     this.register(ticketCommand);
     this.register(askCommand);
     this.register(imagineCommand);
@@ -158,12 +157,6 @@ class CommandRegistry {
     this.register(joinCommand);
     this.register(disconnectCommand);
     this.register(voiceStatusCommand);
-    this.register(skipCommand);
-    this.register(pauseCommand);
-    this.register(resumeCommand);
-    this.register(stopCommand);
-    this.register(queueCommand);
-    this.register(playerCommand);
     this.register(playlistCommand);
 
     this.register(spotifyCommand);
@@ -200,6 +193,7 @@ class CommandRegistry {
     this.register(twitterCommand);
     this.register(serverCommand);
     this.register(modCommand);
+    for (const command of EXTRA_COMMANDS) this.register(command);
   }
 
   public register(command: Command) {
@@ -218,15 +212,19 @@ class CommandRegistry {
   public async deploySlashCommands(fillTranslations = true): Promise<void> {
     const slashDataList = this.getAllCommands()
       .map((cmd) => commandTranslations.localize(cmd.slashData.toJSON()));
-    const contextMenus = REPORT_CONTEXT_MENUS.map((m) => m.data.toJSON());
+    const contextMenus = [...REPORT_CONTEXT_MENUS, copyScriptMenu].map((m) => m.data.toJSON());
 
     const rest = new REST({ version: '10' }).setToken(config.token);
 
     try {
       logger.info(`Déploiement de ${slashDataList.length} slash commands...`);
+      const live = (await rest.get(Routes.applicationCommands(config.clientId)).catch(() => [])) as Array<{ type?: number; name: string; description?: string; handler?: number; integration_types?: number[]; contexts?: number[] }>;
+      const entry = live
+        .filter((c) => c.type === 4)
+        .map(({ type, name, description, handler, integration_types, contexts }) => ({ type, name, description, handler, integration_types, contexts }));
       const deployed = (await rest.put(
         Routes.applicationCommands(config.clientId),
-        { body: [...slashDataList, ...contextMenus] }
+        { body: [...slashDataList, ...contextMenus, ...entry] }
       )) as Array<{ id: string; name: string }>;
       setCommandIds(deployed);
       logger.success('Slash commands déployées globalement avec succès (tous les serveurs, propagation ~1h).');

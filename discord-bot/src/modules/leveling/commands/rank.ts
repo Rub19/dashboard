@@ -18,15 +18,15 @@ import { trg } from '../../../utils/tr.js';
 
 export const rankCommand: Command = {
   name: 'rank',
-  description: 'Affiche votre niveau, rang et progression d’XP.',
+  description: 'Affiche ton niveau, rang et progression d’XP.',
   category: 'Leveling',
   slashData: new SlashCommandBuilder()
     .setName('rank')
-    .setDescription('Affiche votre niveau, rang et progression d’XP.')
+    .setDescription('Affiche ton niveau, rang et progression d’XP.')
     .addUserOption((opt) =>
       opt
         .setName('membre')
-        .setDescription('Le membre dont vous souhaitez consulter le niveau')
+        .setDescription('Le membre dont tu souhaites consulter le niveau')
         .setRequired(false)
     ),
 

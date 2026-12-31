@@ -33,7 +33,7 @@ export function buildTwitterUserEmbed(user: TwitterUserResult): {
     .setColor(0x000000)
     .setTitle(`𝕏 Profil X @${user.username}`)
     .setURL(user.profileUrl)
-    .setDescription(`Accédez au flux de posts, retweets et réponses de **@${user.username}**.`)
+    .setDescription(`Accède au flux de posts, retweets et réponses de **@${user.username}**.`)
     .addFields(
       { name: "Compte", value: `@${user.username}`, inline: true },
       { name: "Lien officiel", value: `[Profil X](${user.profileUrl})`, inline: true }

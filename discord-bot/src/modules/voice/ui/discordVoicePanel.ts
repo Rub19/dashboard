@@ -30,22 +30,22 @@ export class DiscordVoicePanel {
     const embed = baseEmbed('primary', { footerText: 'ETHONE Vocal, 0 commande requise' })
       .setTitle('🎛️ Salons vocaux personnalisés')
       .setDescription(
-        'Créez et contrôlez instantanément votre propre salon vocal temporaire !\n\n' +
+        'Crée et contrôle instantanément ton propre salon vocal temporaire !\n\n' +
         '**Comment ça marche ?**\n' +
-        '1️⃣ Cliquez sur **Créer mon salon** ci-dessous.\n' +
-        '2️⃣ Votre salon vocal privé est généré automatiquement.\n' +
-        '3️⃣ Gérez votre salon en toute liberté grâce au **Panneau de Contrôle** situé dans le chat de votre salon (verrouillage, whitelist, expulsion, limite de membres...).\n' +
+        '1️⃣ Clique sur **Créer mon salon** ci-dessous.\n' +
+        '2️⃣ Ton salon vocal privé est généré automatiquement.\n' +
+        '3️⃣ Gère ton salon en toute liberté grâce au **Panneau de Contrôle** situé dans le chat de ton salon (verrouillage, whitelist, expulsion, limite de membres...).\n' +
         '4️⃣ Dès que tout le monde quitte le salon, il est nettoyé automatiquement.'
       )
       .addFields(
         {
           name: '🔒 Sécurité & Liberté',
-          value: 'Verrouillez votre salon, ajoutez des amis en Whitelist ou bannissez des importuns en 1 clic.',
+          value: 'Verrouille ton salon, ajoute des amis en Whitelist ou bannis des importuns en 1 clic.',
           inline: true,
         },
         {
           name: '⚙️ Préférences Enregistrées',
-          value: 'Configurez votre nom par défaut et votre limite une seule fois, ils seront réutilisés à chaque création.',
+          value: 'Configure ton nom par défaut et ta limite une seule fois, ils seront réutilisés à chaque création.',
           inline: true,
         }
       );
@@ -79,7 +79,7 @@ export class DiscordVoicePanel {
       footerText: 'ETHONE Personal Voice • Réservé au propriétaire & admins',
     })
       .setTitle(`🎙️ Panneau de Contrôle — ${room.name}`)
-      .setDescription('Gérez votre salon temporaire sans aucune commande. Tous les boutons ci-dessous sont instantanés.')
+      .setDescription('Gère ton salon temporaire sans aucune commande. Tous les boutons ci-dessous sont instantanés.')
       .addFields(
         { name: '👑 Propriétaire', value: room.ownerId === 'ownerless' ? 'Aucun' : `<@${room.ownerId}>`, inline: true },
         { name: '👥 Limite', value: room.userLimit > 0 ? `${room.userLimit} personnes` : 'Illimitée', inline: true },
@@ -187,7 +187,7 @@ export class DiscordVoicePanel {
     if (customId === 'voice_create_room') {
       const member = await guild.members.fetch(interaction.user.id).catch(() => null);
       if (!member) {
-        await interaction.reply({ embeds: [baseEmbed('error').setDescription(trg(interaction, '❌ Impossible de récupérer vos informations de membre.'))], flags: MessageFlags.Ephemeral });
+        await interaction.reply({ embeds: [baseEmbed('error').setDescription(trg(interaction, '❌ Impossible de récupérer tes informations de membre.'))], flags: MessageFlags.Ephemeral });
         return;
       }
 
@@ -204,7 +204,7 @@ export class DiscordVoicePanel {
         );
 
         await interaction.reply({
-          embeds: [baseEmbed('warning').setDescription(trg(interaction, '⚠️ Vous possédez déjà un salon vocal actif : <#{id}> ({name}) !\nVous ne pouvez posséder qu\'un seul salon actif à la fois.', { id: existingRoom.id, name: existingRoom.name }))],
+          embeds: [baseEmbed('warning').setDescription(trg(interaction, '⚠️ Tu possèdes déjà un salon vocal actif : <#{id}> ({name}) !\nTu ne peux posséder qu\'un seul salon actif à la fois.', { id: existingRoom.id, name: existingRoom.name }))],
           components: [row],
           flags: MessageFlags.Ephemeral,
         });
@@ -224,8 +224,8 @@ export class DiscordVoicePanel {
       }
 
       await interaction.editReply({
-        embeds: [baseEmbed('success').setDescription(`🎉 Votre salon vocal **${result.channel.name}** (<#${result.channel.id}>) est prêt !\n` +
-          `👉 Retrouvez le **Panneau de Contrôle** directement dans le chat textuel de votre salon vocal pour le gérer.`)],
+        embeds: [baseEmbed('success').setDescription(`🎉 Ton salon vocal **${result.channel.name}** (<#${result.channel.id}>) est prêt !\n` +
+          `👉 Retrouve le **Panneau de Contrôle** directement dans le chat textuel de ton salon vocal pour le gérer.`)],
       });
       return;
     }
@@ -275,17 +275,17 @@ export class DiscordVoicePanel {
         .setTitle(trg(interaction, '📖 Comment ça marche ?'))
         .setDescription(
           '**1. Création simple et instantanée**\n' +
-          'Cliquez sur **Créer mon salon**. Le bot crée immédiatement un salon vocal avec votre nom et vos préférences.\n\n' +
-          '**2. Si vous êtes déjà en vocal**\n' +
-          'Vous serez automatiquement transféré dans votre nouveau salon sans coupure audio.\n\n' +
+          'Clique sur **Créer mon salon**. Le bot crée immédiatement un salon vocal avec ton nom et tes préférences.\n\n' +
+          '**2. Si tu es déjà en vocal**\n' +
+          'Tu seras automatiquement transféré dans ton nouveau salon sans coupure audio.\n\n' +
           '**3. Panneau de Contrôle 100% interactif**\n' +
-          'Dans le chat du salon vocal, un message interactif complet vous attend :\n' +
+          'Dans le chat du salon vocal, un message interactif complet t’attend :\n' +
           '• 🔒 **Verrouiller / Déverrouiller** : empêche les membres non autorisés d\'entrer.\n' +
-          '• 🛡️ **Whitelist** : autorise nominativement vos amis même si le salon est verrouillé.\n' +
+          '• 🛡️ **Whitelist** : autorise nominativement tes amis même si le salon est verrouillé.\n' +
           '• ⛔ **Banlist** : interdit l\'accès et expulse immédiatement l\'utilisateur indésirable.\n' +
-          '• ✏️ **Renommer & Limite** : changez le nom ou le nombre de places.\n' +
-          '• 🔇 **Mute & Expulsion** : gérez les membres présents.\n' +
-          '• 👑 **Transférer** : cédez la gestion du salon à un autre membre.\n\n' +
+          '• ✏️ **Renommer & Limite** : change le nom ou le nombre de places.\n' +
+          '• 🔇 **Mute & Expulsion** : gère les membres présents.\n' +
+          '• 👑 **Transférer** : cède la gestion du salon à un autre membre.\n\n' +
           '**4. Nettoyage intelligent**\n' +
           'Dès que le salon est vide, un compte à rebours de sécurité se déclenche. Si personne ne revient, le salon est automatiquement supprimé.'
         );
@@ -308,7 +308,7 @@ export class DiscordVoicePanel {
     const member = interaction.member as any;
     if (!VoiceOwnershipService.canManageRoom(room, member)) {
       await interaction.reply({
-        embeds: [baseEmbed('error').setDescription(trg(interaction, '🔒 Vous devez être le **propriétaire** de ce salon ou administrateur pour utiliser ce panneau.'))],
+        embeds: [baseEmbed('error').setDescription(trg(interaction, '🔒 Tu dois être le **propriétaire** de ce salon ou administrateur pour utiliser ce panneau.'))],
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -368,7 +368,7 @@ export class DiscordVoicePanel {
     if (action === 'voice_rename') {
       const modal = new ModalBuilder()
         .setCustomId(`modal_voice_rename:${room.id}`)
-        .setTitle(trg(interaction, 'Renommer votre salon vocal'));
+        .setTitle(trg(interaction, 'Renommer ton salon vocal'));
 
       const nameInput = new TextInputBuilder()
         .setCustomId('new_name')
@@ -402,7 +402,7 @@ export class DiscordVoicePanel {
     }
 
     if (action === 'voice_delete') {
-      await interaction.reply({ embeds: [baseEmbed('warning').setDescription(trg(interaction, '🗑️ Suppression immédiate de votre salon vocal...'))], flags: MessageFlags.Ephemeral });
+      await interaction.reply({ embeds: [baseEmbed('warning').setDescription(trg(interaction, '🗑️ Suppression immédiate de ton salon vocal...'))], flags: MessageFlags.Ephemeral });
       await TemporaryVoiceService.deleteRoomChannel(guild, room.id, `Supprimé par ${interaction.user.tag}`);
       return;
     }
@@ -411,13 +411,13 @@ export class DiscordVoicePanel {
     if (action === 'voice_whitelist_prompt') {
       const userSelect = new UserSelectMenuBuilder()
         .setCustomId(`voice_whitelist_select:${room.id}`)
-        .setPlaceholder(trg(interaction, 'Sélectionnez un membre à ajouter en Whitelist'))
+        .setPlaceholder(trg(interaction, 'Sélectionne un membre à ajouter en Whitelist'))
         .setMinValues(1)
         .setMaxValues(1);
 
       const row = new ActionRowBuilder<UserSelectMenuBuilder>().addComponents(userSelect);
       await interaction.reply({
-        embeds: [baseEmbed('info').setDescription(trg(interaction, '🛡️ **Gestion de la Whitelist** : Sélectionnez le membre à autoriser même si le salon est verrouillé.'))],
+        embeds: [baseEmbed('info').setDescription(trg(interaction, '🛡️ **Gestion de la Whitelist** : Sélectionne le membre à autoriser même si le salon est verrouillé.'))],
         components: [row],
         flags: MessageFlags.Ephemeral,
       });
@@ -427,13 +427,13 @@ export class DiscordVoicePanel {
     if (action === 'voice_banlist_prompt') {
       const userSelect = new UserSelectMenuBuilder()
         .setCustomId(`voice_banlist_select:${room.id}`)
-        .setPlaceholder(trg(interaction, 'Sélectionnez un membre à bannir du salon'))
+        .setPlaceholder(trg(interaction, 'Sélectionne un membre à bannir du salon'))
         .setMinValues(1)
         .setMaxValues(1);
 
       const row = new ActionRowBuilder<UserSelectMenuBuilder>().addComponents(userSelect);
       await interaction.reply({
-        embeds: [baseEmbed('info').setDescription(trg(interaction, '⛔ **Gestion de la Banlist** : Sélectionnez le membre à interdire (il sera également expulsé immédiatement).'))],
+        embeds: [baseEmbed('info').setDescription(trg(interaction, '⛔ **Gestion de la Banlist** : Sélectionne le membre à interdire (il sera également expulsé immédiatement).'))],
         components: [row],
         flags: MessageFlags.Ephemeral,
       });
@@ -443,13 +443,13 @@ export class DiscordVoicePanel {
     if (action === 'voice_mute_prompt') {
       const userSelect = new UserSelectMenuBuilder()
         .setCustomId(`voice_mute_select:${room.id}`)
-        .setPlaceholder(trg(interaction, 'Sélectionnez un membre à rendre muet / rétablir la parole'))
+        .setPlaceholder(trg(interaction, 'Sélectionne un membre à rendre muet / rétablir la parole'))
         .setMinValues(1)
         .setMaxValues(1);
 
       const row = new ActionRowBuilder<UserSelectMenuBuilder>().addComponents(userSelect);
       await interaction.reply({
-        embeds: [baseEmbed('info').setDescription(trg(interaction, '🔇 **Gestion Audio** : Sélectionnez un membre connecté pour couper son micro.'))],
+        embeds: [baseEmbed('info').setDescription(trg(interaction, '🔇 **Gestion Audio** : Sélectionne un membre connecté pour couper son micro.'))],
         components: [row],
         flags: MessageFlags.Ephemeral,
       });
@@ -459,13 +459,13 @@ export class DiscordVoicePanel {
     if (action === 'voice_kick_prompt') {
       const userSelect = new UserSelectMenuBuilder()
         .setCustomId(`voice_kick_select:${room.id}`)
-        .setPlaceholder(trg(interaction, 'Sélectionnez un membre à expulser du salon'))
+        .setPlaceholder(trg(interaction, 'Sélectionne un membre à expulser du salon'))
         .setMinValues(1)
         .setMaxValues(1);
 
       const row = new ActionRowBuilder<UserSelectMenuBuilder>().addComponents(userSelect);
       await interaction.reply({
-        embeds: [baseEmbed('info').setDescription(trg(interaction, '🚫 **Expulsion** : Sélectionnez un membre connecté pour le déconnecter du salon.'))],
+        embeds: [baseEmbed('info').setDescription(trg(interaction, '🚫 **Expulsion** : Sélectionne un membre connecté pour le déconnecter du salon.'))],
         components: [row],
         flags: MessageFlags.Ephemeral,
       });
@@ -475,13 +475,13 @@ export class DiscordVoicePanel {
     if (action === 'voice_transfer_prompt') {
       const userSelect = new UserSelectMenuBuilder()
         .setCustomId(`voice_transfer_select:${room.id}`)
-        .setPlaceholder(trg(interaction, 'Sélectionnez le nouveau propriétaire du salon'))
+        .setPlaceholder(trg(interaction, 'Sélectionne le nouveau propriétaire du salon'))
         .setMinValues(1)
         .setMaxValues(1);
 
       const row = new ActionRowBuilder<UserSelectMenuBuilder>().addComponents(userSelect);
       await interaction.reply({
-        embeds: [baseEmbed('info').setDescription(trg(interaction, '👑 **Transfert de Propriété** : Sélectionnez le membre à qui léguer le contrôle total du salon.'))],
+        embeds: [baseEmbed('info').setDescription(trg(interaction, '👑 **Transfert de Propriété** : Sélectionne le membre à qui léguer le contrôle total du salon.'))],
         components: [row],
         flags: MessageFlags.Ephemeral,
       });
@@ -510,7 +510,7 @@ export class DiscordVoicePanel {
     const member = interaction.member as any;
     if (!VoiceOwnershipService.canManageRoom(room, member)) {
       await interaction.reply({
-        embeds: [baseEmbed('error').setDescription(trg(interaction, '🔒 Vous devez être le propriétaire de ce salon pour effectuer cette action.'))],
+        embeds: [baseEmbed('error').setDescription(trg(interaction, '🔒 Tu dois être le propriétaire de ce salon pour effectuer cette action.'))],
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -529,7 +529,7 @@ export class DiscordVoicePanel {
         await VoicePermissionService.setUserAccess(channel, targetUserId, 'allow');
       }
       await interaction.reply({
-        embeds: [baseEmbed('success').setDescription(trg(interaction, '✅ <@{targetUserId}> a été ajouté à la **Whitelist** de votre salon vocal.', { targetUserId }))],
+        embeds: [baseEmbed('success').setDescription(trg(interaction, '✅ <@{targetUserId}> a été ajouté à la **Whitelist** de ton salon vocal.', { targetUserId }))],
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -537,7 +537,7 @@ export class DiscordVoicePanel {
 
     if (action === 'voice_banlist_select') {
       if (targetUserId === room.ownerId) {
-        await interaction.reply({ embeds: [baseEmbed('error').setDescription(trg(interaction, '❌ Vous ne pouvez pas vous bannir vous-même !'))], flags: MessageFlags.Ephemeral });
+        await interaction.reply({ embeds: [baseEmbed('error').setDescription(trg(interaction, '❌ Tu ne peux pas te bannir toi-même !'))], flags: MessageFlags.Ephemeral });
         return;
       }
       voiceRepository.addToBanlist(room.id, targetUserId, interaction.user.id, interaction.user.tag);
@@ -545,7 +545,7 @@ export class DiscordVoicePanel {
         await VoicePermissionService.setUserAccess(channel, targetUserId, 'block');
       }
       await interaction.reply({
-        embeds: [baseEmbed('error').setDescription(trg(interaction, '⛔ <@{targetUserId}> a été **banni** de votre salon vocal et expulsé s\'il était présent.', { targetUserId }))],
+        embeds: [baseEmbed('error').setDescription(trg(interaction, '⛔ <@{targetUserId}> a été **banni** de ton salon vocal et expulsé s\'il était présent.', { targetUserId }))],
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -555,7 +555,7 @@ export class DiscordVoicePanel {
       if (channel) {
         const targetMember = channel.members.get(targetUserId);
         if (!targetMember) {
-          await interaction.reply({ embeds: [baseEmbed('error').setDescription(trg(interaction, '❌ Ce membre n\'est pas connecté dans votre salon vocal.'))], flags: MessageFlags.Ephemeral });
+          await interaction.reply({ embeds: [baseEmbed('error').setDescription(trg(interaction, '❌ Ce membre n\'est pas connecté dans ton salon vocal.'))], flags: MessageFlags.Ephemeral });
           return;
         }
         const isMuted = targetMember.voice.serverMute;
@@ -572,7 +572,7 @@ export class DiscordVoicePanel {
 
     if (action === 'voice_kick_select') {
       if (targetUserId === room.ownerId) {
-        await interaction.reply({ embeds: [baseEmbed('error').setDescription(trg(interaction, '❌ Vous ne pouvez pas vous expulser vous-même !'))], flags: MessageFlags.Ephemeral });
+        await interaction.reply({ embeds: [baseEmbed('error').setDescription(trg(interaction, '❌ Tu ne peux pas t’expulser toi-même !'))], flags: MessageFlags.Ephemeral });
         return;
       }
       if (channel) {
@@ -588,7 +588,7 @@ export class DiscordVoicePanel {
           });
           await interaction.reply({ embeds: [baseEmbed('warning').setDescription(trg(interaction, '🚫 <@{targetUserId}> a été expulsé du salon vocal.', { targetUserId }))], flags: MessageFlags.Ephemeral });
         } else {
-          await interaction.reply({ embeds: [baseEmbed('error').setDescription(trg(interaction, '❌ Ce membre n\'est pas connecté dans votre salon vocal.'))], flags: MessageFlags.Ephemeral });
+          await interaction.reply({ embeds: [baseEmbed('error').setDescription(trg(interaction, '❌ Ce membre n\'est pas connecté dans ton salon vocal.'))], flags: MessageFlags.Ephemeral });
         }
       } else {
         await interaction.reply({ embeds: [baseEmbed('error').setDescription(trg(interaction, '❌ Salon vocal introuvable.'))], flags: MessageFlags.Ephemeral });
@@ -598,7 +598,7 @@ export class DiscordVoicePanel {
 
     if (action === 'voice_transfer_select') {
       if (targetUserId === room.ownerId) {
-        await interaction.reply({ embeds: [baseEmbed('error').setDescription(trg(interaction, '❌ Vous êtes déjà le propriétaire de ce salon.'))], flags: MessageFlags.Ephemeral });
+        await interaction.reply({ embeds: [baseEmbed('error').setDescription(trg(interaction, '❌ Tu es déjà le propriétaire de ce salon.'))], flags: MessageFlags.Ephemeral });
         return;
       }
       // Différer immédiatement : le fetch du nouveau propriétaire ci-dessous peut dépasser la
@@ -625,7 +625,7 @@ export class DiscordVoicePanel {
       }
 
       await interaction.editReply({
-        embeds: [baseEmbed('success').setDescription(trg(interaction, '👑 La propriété de votre salon a été transmise avec succès à <@{targetUserId}> !', { targetUserId }))],
+        embeds: [baseEmbed('success').setDescription(trg(interaction, '👑 La propriété de ton salon a été transmise avec succès à <@{targetUserId}> !', { targetUserId }))],
       });
       return;
     }
@@ -668,7 +668,7 @@ export class DiscordVoicePanel {
       });
 
       await interaction.reply({
-        embeds: [baseEmbed('success').setDescription(trg(interaction, '✅ Vos préférences de salon vocal ont été enregistrées avec succès ! Elles seront appliquées lors de votre prochaine création.'))],
+        embeds: [baseEmbed('success').setDescription(trg(interaction, '✅ Tes préférences de salon vocal ont été enregistrées avec succès ! Elles seront appliquées lors de ta prochaine création.'))],
         flags: MessageFlags.Ephemeral,
       });
       return;

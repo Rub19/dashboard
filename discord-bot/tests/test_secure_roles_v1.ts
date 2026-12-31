@@ -87,7 +87,7 @@ const bob = mkMember('bob', []);
 console.log('\nSécurisation');
 let err = '';
 await svc.secureRole(guild, mod.id, OWNER).catch((e) => (err = e.message));
-ok(/Activez d’abord/.test(err), 'refusé tant que le module n’est pas activé');
+ok(/Active d’abord/.test(err), 'refusé tant que le module n’est pas activé');
 ok(!reg.isModuleEnabled(G, 'secureroles'), 'désactivé par défaut dans le registre');
 store.updateConfig(G, { enabled: true });
 for (const [r, re, label] of [[harmless, /aucune permission sensible/, 'rôle sans permission sensible refusé'], [locked, /ne peut pas modifier/, 'rôle au-dessus du bot refusé']] as const) {

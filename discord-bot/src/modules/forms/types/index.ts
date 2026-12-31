@@ -193,7 +193,7 @@ export const DiscordPanelConfigSchema = z.object({
   channelId: z.string().default(''),
   messageId: z.string().optional(),
   embedTitle: z.string().default('📝 Formulaire de Candidature'),
-  embedDescription: z.string().default('Cliquez sur le bouton ci-dessous pour postuler.'),
+  embedDescription: z.string().default('Clique sur le bouton ci-dessous pour postuler.'),
   embedColor: z.string().default('#6366f1'),
   thumbnailUrl: z.string().default(''),
   imageUrl: z.string().default(''),
@@ -214,7 +214,7 @@ export const DiscordFormSchema = z.object({
   status: FormStatusSchema.default('DRAFT'),
   version: z.number().default(1),
   sections: z.array(FormSectionSchema).default([
-    { id: 'section-1', title: 'Informations Générales', description: 'Renseignez vos coordonnées', order: 0 },
+    { id: 'section-1', title: 'Informations Générales', description: 'Renseigne tes coordonnées', order: 0 },
   ]),
   fields: z.array(FormFieldSchema).default([]),
   conditions: z.array(FormConditionSchema).default([]),
@@ -237,7 +237,7 @@ export const DiscordFormSchema = z.object({
   panelConfig: DiscordPanelConfigSchema.prefault({
     channelId: '',
     embedTitle: '📝 Formulaire de Candidature',
-    embedDescription: 'Cliquez sur le bouton ci-dessous pour postuler.',
+    embedDescription: 'Clique sur le bouton ci-dessous pour postuler.',
     embedColor: '#6366f1',
     thumbnailUrl: '',
     imageUrl: '',

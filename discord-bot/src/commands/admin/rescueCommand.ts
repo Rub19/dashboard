@@ -118,7 +118,7 @@ export const rescueCommand: Command = {
               `• Mute vocal : ${currentGuildStatus.ownerStatus.isVoiceMuted ? '🚨 Oui' : '✅ Non'}\n` +
               `• Rôles mute : ${currentGuildStatus.ownerStatus.hasMuteRole ? '🚨 Oui (' + currentGuildStatus.ownerStatus.muteRoleNames.join(', ') + ')' : '✅ Aucun'}\n` +
               `• Permissions bot : ${currentGuildStatus.botHasPermissions.administrator ? '👑 Admin' : 'Modérateur'}`
-            : `Utilisez \`/rescue action:status serveur:<id>\` pour inspecter un serveur spécifique.`)
+            : `Utilise \`/rescue action:status serveur:<id>\` pour inspecter un serveur spécifique.`)
         );
 
       await ctx.reply({ embeds: [embed], ephemeral: true });
@@ -167,7 +167,7 @@ export const rescueCommand: Command = {
         const row = new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
           new StringSelectMenuBuilder()
             .setCustomId('rescue_guild_select')
-            .setPlaceholder(trg(ctx, 'Choisissez un serveur à secourir...'))
+            .setPlaceholder(trg(ctx, 'Choisis un serveur à secourir...'))
             .addOptions(
               statuses.slice(0, 25).map((s) => ({
                 label: s.guildName.slice(0, 50),
@@ -181,7 +181,7 @@ export const rescueCommand: Command = {
           embeds: [
             baseEmbed('info')
               .setTitle(trg(ctx, '🛡️ Centre de Sauvetage en DM'))
-              .setDescription(trg(ctx, 'Veuillez sélectionner le serveur sur lequel exécuter l\'action **{action}** :', { action })),
+              .setDescription(trg(ctx, 'Choisis le serveur sur lequel exécuter l\'action **{action}** :', { action })),
           ],
           components: [row],
           ephemeral: true,

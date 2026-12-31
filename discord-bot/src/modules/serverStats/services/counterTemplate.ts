@@ -175,7 +175,7 @@ export function renderTemplate(guild: Guild, template: string, now = new Date())
       case 'voice_now':
         return fmtInt(guild.voiceStates.cache.filter((v) => !!v.channelId).size);
       case 'role': {
-        if (!arg || !/^\d{5,25}$/.test(arg)) return bad('indiquez l’identifiant du rôle');
+        if (!arg || !/^\d{5,25}$/.test(arg)) return bad('indique l’identifiant du rôle');
         const role = guild.roles.cache.get(arg);
         return role ? fmtInt(role.members.size) : bad('rôle introuvable');
       }
@@ -192,7 +192,7 @@ export function renderTemplate(guild: Guild, template: string, now = new Date())
         return fmtInt(nextMilestone(guild.memberCount));
       case 'members_until': {
         const target = arg === 'next' ? nextMilestone(guild.memberCount) : Number(arg);
-        if (!Number.isFinite(target) || target <= 0) return bad('indiquez un objectif (ex. 15000) ou « next »');
+        if (!Number.isFinite(target) || target <= 0) return bad('indique un objectif (ex. 15000) ou « next »');
         return fmtInt(Math.max(0, target - guild.memberCount));
       }
       case 'days_until': {

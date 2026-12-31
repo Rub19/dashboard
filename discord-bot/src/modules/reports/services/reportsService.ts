@@ -70,7 +70,7 @@ class ReportsService {
       .setTitle(t('Signaler'))
       .addComponents(
         new ActionRowBuilder<TextInputBuilder>().addComponents(
-          new TextInputBuilder().setCustomId('reason').setLabel(t('Pourquoi signalez-vous ?')).setStyle(TextInputStyle.Paragraph).setMinLength(5).setMaxLength(500).setRequired(true).setPlaceholder(t('Décrivez le problème en quelques mots'))
+          new TextInputBuilder().setCustomId('reason').setLabel(t('Pourquoi ce signalement ?')).setStyle(TextInputStyle.Paragraph).setMinLength(5).setMaxLength(500).setRequired(true).setPlaceholder(t('Décrivez le problème en quelques mots'))
         )
       );
   }

@@ -31,25 +31,19 @@ import { initCustomCommandSync } from '../modules/customCommands/services/custom
 const BOT_SITE_URL = 'https://discord.ethone.dev';
 const BOT_DISPLAY_NAME = 'Etho';
 
-/**
- * « À propos de moi » du bot (400 caractères max), en anglais. Discord n'affiche PAS les liens Markdown `[texte](url)` dans les bios :
- * les liens sont donc des adresses courtes (le site et une redirection `/invite` vers l'autorisation Discord), avec des libellés en gras.
- */
-function buildBotBio(_clientId: string): string {
-  return [
-    `${BOT_DISPLAY_NAME}: the all-in-one Discord bot, run from a real-time dashboard (moderation, music, tickets, levels, security…).`,
-    `🌐 **Website:** ${BOT_SITE_URL}`,
-    `➕ **Invite:** ${BOT_SITE_URL}/invite`,
-  ].join('\n').slice(0, 400);
-}
+const BOT_BIO = [
+  'Musique avec paroles en direct, protection, modération, tickets et niveaux dans un seul bot. Tu allumes seulement ce qui te sert.',
+  '',
+  `**Site** ${BOT_SITE_URL}/bot`,
+  `**Inviter** ${BOT_SITE_URL}/invite`,
+].join('\n');
 
 /** Met la bio à jour uniquement si elle a changé (évite d'appeler l'API Discord à chaque démarrage). */
 async function syncBotBio(client: Client<true>): Promise<void> {
   try {
-    const bio = buildBotBio(client.user.id);
     const app = await client.application.fetch();
-    if ((app.description || '').trim() === bio) return;
-    await client.application.edit({ description: bio });
+    if ((app.description || '').trim() === BOT_BIO) return;
+    await client.application.edit({ description: BOT_BIO });
     logger.success("[Profil] Bio du bot mise à jour (site web + lien d'invitation).");
   } catch (err) {
     logger.warn('[Profil] Impossible de mettre à jour la bio du bot :', err);
@@ -65,14 +59,11 @@ const BANNER_CANDIDATES = [
   path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'etho-banner.png'),
 ];
 const BANNER_FILE = BANNER_CANDIDATES.find((candidate) => fs.existsSync(candidate)) ?? BANNER_CANDIDATES[0];
-/** Bannière animée (GIF) à côté de la PNG ; la PNG reste le repli si Discord refuse le GIF. */
-const ANIMATED_BANNER_FILE = BANNER_FILE.replace(/etho-banner\.png$/, 'etho-banner-animated.gif');
-
 const AVATAR_CANDIDATES = [
-  path.resolve(process.cwd(), 'assets', 'etho-avatar-animated.gif'),
-  path.resolve(process.cwd(), 'discord-bot', 'assets', 'etho-avatar-animated.gif'),
-  path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'assets', 'etho-avatar-animated.gif'),
-  path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'etho-avatar-animated.gif'),
+  path.resolve(process.cwd(), 'assets', 'etho-avatar.png'),
+  path.resolve(process.cwd(), 'discord-bot', 'assets', 'etho-avatar.png'),
+  path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', 'assets', 'etho-avatar.png'),
+  path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'etho-avatar.png'),
 ];
 const AVATAR_FILE = AVATAR_CANDIDATES.find((candidate) => fs.existsSync(candidate)) ?? AVATAR_CANDIDATES[0];
 
@@ -99,15 +90,7 @@ function writeProfileState(state: ProfileSyncState): void {
   }
 }
 
-/**
- * discord.js#resolveImage encode un Buffer brut en base64 avec le type MIME générique "image/jpg" (voir
- * DataResolver.js), quel que soit le format réel — inoffensif pour une image statique, mais ça fait perdre
- * l'animation d'un GIF (Discord ne le reconnaît plus comme animé). En construisant nous-mêmes la data URI avec
- * le bon type MIME, resolveImage la retourne telle quelle (il ne réécrit que les Buffers, pas les data URI).
- */
-function toDataUri(image: Buffer, mimeType: string): string {
-  return `data:${mimeType};base64,${image.toString('base64')}`;
-}
+const toDataUri = (image: Buffer): string => `data:image/png;base64,${image.toString('base64')}`;
 
 /**
  * Bannière et nom du bot. Chaque changement n'est envoyé qu'une fois (empreinte de la bannière, tentative de nom mémorisées dans
@@ -117,21 +100,13 @@ async function syncBotProfile(client: Client<true>): Promise<void> {
   const state = readProfileState();
 
   try {
-    const animated = fs.existsSync(ANIMATED_BANNER_FILE);
-    const image = fs.readFileSync(animated ? ANIMATED_BANNER_FILE : BANNER_FILE);
+    const image = fs.readFileSync(BANNER_FILE);
     const hash = createHash('sha1').update(image).digest('hex');
     if (state.bannerHash !== hash) {
-      try {
-        await client.user.setBanner(toDataUri(image, animated ? 'image/gif' : 'image/png'));
-        logger.success(`[Profil] Bannière du bot mise à jour${animated ? ' (animée)' : ''}.`);
-      } catch (err) {
-        if (!animated) throw err;
-        logger.warn('[Profil] Bannière animée refusée par Discord, repli sur la PNG :', err);
-        await client.user.setBanner(toDataUri(fs.readFileSync(BANNER_FILE), 'image/png'));
-        logger.success('[Profil] Bannière du bot mise à jour (statique).');
-      }
+      await client.user.setBanner(toDataUri(image));
       state.bannerHash = hash;
       writeProfileState(state);
+      logger.success('[Profil] Bannière du bot mise à jour.');
     }
   } catch (err) {
     logger.warn('[Profil] Impossible de mettre à jour la bannière du bot :', err);
@@ -141,7 +116,7 @@ async function syncBotProfile(client: Client<true>): Promise<void> {
     const image = fs.readFileSync(AVATAR_FILE);
     const hash = createHash('sha1').update(image).digest('hex');
     if (state.avatarHash !== hash) {
-      await client.user.setAvatar(toDataUri(image, 'image/gif'));
+      await client.user.setAvatar(toDataUri(image));
       state.avatarHash = hash;
       writeProfileState(state);
       logger.success('[Profil] Avatar du bot mis à jour.');

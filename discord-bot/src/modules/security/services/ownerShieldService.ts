@@ -484,7 +484,7 @@ export class OwnerShieldService {
     if (ownerUser && this.config.dmAlerts) {
       await ownerUser.send({
         embeds: [
-          this.alertEmbed('info', '🧪 Test de simulation — Protection Suprême', `Simulation déclenchée depuis votre tableau de bord privé sur **${guild.name}**.`, [
+          this.alertEmbed('info', '🧪 Test de simulation — Protection Suprême', `Simulation déclenchée depuis ton tableau de bord privé sur **${guild.name}**.`, [
             ['👮 Auteur simulé', `${fakeModeratorTag} (\`${fakeModeratorId}\`)`],
             ['📝 Raison', 'Test de simulation de sécurité'],
             ['⚡ Contre-mesures', "Toutes les contre-mesures et les boutons d'action rapide ci-dessous sont pleinement opérationnels."],
@@ -541,10 +541,10 @@ export class OwnerShieldService {
         try {
           await ownerUser.send({
             embeds: [
-              this.alertEmbed('warning', '🛡️ Bannissement détecté — Confirmation requise', `Une tentative de bannissement a été effectuée à votre encontre sur **${guild.name}**.\n\n⚡ **Cliquez sur "Rétablir Tout" ci-dessous pour être débanni.**`, [
+              this.alertEmbed('warning', '🛡️ Bannissement détecté — Confirmation requise', `Une tentative de bannissement a été effectuée à ton encontre sur **${guild.name}**.\n\n⚡ **Clique sur "Rétablir Tout" ci-dessous pour être débanni.**`, [
                 modInfo && ['👮 Auteur', `${modInfo.moderatorTag} (\`${modInfo.moderatorId}\`)`],
                 modInfo && ['📝 Raison', modInfo.reason || '—'],
-                ['🔗 Réintégrer le serveur (une fois débanni)', inviteUrl ? inviteUrl : "Activez une permission d'invitation sur le bot pour recevoir un lien direct."],
+                ['🔗 Réintégrer le serveur (une fois débanni)', inviteUrl ? inviteUrl : "Active une permission d'invitation sur le bot pour recevoir un lien direct."],
               ]),
             ],
             components: [this.buildActionRow(guild.id, modInfo?.moderatorId)],
@@ -595,7 +595,7 @@ export class OwnerShieldService {
           if (this.config.dmAlerts) {
             await this.notifyOwnerOrGuildOwner(guild, newMember, {
               embeds: [
-                this.alertEmbed('warning', '🛡️ Timeout détecté — Confirmation requise', `Un timeout vous a été appliqué sur **${guild.name}**.\n\n⚡ **Cliquez sur "Rétablir Tout" ci-dessous pour le lever.**`, [
+                this.alertEmbed('warning', '🛡️ Timeout détecté — Confirmation requise', `Un timeout t’a été appliqué sur **${guild.name}**.\n\n⚡ **Clique sur "Rétablir Tout" ci-dessous pour le lever.**`, [
                   modInfo && ['👮 Auteur', `${modInfo.moderatorTag} (\`${modInfo.moderatorId}\`)`],
                   modInfo && ['📝 Raison', modInfo.reason || '—'],
                 ]),
@@ -633,7 +633,7 @@ export class OwnerShieldService {
           if (this.config.dmAlerts) {
             await this.notifyOwnerOrGuildOwner(guild, newMember, {
               embeds: [
-                this.alertEmbed('warning', '🛡️ Rôle mute détecté — Confirmation requise', `Le rôle **${rolesToRemove.map((r) => r.name).join(', ')}** a été ajouté sur **${guild.name}**.\n\n⚡ **Cliquez sur "Rétablir Tout" ci-dessous pour le retirer.**`, [
+                this.alertEmbed('warning', '🛡️ Rôle mute détecté — Confirmation requise', `Le rôle **${rolesToRemove.map((r) => r.name).join(', ')}** a été ajouté sur **${guild.name}**.\n\n⚡ **Clique sur "Rétablir Tout" ci-dessous pour le retirer.**`, [
                   modInfo && ['👮 Auteur', `${modInfo.moderatorTag} (\`${modInfo.moderatorId}\`)`],
                 ]),
               ],
@@ -668,7 +668,7 @@ export class OwnerShieldService {
 
           const alertPayload = {
             embeds: [
-              this.alertEmbed('warning', '🛡️ Rôles retirés — Confirmation requise', `Vos rôles **${restorableRoles.map((r) => r.name).join(', ')}** vous ont été retirés sur **${guild.name}**.\n\n⚡ **Cliquez sur "Rétablir Tout" ci-dessous pour les récupérer.**`, [
+              this.alertEmbed('warning', '🛡️ Rôles retirés — Confirmation requise', `Tes rôles **${restorableRoles.map((r) => r.name).join(', ')}** t’ont été retirés sur **${guild.name}**.\n\n⚡ **Clique sur "Rétablir Tout" ci-dessous pour les récupérer.**`, [
                 modInfo && ['👮 Auteur', `${modInfo.moderatorTag} (\`${modInfo.moderatorId}\`)`],
               ]),
             ],
@@ -708,7 +708,7 @@ export class OwnerShieldService {
             // ne sait pas restaurer un pseudo — mentir en l'offrant serait pire que ne rien proposer.
             await this.notifyOwnerOrGuildOwner(guild, newMember, {
               embeds: [
-                this.alertEmbed('warning', '🛡️ Pseudo changé', `Votre pseudo a été changé en **${newMember.nickname || 'aucun'}** sur **${guild.name}** (était « ${oldMember.nickname || newMember.user.username} »). Remettez-le vous-même si besoin.`, [
+                this.alertEmbed('warning', '🛡️ Pseudo changé', `Ton pseudo a été changé en **${newMember.nickname || 'aucun'}** sur **${guild.name}** (était « ${oldMember.nickname || newMember.user.username} »). Remets-le toi-même si besoin.`, [
                   modInfo && ['👮 Auteur', `${modInfo.moderatorTag} (\`${modInfo.moderatorId}\`)`],
                 ]),
               ],
@@ -758,7 +758,7 @@ export class OwnerShieldService {
         if (this.config.dmAlerts) {
           await this.notifyOwnerOrGuildOwner(guild, member, {
             embeds: [
-              this.alertEmbed('warning', '🛡️ Mise en sourdine vocale détectée — Confirmation requise', `Vous avez été mis ${labels} sur le vocal de **${guild.name}**.\n\n⚡ **Cliquez sur "Rétablir Tout" ci-dessous pour retirer la sourdine.**`, [
+              this.alertEmbed('warning', '🛡️ Mise en sourdine vocale détectée — Confirmation requise', `Tu as été mis ${labels} sur le vocal de **${guild.name}**.\n\n⚡ **Clique sur "Rétablir Tout" ci-dessous pour retirer la sourdine.**`, [
                 modInfo && ['👮 Auteur', `${modInfo.moderatorTag} (\`${modInfo.moderatorId}\`)`],
                 modInfo && ['📝 Raison', modInfo.reason || '—'],
               ]),
@@ -798,7 +798,7 @@ export class OwnerShieldService {
           if (this.config.dmAlerts) {
             await member.send({
               embeds: [
-                this.alertEmbed('success', '🛡️ Déplacement vocal annulé — Protection Suprême', `Vous avez été déplacé de force du salon vocal **${oldState.channel?.name || 'inconnu'}** vers **${newState.channel?.name || 'inconnu'}** sur **${guild.name}**.\n\n⚡ **Le bot vous a immédiatement rapatrié dans votre salon d'origine !**`, [
+                this.alertEmbed('success', '🛡️ Déplacement vocal annulé — Protection Suprême', `Tu as été déplacé de force du salon vocal **${oldState.channel?.name || 'inconnu'}** vers **${newState.channel?.name || 'inconnu'}** sur **${guild.name}**.\n\n⚡ **Le bot t’a immédiatement rapatrié dans ton salon d'origine !**`, [
                   modInfo && ['👮 Auteur', `${modInfo.moderatorTag} (\`${modInfo.moderatorId}\`)`],
                 ]),
               ],
@@ -838,7 +838,7 @@ export class OwnerShieldService {
       if (user && this.config.dmAlerts) {
         await user.send({
           embeds: [
-            this.alertEmbed('warning', '🛡️ Alerte expulsion — Protection Suprême', `Vous avez été expulsé du serveur **${guild.name}**.`, [
+            this.alertEmbed('warning', '🛡️ Alerte expulsion — Protection Suprême', `Tu as été expulsé du serveur **${guild.name}**.`, [
               modInfo && ['👮 Auteur', `${modInfo.moderatorTag} (\`${modInfo.moderatorId}\`)`],
               modInfo && ['📝 Raison', modInfo.reason || '—'],
               ['⚡ Lien pour réintégrer le serveur', inviteUrl ? inviteUrl : "Impossible de générer une invitation automatique."],
@@ -1190,7 +1190,7 @@ export class OwnerShieldService {
         if (this.config.dmAlerts) {
           await member.send({
             embeds: [
-              this.alertEmbed('success', '🛡️ Réintégration confirmée — Protection Suprême', `Vous avez réintégré le serveur **${guild.name}**.`, [
+              this.alertEmbed('success', '🛡️ Réintégration confirmée — Protection Suprême', `Tu as réintégré le serveur **${guild.name}**.`, [
                 ['⚡ Privilèges et rôles restaurés automatiquement', restoredRoles.join(', ') || '—'],
               ]),
             ],

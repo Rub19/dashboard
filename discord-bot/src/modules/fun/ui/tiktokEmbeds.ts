@@ -36,7 +36,7 @@ export function buildTikTokUserEmbed(user: TikTokUserResult): {
     .setColor(0xfe2c55)
     .setTitle(`📱 Profil TikTok ${user.displayName}`)
     .setURL(user.profileUrl)
-    .setDescription(`Accédez directement au flux de vidéos, lives et créations de **${user.displayName}**.`)
+    .setDescription(`Accède directement au flux de vidéos, lives et créations de **${user.displayName}**.`)
     .addFields(
       { name: "Pseudo", value: user.username, inline: true },
       { name: "Lien officiel", value: `[Profil TikTok](${user.profileUrl})`, inline: true }

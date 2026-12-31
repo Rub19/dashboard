@@ -2,6 +2,22 @@ export type Release = { version: string; date: string; title: string; items: str
 
 export const NEWS: Release[] = [
   {
+    version: "2.3.0",
+    date: "2026-12-31",
+    title: "Messages programmés, modules plus clairs et rôles par réaction",
+    items: [
+      "Nouveau module Messages programmés : toutes les heures, chaque jour, chaque semaine ou chaque mois.",
+      "Rôles par réaction sur n’importe quel message, réactions automatiques, archive des épingles et salons fermés la nuit.",
+      "`/antiraid bannir` bannit une liste de comptes d’un coup. L’équipe est toujours protégée.",
+      "`/voice deplacer` envoie tout un vocal dans un autre, et `/invitations bonus` ajoute des invitations.",
+      "Giveaways : invitations minimum et rôle donné aux gagnants. Boutique : stock limité.",
+      "Fin de live : durée, pic de spectateurs et jeu affichés dans l’annonce.",
+      "`/module` et `/setup` refaits avec des blocs repliables, et tous les modules réécrits plus simplement.",
+      "Carte d’accueil refaite, traduite, avec l’accès direct à la console.",
+      "Le bot tutoie partout, avec le nouveau logo.",
+    ],
+  },
+  {
     version: "2.2.0",
     date: "2026-12-31",
     title: "Actions sur événement, rôles en masse et messages supprimés",

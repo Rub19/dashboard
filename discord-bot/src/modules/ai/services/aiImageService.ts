@@ -74,7 +74,7 @@ export class AIImageService {
       logger.error('[AIImageService] Erreur lors de la génération d\'image :', err);
       return {
         success: false,
-        error: 'Impossible de générer l\'image pour le moment. Veuillez réessayer plus tard.',
+        error: 'Impossible de générer l\'image pour le moment. Réessaye plus tard.',
       };
     }
   }

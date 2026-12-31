@@ -188,7 +188,7 @@ export class BackupService {
     if (snapshot.guildId !== params.guildId) {
       if (!params.allowCrossGuildMigration) {
         throw new Error(
-          trs('Ce fichier de sauvegarde appartient au serveur Discord "{guildId}". Pour l\'importer sur ce serveur ("{guildId1}"), activez explicitement l\'option de migration inter-serveur.', { guildId: snapshot.guildId, guildId1: params.guildId })
+          trs('Ce fichier de sauvegarde appartient au serveur Discord "{guildId}". Pour l\'importer sur ce serveur ("{guildId1}"), active explicitement l\'option de migration inter-serveur.', { guildId: snapshot.guildId, guildId1: params.guildId })
         );
       }
       // Re-bind to current guild and re-sign

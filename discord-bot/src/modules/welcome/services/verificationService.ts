@@ -71,7 +71,7 @@ export class VerificationService {
         reason: 'Validation de l’étape de vérification des membres',
       });
 
-      return { success: true, message: 'Félicitations, votre profil est désormais vérifié !' };
+      return { success: true, message: 'Félicitations, ton profil est désormais vérifié !' };
     } catch (err: any) {
       logger.error(`[VerificationService] Échec vérification pour ${member.user.tag}:`, err);
       return { success: false, message: 'Une erreur est survenue lors de la vérification.' };

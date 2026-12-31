@@ -44,7 +44,7 @@ export const LevelingConfigSchema = z.object({
   levelUpChannelId: z.string().nullable().default(null),
   levelUpMessage: z
     .string()
-    .default('🎉 Félicitations {user} ! Vous venez d’atteindre le **niveau {level}** !'),
+    .default('🎉 Félicitations {user} ! Tu viens d’atteindre le **niveau {level}** !'),
   rewardType: RewardDistributionTypeSchema.default('cumulative'),
   excludedChannelIds: z.array(z.string()).default([]),
   excludedRoleIds: z.array(z.string()).default([]),

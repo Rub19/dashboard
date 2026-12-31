@@ -137,6 +137,7 @@ export const CATEGORIES: Category[] = [
       { id: "rolecommand", title: "Commande de rôles", desc: "Donne ou retire un rôle à un membre, ou à tout le serveur d’un coup.", icon: SquareUserRound, target: mod("rolecommand"), toggle: "rolecommand" },
       { id: "snipe", title: "Messages supprimés", desc: "L’équipe relit les derniers messages supprimés d’un salon. Rien n’est enregistré sur le disque.", icon: History, target: mod("snipe"), toggle: "snipe" },
       { id: "automodsanction", title: "Sanction après l’AutoMod", desc: "Sanctionne l’auteur quand l’AutoMod de Discord bloque son message.", icon: ShieldAlert, target: mod("automodsanction"), toggle: "automodsanction" },
+      { id: "nightclose", title: "Salons fermés la nuit", desc: "Ferme des salons à une heure et les rouvre à une autre, tous les jours.", icon: Moon, target: mod("nightclose"), toggle: "nightclose" },
       { id: "channeltools", title: "Outils de salon", desc: "Recrée un salon vide à l’identique ou copie ses permissions vers un autre.", icon: Hash, target: mod("channeltools"), toggle: "channeltools" },
     ],
   },
@@ -183,7 +184,7 @@ export const CATEGORIES: Category[] = [
       { id: "confessions", title: "Confessions", desc: "Les membres publient un message sans montrer leur nom.", icon: MessageSquareQuote, target: mod("confessions"), toggle: "confessions" },
       { id: "autoboards", title: "Classements automatiques", desc: "Publie le classement des membres les plus actifs et récompense le premier.", icon: Trophy, target: mod("autoboards"), toggle: "autoboards" },
       { id: "partygames", title: "Jeux entre membres", desc: "Morpion, puissance 4, pierre-feuille-ciseaux et « tu préfères ».", icon: Gamepad2, target: mod("partygames"), toggle: "partygames" },
-      { id: "giveawayplus", title: "Giveaways étendus", desc: "Chances en plus, rôles exclus et activité minimale pour tous les giveaways.", icon: Gift, target: mod("giveawayplus"), toggle: "giveawayplus" },
+      { id: "giveawayplus", title: "Giveaways étendus", desc: "Chances en plus, rôles exclus, conditions et rôle des gagnants pour tous les giveaways.", icon: Gift, target: mod("giveawayplus"), toggle: "giveawayplus" },
     ],
   },
   {
@@ -219,6 +220,10 @@ export const CATEGORIES: Category[] = [
       { id: "modmail", title: "Messages à l’équipe", desc: "Un membre écrit à Etho en privé, ton équipe lui répond depuis un fil.", icon: MailOpen, target: mod("modmail"), toggle: "modmail" },
       { id: "autoreply", title: "Réponses automatiques", desc: "Etho répond quand un message contient un mot choisi, avec un délai par membre.", icon: MessageCircleReply, target: mod("autoreply"), toggle: "autoreply" },
       { id: "eventrules", title: "Actions sur événement", desc: "Quand un membre arrive, réagit, booste ou monte de niveau, Etho écrit un message ou change un rôle.", icon: Sparkles, target: mod("eventrules"), toggle: "eventrules" },
+      { id: "schedules", title: "Messages programmés", desc: "Etho écrit tes messages à heure fixe : toutes les heures, chaque jour, chaque semaine ou chaque mois.", icon: Timer, target: mod("schedules"), toggle: "schedules" },
+      { id: "autoreact", title: "Réactions automatiques", desc: "Etho ajoute un émoji quand un message contient un mot choisi.", icon: Sparkles, target: mod("autoreact"), toggle: "autoreact" },
+      { id: "pinarchive", title: "Archive des épingles", desc: "Copie chaque message épinglé dans un salon, sans la limite d’épingles de Discord.", icon: Pin, target: mod("pinarchive"), toggle: "pinarchive" },
+      { id: "reactionroles", title: "Rôles par réaction", desc: "Un membre réagit à un message de ton choix et reçoit un rôle. Il le perd en retirant sa réaction.", icon: Tag, target: mod("reactionroles"), toggle: "reactionroles" },
       { id: "bump", title: "Rappel de bump", desc: "Prévient deux heures après un bump réussi sur Disboard.", icon: BellRing, target: mod("bump"), toggle: "bump" },
       { id: "todo", title: "Liste de tâches", desc: "Chaque membre garde sa liste, visible par lui seul.", icon: ListChecks, target: mod("todo"), toggle: "todo" },
       { id: "ticketplus", title: "Tickets étendus", desc: "Horaires, note du membre, demande de fermeture, notes internes et fils privés.", icon: Ticket, target: mod("ticketplus"), toggle: "ticketplus" },
@@ -239,7 +244,7 @@ export const CATEGORIES: Category[] = [
   },
 ];
 
-export const EXTRA_IDS = ["honeypot", "quarantine", "stickyroles", "rolelinks", "personalroles", "rolerestore", "nicklock", "nickclean", "supportrole", "channeltools", "autochannels", "modmail", "confessions", "autoreply", "bump", "autoboards", "partygames", "todo", "ticketplus", "giveawayplus", "eventrules", "rolecommand", "snipe", "automodsanction"];
+export const EXTRA_IDS = ["honeypot", "quarantine", "stickyroles", "rolelinks", "personalroles", "rolerestore", "nicklock", "nickclean", "supportrole", "channeltools", "autochannels", "modmail", "confessions", "autoreply", "bump", "autoboards", "partygames", "todo", "ticketplus", "giveawayplus", "eventrules", "schedules", "reactionroles", "autoreact", "nightclose", "pinarchive", "rolecommand", "snipe", "automodsanction"];
 export const EXTRA_FEATURES = CATEGORIES.flatMap((c) => c.features).filter((f) => EXTRA_IDS.includes(f.id));
 
 export const CATEGORY_BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c])) as Record<CategoryId, Category>;

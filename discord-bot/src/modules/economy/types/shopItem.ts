@@ -8,6 +8,7 @@ export const ShopItemSchema = z.object({
   description: z.string().default(''),
   price: z.number().min(0).default(100),
   enabled: z.boolean().default(true),
+  stock: z.number().int().min(0).max(100000).nullable().default(null),
 });
 
 export type ShopItem = z.infer<typeof ShopItemSchema>;

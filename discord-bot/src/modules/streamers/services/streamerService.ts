@@ -20,6 +20,7 @@ import {
 import { logger } from '../../../utils/logger.js';
 import { getAppEmoji } from '../../../services/appEmojis.js';
 import { BRAND_COLORS } from '../../../utils/embeds.js';
+import { formatDuration } from '../../../utils/components.js';
 import { trg } from '../../../utils/tr.js';
 
 const PLATFORM_COLORS: Record<StreamPlatform, number> = {
@@ -346,6 +347,7 @@ export class StreamerService {
         title: live.title,
         game: live.game,
         viewers: live.viewers,
+        peakViewers: live.viewers ?? 0,
         thumbnailUrl: live.thumbnailUrl,
         avatarUrl: live.avatarUrl,
         streamUrl: live.streamUrl,
@@ -362,6 +364,7 @@ export class StreamerService {
         title: live.title,
         game: live.game,
         viewers: live.viewers,
+        peakViewers: Math.max(streamer.peakViewers ?? 0, live.viewers ?? 0),
         thumbnailUrl: live.thumbnailUrl,
       });
     }
@@ -429,7 +432,7 @@ export class StreamerService {
       if (config.showViewers !== false && live.viewers !== undefined) {
         desc += `👥 **Spectateurs :** \`${live.viewers.toLocaleString('fr-FR')}\`\n`;
       }
-      desc += `\n${sparklesEmoji} *Cliquez sur le bouton ci-dessous pour rejoindre la diffusion !*`;
+      desc += `\n${sparklesEmoji} *Clique sur le bouton ci-dessous pour rejoindre la diffusion !*`;
       embed.setDescription(desc);
       embed.setTimestamp();
 
@@ -511,7 +514,14 @@ export class StreamerService {
           })
           .setTitle(trg(msg, '⚫ {v0} a terminé son direct', { v0: streamer.displayName || streamer.username }))
           .setDescription(
-            trg(msg, 'La diffusion sur **{v0}** est terminée.\nMerci à toutes et à tous d\'avoir suivi le stream !', { v0: PLATFORM_NAMES[streamer.platform] })
+            [
+              trg(msg, 'Le direct sur **{v0}** est terminé.', { v0: PLATFORM_NAMES[streamer.platform] }),
+              streamer.title && `**${streamer.title.slice(0, 200)}**`,
+              '',
+              streamer.lastLiveAt && `⏱️ ${trg(msg, 'Durée')} · **${formatDuration((Date.now() - Date.parse(streamer.lastLiveAt)) / 1000)}**`,
+              streamer.peakViewers && `👥 ${trg(msg, 'Pic de spectateurs')} · **${streamer.peakViewers.toLocaleString('fr-FR')}**`,
+              streamer.game && `🎮 ${streamer.game}`,
+            ].filter((x) => typeof x === 'string').join('\n')
           )
           .setFooter({ text: trg(msg, 'ETHONE Stream Alerts · Stream hors ligne') })
           .setTimestamp();

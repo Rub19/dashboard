@@ -192,7 +192,7 @@ export const PREBUILT_TEMPLATES: WelcomeTemplate[] = [
           enabled: true,
           title: '🎫 Centre de Support Client',
           description:
-            'Bienvenue {user} ! Notre équipe d’assistance est à votre écoute. Ouvrez un ticket si vous avez la moindre question.',
+            'Bienvenue {user} ! Notre équipe d’assistance est à ton écoute. Ouvre un ticket si tu as la moindre question.',
           color: '#3B82F6',
           authorName: 'Assistance {server}',
           authorIconUrl: null,
@@ -203,7 +203,7 @@ export const PREBUILT_TEMPLATES: WelcomeTemplate[] = [
           showTimestamp: true,
           showThumbnail: true,
           fields: [
-            { id: 'f-faq', name: '📚 Documentation', value: 'Consultez les guides épinglés.', inline: true },
+            { id: 'f-faq', name: '📚 Documentation', value: 'Consulte les guides épinglés.', inline: true },
             { id: 'f-hours', name: '⏰ Horaires Staff', value: 'Actif 7j/7 avec réponse rapide.', inline: true },
           ],
         },
@@ -229,7 +229,7 @@ export const PREBUILT_TEMPLATES: WelcomeTemplate[] = [
           embed: {
             enabled: true,
             title: 'Assistance Disponible',
-            description: 'Un problème ? Utilisez le bouton Ouvrir un Ticket.',
+            description: 'Un problème ? Utilise le bouton Ouvrir un Ticket.',
             color: '#3B82F6',
             authorName: '{server}',
             authorIconUrl: null,

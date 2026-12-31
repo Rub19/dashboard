@@ -24,7 +24,7 @@ export const ticketCommand: Command = {
     .addStringOption((opt) =>
       opt
         .setName('sujet')
-        .setDescription('Motif ou description de votre demande')
+        .setDescription('Motif ou description de ta demande')
         .setRequired(false)
         .setMaxLength(100)
     ),

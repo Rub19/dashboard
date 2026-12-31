@@ -36,7 +36,7 @@ export function buildInstagramUserEmbed(user: InstagramUserResult): {
     .setColor(0xc13584)
     .setTitle(`📷 Profil Instagram @${user.username}`)
     .setURL(user.profileUrl)
-    .setDescription(`Accédez au flux photos, reels et stories de **@${user.username}**.`)
+    .setDescription(`Accède au flux photos, reels et stories de **@${user.username}**.`)
     .addFields(
       { name: "Pseudo", value: `@${user.username}`, inline: true },
       { name: "Lien officiel", value: `[Profil Instagram](${user.profileUrl})`, inline: true }

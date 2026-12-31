@@ -120,7 +120,7 @@ function alertChannel(guild: Guild) {
 
 export function buildEmergencyEmbed(guild: Guild, issues: EmergencyIssue[], test: boolean): EmbedBuilder {
   const body = test
-    ? 'Ceci est un **test** : si vous voyez ce message, les contacts d’urgence de ce serveur sont bien prévenus.'
+    ? 'Ceci est un **test** : si tu vois ce message, les contacts d’urgence de ce serveur sont bien prévenus.'
     : issues.map((i) => `**${i.title}** — ${i.detail}`).join('\n');
   return baseEmbed(test ? 'info' : 'error').setTitle(test ? trg(guild, '🧪 Test des contacts d’urgence') : trg(guild, '🚨 Problème sérieux détecté')).setDescription(body.slice(0, 3800)).setFooter({ text: trg(guild, '{name} · ETHONE', { name: guild.name }) });
 }

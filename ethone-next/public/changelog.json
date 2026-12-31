@@ -1,5 +1,21 @@
 [
   {
+    "version": "v2.3.0",
+    "date": "2026-12-31",
+    "title": "Messages programmés, modules plus clairs et rôles par réaction",
+    "items": [
+      "Nouveau module Messages programmés : toutes les heures, chaque jour, chaque semaine ou chaque mois.",
+      "Rôles par réaction sur n’importe quel message, réactions automatiques, archive des épingles et salons fermés la nuit.",
+      "`/antiraid bannir` bannit une liste de comptes d’un coup. L’équipe est toujours protégée.",
+      "`/voice deplacer` envoie tout un vocal dans un autre, et `/invitations bonus` ajoute des invitations.",
+      "Giveaways : invitations minimum et rôle donné aux gagnants. Boutique : stock limité.",
+      "Fin de live : durée, pic de spectateurs et jeu affichés dans l’annonce.",
+      "`/module` et `/setup` refaits avec des blocs repliables, et tous les modules réécrits plus simplement.",
+      "Carte d’accueil refaite, traduite, avec l’accès direct à la console.",
+      "Le bot tutoie partout, avec le nouveau logo."
+    ]
+  },
+  {
     "version": "v2.2.0",
     "date": "2026-12-31",
     "title": "Actions sur événement, rôles en masse et messages supprimés",
@@ -623,16 +639,6 @@
       "Les documents dépassés (anciens audits de migration, rapport d'architecture IA, plan de fonctionnalités, notes de refonte, ancienne passation) sont supprimés.",
       "La passation, le tutoriel de travail et le prompt de reprise décrivent l'état actuel (v1.78) : E:VAL sur iPhone, sécurité du serveur, commandes et vérifications.",
       "Politique de sécurité et README du Worker réécrits ; la version du bot est de nouveau alignée sur celle du site."
-    ]
-  },
-  {
-    "version": "v1.75.158",
-    "date": "2026-10-18",
-    "title": "Cache hybride Valorant étendu",
-    "items": [
-      "Le cache distant périmé est affiché immédiatement puis rafraîchi depuis HenrikDev sans remplacer une copie locale plus récente.",
-      "Le profil, le classement, la boutique, les missions, le battlepass et les réglages personnels utilisent maintenant un cache local et Supabase.",
-      "Les catalogues publics des cartes, agents et armes restent servis par valorant-api.com avec cache local uniquement."
     ]
   }
 ]

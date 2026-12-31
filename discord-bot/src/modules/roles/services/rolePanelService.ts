@@ -283,7 +283,7 @@ class RolePanelService {
       if (options.length > 0) {
         const selectMenu = new StringSelectMenuBuilder()
           .setCustomId(`role_select:${panel.id}`)
-          .setPlaceholder(panel.placeholder || 'Sélectionnez vos rôles...')
+          .setPlaceholder(panel.placeholder || 'Sélectionne tes rôles...')
           .setMinValues(0)
           .setMaxValues(options.length)
           .addOptions(options);
@@ -385,7 +385,7 @@ class RolePanelService {
         const prereqRole = guild.roles.cache.get(item.prerequisiteRoleId);
         return {
           success: false,
-          message: trg(guild, '🔒 Vous devez posséder le rôle **@{v0}** pour obtenir ce rôle.', { v0: prereqRole?.name || 'Requis' }),
+          message: trg(guild, '🔒 Tu dois posséder le rôle **@{v0}** pour obtenir ce rôle.', { v0: prereqRole?.name || 'Requis' }),
           action: 'denied',
         };
       }
@@ -449,7 +449,7 @@ class RolePanelService {
 
       return {
         success: true,
-        message: trg(guild, '🗑️ Le rôle **@{name}** vous a été retiré.', { name: role.name }),
+        message: trg(guild, '🗑️ Le rôle **@{name}** t’a été retiré.', { name: role.name }),
         action: 'removed',
       };
     } else {
@@ -481,7 +481,7 @@ class RolePanelService {
 
       return {
         success: true,
-        message: trg(guild, '✅ Le rôle **@{name}** vous a été attribué !{extraText}', { name: role.name, extraText }),
+        message: trg(guild, '✅ Le rôle **@{name}** t’a été attribué !{extraText}', { name: role.name, extraText }),
         action: 'added',
       };
     }

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export type FieldType = 'channel' | 'channels' | 'role' | 'roles' | 'text' | 'number' | 'choice' | 'switch' | 'pairs' | 'replies' | 'rules';
+export type FieldType = 'channel' | 'channels' | 'role' | 'roles' | 'text' | 'number' | 'choice' | 'switch' | 'pairs' | 'replies' | 'rules' | 'items';
 
 export interface RolePair {
   when: string;
@@ -24,7 +24,8 @@ export interface EventRule {
   text: string;
 }
 
-export type FieldValue = string | string[] | number | boolean | null | RolePair[] | AutoReply[] | EventRule[];
+export type Item = Record<string, string | number | null>;
+export type FieldValue = string | string[] | number | boolean | null | RolePair[] | AutoReply[] | EventRule[] | Item[];
 export type Values = Record<string, FieldValue>;
 
 export interface Field {
@@ -38,6 +39,8 @@ export interface Field {
   max?: number;
   unit?: string;
   options?: Array<[string, string]>;
+  pattern?: string;
+  item?: Field[];
 }
 
 export interface ExtraAction {
@@ -59,12 +62,14 @@ export interface ExtraDef {
 
 const id = z.string().regex(/^\d{17,20}$/);
 
+export const empty = (v: FieldValue): boolean => v === null || v === '' || (Array.isArray(v) && v.length === 0);
+
 const TYPES: Record<FieldType, (f: Field) => z.ZodType> = {
   channel: () => id.nullable(),
   role: () => id.nullable(),
   channels: (f) => z.array(id).max(f.max ?? 25),
   roles: (f) => z.array(id).max(f.max ?? 25),
-  text: (f) => z.string().trim().max(f.max ?? 1000),
+  text: (f) => (f.pattern ? z.string().trim().max(f.max ?? 1000).regex(new RegExp(f.pattern)) : z.string().trim().max(f.max ?? 1000)),
   number: (f) => z.number().int().min(f.min ?? 0).max(f.max ?? 1000),
   choice: (f) => z.enum((f.options ?? []).map(([v]) => v) as [string, ...string[]]),
   switch: () => z.boolean(),
@@ -84,6 +89,10 @@ const TYPES: Record<FieldType, (f: Field) => z.ZodType> = {
           .refine((r) => (r.on.endsWith('reaction') ? r.match !== '' : r.on !== 'level' || /^\d{0,4}$/.test(r.match)))
       )
       .max(f.max ?? 25),
+  items: (f) =>
+    z
+      .array(z.object(Object.fromEntries((f.item ?? []).map((sub) => [sub.key, TYPES[sub.type](sub)]))).strict().refine((row) => (f.item ?? []).every((sub) => !sub.required || !empty(row[sub.key] as FieldValue))))
+      .max(f.max ?? 25),
 };
 
 export const fieldSchema = (f: Field): z.ZodType => TYPES[f.type](f);
@@ -91,7 +100,5 @@ export const fieldSchema = (f: Field): z.ZodType => TYPES[f.type](f);
 export const patchSchema = (def: ExtraDef) => z.object(Object.fromEntries(def.fields.map((f) => [f.key, fieldSchema(f).optional()]))).strict();
 
 export const defaults = (def: ExtraDef): Values => Object.fromEntries(def.fields.map((f) => [f.key, f.fallback]));
-
-const empty = (v: FieldValue): boolean => v === null || v === '' || (Array.isArray(v) && v.length === 0);
 
 export const missingFields = (def: ExtraDef, values: Values): Field[] => def.fields.filter((f) => f.required && empty(values[f.key] ?? null));

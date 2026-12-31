@@ -6,7 +6,8 @@ import { trg } from '../../utils/tr.js';
 import { applySanction } from '../moderation/services/sanctionPipeline.js';
 import { ownerImmunityService } from '../../services/ownerImmunityService.js';
 import type { RolePair } from './fields.js';
-import { autoReply } from './replies.js';
+import { autoReact } from './automation.js';
+import { autoReply, takeTurn } from './replies.js';
 import { onHappening } from './events.js';
 import { extrasStore } from './store.js';
 
@@ -146,6 +147,7 @@ export async function onGuildMessage(message: Message<true>): Promise<void> {
   if (!message.author.bot && !message.webhookId && (await honeypot(message))) return;
   await autoChannel(message);
   if (!message.author.bot && !message.webhookId && !message.system && on(message.guildId, 'autoreply')) await autoReply(message, extrasStore.values(message.guildId, 'autoreply'));
+  if (!message.author.bot && !message.webhookId && !message.system && on(message.guildId, 'autoreact')) await autoReact(message);
 }
 
 export async function cleanChannels(client: Client): Promise<void> {
@@ -238,7 +240,10 @@ export async function syncSupport(member: GuildMember): Promise<void> {
   const status = !presence || presence.status === 'offline' ? null : (presence.activities.find((a) => a.type === ActivityType.Custom)?.state ?? '');
   const want = supports({ tag: Boolean(v.tag), status: String(v.status).trim() }, { tag: Boolean(user.primaryGuild?.identityEnabled) && user.primaryGuild?.identityGuildId === guild.id, status });
   if (want === null || want === member.roles.cache.has(role.id)) return;
-  await (want ? member.roles.add(role, 'Rôle de soutien') : member.roles.remove(role, 'Rôle de soutien')).catch(warn('rôle de soutien'));
+  const changed = await (want ? member.roles.add(role, 'Rôle de soutien') : member.roles.remove(role, 'Rôle de soutien')).then(() => true, warn('rôle de soutien'));
+  const thanks = guild.channels.cache.get(String(v.thanks));
+  if (!changed || !want || !v.thanksText || !thanks?.isSendable() || !takeTurn(`thanks:${guild.id}:${member.id}`, 86_400)) return;
+  await thanks.send({ content: String(v.thanksText).replaceAll('{membre}', () => `<@${member.id}>`), allowedMentions: { users: [member.id] } }).catch(warn('remerciement'));
 }
 
 export async function onUserUpdate(client: Client, userId: string): Promise<void> {

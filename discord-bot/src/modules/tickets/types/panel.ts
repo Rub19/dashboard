@@ -8,7 +8,7 @@ export const TicketPanelSchema = z.object({
   title: z.string().default('🎫 Support & Assistance'),
   description: z
     .string()
-    .default('Besoin d’aide ou d’une question ?\nCliquez sur le bouton ci-dessous pour ouvrir un ticket auprès de notre équipe.'),
+    .default('Besoin d’aide ou d’une question ?\nClique sur le bouton ci-dessous pour ouvrir un ticket auprès de notre équipe.'),
   color: z.string().default('#F4F4F6'),
   buttonLabel: z.string().default('Créer un ticket'),
   buttonEmoji: z.string().default('🎫'),

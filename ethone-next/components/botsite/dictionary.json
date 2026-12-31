@@ -1553,5 +1553,55 @@
   "en": "`/ping` is replaced by `/bot ping`.",
   "es": "`/ping` se sustituye por `/bot ping`.",
   "de": "`/ping` wird durch `/bot ping` ersetzt."
+ },
+ "Messages programmés, modules plus clairs et rôles par réaction": {
+  "en": "Scheduled messages, clearer modules and reaction roles",
+  "es": "Mensajes programados, módulos más claros y roles por reacción",
+  "de": "Geplante Nachrichten, klarere Module und Reaktionsrollen"
+ },
+ "Nouveau module Messages programmés : toutes les heures, chaque jour, chaque semaine ou chaque mois.": {
+  "en": "New Scheduled messages module: hourly, daily, weekly or monthly.",
+  "es": "Nuevo módulo Mensajes programados: cada hora, cada día, cada semana o cada mes.",
+  "de": "Neues Modul Geplante Nachrichten: stündlich, täglich, wöchentlich oder monatlich."
+ },
+ "Rôles par réaction sur n’importe quel message, réactions automatiques, archive des épingles et salons fermés la nuit.": {
+  "en": "Reaction roles on any message, automatic reactions, pin archive and channels closed at night.",
+  "es": "Roles por reacción en cualquier mensaje, reacciones automáticas, archivo de fijados y canales cerrados de noche.",
+  "de": "Reaktionsrollen auf jeder Nachricht, automatische Reaktionen, Pin-Archiv und nachts geschlossene Kanäle."
+ },
+ "`/antiraid bannir` bannit une liste de comptes d’un coup. L’équipe est toujours protégée.": {
+  "en": "`/antiraid bannir` bans a list of accounts at once. Staff is always protected.",
+  "es": "`/antiraid bannir` banea una lista de cuentas de una vez. El equipo siempre está protegido.",
+  "de": "`/antiraid bannir` bannt eine Liste von Konten auf einmal. Das Team ist immer geschützt."
+ },
+ "`/voice deplacer` envoie tout un vocal dans un autre, et `/invitations bonus` ajoute des invitations.": {
+  "en": "`/voice deplacer` moves a whole voice channel to another, and `/invitations bonus` adds invites.",
+  "es": "`/voice deplacer` mueve todo un canal de voz a otro, e `/invitations bonus` añade invitaciones.",
+  "de": "`/voice deplacer` verschiebt einen ganzen Sprachkanal, und `/invitations bonus` fügt Einladungen hinzu."
+ },
+ "Giveaways : invitations minimum et rôle donné aux gagnants. Boutique : stock limité.": {
+  "en": "Giveaways: minimum invites and a role for winners. Shop: limited stock.",
+  "es": "Sorteos: invitaciones mínimas y rol para los ganadores. Tienda: existencias limitadas.",
+  "de": "Giveaways: Mindestanzahl Einladungen und Rolle für Gewinner. Shop: begrenzter Vorrat."
+ },
+ "Fin de live : durée, pic de spectateurs et jeu affichés dans l’annonce.": {
+  "en": "End of stream: duration, peak viewers and game shown in the alert.",
+  "es": "Fin del directo: duración, máximo de espectadores y juego en el aviso.",
+  "de": "Streamende: Dauer, höchste Zuschauerzahl und Spiel in der Meldung."
+ },
+ "`/module` et `/setup` refaits avec des blocs repliables, et tous les modules réécrits plus simplement.": {
+  "en": "`/module` and `/setup` rebuilt with collapsible blocks, and every module rewritten in simpler words.",
+  "es": "`/module` y `/setup` rehechos con bloques plegables, y todos los módulos reescritos con palabras más simples.",
+  "de": "`/module` und `/setup` neu mit einklappbaren Blöcken, alle Module einfacher beschrieben."
+ },
+ "Carte d’accueil refaite, traduite, avec l’accès direct à la console.": {
+  "en": "Welcome card rebuilt and translated, with a direct link to the console.",
+  "es": "Tarjeta de bienvenida rehecha y traducida, con acceso directo a la consola.",
+  "de": "Willkommenskarte neu und übersetzt, mit direktem Link zur Konsole."
+ },
+ "Le bot tutoie partout, avec le nouveau logo.": {
+  "en": "The new logo is used everywhere.",
+  "es": "El nuevo logo se usa en todas partes.",
+  "de": "Das neue Logo wird überall verwendet."
  }
 }

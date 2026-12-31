@@ -122,17 +122,17 @@ async function run() {
   assert(msg.flags === MessageFlags.IsComponentsV2, 'Drapeau IsComponentsV2 posé');
   assert(msg.components.length === 1 && msg.components[0].toJSON().accent_color === 0x4cc38a, 'Une seule carte, barre verte quand tout est en place');
   assert(card.includes(`<@${inviterId}>`), 'La carte mentionne l\'inviteur');
-  assert(card.includes('ajouté avec succès') && card.includes('toutes en place'), 'Titre et permissions toutes en place');
-  assert(card.includes('Rôle de Etho') && card.includes('Salon système'), 'Rôle et salon système listés');
-  assert(card.includes('/help') && card.includes('/setup') && card.includes('/verifier-permissions'), 'Commandes utiles réelles du bot');
+  assert(card.includes('est sur ton serveur') && card.includes('Permissions en place'), 'Titre et permissions toutes en place');
+  assert(card.includes('Place le rôle **Etho**') && card.includes('Presque tout est éteint'), 'Rôle et salon système listés');
+  assert(card.includes('/help') && card.includes('/setup') && card.includes('/module'), 'Commandes utiles réelles du bot');
   assert(card.includes('guild_join:language:') && card.includes('"value":"de"'), 'Sélecteur de langue (4 langues)');
-  assert(card.includes('Serveur support') && card.includes('Dashboard du serveur'), 'Boutons Support et Dashboard');
+  assert(card.includes('Serveur support') && card.includes('Ouvrir la console'), 'Boutons Support et Dashboard');
 
   console.log('\n--- 2. Permissions manquantes ---');
   const restrictedGuild = createMockGuild({ allPerms: false });
   const restricted: any = guildJoinService.buildJoinMessage(restrictedGuild, inviterId);
   const restrictedCard = JSON.stringify(restricted.components[0].toJSON());
-  assert(restrictedCard.includes('manquante'), 'Statut adapté si les permissions principales manquent');
+  assert(restrictedCard.includes('Permissions manquantes'), 'Statut adapté si les permissions principales manquent');
   assert(restricted.components[0].toJSON().accent_color === 0xffc53d, 'Barre ambre quand il manque des permissions');
 
   console.log('\n--- 3. Résolution de l\'inviteur ---');

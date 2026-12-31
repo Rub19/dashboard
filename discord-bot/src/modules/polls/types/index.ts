@@ -93,7 +93,7 @@ export const DiscordPollPanelConfigSchema = z.object({
   channelId: z.string().default(''),
   messageId: z.string().optional(),
   embedTitle: z.string().default('🗳️ Sondage Communautaire'),
-  embedDescription: z.string().default('Participez au vote dès maintenant ci-dessous.'),
+  embedDescription: z.string().default('Participe au vote dès maintenant ci-dessous.'),
   embedColor: z.string().default('#8b5cf6'),
   thumbnailUrl: z.string().default(''),
   imageUrl: z.string().default(''),
@@ -170,7 +170,7 @@ export const DiscordPollSchema = z.object({
   panelConfig: DiscordPollPanelConfigSchema.prefault({
     channelId: '',
     embedTitle: '🗳️ Sondage Communautaire',
-    embedDescription: 'Participez au vote dès maintenant ci-dessous.',
+    embedDescription: 'Participe au vote dès maintenant ci-dessous.',
     embedColor: '#8b5cf6',
     thumbnailUrl: '',
     imageUrl: '',

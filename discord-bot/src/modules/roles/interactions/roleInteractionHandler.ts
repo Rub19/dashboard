@@ -56,7 +56,7 @@ export async function handleRoleSelect(interaction: StringSelectMenuInteraction)
     }
 
     await interaction.editReply({
-      embeds: [baseEmbed('success').setDescription(messages.length > 0 ? messages.join('\n') : trg(interaction, '✅ Vos rôles ont été mis à jour.'))],
+      embeds: [baseEmbed('success').setDescription(messages.length > 0 ? messages.join('\n') : trg(interaction, '✅ Tes rôles ont été mis à jour.'))],
     });
   } catch (err: any) {
     logger.error('Erreur handleRoleSelect :', err);

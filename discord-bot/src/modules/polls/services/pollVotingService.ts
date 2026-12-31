@@ -83,7 +83,7 @@ export class PollVotingService {
     }
 
     if (poll.native) {
-      return { success: false, error: 'Sondage natif Discord : votez directement sur le message dans Discord.' };
+      return { success: false, error: 'Sondage natif Discord : vote directement sur le message dans Discord.' };
     }
 
     if (poll.status !== 'ACTIVE') {
@@ -106,7 +106,7 @@ export class PollVotingService {
     });
 
     if (!eligibilityResult.eligible) {
-      return { success: false, error: eligibilityResult.reason || 'Vous n\'êtes pas éligible pour voter.' };
+      return { success: false, error: eligibilityResult.reason || 'Tu n\'es pas éligible pour voter.' };
     }
 
     const question = poll.questions.find((q) => q.id === params.questionId) || poll.questions[0];
@@ -126,13 +126,13 @@ export class PollVotingService {
     if (params.selectedOptionIds.length < (question.minSelections || 1)) {
       return {
         success: false,
-        error: `Vous devez sélectionner au moins ${question.minSelections || 1} option(s).`,
+        error: `Tu dois sélectionner au moins ${question.minSelections || 1} option(s).`,
       };
     }
     if (params.selectedOptionIds.length > (question.maxSelections || 1)) {
       return {
         success: false,
-        error: `Vous ne pouvez pas sélectionner plus de ${question.maxSelections || 1} option(s).`,
+        error: `Tu ne peux pas sélectionner plus de ${question.maxSelections || 1} option(s).`,
       };
     }
 
@@ -144,7 +144,7 @@ export class PollVotingService {
 
     if (existingVote) {
       if (!poll.allowVoteChange) {
-        return { success: false, error: 'La modification de votre vote n\'est pas autorisée sur ce sondage.' };
+        return { success: false, error: 'La modification de ton vote n\'est pas autorisée sur ce sondage.' };
       }
 
       // Revert previous points from options

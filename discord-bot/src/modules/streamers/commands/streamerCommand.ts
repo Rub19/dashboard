@@ -296,7 +296,7 @@ export const streamerCommand: Command = {
               .createEmbed('info')
               .setTitle(trg(guildId, '📡 Aucun streamer configuré'))
               .setDescription(
-                trg(guildId, 'Ajoutez votre premier créateur avec `/streamer add <plateforme> <chaine>` ou rendez-vous sur le Dashboard dans le module **Streamers** !')
+                trg(guildId, 'Ajoute ton premier créateur avec `/streamer add <plateforme> <chaine>` ou rends-te sur le Dashboard dans le module **Streamers** !')
               ),
           ],
           ephemeral: true,
@@ -339,7 +339,7 @@ export const streamerCommand: Command = {
                 `**Titre :** ${status.title || 'Non renseigné'}\n` +
                 `🎮 **Jeu :** \`${status.game || 'Général'}\`\n` +
                 `👥 **Spectateurs :** \`${status.viewers?.toLocaleString('fr-FR') || 0}\`\n\n` +
-                `➡️ [Cliquez pour regarder le stream](${status.streamUrl})`
+                `➡️ [Clique pour regarder le stream](${status.streamUrl})`
             : `Ce créateur est actuellement **hors ligne** sur **${platform.toUpperCase()}**.\n` +
                 `L'alerte Discord sera automatiquement émise dès le début du live.`
         );

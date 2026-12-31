@@ -406,7 +406,7 @@ export function buildScanReport(guild: Guild, result: ScanResult, previous: Scan
 
   const delta = previous ? result.score - previous.score : 0;
   const parts: ContainerPart[] = [
-    text(`## ${icon('a_logo', '🛡️')} Scan de sécurité · ${result.score}/100`),
+    text(`## ${icon('logo', '🛡️')} Scan de sécurité · ${result.score}/100`),
     text(
       previous
         ? `${delta === 0 ? 'Score inchangé' : `${delta > 0 ? '+' : ''}${delta} depuis le dernier scan`} · ${plural(failing.length, 'point', 'points')} à régler`

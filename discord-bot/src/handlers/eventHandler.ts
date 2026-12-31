@@ -59,6 +59,7 @@ import { statsCollector } from '../modules/stats/services/statsCollector.js';
 import { guardMemberUpdate as guardSecureRoles } from '../modules/secureroles/services/secureRolesService.js';
 import { logger } from '../utils/logger.js';
 import * as extras from '../modules/extras/server.js';
+import { archivePins } from '../modules/extras/automation.js';
 import { onAutoModBlock, onHappening, onReactionEvent, onVoiceEvent, remember } from '../modules/extras/events.js';
 import { onBump, onDirectMessage, onThreadReply } from '../modules/extras/community.js';
 import { config } from '../config.js';
@@ -385,6 +386,7 @@ export function registerEvents(client: Client): void {
     void onReactionEvent(reaction, user, false).catch(quiet('action sur événement'));
     void protectionEngine.onReactionRemove(reaction, user).catch(() => {});
   });
+  client.on(Events.ChannelPinsUpdate, (channel) => void archivePins(channel).catch(quiet('archive des épingles')));
   client.on(Events.MessageReactionRemoveAll, (message) => {
     if (moduleOn(message.guildId, 'starboard')) starboardService.handleReactionClear(message);
   });

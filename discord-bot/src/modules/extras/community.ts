@@ -26,6 +26,7 @@ import { logger } from '../../utils/logger.js';
 import { trg } from '../../utils/tr.js';
 import { statsQueries } from '../stats/services/statsQueries.js';
 import { COLS, PREFERENCES, ROWS, duel, full, playFour, playMorpion, turnOf, wonFour, wonMorpion, type Hand } from './games.js';
+import { automations } from './automation.js';
 import { boardDue, periodDays } from './schedule.js';
 import { isStaff, manageable, on } from './server.js';
 import { extrasStore } from './store.js';
@@ -297,6 +298,7 @@ async function leaderboard(guild: Guild): Promise<void> {
 }
 
 export async function everyMinute(client: Client): Promise<void> {
+  await automations(client);
   for (const guild of client.guilds.cache.values()) {
     if (on(guild.id, 'bump')) await bumpReminder(guild);
     if (on(guild.id, 'autoboards')) await leaderboard(guild);
@@ -352,7 +354,7 @@ export function handsView(guildId: string, a: string, b: string, key: string) {
   remember(rounds, key, { a, b, hands: {} });
   return panel([
     text(`### ${trg(guildId, 'Pierre, feuille, ciseaux')}`),
-    text(trg(guildId, '{a} contre {b}. Choisissez en même temps, rien ne se voit avant la fin.', { a: `<@${a}>`, b: `<@${b}>` })),
+    text(trg(guildId, '{a} contre {b}. Choisis en même temps, rien ne se voit avant la fin.', { a: `<@${a}>`, b: `<@${b}>` })),
     buttonRow(...HANDS.map(([id, label, emoji]) => button(`x:partygames:h:${key}:${id}`, trg(guildId, label)).setEmoji(emoji))),
   ]);
 }

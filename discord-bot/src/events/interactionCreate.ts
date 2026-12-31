@@ -357,7 +357,7 @@ export async function onInteractionCreate(interaction: Interaction) {
       embeds: [
         baseEmbed('warning')
           .setTitle(trg(interaction, '🛠️ Bot en maintenance'))
-          .setDescription(botGlobalSettings.maintenanceReason || 'Le bot est actuellement en maintenance. Veuillez réessayer plus tard.')
+          .setDescription(botGlobalSettings.maintenanceReason || 'Le bot est actuellement en maintenance. Réessaye plus tard.')
       ],
       flags: MessageFlags.Ephemeral,
     });

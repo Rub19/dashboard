@@ -5,17 +5,17 @@ import {
   ButtonBuilder,
   ButtonInteraction,
   ButtonStyle,
-  ChannelType,
   Guild,
   MessageFlags,
   PermissionFlagsBits,
   StringSelectMenuBuilder,
   StringSelectMenuInteraction,
-  StringSelectMenuOptionBuilder,
   type BaseMessageOptions,
 } from 'discord.js';
 import { CORE_MODULE_IDS, MODULES, MODULE_PRESETS, applyModuleSelection, isModuleEnabled, type ModulePresetId } from './moduleRegistry.js';
-import { brandIcon, baseEmbed, noticeEmbed } from '../utils/embeds.js';
+import { noticeEmbed } from '../utils/embeds.js';
+import { buttonRow, collapsibles, container, footer, text, type Fold } from '../utils/components.js';
+import { BRAND_ACCENT, icon } from '../utils/v2.js';
 import { logger } from '../utils/logger.js';
 import { trg } from '../utils/tr.js';
 
@@ -51,18 +51,17 @@ function persist(): void {
   }
 }
 
-const GROUPS: Array<{ id: 'protect' | 'community' | 'more'; placeholder: string; moduleIds: string[] }> = [
-  { id: 'protect', placeholder: '🛡️ Protection, gestion & jeux', moduleIds: ['moderation', 'security', 'anti-nuke', 'automod', 'logs', 'tickets', 'reports', 'secureroles', 'backups', 'invites', 'serverstats', 'games', 'riot'] },
-  {
-    id: 'community',
-    placeholder: '🎉 Communauté & animation',
-    moduleIds: ['welcome', 'roles', 'leveling', 'economy', 'suggestions', 'polls', 'giveaways', 'events', 'forms', 'starboard', 'highlights', 'birthdays', 'music', 'voice', 'commands', 'tags', 'reminders', 'sticky', 'afk', 'counting', 'stats', 'statroles', 'ai', 'streamers'],
-  },
+export const FAMILIES: Array<{ id: string; label: string; emoji: string; modules: string[] }> = [
+  { id: 'protect', label: 'Protection', emoji: '🛡️', modules: ['security', 'anti-nuke', 'automod', 'automodsanction', 'honeypot', 'quarantine', 'secureroles', 'backups', 'rolerestore'] },
+  { id: 'staff', label: 'Contact et équipe', emoji: '🔨', modules: ['moderation', 'logs', 'reports', 'tickets', 'ticketplus', 'modmail', 'forms', 'snipe'] },
+  { id: 'members', label: 'Membres et rôles', emoji: '👥', modules: ['welcome', 'roles', 'rolecommand', 'personalroles', 'stickyroles', 'rolelinks', 'supportrole', 'statroles', 'reactionroles', 'nicklock', 'nickclean', 'invites'] },
+  { id: 'messages', label: 'Messages et salons', emoji: '💬', modules: ['commands', 'tags', 'autoreply', 'autoreact', 'eventrules', 'schedules', 'sticky', 'autochannels', 'nightclose', 'pinarchive', 'channeltools', 'voice', 'streamers', 'bump', 'highlights'] },
+  { id: 'community', label: 'Animation', emoji: '🎉', modules: ['leveling', 'economy', 'suggestions', 'polls', 'giveaways', 'giveawayplus', 'events', 'starboard', 'birthdays', 'confessions', 'autoboards'] },
+  { id: 'games', label: 'Jeux et musique', emoji: '🎮', modules: ['music', 'games', 'partygames', 'counting', 'riot'] },
+  { id: 'tools', label: 'Outils et chiffres', emoji: '🧰', modules: ['ai', 'stats', 'serverstats', 'reminders', 'todo', 'afk'] },
 ];
-const grouped = new Set(GROUPS.flatMap((g) => g.moduleIds));
-GROUPS.push({ id: 'more', placeholder: '✨ Autres modules', moduleIds: MODULES.filter((m) => !grouped.has(m.id)).map((m) => m.id) });
 
-const DASHBOARD_URL = 'https://ethone.dev/discord/setup';
+const CONSOLE_URL = 'https://discord.ethone.dev/bot/connexion';
 /** Serveurs rejoints à partir de cette date : initialisés « tout éteint » s'ils n'ont aucun enregistrement. */
 const PROVISION_SINCE = Date.parse('2026-09-25T00:00:00Z');
 
@@ -95,62 +94,49 @@ export const guildSetupService = {
     logger.success(`[Setup] Serveur « ${guild.name} » initialisé en silence : socle actif, autres modules désactivés.`);
   },
 
-  /** Panneau de configuration rapide (embed + menus + préréglages). */
-  buildPanel(guildId: string, isWelcome = false): BaseMessageOptions {
-    const states = MODULES.map((m) => ({ m, on: isModuleEnabled(guildId, m.id) }));
-    const active = states.filter((s) => s.on);
-    const inactive = states.filter((s) => !s.on);
-    const list = (xs: typeof states) => (xs.length ? xs.map((s) => `${s.m.emoji} ${s.m.label}`).join('  ·  ') : '—');
-
-    const embed = baseEmbed('primary')
-      .setAuthor({ name: trg(guildId, 'ETHONE · Configuration rapide'), iconURL: brandIcon('ethone') })
-      .setTitle(isWelcome ? trg(guildId, '👋 Merci d\'avoir ajouté ETHONE !') : trg(guildId, '⚙️ Modules du serveur'))
-      .setDescription(
-        [
-          isWelcome
-            ? 'Rien ne s\'active sans votre accord : **seul le socle essentiel est actif**. Choisissez ce dont votre serveur a besoin ci-dessous.'
-            : 'Choisissez les modules à activer. Chaque choix s\'applique **tout de suite**.',
-          '',
-          '> Réservé aux membres qui ont la permission **Gérer le serveur**. Modifiable à tout moment avec `/module` ou sur le dashboard.',
-        ].join('\n')
-      )
-      .setThumbnail(brandIcon('ethone'))
-      .addFields(
-        { name: trg(guildId, '✅ Actifs ({length})', { length: active.length }), value: list(active).slice(0, 1024) },
-        { name: trg(guildId, '⚪ Désactivés ({length})', { length: inactive.length }), value: list(inactive).slice(0, 1024) },
-        {
-          name: trg(guildId, 'Préréglages'),
-          value: (Object.keys(MODULE_PRESETS) as ModulePresetId[]).map((id) => `${MODULE_PRESETS[id].emoji} **${MODULE_PRESETS[id].label}** — ${MODULE_PRESETS[id].description}`).join('\n'),
-        }
-      );
-
-    const rows: ActionRowBuilder<StringSelectMenuBuilder | ButtonBuilder>[] = GROUPS.map((g) =>
-      new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
-        new StringSelectMenuBuilder()
-          .setCustomId(`qsetup:sel:${g.id}`)
-          .setPlaceholder(g.placeholder)
-          .setMinValues(0)
-          .setMaxValues(g.moduleIds.length)
-          .addOptions(
-            g.moduleIds.map((id) => {
-              const def = MODULES.find((m) => m.id === id)!;
-              return new StringSelectMenuOptionBuilder().setLabel(def.label.slice(0, 100)).setValue(id).setDescription(def.description.slice(0, 100)).setEmoji(def.emoji).setDefault(isModuleEnabled(guildId, id));
-            })
-          )
-      )
-    );
-
-    const presetRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
-      (Object.keys(MODULE_PRESETS) as ModulePresetId[]).map((id) =>
-        new ButtonBuilder().setCustomId(`qsetup:preset:${id}`).setLabel(MODULE_PRESETS[id].label).setEmoji(MODULE_PRESETS[id].emoji).setStyle(id === 'all' ? ButtonStyle.Secondary : ButtonStyle.Primary)
-      )
-    );
-    const footerRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
-      new ButtonBuilder().setLabel(trg(guildId, 'Configuration détaillée')).setEmoji('🌐').setStyle(ButtonStyle.Link).setURL(DASHBOARD_URL),
-      new ButtonBuilder().setCustomId('qsetup:done').setLabel(trg(guildId, 'Terminé')).setEmoji('✔️').setStyle(ButtonStyle.Success)
-    );
-
-    return { embeds: [embed], components: [...rows, presetRow, footerRow] };
+  buildPanel(guildId: string, open?: string): BaseMessageOptions {
+    const t = (fr: string, vars?: Record<string, unknown>) => trg(guildId, fr, vars);
+    const on = new Set(MODULES.filter((m) => isModuleEnabled(guildId, m.id)).map((m) => m.id));
+    const folds: Fold[] = FAMILIES.map((f) => {
+      const defs = f.modules.map((id) => MODULES.find((m) => m.id === id)!);
+      return {
+        label: `${f.emoji} ${t(f.label)}`,
+        description: t('{on} sur {total} allumés', { on: defs.filter((m) => on.has(m.id)).length, total: defs.length }),
+        expanded: open === f.id,
+        parts: [
+          text(defs.map((m) => `${on.has(m.id) ? '🟢' : '⚫'} ${m.emoji} ${on.has(m.id) ? `**${t(m.label)}**` : t(m.label)}`).join('\n')),
+          new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(
+            new StringSelectMenuBuilder()
+              .setCustomId(`qsetup:sel:${f.id}`)
+              .setPlaceholder(t('Choisir les modules allumés'))
+              .setMinValues(0)
+              .setMaxValues(defs.length)
+              .addOptions(defs.map((m) => ({ label: t(m.label).slice(0, 100), value: m.id, description: t(m.description).slice(0, 100), emoji: m.emoji, default: on.has(m.id) })))
+          ),
+        ],
+      };
+    });
+    const presets = Object.entries(MODULE_PRESETS);
+    folds.push({
+      label: `⚡ ${t('Tout régler d’un coup')}`,
+      description: t('Un préréglage remplace tes choix actuels'),
+      expanded: open === 'preset',
+      parts: [
+        text(presets.map(([, p]) => `${p.emoji} **${t(p.label)}** · ${t(p.description)}`).join('\n')),
+        buttonRow(...presets.map(([id, p]) => new ButtonBuilder().setCustomId(`qsetup:preset:${id}`).setLabel(t(p.label)).setEmoji(p.emoji).setStyle(ButtonStyle.Secondary))),
+      ],
+    });
+    return {
+      components: [
+        container(BRAND_ACCENT, [
+          text(`## ${icon('logo', '🧩')} ${t('Modules')}\n${t('**{on}** allumés sur {total}. Ouvre une famille et coche ce que tu veux : c’est appliqué tout de suite.', { on: on.size, total: MODULES.length })}`),
+          ...collapsibles(folds),
+          buttonRow(new ButtonBuilder().setLabel(t('Ouvrir la console')).setStyle(ButtonStyle.Link).setURL(CONSOLE_URL)),
+          footer(t('Régler un module : `/module` puis son nom')),
+        ]),
+      ],
+      flags: MessageFlags.IsComponentsV2,
+    } as BaseMessageOptions;
   },
 
   /** Boutons et menus du panneau (customId « qsetup:… »). */
@@ -163,13 +149,14 @@ export const guildSetupService = {
     const [, kind, arg] = interaction.customId.split(':');
 
     if (interaction.isStringSelectMenu() && kind === 'sel') {
-      const group = GROUPS.find((g) => g.id === arg);
+      const group = FAMILIES.find((g) => g.id === arg);
       if (!group) return;
-      const chosen = new Set(interaction.values.filter((v) => group.moduleIds.includes(v)));
+      const chosen = new Set(interaction.values.filter((v) => group.modules.includes(v)));
       // Les modules des AUTRES menus gardent leur état ; ceux de ce menu suivent la sélection.
-      const enabled = new Set(MODULES.filter((m) => (group.moduleIds.includes(m.id) ? chosen.has(m.id) : isModuleEnabled(guildId, m.id))).map((m) => m.id));
+      const enabled = new Set(MODULES.filter((m) => (group.modules.includes(m.id) ? chosen.has(m.id) : isModuleEnabled(guildId, m.id))).map((m) => m.id));
       applyModuleSelection(guildId, enabled, 'DISCORD_COMMAND', interaction.user.id);
-      await interaction.update(this.buildPanel(guildId, this.status(guildId) === 'pending'));
+      this.markDone(guildId);
+      await interaction.update(this.buildPanel(guildId, arg) as never);
       return;
     }
 
@@ -177,19 +164,9 @@ export const guildSetupService = {
       const preset = MODULE_PRESETS[arg as ModulePresetId];
       if (!preset) return;
       applyModuleSelection(guildId, preset.ids(), 'DISCORD_COMMAND', interaction.user.id);
-      await interaction.update(this.buildPanel(guildId, this.status(guildId) === 'pending'));
-      return;
-    }
-
-    if (interaction.isButton() && kind === 'done') {
       this.markDone(guildId);
-      const active = MODULES.filter((m) => isModuleEnabled(guildId, m.id));
-      const embed = baseEmbed('success')
-        .setAuthor({ name: trg(guildId, 'ETHONE · Configuration rapide'), iconURL: brandIcon('ethone') })
-        .setTitle(trg(guildId, '✅ Configuration enregistrée'))
-        .setDescription(trg(guildId, '{length} module(s) actif(s) : {v1}\n\nPour changer plus tard : `/module` ou le dashboard.', { length: active.length, v1: active.map((m) => `${m.emoji} ${m.label}`).join('  ·  ') || '—' }))
-        .setThumbnail(brandIcon('ethone'));
-      await interaction.update({ embeds: [embed], components: [] });
+      await interaction.update(this.buildPanel(guildId, 'preset') as never);
+      return;
     }
   },
 };

@@ -38,7 +38,7 @@ export const eventCommand: Command = {
     .addSubcommand((sub) =>
       sub
         .setName('rsvp')
-        .setDescription('Répondre à une invitation ou mettre à jour votre participation')
+        .setDescription('Répondre à une invitation ou mettre à jour ta participation')
         .addStringOption((opt) =>
           opt
             .setName('event_id')
@@ -48,7 +48,7 @@ export const eventCommand: Command = {
         .addStringOption((opt) =>
           opt
             .setName('status')
-            .setDescription('Votre réponse')
+            .setDescription('Ta réponse')
             .setRequired(true)
             .addChoices(
               { name: 'Participer (Going)', value: 'GOING' },
@@ -60,7 +60,7 @@ export const eventCommand: Command = {
     .addSubcommand((sub) =>
       sub
         .setName('checkin')
-        .setDescription('Valider votre présence (Pointage)')
+        .setDescription('Valider ta présence (Pointage)')
         .addStringOption((opt) =>
           opt
             .setName('event_id')

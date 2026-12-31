@@ -159,7 +159,7 @@ class GamesService {
     const currentBal = this.getBalance(guildId, user.id, user.username);
     const deducted = this.deductBalance(guildId, user.id, user.username, bet, `[Ethone Casino] Blackjack: mise de ${bet} ${currencySymbol}`);
     if (!deducted) {
-      return { error: trg(guildId, 'Fonds insuffisants en {currencyName} ! Votre solde actuel est de **{v1}** {currencySymbol}. Vous avez besoin de **{v3}** {currencySymbol4}. (Tapez `/daily` ou `/work` pour en obtenir !)', { currencyName, v1: currentBal.toLocaleString('fr-FR'), currencySymbol, v3: bet.toLocaleString('fr-FR'), currencySymbol4: currencySymbol }) };
+      return { error: trg(guildId, 'Fonds insuffisants en {currencyName} ! Ton solde actuel est de **{v1}** {currencySymbol}. Tu as besoin de **{v3}** {currencySymbol4}. (Tape `/daily` ou `/work` pour en obtenir !)', { currencyName, v1: currentBal.toLocaleString('fr-FR'), currencySymbol, v3: bet.toLocaleString('fr-FR'), currencySymbol4: currencySymbol }) };
     }
 
     // Alimentation de la cagnotte Jackpot en Ethone Coins
@@ -253,11 +253,11 @@ class GamesService {
       embed.setColor(0xf4f4f6);
       embed.setDescription(
         `Mise en jeu : **${game.bet.toLocaleString('fr-FR')}** ${currencySymbol} ${currencyName}\n` +
-        `Prenez une décision pour battre le croupier sans dépasser 21 !`
+        `Prends une décision pour battre le croupier sans dépasser 21 !`
       );
       embed.addFields(
         {
-          name: `🃏 Votre main (${game.playerHand.score})`,
+          name: `🃏 Ta main (${game.playerHand.score})`,
           value: this.formatCards(game.playerHand.cards),
           inline: true,
         },
@@ -290,7 +290,7 @@ class GamesService {
       embed.setDescription(`Résultat final de la manche :`);
       embed.addFields(
         {
-          name: `🃏 Votre main (${game.playerHand.score})`,
+          name: `🃏 Ta main (${game.playerHand.score})`,
           value: this.formatCards(game.playerHand.cards),
           inline: true,
         },
@@ -338,7 +338,7 @@ class GamesService {
     }
 
     if (interaction.user.id !== game.userId) {
-      await interaction.reply({ content: trg(interaction, 'Vous n\'êtes pas le joueur de cette table !'), ephemeral: true });
+      await interaction.reply({ content: trg(interaction, 'Tu n\'es pas le joueur de cette table !'), ephemeral: true });
       return;
     }
 
@@ -381,7 +381,7 @@ class GamesService {
       const { name: currencyName, symbol: currencySymbol } = this.getCurrency(game.guildId);
       const deducted = this.deductBalance(game.guildId, game.userId, game.username, game.bet, `[Ethone Casino] Blackjack: doubler la mise (${game.bet} ${currencySymbol})`);
       if (!deducted) {
-        await interaction.reply({ content: trg(interaction, 'Fonds insuffisants en {currencyName} pour doubler votre mise !', { currencyName }), ephemeral: true });
+        await interaction.reply({ content: trg(interaction, 'Fonds insuffisants en {currencyName} pour doubler ta mise !', { currencyName }), ephemeral: true });
         return;
       }
       game.bet *= 2;
@@ -488,7 +488,7 @@ class GamesService {
     const currentBal = this.getBalance(guildId, user.id, user.username);
     const deducted = this.deductBalance(guildId, user.id, user.username, bet, `[Ethone Casino] Roulette: mise sur ${betChoice} (${bet} ${currencySymbol})`);
     if (!deducted) {
-      return { error: trg(guildId, 'Fonds insuffisants en {currencyName} ! Votre solde est de **{v1}** {currencySymbol}. Il vous manque **{v3}** {currencySymbol4}. (Tapez `/daily` pour recharger !)', { currencyName, v1: currentBal.toLocaleString('fr-FR'), currencySymbol, v3: (bet - currentBal).toLocaleString('fr-FR'), currencySymbol4: currencySymbol }) };
+      return { error: trg(guildId, 'Fonds insuffisants en {currencyName} ! Ton solde est de **{v1}** {currencySymbol}. Il te manque **{v3}** {currencySymbol4}. (Tape `/daily` pour recharger !)', { currencyName, v1: currentBal.toLocaleString('fr-FR'), currencySymbol, v3: (bet - currentBal).toLocaleString('fr-FR'), currencySymbol4: currencySymbol }) };
     }
 
     // Contribution continue à la cagnotte Jackpot en Ethone Coins
@@ -561,7 +561,7 @@ class GamesService {
       .setDescription(
         `La roue a tourné et la bille s'est arrêtée sur :\n` +
         `### **${numberColorStr}**\n\n` +
-        `Votre pari : **${typeof betChoice === 'number' ? `Numéro plein [${betChoice}]` : String(betChoice).toUpperCase()}**\n` +
+        `Ton pari : **${typeof betChoice === 'number' ? `Numéro plein [${betChoice}]` : String(betChoice).toUpperCase()}**\n` +
         `Multiplicateur : **${won ? `x${multiplier}` : 'x0'}**\n` +
         `Nouveau solde : **${newBal.toLocaleString('fr-FR')}** ${currencySymbol} ${currencyName}`
       )
@@ -585,11 +585,11 @@ class GamesService {
     }
 
     if (challenger.id === opponent.id) {
-      return { error: trg(guildId, 'Vous ne pouvez pas vous défier vous-même !') };
+      return { error: trg(guildId, 'Tu ne peux pas te défier toi-même !') };
     }
 
     if (opponent.bot) {
-      return { error: trg(guildId, 'Vous ne pouvez pas défier un bot au duel de dés.') };
+      return { error: trg(guildId, 'Tu ne peux pas défier un bot au duel de dés.') };
     }
 
     const { name: currencyName, symbol: currencySymbol } = this.getCurrency(guildId);
@@ -600,7 +600,7 @@ class GamesService {
 
     const cBalance = this.getBalance(guildId, challenger.id, challenger.username);
     if (cBalance < bet) {
-      return { error: trg(guildId, 'Vous n\'avez pas assez de {currencyName} pour lancer ce duel (**{v1}** {currencySymbol} disponible, **{v3}** requis).', { currencyName, v1: cBalance.toLocaleString('fr-FR'), currencySymbol, v3: bet.toLocaleString('fr-FR') }) };
+      return { error: trg(guildId, 'Tu n\'as pas assez de {currencyName} pour lancer ce duel (**{v1}** {currencySymbol} disponible, **{v3}** requis).', { currencyName, v1: cBalance.toLocaleString('fr-FR'), currencySymbol, v3: bet.toLocaleString('fr-FR') }) };
     }
 
     const oBalance = this.getBalance(guildId, opponent.id, opponent.username);
@@ -649,7 +649,7 @@ class GamesService {
     if (!channel || !(channel instanceof TextChannel)) return { error: trg(guildId, 'Salon introuvable') };
 
     const msg = await channel.send({
-      content: trg(guildId, '<@{id}>, vous avez reçu un défi !', { id: opponent.id }),
+      content: trg(guildId, '<@{id}>, tu as reçu un défi !', { id: opponent.id }),
       embeds: [embed],
       components: [row],
     });
@@ -668,7 +668,7 @@ class GamesService {
     }
 
     if (interaction.user.id !== duel.opponentId && interaction.user.id !== duel.challengerId) {
-      await interaction.reply({ content: trg(interaction, 'Vous n\'êtes pas convié à ce duel !'), ephemeral: true });
+      await interaction.reply({ content: trg(interaction, 'Tu n\'es pas convié à ce duel !'), ephemeral: true });
       return;
     }
 
@@ -784,7 +784,7 @@ class GamesService {
 
     if (now - last < cooldownMs) {
       const remainingHours = Math.ceil((cooldownMs - (now - last)) / (1000 * 60 * 60));
-      return { ok: false, message: `Vous avez déjà tourné la roue aujourd'hui ! Revenez dans environ **${remainingHours}h**.` };
+      return { ok: false, message: `Tu as déjà tourné la roue aujourd'hui ! Reviens dans environ **${remainingHours}h**.` };
     }
 
     this.userCooldowns.set(key, now);

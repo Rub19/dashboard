@@ -62,7 +62,7 @@ export const rouletteCommand: Command = {
     .addStringOption((opt) =>
       opt
         .setName('choix')
-        .setDescription('Votre pari')
+        .setDescription('Ton pari')
         .setRequired(true)
         .addChoices(
           { name: '🔴 Rouge (x2)', value: 'rouge' },
@@ -206,10 +206,10 @@ export const casinoCommand: Command = {
         .setColor(res.isJackpot ? 0xffc53d : 0x4cc38a)
         .setDescription(
           `Félicitations <@${ctx.author.id}> !\n\n` +
-          `Vous avez remporté **${res.prize?.toLocaleString('fr-FR')} ${currencySymbol} ${currencyName}** !\n` +
-          `Votre nouveau solde : **${gamesService.getBalance(ctx.guildId, ctx.author.id, ctx.author.username).toLocaleString('fr-FR')}** ${currencySymbol}`
+          `Tu as remporté **${res.prize?.toLocaleString('fr-FR')} ${currencySymbol} ${currencyName}** !\n` +
+          `Ton nouveau solde : **${gamesService.getBalance(ctx.guildId, ctx.author.id, ctx.author.username).toLocaleString('fr-FR')}** ${currencySymbol}`
         )
-        .setFooter({ text: trg(ctx, 'Revenez dans 24 heures pour un nouveau tirage gratuit ! • Portefeuille Ethone Coin') })
+        .setFooter({ text: trg(ctx, 'Reviens dans 24 heures pour un nouveau tirage gratuit ! • Portefeuille Ethone Coin') })
         .setTimestamp();
 
       await ctx.reply({ embeds: [embed] });
@@ -225,9 +225,9 @@ export const casinoCommand: Command = {
           `La cagnotte actuelle s'élève à :\n` +
           `# 💰 **${jackpot.toLocaleString('fr-FR')} ${currencySymbol} ${currencyName}**\n\n` +
           `**Comment la décrocher ?**\n` +
-          `• Tournez la Roue Quotidienne avec \`/casino daily\` (2% de chance de remporter 20% du pactole) !\n` +
+          `• Tourne la Roue Quotidienne avec \`/casino daily\` (2% de chance de remporter 20% du pactole) !\n` +
           `• 2% de chaque mise de Blackjack, Roulette et 5% des duels de dés alimentent en continu cette cagnotte.\n` +
-          `• Gagnez des ${currencyName} gratuitement avec \`/daily\` et \`/work\` !`
+          `• Gagne des ${currencyName} gratuitement avec \`/daily\` et \`/work\` !`
         )
         .setFooter({ text: trg(ctx, 'ETHONE Casino Engine · Alimentation continue 24/7 • Système Ethone Coin') })
         .setTimestamp();
@@ -246,7 +246,7 @@ export const casinoCommand: Command = {
             ? overview.topWinners
                 .map((w, idx) => `**${idx + 1}.** **${w.username}** — +**${w.totalWon.toLocaleString('fr-FR')}** ${currencySymbol} (*${w.gamesPlayed} parties*)`)
                 .join('\n')
-            : trg(ctx, 'Aucun gagnant enregistré pour le moment. Soyez le premier en jouant à `/blackjack` ou `/roulette` !')
+            : trg(ctx, 'Aucun gagnant enregistré pour le moment. Sois le premier en jouant à `/blackjack` ou `/roulette` !')
         )
         .setFooter({ text: trg(ctx, 'Module Économie & Casino Ethone Coin') })
         .setTimestamp();

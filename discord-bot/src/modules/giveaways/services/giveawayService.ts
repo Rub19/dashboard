@@ -22,7 +22,7 @@ import { baseEmbed, noticeEmbed } from '../../../utils/embeds.js';
 import { guildConfigService } from '../../../services/guildConfigService.js';
 import { formatString, getTranslation, SupportedLanguage } from '../../../utils/i18n.js';
 import { isSendableTarget, sendToConfiguredChannel } from '../../../utils/channelSend.js';
-import { drawPool, giveawayRule } from '../../extras/giveaways.js';
+import { drawPool, giveawayRule, rewardWinners } from '../../extras/giveaways.js';
 
 class GiveawayService {
   /**
@@ -420,6 +420,8 @@ class GiveawayService {
       selectedWinners.push(candidates[randIdx]);
       candidates = candidates.filter((id) => id !== candidates[randIdx]);
     }
+
+    await rewardWinners(guild, selectedWinners, isReroll ? giveaway.winnerIds : []);
 
     if (!isReroll) {
       giveaway.status = 'ended';

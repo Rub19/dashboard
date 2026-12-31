@@ -131,7 +131,7 @@ export class CustomCommandService {
     if (cmd.requiredRoleIds.length > 0) {
       const hasRole = cmd.requiredRoleIds.some((id) => member.roles.cache.has(id));
       if (!hasRole) {
-        return '❌ Vous n\'avez pas le rôle requis pour utiliser cette commande.';
+        return '❌ Tu n\'as pas le rôle requis pour utiliser cette commande.';
       }
     }
 
@@ -154,7 +154,7 @@ export class CustomCommandService {
     if (last) {
       const remaining = cmd.cooldownSeconds * 1000 - (now - last);
       if (remaining > 0) {
-        return `⏱️ Veuillez attendre encore **${Math.ceil(remaining / 1000)} seconde(s)** avant de réutiliser cette commande.`;
+        return `⏱️ Attends encore **${Math.ceil(remaining / 1000)} seconde(s)** avant de réutiliser cette commande.`;
       }
     }
 

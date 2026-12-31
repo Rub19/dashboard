@@ -66,7 +66,7 @@ class TicketService {
   ): Promise<Ticket> {
     const lockKey = `${guild.id}-${user.id}`;
     if (this.creatingUsers.has(lockKey)) {
-      throw new Error('Une création de ticket est déjà en cours pour votre compte.');
+      throw new Error('Une création de ticket est déjà en cours pour ton compte.');
     }
     this.creatingUsers.add(lockKey);
 
@@ -92,7 +92,7 @@ class TicketService {
       const maxAllowed = category.maxTicketsPerUser ?? config.maxOpenTicketsPerUser ?? 1;
       if (openUserTickets.length >= maxAllowed) {
         throw new Error(
-          `Vous avez déjà ${openUserTickets.length} ticket(s) ouvert(s). Veuillez fermer vos demandes en cours.`
+          `Tu as déjà ${openUserTickets.length} ticket(s) ouvert(s). Ferme tes demandes en cours.`
         );
       }
 
@@ -380,7 +380,7 @@ class TicketService {
   ) {
     const welcomeTemplate =
       category.welcomeMessage ||
-      'Bonjour {user} ! Merci d’avoir contacté l’équipe d’assistance.\nUn membre du support va prendre en charge votre demande #{ticketId} sous peu.';
+      'Bonjour {user} ! Merci d’avoir contacté l’équipe d’assistance.\nUn membre du support va prendre en charge ta demande #{ticketId} sous peu.';
 
     const renderedWelcome = welcomeTemplate
       .replace('{user}', `<@${user.id}>`)
@@ -414,7 +414,7 @@ class TicketService {
 
     embed
       .setFooter({
-        text: trg(guild, 'ETHONE Helpdesk 2.0 • Utilisez les boutons ci-dessous pour gérer ce ticket.'),
+        text: trg(guild, 'ETHONE Helpdesk 2.0 • Utilise les boutons ci-dessous pour gérer ce ticket.'),
       })
       .setTimestamp();
 

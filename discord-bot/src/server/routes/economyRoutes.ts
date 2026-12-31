@@ -170,7 +170,8 @@ export function createEconomyRouter(discordClient: Client) {
       const messages: Record<string, string> = {
         not_found: 'Article introuvable dans la boutique.',
         insufficient_funds: 'Solde insuffisant pour acheter ce rôle.',
-        already_owned: 'Vous possédez déjà ce rôle sur le serveur.',
+        already_owned: 'Tu possèdes déjà ce rôle sur le serveur.',
+        sold_out: 'Cet article est épuisé.',
         role_unavailable: 'Le bot ne peut pas attribuer ce rôle (hiérarchie ou permissions insuffisantes).',
       };
       res.status(400).json({ error: messages[result.reason] || 'Achat impossible.' });

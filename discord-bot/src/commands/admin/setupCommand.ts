@@ -7,12 +7,12 @@ import { getTranslation } from '../../utils/i18n.js';
 
 export const setupCommand: Command = {
   name: 'setup',
-  description: 'Ouvre la configuration rapide : choisissez les modules à activer sur ce serveur',
+  description: 'Ouvre la configuration rapide : choisis les modules à activer sur ce serveur',
   category: 'Administration',
   userPermissions: [PermissionFlagsBits.ManageGuild],
   slashData: new SlashCommandBuilder()
     .setName('setup')
-    .setDescription('Ouvre la configuration rapide : choisissez les modules à activer sur ce serveur')
+    .setDescription('Ouvre la configuration rapide : choisis les modules à activer sur ce serveur')
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addStringOption((opt) =>
       opt
@@ -45,6 +45,6 @@ export const setupCommand: Command = {
       return;
     }
 
-    await ctx.reply(guildSetupService.buildPanel(ctx.guild.id, false) as any);
+    await ctx.reply(guildSetupService.buildPanel(ctx.guild.id) as any);
   },
 };

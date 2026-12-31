@@ -100,8 +100,8 @@ export class EventRSVPService {
       promotedParticipant,
       message:
         finalStatus === 'WAITLIST'
-          ? `L'événement est complet. Vous êtes inscrit sur la liste d'attente (Position #${waitlistPosition}).`
-          : `Votre participation (${finalStatus}) a bien été enregistrée !`,
+          ? `L'événement est complet. Tu es inscrit sur la liste d'attente (Position #${waitlistPosition}).`
+          : `Ta participation (${finalStatus}) a bien été enregistrée !`,
     };
   }
 

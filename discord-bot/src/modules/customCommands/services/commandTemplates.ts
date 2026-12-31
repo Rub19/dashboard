@@ -15,7 +15,7 @@ export const CUSTOM_COMMAND_TEMPLATES: Partial<CustomCommand>[] = [
           embed: {
             title: '📜 Règlement de {server}',
             description:
-              '**1.** Respectez tous les membres.\n**2.** Pas de spam ou de flood.\n**3.** Pas de contenu NSFW.\n**4.** Suivez les directives de Discord.\n**5.** Écoutez les décisions du staff.',
+              '**1.** Respecte tous les membres.\n**2.** Pas de spam ou de flood.\n**3.** Pas de contenu NSFW.\n**4.** Suis les directives de Discord.\n**5.** Écoute les décisions du staff.',
             color: '#6366F1',
             footerText: 'Serveur {server} • {member_count} membres',
             fields: [],
@@ -38,10 +38,10 @@ export const CUSTOM_COMMAND_TEMPLATES: Partial<CustomCommand>[] = [
         response: {
           embed: {
             title: '🌐 Réseaux Sociaux de {server}',
-            description: 'Rejoignez-nous sur nos plateformes sociales pour rester informé !',
+            description: 'Rejoins-nous sur nos plateformes sociales pour rester informé !',
             color: '#10B981',
             fields: [
-              { name: '🎮 Discord', value: 'Vous y êtes déjà !', inline: true },
+              { name: '🎮 Discord', value: 'Tu y es déjà !', inline: true },
               { name: '🐦 Twitter', value: 'À configurer', inline: true },
               { name: '📺 YouTube', value: 'À configurer', inline: true },
             ],
@@ -65,7 +65,7 @@ export const CUSTOM_COMMAND_TEMPLATES: Partial<CustomCommand>[] = [
           embed: {
             title: '🎫 Support & Aide',
             description:
-              'Besoin d\'aide ? Voici comment nous contacter :\n\n• Ouvrez un ticket avec `/ticket`\n• Mentionnez un membre du staff\n• Consultez notre FAQ en épinglé',
+              'Besoin d\'aide ? Voici comment nous contacter :\n\n• Ouvre un ticket avec `/ticket`\n• Mentionne un membre du staff\n• Consulte notre FAQ en épinglé',
             color: '#3B82F6',
             footerText: 'Équipe {server} — Toujours disponible',
             fields: [],
@@ -141,7 +141,7 @@ export const CUSTOM_COMMAND_TEMPLATES: Partial<CustomCommand>[] = [
           content: '👋 Bienvenue sur **{server}**, {user} ! Nous sommes maintenant **{member_count}** membres !',
           embed: {
             title: '🎉 Bienvenue !',
-            description: 'Nous sommes ravis de vous accueillir. N\'oubliez pas de lire les règles.',
+            description: 'Nous sommes ravis de t’accueillir. N\'oublie pas de lire les règles.',
             color: '#10B981',
             fields: [],
           },

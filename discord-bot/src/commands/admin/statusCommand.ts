@@ -117,7 +117,7 @@ export const statusCommand: Command = {
 
     if (result.rateLimited) {
       await ctx.reply({
-        embeds: [warningEmbed().setDescription(trg(ctx, '⏳ Limite de mise à jour Gateway atteinte (max 5 changements/minute). Réessayez dans quelques instants.'))],
+        embeds: [warningEmbed().setDescription(trg(ctx, '⏳ Limite de mise à jour Gateway atteinte (max 5 changements/minute). Réessaie dans quelques instants.'))],
         ephemeral: true,
       });
       return;

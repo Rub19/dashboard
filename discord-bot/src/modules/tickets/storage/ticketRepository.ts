@@ -442,7 +442,7 @@ export class TicketRepository {
           formFields: [
             {
               id: 'reason',
-              label: 'Motif de votre demande',
+              label: 'Motif de ta demande',
               placeholder: 'Ex: Problème de connexion, question...',
               style: 'short',
               required: true,
@@ -450,13 +450,13 @@ export class TicketRepository {
             {
               id: 'details',
               label: 'Détails du problème',
-              placeholder: 'Expliquez votre situation...',
+              placeholder: 'Explique ta situation...',
               style: 'paragraph',
               required: true,
             },
           ],
           welcomeMessage:
-            'Bonjour {user} ! Merci d’avoir contacté l’assistance {category}.\nUn membre du support va prendre en charge votre ticket #{ticketId} sous peu.',
+            'Bonjour {user} ! Merci d’avoir contacté l’assistance {category}.\nUn membre du support va prendre en charge ton ticket #{ticketId} sous peu.',
         },
       ];
       this.categories.set(guildId, cats);
@@ -501,7 +501,7 @@ export class TicketRepository {
           messageId: null,
           title: '🎫 Centre d’Assistance & Support',
           description:
-            'Besoin d’aide ou d’une réponse de notre équipe ?\nCliquez sur le bouton ci-dessous pour ouvrir un ticket d’assistance.',
+            'Besoin d’aide ou d’une réponse de notre équipe ?\nClique sur le bouton ci-dessous pour ouvrir un ticket d’assistance.',
           color: '#F4F4F6',
           buttonLabel: 'Ouvrir un ticket',
           buttonEmoji: '🎫',

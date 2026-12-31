@@ -35,11 +35,11 @@ const QUICK_ROW = () =>
 
 export const dailyCommand: Command = {
   name: 'daily',
-  description: 'Réclame votre bonus quotidien (série = bonus)',
+  description: 'Réclame ton bonus quotidien (série = bonus)',
   category: 'Économie',
   slashData: new SlashCommandBuilder()
     .setName('daily')
-    .setDescription('Réclame votre bonus quotidien de crédits'),
+    .setDescription('Réclame ton bonus quotidien de crédits'),
 
   async execute(ctx: CommandContext): Promise<void> {
     if (!ctx.guild || !ctx.member) {
@@ -57,7 +57,7 @@ export const dailyCommand: Command = {
     const result = economyService.claimDaily(guildId, me);
     if (!result.ok) {
       if (result.reason === 'cooldown') {
-        await ctx.reply({ embeds: [ctx.createEmbed('warning').setDescription(trg(guildId, '⏳ Vous avez déjà réclamé votre bonus. Revenez dans environ **{v0}**.', { v0: humanDuration(result.remainingMs || 0) }))], ephemeral: true });
+        await ctx.reply({ embeds: [ctx.createEmbed('warning').setDescription(trg(guildId, '⏳ Tu as déjà réclamé ton bonus. Reviens dans environ **{v0}**.', { v0: humanDuration(result.remainingMs || 0) }))], ephemeral: true });
       } else {
         await ctx.reply({ embeds: [ctx.createEmbed('neutral').setDescription(trg(guildId, '⚪ L’économie est désactivée sur ce serveur.'))], ephemeral: true });
       }
@@ -115,11 +115,11 @@ export const workCommand: Command = {
 
 export const balanceCommand: Command = {
   name: 'balance',
-  description: 'Affiche votre solde (ou celui d’un membre)',
+  description: 'Affiche ton solde (ou celui d’un membre)',
   category: 'Économie',
   slashData: new SlashCommandBuilder()
     .setName('balance')
-    .setDescription('Affiche votre solde de crédits ou celui d’un autre membre')
+    .setDescription('Affiche ton solde de crédits ou celui d’un autre membre')
     .addUserOption((opt) => opt.setName('membre').setDescription('Membre à consulter').setRequired(false)),
 
   async execute(ctx: CommandContext): Promise<void> {
@@ -191,7 +191,7 @@ export const payCommand: Command = {
     const result = economyService.transfer(guildId, me, { id: targetUser.id, username: targetUser.username, avatarUrl: targetUser.displayAvatarURL(), bot: targetUser.bot }, amount);
     const messages: Record<string, string> = {
       disabled: '⚪ Les transferts sont désactivés sur ce serveur.',
-      self: '❌ Vous ne pouvez pas vous payer vous-même.',
+      self: '❌ Tu ne peux pas te payer toi-même.',
       bot: '❌ Les bots n’ont pas de portefeuille.',
       invalid_amount: '❌ Montant invalide.',
       insufficient_funds: '❌ Solde insuffisant pour ce transfert.',
@@ -210,11 +210,11 @@ export const payCommand: Command = {
 
 export const gambleCommand: Command = {
   name: 'gamble',
-  description: 'Tenter votre chance à pile ou face (double ou rien)',
+  description: 'Tenter ta chance à pile ou face (double ou rien)',
   category: 'Économie',
   slashData: new SlashCommandBuilder()
     .setName('gamble')
-    .setDescription('Tenter votre chance à pile ou face (double ou rien)')
+    .setDescription('Tenter ta chance à pile ou face (double ou rien)')
     .addIntegerOption((opt) => opt.setName('mise').setDescription('Montant à miser').setMinValue(1).setRequired(true)),
 
   async execute(ctx: CommandContext): Promise<void> {
@@ -246,13 +246,13 @@ export const gambleCommand: Command = {
     if (result.won) {
       const card = container(toneToColor('success', ctx.guildConfig.successColor), [
         text(`## 🪙 Gagné ! (x${config.gambleWinMultiplier})`),
-        text(`Vous remportez **+${fmt(result.payout, sym)}** !\nNouveau solde : **${fmt(result.balance, sym)}**`),
+        text(`Tu remportes **+${fmt(result.payout, sym)}** !\nNouveau solde : **${fmt(result.balance, sym)}**`),
       ]);
       await ctx.reply({ components: [card], componentsV2: true });
     } else {
       const card = container(toneToColor('error', ctx.guildConfig.errorColor), [
         text(`## 🎲 Perdu…`),
-        text(`Vous perdez votre mise de **${fmt(result.amount, sym)}**.\nNouveau solde : **${fmt(result.balance, sym)}**`),
+        text(`Tu perds ta mise de **${fmt(result.amount, sym)}**.\nNouveau solde : **${fmt(result.balance, sym)}**`),
       ]);
       await ctx.reply({ components: [card], componentsV2: true });
     }

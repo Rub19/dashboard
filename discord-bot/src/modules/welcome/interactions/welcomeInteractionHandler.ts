@@ -50,7 +50,7 @@ export class WelcomeInteractionHandler {
 
       // Ton "info" : c'est une simple consultation du règlement, pas une confirmation de
       // succès — le vert était utilisé ici par erreur (incohérence corrigée).
-      const embed = infoEmbed({ footerText: 'Cliquez sur le bouton ci-dessous pour accepter le règlement.' })
+      const embed = infoEmbed({ footerText: 'Clique sur le bouton ci-dessous pour accepter le règlement.' })
         .setTitle(trg(guildId, '📜 Règlement de {name}', { name: interaction.guild?.name }))
         .setDescription(
           rulesList.map((r, i) => `**${i + 1}.** ${r.replace(/^\d+\.\s*/, '')}`).join('\n\n')
@@ -96,7 +96,7 @@ export class WelcomeInteractionHandler {
             .setTitle(trg(interaction, '✅ Règlement accepté avec succès !'))
             .setDescription(
               verifRes.success
-                ? trg(interaction, 'Merci d’avoir accepté les règles ! Votre compte a été automatiquement vérifié et les salons sont débloqués.')
+                ? trg(interaction, 'Merci d’avoir accepté les règles ! Ton compte a été automatiquement vérifié et les salons sont débloqués.')
                 : trg(interaction, 'Merci d’avoir accepté le règlement du serveur. Bienvenue parmi nous !')
             ),
         ],
@@ -118,8 +118,8 @@ export class WelcomeInteractionHandler {
               .setTitle(res.added ? trg(interaction, '🎭 Rôle attribué !') : trg(interaction, '🎭 Rôle retiré'))
               .setDescription(
                 res.added
-                  ? trg(interaction, 'Le rôle **@{roleName}** vous a été attribué avec succès.', { roleName: res.roleName })
-                  : trg(interaction, 'Le rôle **@{roleName}** vous a été retiré.', { roleName: res.roleName })
+                  ? trg(interaction, 'Le rôle **@{roleName}** t’a été attribué avec succès.', { roleName: res.roleName })
+                  : trg(interaction, 'Le rôle **@{roleName}** t’a été retiré.', { roleName: res.roleName })
               ),
           ],
         });
@@ -135,7 +135,7 @@ export class WelcomeInteractionHandler {
     if (customId.startsWith('welcome_channel:')) {
       const channelId = customId.split(':')[1];
       await interaction.reply({
-        embeds: [baseEmbed('info').setDescription(trg(interaction, '📍 Rendez-vous dans le salon <#{channelId}> !', { channelId }))],
+        embeds: [baseEmbed('info').setDescription(trg(interaction, '📍 Rends-te dans le salon <#{channelId}> !', { channelId }))],
         flags: MessageFlags.Ephemeral,
       });
       return;

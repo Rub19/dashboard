@@ -32,7 +32,7 @@ export function buildPinterestUserEmbed(user: PinterestUserResult): {
     .setColor(0xe60023)
     .setTitle(`📌 Profil Pinterest @${user.username}`)
     .setURL(user.profileUrl)
-    .setDescription(`Retrouvez tous les tableaux, épingles sauvegardées et inspirations de **@${user.username}**.`)
+    .setDescription(`Retrouve tous les tableaux, épingles sauvegardées et inspirations de **@${user.username}**.`)
     .addFields(
       { name: "Créateur", value: user.username, inline: true },
       { name: "Profil", value: `[pinterest.com/${user.username}](${user.profileUrl})`, inline: true }
@@ -55,7 +55,7 @@ export function buildPinterestSearchEmbed(res: PinterestSearchResult): {
     .setColor(0xe60023)
     .setTitle(`🔍 Recherche Pinterest : ${res.query}`)
     .setURL(res.searchUrl)
-    .setDescription(`Découvrez les idées visuelles, designs, illustrations et tableaux liés à **${res.query}**.`)
+    .setDescription(`Découvre les idées visuelles, designs, illustrations et tableaux liés à **${res.query}**.`)
     .addFields(
       { name: "Mots-clés", value: res.query, inline: true },
       { name: "Flux visuel", value: `[Explorer les résultats](${res.searchUrl})`, inline: true }

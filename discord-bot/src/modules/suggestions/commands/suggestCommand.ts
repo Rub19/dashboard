@@ -19,12 +19,12 @@ export const suggestCommand: Command = {
     .setName('suggest')
     .setDescription('Propose une idée ou suggestion d’amélioration pour le serveur.')
     .addStringOption((opt) =>
-      opt.setName('titre').setDescription('Titre court de votre idée').setRequired(false)
+      opt.setName('titre').setDescription('Titre court de ton idée').setRequired(false)
     )
     .addStringOption((opt) =>
       opt
         .setName('description')
-        .setDescription('Description détaillée de votre proposition')
+        .setDescription('Description détaillée de ta proposition')
         .setRequired(false)
     )
     .addStringOption((opt) =>

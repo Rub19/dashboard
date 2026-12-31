@@ -126,7 +126,7 @@ class MusicService {
         if (member) {
           return {
             success: false,
-            error: trg(guild, 'Vous devez impérativement être connecté dans un salon vocal pour lancer la musique.'),
+            error: trg(guild, 'Tu dois impérativement être connecté dans un salon vocal pour lancer la musique.'),
           };
         }
 

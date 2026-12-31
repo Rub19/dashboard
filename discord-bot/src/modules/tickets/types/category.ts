@@ -32,7 +32,7 @@ export const TicketCategorySchema = z.object({
   welcomeMessage: z
     .string()
     .default(
-      'Bonjour {user} ! Merci d’avoir contacté l’équipe {category}.\nUn membre du support va prendre en charge votre demande #{ticketId} sous peu.'
+      'Bonjour {user} ! Merci d’avoir contacté l’équipe {category}.\nUn membre du support va prendre en charge ta demande #{ticketId} sous peu.'
     ),
 });
 

@@ -29,6 +29,7 @@ export const StreamerItemSchema = z.object({
   title: z.string().nullable().default(null),
   game: z.string().nullable().default(null),
   viewers: z.number().nullable().default(null),
+  peakViewers: z.number().optional(),
   thumbnailUrl: z.string().nullable().default(null),
   avatarUrl: z.string().nullable().default(null),
   streamUrl: z.string().nullable().default(null),

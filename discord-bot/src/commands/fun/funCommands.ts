@@ -51,8 +51,8 @@ async function imageSearch(ctx: CommandContext, engine: 'google' | 'duckduckgo')
       .setTitle(google ? trg(ctx, '🔍 Google Images : {query}', { query }) : trg(ctx, '🔍 Images DuckDuckGo : {query}', { query }))
       .setDescription(
         google
-          ? trg(ctx, 'Consultez directement la galerie Google Images pour : **{query}**', { query })
-          : trg(ctx, 'Consultez directement la galerie DuckDuckGo pour : **{query}**', { query })
+          ? trg(ctx, 'Consulte directement la galerie Google Images pour : **{query}**', { query })
+          : trg(ctx, 'Consulte directement la galerie DuckDuckGo pour : **{query}**', { query })
       )
       .setURL(galleryUrl);
     const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -85,7 +85,7 @@ async function imageSearch(ctx: CommandContext, engine: 'google' | 'duckduckgo')
 async function reverseImage(ctx: CommandContext): Promise<void> {
   const url = ctx.options.getAttachment('fichier')?.url ?? ctx.options.getString('url');
   if (!url || !url.startsWith('http')) {
-    await ctx.reply({ content: trg(ctx, '❌ Veuillez fournir une URL d\'image valide (http:// ou https://) ou joindre une image.'), ephemeral: true });
+    await ctx.reply({ content: trg(ctx, '❌ Donne une URL d\'image valide (http:// ou https://) ou joins une image.'), ephemeral: true });
     return;
   }
   const { embed, row } = buildReverseImageEmbed(funService.getReverseImageLinks(url));

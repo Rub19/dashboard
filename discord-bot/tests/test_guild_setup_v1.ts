@@ -31,17 +31,20 @@ ok(enabledIds().length === reg.MODULES.length, `« tout activer » active tous l
 
 console.log('\nPanneau Discord');
 reg.applyModuleSelection(G, reg.CORE_MODULE_IDS);
-const panel = guildSetupService.buildPanel(G, true) as any;
-const rows = panel.components.map((r: any) => r.toJSON());
-ok(rows.length <= 5, `au plus 5 rangées (${rows.length})`);
-const selects = rows.flatMap((r: any) => r.components).filter((c: any) => c.type === 3);
-ok(selects.length === 3 && selects.every((s: any) => s.options.length <= 25), `3 menus de 25 options maximum (${selects.map((s: any) => s.options.length).join(' + ')})`);
-const total = selects.reduce((n: number, s: any) => n + s.options.length, 0);
-ok(total === reg.MODULES.length, `tous les modules sont proposés une seule fois (${total})`);
-const defaults = selects.flatMap((s: any) => s.options).filter((o: any) => o.default).map((o: any) => o.value).sort();
-ok(JSON.stringify(defaults) === JSON.stringify([...reg.CORE_MODULE_IDS].sort()), 'les modules actifs sont pré-cochés');
-const emb = panel.embeds[0].toJSON();
-ok(emb.fields.every((f: any) => f.value.length <= 1024 && f.name.length <= 256), 'champs de l’embed dans les limites Discord');
+const panel = guildSetupService.buildPanel(G, 'protect') as any;
+const card = panel.components[0].toJSON();
+const count = (c: any): number => 1 + [...(c.components ?? []), ...(c.items ?? []).flatMap((i: any) => i.components)].reduce((n: number, x: any) => n + count(x), 0);
+ok(count(card) <= 40, `au plus 40 composants (${count(card)})`);
+const folds = card.components.find((c: any) => c.type === 24).items;
+ok(folds.length <= 10 && folds.filter((f: any) => f.expanded).length === 1 && folds[0].expanded, 'une famille par bloc, seule la famille modifiée reste ouverte');
+const selects = folds.flatMap((f: any) => f.components).flatMap((c: any) => c.components ?? []).filter((c: any) => c.type === 3);
+const options = selects.flatMap((s: any) => s.options);
+ok(selects.every((s: any) => s.options.length <= 25), 'au plus 25 choix par menu');
+ok(options.length === reg.MODULES.length && new Set(options.map((o: any) => o.value)).size === reg.MODULES.length, `chaque module est proposé une seule fois (${options.length})`);
+ok(JSON.stringify(options.filter((o: any) => o.default).map((o: any) => o.value).sort()) === JSON.stringify([...reg.CORE_MODULE_IDS].sort()), 'les modules allumés sont cochés');
+const texts = (c: any): string => (c.content ?? '') + [...(c.components ?? []), ...(c.items ?? []).flatMap((i: any) => i.components)].map(texts).join('');
+ok(texts(card).length <= 4000, `au plus 4000 caractères (${texts(card).length})`);
+ok(new Set(reg.MODULES.map((m) => m.emoji)).size === reg.MODULES.length, 'chaque module a son propre émoji');
 
 console.log('\nDroits');
 let replied: any = null;

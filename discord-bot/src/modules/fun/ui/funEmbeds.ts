@@ -127,7 +127,7 @@ export function buildReverseImageEmbed(links: ReverseImageLinks): { embed: Embed
   const embed = new EmbedBuilder()
     .setColor(0xf4f4f6)
     .setTitle('🔍 Recherche Inversée d\'Image')
-    .setDescription('Cliquez sur l\'un des moteurs de recherche ci-dessous pour analyser cette image et retrouver sa source originale.')
+    .setDescription('Clique sur l\'un des moteurs de recherche ci-dessous pour analyser cette image et retrouver sa source originale.')
     .setImage(links.url)
     .setFooter({ text: 'Etho Fun • Google Lens & Reverse Search' })
     .setTimestamp();

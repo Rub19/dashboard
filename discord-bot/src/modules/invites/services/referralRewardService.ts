@@ -17,7 +17,7 @@ export class ReferralRewardService {
       const userRefs = inviteRepository.getReferralsByUser(guild.id, inviterId);
       const eligibleInvites = userRefs.filter(
         (r) => r.status === 'VALID' || r.status === 'REWARDED'
-      ).length;
+      ).length + (inviteRepository.bonus(guild.id)[inviterId] ?? 0);
 
       let member: GuildMember | null = null;
       try {

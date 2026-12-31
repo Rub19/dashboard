@@ -30,7 +30,7 @@ export const spotifyCommand: Command = {
         .addUserOption((opt) =>
           opt
             .setName('membre')
-            .setDescription('Membre Discord dont vous voulez voir l\'écoute Spotify')
+            .setDescription('Membre Discord dont tu veux voir l\'écoute Spotify')
             .setRequired(false)
         )
     )
@@ -116,8 +116,8 @@ export const spotifyCommand: Command = {
             .setRequired(false)
         )
     )
-    .addSubcommand((sub) => sub.setName('like').setDescription('Ajoute le titre en cours à vos favoris Spotify'))
-    .addSubcommand((sub) => sub.setName('unlike').setDescription('Retire le titre en cours de vos favoris Spotify'))
+    .addSubcommand((sub) => sub.setName('like').setDescription('Ajoute le titre en cours à tes favoris Spotify'))
+    .addSubcommand((sub) => sub.setName('unlike').setDescription('Retire le titre en cours de tes favoris Spotify'))
     .addSubcommand((sub) =>
       sub
         .setName('device')
@@ -129,11 +129,11 @@ export const spotifyCommand: Command = {
             .setRequired(true)
         )
     )
-    .addSubcommand((sub) => sub.setName('devices').setDescription('Liste vos appareils connectés à Spotify'))
+    .addSubcommand((sub) => sub.setName('devices').setDescription('Liste tes appareils connectés à Spotify'))
     .addSubcommand((sub) =>
       sub
         .setName('toptracks')
-        .setDescription('Affiche vos titres les plus écoutés sur Spotify')
+        .setDescription('Affiche tes titres les plus écoutés sur Spotify')
         .addStringOption((opt) =>
           opt
             .setName('periode')
@@ -149,7 +149,7 @@ export const spotifyCommand: Command = {
     .addSubcommand((sub) =>
       sub
         .setName('topartists')
-        .setDescription('Affiche vos artistes les plus écoutés sur Spotify')
+        .setDescription('Affiche tes artistes les plus écoutés sur Spotify')
         .addStringOption((opt) =>
           opt
             .setName('periode')
@@ -162,9 +162,9 @@ export const spotifyCommand: Command = {
             )
         )
     )
-    .addSubcommand((sub) => sub.setName('vc').setDescription('Diffuse votre musique Spotify en cours dans votre salon vocal'))
-    .addSubcommand((sub) => sub.setName('login').setDescription('Associe votre compte Spotify avec le bot Etho'))
-    .addSubcommand((sub) => sub.setName('logout').setDescription('Dissocie votre compte Spotify')),
+    .addSubcommand((sub) => sub.setName('vc').setDescription('Diffuse ta musique Spotify en cours dans ton salon vocal'))
+    .addSubcommand((sub) => sub.setName('login').setDescription('Associe ton compte Spotify avec le bot Etho'))
+    .addSubcommand((sub) => sub.setName('logout').setDescription('Dissocie ton compte Spotify')),
 
   async execute(ctx: CommandContext): Promise<void> {
     const rawSub = ctx.interaction?.options.getSubcommand(false);
@@ -206,7 +206,7 @@ export const spotifyCommand: Command = {
             .setTitle(trg(ctx, 'Aucune écoute en cours'))
             .setDescription(
               targetUser.id === ctx.author.id
-                ? trg(ctx, 'Vous n\'écoutez actuellement aucun titre sur Spotify.\n\nLancez Spotify sur votre appareil ou associez votre compte via `/spotify login`.')
+                ? trg(ctx, 'Tu n\'écoutes actuellement aucun titre sur Spotify.\n\nLance Spotify sur ton appareil ou associe ton compte via `/spotify login`.')
                 : trg(ctx, '{username} n\'écoute actuellement aucun titre sur Spotify.', { username: targetUser.username })
             );
 
@@ -256,7 +256,7 @@ export const spotifyCommand: Command = {
               .setDescription(
                 query
                   ? trg(ctx, 'Lecture lancée pour **{query}** sur Spotify.', { query })
-                  : trg(ctx, 'Lecture reprise sur votre appareil Spotify actif.')
+                  : trg(ctx, 'Lecture reprise sur ton appareil Spotify actif.')
               ),
           ],
         });
@@ -348,7 +348,7 @@ export const spotifyCommand: Command = {
 
         if (isNaN(seconds) || seconds < 0) {
           await ctx.reply({
-            embeds: [ctx.createEmbed('error').setDescription(trg(ctx, 'Veuillez indiquer un nombre de secondes valide.'))],
+            embeds: [ctx.createEmbed('error').setDescription(trg(ctx, 'Indique un nombre de secondes valide.'))],
             ephemeral: true,
           });
           return;
@@ -474,7 +474,7 @@ export const spotifyCommand: Command = {
             embeds: [
               new EmbedBuilder()
                 .setColor(SPOTIFY_GREEN)
-                .setDescription(trg(ctx, 'Titre ajouté à votre file d\'attente Spotify : **{trackName}** 🎵', { trackName: res.trackName })),
+                .setDescription(trg(ctx, 'Titre ajouté à ta file d\'attente Spotify : **{trackName}** 🎵', { trackName: res.trackName })),
             ],
           });
           return;
@@ -483,7 +483,7 @@ export const spotifyCommand: Command = {
         const queueData = await spotifyService.getQueue(ctx.author.id);
         if (!queueData) {
           await ctx.reply({
-            embeds: [ctx.createEmbed('error').setDescription(trg(ctx, 'Impossible de récupérer votre file d\'attente Spotify.'))],
+            embeds: [ctx.createEmbed('error').setDescription(trg(ctx, 'Impossible de récupérer ta file d\'attente Spotify.'))],
             ephemeral: true,
           });
           return;
@@ -534,7 +534,7 @@ export const spotifyCommand: Command = {
           embeds: [
             new EmbedBuilder()
               .setColor(SPOTIFY_GREEN)
-              .setDescription(trg(ctx, '💚 **{v0}** ajouté à vos titres likés !', { v0: res.trackTitle || 'Titre' })),
+              .setDescription(trg(ctx, '💚 **{v0}** ajouté à tes titres likés !', { v0: res.trackTitle || 'Titre' })),
           ],
         });
         return;
@@ -554,7 +554,7 @@ export const spotifyCommand: Command = {
           embeds: [
             new EmbedBuilder()
               .setColor(SPOTIFY_GREEN)
-              .setDescription(trg(ctx, '💔 **{v0}** retiré de vos titres likés.', { v0: res.trackTitle || 'Titre' })),
+              .setDescription(trg(ctx, '💔 **{v0}** retiré de tes titres likés.', { v0: res.trackTitle || 'Titre' })),
           ],
         });
         return;
@@ -568,7 +568,7 @@ export const spotifyCommand: Command = {
               new EmbedBuilder()
                 .setColor(SPOTIFY_GREEN)
                 .setTitle(trg(ctx, 'Appareils Spotify'))
-                .setDescription(trg(ctx, 'Aucun appareil Spotify actif détecté. Lancez l\'application Spotify sur votre téléphone ou PC.')),
+                .setDescription(trg(ctx, 'Aucun appareil Spotify actif détecté. Lance l\'application Spotify sur ton téléphone ou PC.')),
             ],
             ephemeral: true,
           });
@@ -583,9 +583,9 @@ export const spotifyCommand: Command = {
 
         const embed = new EmbedBuilder()
           .setColor(SPOTIFY_GREEN)
-          .setTitle(trg(ctx, 'Vos appareils Spotify connectés'))
+          .setTitle(trg(ctx, 'Tes appareils Spotify connectés'))
           .setDescription(lines.join('\n\n'))
-          .setFooter({ text: trg(ctx, 'Utilisez /spotify device <nom/id> pour changer d\'appareil') });
+          .setFooter({ text: trg(ctx, 'Utilise /spotify device <nom/id> pour changer d\'appareil') });
 
         await ctx.reply({ embeds: [embed] });
         return;
@@ -596,7 +596,7 @@ export const spotifyCommand: Command = {
 
         if (!target) {
           await ctx.reply({
-            embeds: [ctx.createEmbed('error').setDescription(trg(ctx, 'Veuillez préciser le nom ou l\'ID de l\'appareil cible.'))],
+            embeds: [ctx.createEmbed('error').setDescription(trg(ctx, 'Précise le nom ou l\'ID de l\'appareil cible.'))],
             ephemeral: true,
           });
           return;
@@ -613,7 +613,7 @@ export const spotifyCommand: Command = {
           await ctx.reply({
             embeds: [
               ctx.createEmbed('error').setDescription(
-                trg(ctx, 'Appareil introuvable. Tapez `/spotify devices` pour voir vos appareils disponibles.')
+                trg(ctx, 'Appareil introuvable. Tape `/spotify devices` pour voir tes appareils disponibles.')
               ),
             ],
             ephemeral: true,
@@ -649,7 +649,7 @@ export const spotifyCommand: Command = {
           await ctx.reply({
             embeds: [
               ctx.createEmbed('error').setDescription(
-                trg(ctx, 'Impossible de récupérer vos tops titres. Vérifiez votre connexion Spotify via `/spotify login`.')
+                trg(ctx, 'Impossible de récupérer tes tops titres. Vérifie ta connexion Spotify via `/spotify login`.')
               ),
             ],
             ephemeral: true,
@@ -674,7 +674,7 @@ export const spotifyCommand: Command = {
             name: trg(ctx, '{username} — Top Titres Spotify', { username: ctx.author.username }),
             iconURL: ctx.author.displayAvatarURL(),
           })
-          .setTitle(trg(ctx, 'Vos titres les plus écoutés ({periodLabel})', { periodLabel }))
+          .setTitle(trg(ctx, 'Tes titres les plus écoutés ({periodLabel})', { periodLabel }))
           .setDescription(lines.join('\n'))
           .setThumbnail(tracks[0]?.albumArt || null)
           .setFooter({ text: trg(ctx, 'Spotify Statistics • ETHONE') });
@@ -692,7 +692,7 @@ export const spotifyCommand: Command = {
           await ctx.reply({
             embeds: [
               ctx.createEmbed('error').setDescription(
-                trg(ctx, 'Impossible de récupérer vos tops artistes. Vérifiez votre connexion Spotify via `/spotify login`.')
+                trg(ctx, 'Impossible de récupérer tes tops artistes. Vérifie ta connexion Spotify via `/spotify login`.')
               ),
             ],
             ephemeral: true,
@@ -718,7 +718,7 @@ export const spotifyCommand: Command = {
             name: trg(ctx, '{username} — Top Artistes Spotify', { username: ctx.author.username }),
             iconURL: ctx.author.displayAvatarURL(),
           })
-          .setTitle(trg(ctx, 'Vos artistes les plus écoutés ({periodLabel})', { periodLabel }))
+          .setTitle(trg(ctx, 'Tes artistes les plus écoutés ({periodLabel})', { periodLabel }))
           .setDescription(lines.join('\n'))
           .setThumbnail(artists[0]?.image || null)
           .setFooter({ text: trg(ctx, 'Spotify Statistics • ETHONE') });
@@ -763,10 +763,10 @@ export const spotifyCommand: Command = {
         const loginUrl = spotifyService.getLoginUrl(ctx.author.id);
         const embed = new EmbedBuilder()
           .setColor(SPOTIFY_GREEN)
-          .setTitle(trg(ctx, 'Associer votre compte Spotify'))
+          .setTitle(trg(ctx, 'Associer ton compte Spotify'))
           .setDescription(
-            'Cliquez sur le bouton ci-dessous pour connecter votre compte Spotify.\n\n' +
-              'Cela vous permettra de contrôler votre lecteur, liker des titres et diffuser votre musique directement depuis Discord avec Etho !'
+            'Clique sur le bouton ci-dessous pour connecter ton compte Spotify.\n\n' +
+              'Cela te permettra de contrôler ton lecteur, liker des titres et diffuser ta musique directement depuis Discord avec Etho !'
           );
 
         const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
@@ -789,8 +789,8 @@ export const spotifyCommand: Command = {
               .setColor(SPOTIFY_GREEN)
               .setDescription(
                 removed
-                  ? trg(ctx, 'Votre compte Spotify a été dissocié avec succès.')
-                  : trg(ctx, 'Aucun compte Spotify n\'était associé à votre profil.')
+                  ? trg(ctx, 'Ton compte Spotify a été dissocié avec succès.')
+                  : trg(ctx, 'Aucun compte Spotify n\'était associé à ton profil.')
               ),
           ],
           ephemeral: true,
@@ -800,7 +800,7 @@ export const spotifyCommand: Command = {
 
       default:
         await ctx.reply({
-          embeds: [ctx.createEmbed('error').setDescription(trg(ctx, 'Sous-commande inconnue. Tapez `/spotify` pour voir la liste.'))],
+          embeds: [ctx.createEmbed('error').setDescription(trg(ctx, 'Sous-commande inconnue. Tape `/spotify` pour voir la liste.'))],
           ephemeral: true,
         });
     }

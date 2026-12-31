@@ -109,7 +109,7 @@ export const VerificationConfigSchema = z.object({
   buttonEmoji: z.string().default('✅'),
   verificationPrompt: z
     .string()
-    .default('Cliquez sur le bouton ci-dessous pour accepter le règlement et débloquer les salons.'),
+    .default('Clique sur le bouton ci-dessous pour accepter le règlement et débloquer les salons.'),
 });
 
 export type VerificationConfig = z.infer<typeof VerificationConfigSchema>;

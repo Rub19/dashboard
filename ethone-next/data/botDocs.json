@@ -213,7 +213,7 @@
       "name": "setup",
       "syntax": "/setup [modules|welcome]",
       "category": "Administration",
-      "description": "Ouvre la configuration rapide : choisissez les modules à activer sur ce serveur",
+      "description": "Ouvre la configuration rapide : choisis les modules à activer sur ce serveur",
       "permissions": [
         "Gérer le serveur"
       ],
@@ -315,12 +315,12 @@
         {
           "name": "rsvp",
           "syntax": "/event rsvp <event_id> <GOING|MAYBE|NOT_GOING>",
-          "description": "Répondre à une invitation ou mettre à jour votre participation"
+          "description": "Répondre à une invitation ou mettre à jour ta participation"
         },
         {
           "name": "checkin",
           "syntax": "/event checkin <event_id>",
-          "description": "Valider votre présence (Pointage)"
+          "description": "Valider ta présence (Pointage)"
         },
         {
           "name": "post",
@@ -372,7 +372,7 @@
     },
     {
       "name": "invitations",
-      "syntax": "/invitations <voir|classement|qui|lien>",
+      "syntax": "/invitations <voir|classement|qui|lien|bonus>",
       "category": "Communauté",
       "description": "Qui a invité qui, classement et lien d’invitation",
       "permissions": [],
@@ -396,6 +396,11 @@
           "name": "lien",
           "syntax": "/invitations lien",
           "description": "Affiche ton lien d’invitation"
+        },
+        {
+          "name": "bonus",
+          "syntax": "/invitations bonus <membre> <nombre>",
+          "description": "Ajoute ou retire des invitations à un membre (équipe)"
         }
       ]
     },
@@ -476,7 +481,7 @@
       "name": "rank",
       "syntax": "/rank [membre]",
       "category": "Communauté",
-      "description": "Affiche votre niveau, rang et progression d’XP.",
+      "description": "Affiche ton niveau, rang et progression d’XP.",
       "permissions": [],
       "subcommands": []
     },
@@ -707,7 +712,7 @@
       "name": "balance",
       "syntax": "/balance [membre]",
       "category": "Économie",
-      "description": "Affiche votre solde de crédits ou celui d’un autre membre",
+      "description": "Affiche ton solde de crédits ou celui d’un autre membre",
       "permissions": [],
       "subcommands": []
     },
@@ -715,7 +720,7 @@
       "name": "daily",
       "syntax": "/daily",
       "category": "Économie",
-      "description": "Réclame votre bonus quotidien de crédits",
+      "description": "Réclame ton bonus quotidien de crédits",
       "permissions": [],
       "subcommands": []
     },
@@ -723,7 +728,7 @@
       "name": "gamble",
       "syntax": "/gamble <mise>",
       "category": "Économie",
-      "description": "Tenter votre chance à pile ou face (double ou rien)",
+      "description": "Tenter ta chance à pile ou face (double ou rien)",
       "permissions": [],
       "subcommands": []
     },
@@ -831,7 +836,7 @@
       "name": "lastfm",
       "syntax": "/lastfm <nowplaying|recent|topartists|toptracks|topalbums|user|taste|login|logout|spotify|youtube|lyrics>",
       "category": "Fun",
-      "description": "Intègre Last.fm à votre profil et affiche vos statistiques d'écoute",
+      "description": "Intègre Last.fm à ton profil et affiche tes statistiques d'écoute",
       "permissions": [],
       "subcommands": [
         {
@@ -842,22 +847,22 @@
         {
           "name": "recent",
           "syntax": "/lastfm recent [username] [limit]",
-          "description": "Affiche vos scrobbles récents"
+          "description": "Affiche tes scrobbles récents"
         },
         {
           "name": "topartists",
           "syntax": "/lastfm topartists [7day|1month|3month|overall] [username]",
-          "description": "Affiche vos artistes les plus écoutés"
+          "description": "Affiche tes artistes les plus écoutés"
         },
         {
           "name": "toptracks",
           "syntax": "/lastfm toptracks [7day|1month|overall] [username]",
-          "description": "Affiche vos morceaux les plus écoutés"
+          "description": "Affiche tes morceaux les plus écoutés"
         },
         {
           "name": "topalbums",
           "syntax": "/lastfm topalbums [7day|1month|overall] [username]",
-          "description": "Affiche vos albums les plus écoutés"
+          "description": "Affiche tes albums les plus écoutés"
         },
         {
           "name": "user",
@@ -867,17 +872,17 @@
         {
           "name": "taste",
           "syntax": "/lastfm taste <target>",
-          "description": "Compare vos goûts musicaux avec un autre utilisateur"
+          "description": "Compare tes goûts musicaux avec un autre utilisateur"
         },
         {
           "name": "login",
           "syntax": "/lastfm login <username>",
-          "description": "Associe votre pseudo Last.fm à votre compte Discord"
+          "description": "Associe ton pseudo Last.fm à ton compte Discord"
         },
         {
           "name": "logout",
           "syntax": "/lastfm logout",
-          "description": "Dissocie votre compte Last.fm de votre profil Discord"
+          "description": "Dissocie ton compte Last.fm de ton profil Discord"
         },
         {
           "name": "spotify",
@@ -962,7 +967,7 @@
       "name": "ask",
       "syntax": "/ask <question> [prive]",
       "category": "Général",
-      "description": "Posez une question à l'assistant IA du serveur",
+      "description": "Pose une question à l'assistant IA du serveur",
       "permissions": [],
       "subcommands": []
     },
@@ -1660,12 +1665,12 @@
         {
           "name": "like",
           "syntax": "/spotify like",
-          "description": "Ajoute le titre en cours à vos favoris Spotify"
+          "description": "Ajoute le titre en cours à tes favoris Spotify"
         },
         {
           "name": "unlike",
           "syntax": "/spotify unlike",
-          "description": "Retire le titre en cours de vos favoris Spotify"
+          "description": "Retire le titre en cours de tes favoris Spotify"
         },
         {
           "name": "device",
@@ -1675,32 +1680,32 @@
         {
           "name": "devices",
           "syntax": "/spotify devices",
-          "description": "Liste vos appareils connectés à Spotify"
+          "description": "Liste tes appareils connectés à Spotify"
         },
         {
           "name": "toptracks",
           "syntax": "/spotify toptracks [short_term|medium_term|long_term]",
-          "description": "Affiche vos titres les plus écoutés sur Spotify"
+          "description": "Affiche tes titres les plus écoutés sur Spotify"
         },
         {
           "name": "topartists",
           "syntax": "/spotify topartists [short_term|medium_term|long_term]",
-          "description": "Affiche vos artistes les plus écoutés sur Spotify"
+          "description": "Affiche tes artistes les plus écoutés sur Spotify"
         },
         {
           "name": "vc",
           "syntax": "/spotify vc",
-          "description": "Diffuse votre musique Spotify en cours dans votre salon vocal"
+          "description": "Diffuse ta musique Spotify en cours dans ton salon vocal"
         },
         {
           "name": "login",
           "syntax": "/spotify login",
-          "description": "Associe votre compte Spotify avec le bot Etho"
+          "description": "Associe ton compte Spotify avec le bot Etho"
         },
         {
           "name": "logout",
           "syntax": "/spotify logout",
-          "description": "Dissocie votre compte Spotify"
+          "description": "Dissocie ton compte Spotify"
         }
       ]
     },
@@ -1714,7 +1719,7 @@
     },
     {
       "name": "antiraid",
-      "syntax": "/antiraid <status|toggle|trustbot|raidmode|lockdown>",
+      "syntax": "/antiraid <status|toggle|trustbot|raidmode|lockdown|bannir>",
       "category": "Sécurité",
       "description": "Centre Anti-Raid",
       "permissions": [
@@ -1745,6 +1750,11 @@
           "name": "lockdown",
           "syntax": "/antiraid lockdown <activer>",
           "description": "Verrouille ou déverrouille les salons textuels"
+        },
+        {
+          "name": "bannir",
+          "syntax": "/antiraid bannir <comptes> [raison] [effacer]",
+          "description": "Bannit une liste de comptes d’un coup, 200 au plus"
         }
       ]
     },
@@ -2072,7 +2082,7 @@
     },
     {
       "name": "voice",
-      "syntax": "/voice <create|delete|info|panel|hasard>",
+      "syntax": "/voice <create|delete|info|panel|hasard|deplacer>",
       "category": "Vocal",
       "description": "Crée et gère ton salon vocal personnel",
       "permissions": [],
@@ -2080,17 +2090,17 @@
         {
           "name": "create",
           "syntax": "/voice create [nom] [limite] [verrouille]",
-          "description": "Créer immédiatement votre salon vocal temporaire"
+          "description": "Créer immédiatement ton salon vocal temporaire"
         },
         {
           "name": "delete",
           "syntax": "/voice delete",
-          "description": "Fermer et supprimer votre salon vocal temporaire actif"
+          "description": "Fermer et supprimer ton salon vocal temporaire actif"
         },
         {
           "name": "info",
           "syntax": "/voice info",
-          "description": "Afficher les détails et participants de votre salon actif"
+          "description": "Afficher les détails et participants de ton salon actif"
         },
         {
           "name": "panel",
@@ -2101,6 +2111,11 @@
           "name": "hasard",
           "syntax": "/voice hasard",
           "description": "Rejoindre au hasard un salon vocal ouvert où il y a du monde"
+        },
+        {
+          "name": "deplacer",
+          "syntax": "/voice deplacer <vers> [de]",
+          "description": "Déplace tous les membres d’un vocal vers un autre (équipe)"
         }
       ]
     }

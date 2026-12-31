@@ -1,4 +1,5 @@
 import {
+  ChannelType,
   SlashCommandBuilder,
   ActionRowBuilder,
   ButtonBuilder,
@@ -23,11 +24,11 @@ export const voiceCommand: Command = {
     .addSubcommand((sub) =>
       sub
         .setName('create')
-        .setDescription('Créer immédiatement votre salon vocal temporaire')
+        .setDescription('Créer immédiatement ton salon vocal temporaire')
         .addStringOption((opt) =>
           opt
             .setName('nom')
-            .setDescription('Nom personnalisé pour votre salon')
+            .setDescription('Nom personnalisé pour ton salon')
             .setRequired(false)
         )
         .addIntegerOption((opt) =>
@@ -48,19 +49,26 @@ export const voiceCommand: Command = {
     .addSubcommand((sub) =>
       sub
         .setName('delete')
-        .setDescription('Fermer et supprimer votre salon vocal temporaire actif')
+        .setDescription('Fermer et supprimer ton salon vocal temporaire actif')
     )
     .addSubcommand((sub) =>
       sub
         .setName('info')
-        .setDescription('Afficher les détails et participants de votre salon actif')
+        .setDescription('Afficher les détails et participants de ton salon actif')
     )
     .addSubcommand((sub) =>
       sub
         .setName('panel')
         .setDescription('Publier le panneau de création permanent dans ce salon textuel (Admin)')
     )
-    .addSubcommand((sub) => sub.setName('hasard').setDescription('Rejoindre au hasard un salon vocal ouvert où il y a du monde')),
+    .addSubcommand((sub) => sub.setName('hasard').setDescription('Rejoindre au hasard un salon vocal ouvert où il y a du monde'))
+    .addSubcommand((sub) =>
+      sub
+        .setName('deplacer')
+        .setDescription('Déplace tous les membres d’un vocal vers un autre (équipe)')
+        .addChannelOption((o) => o.setName('vers').setDescription('Vocal d’arrivée').addChannelTypes(ChannelType.GuildVoice, ChannelType.GuildStageVoice).setRequired(true))
+        .addChannelOption((o) => o.setName('de').setDescription('Vocal de départ, le tien par défaut').addChannelTypes(ChannelType.GuildVoice, ChannelType.GuildStageVoice))
+    ),
 
   execute: async (ctx: CommandContext) => {
     if (!ctx.guild || !ctx.member) {
@@ -86,6 +94,19 @@ export const voiceCommand: Command = {
       return;
     }
 
+    if (subcommand === 'deplacer') {
+      const from = guild.channels.cache.get(ctx.interaction.options.getChannel('de')?.id ?? member.voice.channelId ?? '');
+      const to = guild.channels.cache.get(ctx.interaction.options.getChannel('vers', true).id);
+      const say = (tone: 'success' | 'warning', message: string) => ctx.reply({ embeds: [baseEmbed(tone).setDescription(message)], ephemeral: true });
+      if (!from?.isVoiceBased() || !to?.isVoiceBased() || from.id === to.id) return void (await say('warning', trg(ctx, 'Choisis deux vocaux différents.')));
+      if (![from, to].every((c) => member.permissionsIn(c).has([PermissionsBitField.Flags.MoveMembers, PermissionsBitField.Flags.Connect]))) return void (await say('warning', trg(ctx, 'Il faut la permission « Déplacer des membres » dans les deux vocaux.')));
+      await ctx.deferReply(true);
+      const list = [...from.members.values()];
+      let done = 0;
+      for (const m of list) if (await m.voice.setChannel(to, `/voice deplacer · ${member.user.tag}`).then(() => true, () => false)) done++;
+      return void (await say(done === list.length ? 'success' : 'warning', trg(ctx, '{n} membres sur {total} déplacés vers {channel}.', { n: done, total: list.length, channel: `<#${to.id}>` })));
+    }
+
     // --- 1. SUBCOMMAND: CREATE ---
     if (subcommand === 'create') {
       // Anti-abuse: Check if user already has an active room
@@ -101,8 +122,8 @@ export const voiceCommand: Command = {
         );
 
         await ctx.reply({
-          embeds: [baseEmbed('warning').setDescription(`⚠️ Vous possédez déjà un salon vocal actif : <#${existing.id}> (**${existing.name}**) !\n` +
-            `👉 Vous ne pouvez posséder qu'un seul salon actif à la fois. Supprimez-le ou rejoignez-le directement.`)],
+          embeds: [baseEmbed('warning').setDescription(`⚠️ Tu possèdes déjà un salon vocal actif : <#${existing.id}> (**${existing.name}**) !\n` +
+            `👉 Tu ne peux posséder qu'un seul salon actif à la fois. Supprime-le ou rejoins-le directement.`)],
           components: [row],
           ephemeral: true,
         });
@@ -137,11 +158,11 @@ export const voiceCommand: Command = {
       }
 
       const embed = successEmbed({ footerText: 'ETHONE Vocal' })
-        .setTitle(trg(ctx, '🎉 Votre Salon Vocal est prêt !'))
+        .setTitle(trg(ctx, '🎉 Ton Salon Vocal est prêt !'))
         .setDescription(
-          `Votre salon **${result.channel.name}** a été créé avec succès dans <#${result.channel.id}>.\n\n` +
-          `**📍 Retrouvez le Panneau de Contrôle :**\n` +
-          `Toutes les commandes et options (verrouillage, whitelist, banlist, limite, expulsion) se trouvent **directement dans le chat textuel de votre salon vocal** !\n\n` +
+          `Ton salon **${result.channel.name}** a été créé avec succès dans <#${result.channel.id}>.\n\n` +
+          `**📍 Retrouve le Panneau de Contrôle :**\n` +
+          `Toutes les commandes et options (verrouillage, whitelist, banlist, limite, expulsion) se trouvent **directement dans le chat textuel de ton salon vocal** !\n\n` +
           `*(Le salon sera automatiquement supprimé une fois que tout le monde l'aura quitté).*`
         );
 
@@ -157,7 +178,7 @@ export const voiceCommand: Command = {
       const userRooms = voiceRepository.getRoomsByOwner(guild.id, member.id);
       if (userRooms.length === 0) {
         await ctx.reply({
-          embeds: [baseEmbed('error').setDescription(trg(ctx, '❌ Vous ne possédez aucun salon vocal temporaire actif à supprimer.'))],
+          embeds: [baseEmbed('error').setDescription(trg(ctx, '❌ Tu ne possèdes aucun salon vocal temporaire actif à supprimer.'))],
           ephemeral: true,
         });
         return;
@@ -168,7 +189,7 @@ export const voiceCommand: Command = {
       await TemporaryVoiceService.deleteRoomChannel(guild, room.id, `Supprimé par ${member.user.tag} via /voice delete`);
 
       await ctx.reply({
-        embeds: [baseEmbed('success').setDescription(trg(ctx, '🗑️ Votre salon vocal **{name}** a été fermé et supprimé avec succès.', { name: room.name }))],
+        embeds: [baseEmbed('success').setDescription(trg(ctx, '🗑️ Ton salon vocal **{name}** a été fermé et supprimé avec succès.', { name: room.name }))],
         ephemeral: true,
       });
       return;
@@ -179,7 +200,7 @@ export const voiceCommand: Command = {
       const userRooms = voiceRepository.getRoomsByOwner(guild.id, member.id);
       if (userRooms.length === 0) {
         await ctx.reply({
-          embeds: [baseEmbed('info').setDescription(trg(ctx, 'ℹ️ Vous ne possédez aucun salon vocal temporaire actif actuellement.\nUtilisez `/voice create` pour en ouvrir un en 1 seconde !'))],
+          embeds: [baseEmbed('info').setDescription(trg(ctx, 'ℹ️ Tu ne possèdes aucun salon vocal temporaire actif actuellement.\nUtilise `/voice create` pour en ouvrir un en 1 seconde !'))],
           ephemeral: true,
         });
         return;
@@ -187,7 +208,7 @@ export const voiceCommand: Command = {
 
       const room = userRooms[0];
       const embed = baseEmbed(room.isLocked ? 'error' : 'success', { footerText: 'ETHONE Vocal' })
-        .setTitle(trg(ctx, '🎙️ Statut de votre salon : {name}', { name: room.name }))
+        .setTitle(trg(ctx, '🎙️ Statut de ton salon : {name}', { name: room.name }))
         .setDescription(trg(ctx, 'Salon : <#{id}>', { id: room.id }))
         .addFields(
           { name: trg(ctx, '👥 Participants'), value: `${room.currentUsers?.length || 0} / ${room.userLimit > 0 ? room.userLimit : 'Illimité'}`, inline: true },
@@ -209,7 +230,7 @@ export const voiceCommand: Command = {
         !member.permissions.has(PermissionsBitField.Flags.Administrator)
       ) {
         await ctx.reply({
-          embeds: [baseEmbed('error').setDescription(trg(ctx, '🔒 Vous devez posséder la permission **Gérer les salons** pour publier le panneau de création permanent.'))],
+          embeds: [baseEmbed('error').setDescription(trg(ctx, '🔒 Tu dois posséder la permission **Gérer les salons** pour publier le panneau de création permanent.'))],
           ephemeral: true,
         });
         return;

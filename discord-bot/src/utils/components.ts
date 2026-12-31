@@ -147,26 +147,30 @@ const emojiPart = (value: string): Record<string, unknown> => {
 
 const raw = (json: Record<string, unknown>): RawPart => ({ toJSON: () => json });
 
-export function collapsible(label: string, parts: ContainerPart[], options: { description?: string; expanded?: boolean } = {}): ContainerPart[] {
-  const kept = parts.filter((p): p is Exclude<ContainerPart, null | false | undefined> => Boolean(p));
-  if (!experimentalComponents()) {
-    return [text(options.description ? `### ${label}
--# ${options.description}` : `### ${label}`), ...kept];
-  }
+export interface Fold {
+  label: string;
+  description?: string;
+  expanded?: boolean;
+  parts: ContainerPart[];
+}
+
+export function collapsibles(folds: Fold[]): ContainerPart[] {
+  const kept = (parts: ContainerPart[]) => parts.filter((p): p is Exclude<ContainerPart, null | false | undefined> => Boolean(p));
+  if (!experimentalComponents()) return folds.flatMap((f) => [text(f.description ? `### ${f.label}\n-# ${f.description}` : `### ${f.label}`), ...kept(f.parts)]);
   return [
     raw({
       type: 24,
-      items: [
-        {
-          label: label.slice(0, 100),
-          ...(options.description ? { description: options.description.slice(0, 100) } : {}),
-          expanded: options.expanded ?? false,
-          components: kept.map((p) => p.toJSON()),
-        },
-      ],
+      items: folds.slice(0, 10).map((f) => ({
+        label: f.label.slice(0, 100),
+        ...(f.description ? { description: f.description.slice(0, 100) } : {}),
+        expanded: f.expanded ?? false,
+        components: kept(f.parts).map((p) => p.toJSON()),
+      })),
     }),
   ];
 }
+
+export const collapsible = (label: string, parts: ContainerPart[], options: { description?: string; expanded?: boolean } = {}): ContainerPart[] => collapsibles([{ label, parts, ...options }]);
 
 export function menuRow(customId: string, placeholder: string, items: MenuItem[], buttons: ButtonBuilder[] = []): ContainerPart[] {
   const list = items.slice(0, 25);

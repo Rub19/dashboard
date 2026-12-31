@@ -10,8 +10,9 @@ import { tx } from "@/lib/tx";
 type Pair = { when: string; then: string; mode: "add" | "remove" };
 type Reply = { word: string; text: string };
 type Rule = { on: string; match: string; do: "message" | "add" | "remove"; channel: string | null; role: string | null; text: string };
-type Value = string | string[] | number | boolean | null | Pair[] | Reply[] | Rule[];
-type Field = { key: string; type: "channel" | "channels" | "role" | "roles" | "text" | "number" | "choice" | "switch" | "pairs" | "replies" | "rules"; label: string; hint?: string; min?: number; max?: number; unit?: string; options?: [string, string][] };
+type Item = Record<string, string | number | null>;
+type Value = string | string[] | number | boolean | null | Pair[] | Reply[] | Rule[] | Item[];
+type Field = { key: string; type: "channel" | "channels" | "role" | "roles" | "text" | "number" | "choice" | "switch" | "pairs" | "replies" | "rules" | "items"; label: string; hint?: string; min?: number; max?: number; unit?: string; options?: [string, string][]; required?: boolean; fallback?: string | number | null; pattern?: string; item?: Field[] };
 type Extra = { id: string; label: string; description: string; enabled: boolean; commands: string[]; fields: Field[]; values: Record<string, Value>; missing: string[]; actions?: { id: string; label: string }[] };
 
 function TextArea({ value, max, label, onCommit }: { value: string; max: number; label: string; onCommit: (v: string) => void }) {
@@ -208,6 +209,83 @@ function Rules({ guildId, value, max, onChange }: { guildId: string; value: Rule
   );
 }
 
+const newItem = (fields: Field[]): Item => Object.fromEntries(fields.map((f) => [f.key, f.fallback ?? (f.type === "text" ? "" : null)]));
+
+function itemReady(fields: Field[], item: Item): boolean {
+  return fields.every((f) => {
+    const v = item[f.key];
+    if (f.required && (v === null || v === undefined || String(v).trim() === "")) return false;
+    return !f.pattern || new RegExp(f.pattern).test(String(v).trim());
+  });
+}
+
+function ItemFields({ guildId, fields, item, set }: { guildId: string; fields: Field[]; item: Item; set: (i: Item) => void }) {
+  const input = "w-full rounded-lg border border-[var(--panel-border)] bg-[var(--surface-base,var(--bg-main))] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]/70";
+  return (
+    <div className="space-y-3">
+      {fields.map((f) => (
+        <div key={f.key} className="space-y-1">
+          <p className="text-[13px] text-[var(--text-primary)]">{tx(f.label)}</p>
+          {f.type !== "text" ? (
+            <Control guildId={guildId} f={f} value={item[f.key] ?? null} save={(v) => set({ ...item, [f.key]: v as Item[string] })} />
+          ) : (f.max ?? 0) > 200 ? (
+            <textarea value={String(item[f.key] ?? "")} maxLength={f.max} rows={3} aria-label={tx(f.label)} onChange={(e) => set({ ...item, [f.key]: e.target.value })} className={input} />
+          ) : (
+            <input value={String(item[f.key] ?? "")} maxLength={f.max} aria-label={tx(f.label)} onChange={(e) => set({ ...item, [f.key]: e.target.value })} className={input} />
+          )}
+          {f.hint && <p className="text-[12px] text-[var(--text-muted)]">{tx(f.hint)}</p>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function ItemCard({ guildId, fields, item, onSave, onDrop }: { guildId: string; fields: Field[]; item: Item; onSave: (i: Item) => void; onDrop: () => void }) {
+  const [draft, setDraft] = useState(item);
+  const changed = JSON.stringify(draft) !== JSON.stringify(item);
+  return (
+    <li className="space-y-3 border-b border-[var(--panel-border)] pb-4">
+      <ItemFields guildId={guildId} fields={fields} item={draft} set={setDraft} />
+      <div className="flex gap-2">
+        {changed && (
+          <GhostButton disabled={!itemReady(fields, draft)} onClick={() => onSave(draft)}>
+            <Check className="h-3.5 w-3.5" />
+            {tx("Enregistrer")}
+          </GhostButton>
+        )}
+        <GhostButton onClick={onDrop}>
+          <X className="h-3.5 w-3.5" />
+          {tx("Supprimer")}
+        </GhostButton>
+      </div>
+    </li>
+  );
+}
+
+function Items({ guildId, fields, value, max, onChange }: { guildId: string; fields: Field[]; value: Item[]; max: number; onChange: (v: Item[]) => void }) {
+  const [draft, setDraft] = useState<Item>(() => newItem(fields));
+  return (
+    <div className="space-y-4">
+      <ul className="space-y-4">
+        {value.map((item, i) => (
+          <ItemCard key={`${i}-${JSON.stringify(item)}`} guildId={guildId} fields={fields} item={item} onSave={(next) => onChange(value.map((x, n) => (n === i ? next : x)))} onDrop={() => onChange(value.filter((_, n) => n !== i))} />
+        ))}
+      </ul>
+      <ItemFields guildId={guildId} fields={fields} item={draft} set={setDraft} />
+      <GhostButton
+        disabled={!itemReady(fields, draft) || value.length >= max}
+        onClick={() => {
+          onChange([...value, draft]);
+          setDraft(newItem(fields));
+        }}
+      >
+        <Check className="h-3.5 w-3.5" />
+        {tx("Ajouter")}
+      </GhostButton>
+    </div>
+  );
+}
+
 function Control({ guildId, f, value, save }: { guildId: string; f: Field; value: Value; save: (v: Value) => void }) {
   if (f.type === "channel") return <ChannelPicker guildId={guildId} value={String(value ?? "")} filterTypes={[0, 5]} placeholder={tx("Choisir un salon")} onChange={(id) => save(id || null)} />;
   if (f.type === "channels") return <ChannelChips guildId={guildId} ids={value as string[]} onChange={save} />;
@@ -218,6 +296,7 @@ function Control({ guildId, f, value, save }: { guildId: string; f: Field; value
   if (f.type === "choice") return <Select value={String(value)} options={(f.options ?? []).map(([v, l]) => [v, tx(l)] as const)} onChange={save} aria-label={tx(f.label)} />;
   if (f.type === "pairs") return <Pairs guildId={guildId} value={value as Pair[]} max={f.max ?? 25} onChange={save} />;
   if (f.type === "rules") return <Rules guildId={guildId} value={value as Rule[]} max={f.max ?? 25} onChange={save} />;
+  if (f.type === "items") return <Items guildId={guildId} fields={f.item ?? []} value={value as Item[]} max={f.max ?? 25} onChange={save} />;
   if (f.type === "replies") return <Replies value={value as Reply[]} max={f.max ?? 25} onChange={save} />;
   return <TextArea value={String(value ?? "")} max={f.max ?? 1000} label={tx(f.label)} onCommit={save} />;
 }

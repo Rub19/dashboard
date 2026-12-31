@@ -21,7 +21,7 @@ import { guildConfigService } from './guildConfigService.js';
 import { SupportedLanguage } from '../utils/i18n.js';
 import { logger } from '../utils/logger.js';
 import { brandIcon } from '../utils/embeds.js';
-import { container, separator, text } from '../utils/components.js';
+import { container, footer, separator, text } from '../utils/components.js';
 import { icon } from '../utils/v2.js';
 import { trg } from '../utils/tr.js';
 
@@ -75,10 +75,10 @@ export const guildJoinService = {
     );
     const linksRow = new ActionRowBuilder<MessageActionRowComponentBuilder>().addComponents(
       new ButtonBuilder()
-        .setLabel(trg(guild, 'Dashboard du serveur'))
+        .setLabel(trg(guild, 'Ouvrir la console'))
         .setStyle(ButtonStyle.Link)
-        .setURL('https:' + '/' + `/ethone.dev/discord/?guildId=${guild.id}`)
-        .setEmoji('📊'),
+        .setURL(`https://discord.ethone.dev/bot/connexion?guildId=${guild.id}`)
+        .setEmoji('🎛️'),
       new ButtonBuilder()
         .setLabel(trg(guild, 'Serveur support'))
         .setStyle(ButtonStyle.Link)
@@ -86,31 +86,22 @@ export const guildJoinService = {
         .setEmoji('🛟')
     );
 
-    const channelMention = targetChannelId
-      ? `<#${targetChannelId}>`
-      : conf.systemChannelId
-        ? `<#${conf.systemChannelId}>`
-        : '#salon-systeme';
-
-    const permissionsText = hasCorePerms
-      ? 'toutes en place'
-      : `${missing} manquante${missing > 1 ? 's' : ''}`;
-
+    const channel = targetChannelId ?? conf.systemChannelId;
     const card = container(hasCorePerms ? 0x4cc38a : 0xffc53d, [
-      inviterId ? text(`<@${inviterId}>`) : null,
-      text(`## ${icon('a_logo', '🛡️')} | ${botName} ajouté avec succès`),
+      text([inviterId && `<@${inviterId}>`, `## ${icon('logo', '🛡️')} ${trg(guild, '{bot} est sur ton serveur', { bot: botName })}`].filter(Boolean).join('\n')),
+      text(trg(guild, 'Presque tout est éteint au départ. Allume ce qui te sert avec `/setup`.')),
       separator(),
       text(
-        `Merci d'avoir ajouté **${botName}** à ton serveur.\n\n` +
-          `> • **Permissions** : ${permissionsText}\n` +
-          `> • **Rôle de ${botName}** : à placer tout en haut de la hiérarchie\n` +
-          `> • **Salon système** : ${channelMention}, modifiable avec \`/setup\`\n` +
-          `> • **Commandes** : \`/help\` · \`/setup\` · \`/verifier-permissions\``
+        [
+          hasCorePerms ? `✅ ${trg(guild, 'Permissions en place')}` : `⚠️ ${trg(guild, 'Permissions manquantes : {n}', { n: missing })}`,
+          `⬆️ ${trg(guild, 'Place le rôle **{bot}** en haut de la liste des rôles', { bot: botName })}`,
+          channel && `📢 ${trg(guild, 'Messages d’Etho dans {channel}', { channel: `<#${channel}>` })}`,
+        ].filter(Boolean).join('\n')
       ),
       separator(),
       langSelectRow,
-      separator(),
       linksRow,
+      footer('`/setup`  ·  `/module`  ·  `/help`'),
     ]);
 
     return { components: [card], flags: MessageFlags.IsComponentsV2 } as MessageCreateOptions;

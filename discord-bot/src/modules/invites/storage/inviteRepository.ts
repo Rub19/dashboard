@@ -1,3 +1,4 @@
+import { extrasStore } from '../../extras/store.js';
 import fs from 'fs';
 import path from 'path';
 import {
@@ -208,6 +209,17 @@ export class InviteRepository {
     };
   }
 
+  bonus(guildId: string): Record<string, number> {
+    return extrasStore.state<Record<string, number>>(guildId, 'invitebonus', {});
+  }
+
+  setBonus(guildId: string, userId: string, n: number): void {
+    const all = this.bonus(guildId);
+    if (n) all[userId] = n;
+    else delete all[userId];
+    extrasStore.save();
+  }
+
   // --- Leaderboard ---
   getLeaderboard(guildId: string, period: string = 'all'): InviteLeaderboardEntry[] {
     const refs = this.getAllReferrals(guildId);
@@ -251,7 +263,14 @@ export class InviteRepository {
       }
     }
 
-    // Compute retention rate & rewards
+    if (period === 'all') {
+      for (const [userId, n] of Object.entries(this.bonus(guildId))) {
+        const entry = userMap.get(userId) ?? { rank: 0, userId, userTag: '', totalInvites: 0, validInvites: 0, leftMembers: 0, suspiciousInvites: 0, retentionRate: 100, rewardsEarned: 0, lastInviteAt: new Date(0).toISOString() };
+        entry.validInvites = Math.max(0, entry.validInvites + n);
+        userMap.set(userId, entry);
+      }
+    }
+
     const result = Array.from(userMap.values()).map((entry) => {
       const retained = entry.validInvites - entry.leftMembers;
       const rate = entry.validInvites > 0 ? Math.max(0, Math.round((retained / entry.validInvites) * 100)) : 0;

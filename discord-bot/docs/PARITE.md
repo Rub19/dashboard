@@ -48,6 +48,9 @@ Statuts : **existait** (déjà dans Etho), **ajouté** (codé dans cette refonte
 | Sanction après un blocage de l'AutoMod Discord | non | oui | ajouté |
 | `/role` pour un membre ou en masse | oui | oui | ajouté |
 | `/snipe` | oui | oui | ajouté : mémoire seule, dix messages par salon |
+| Bannissement en masse | oui | oui | ajouté : `/antiraid bannir`, 200 comptes par fois |
+| Salons fermés la nuit | non | oui | ajouté |
+| Déplacer tout un vocal | oui | non | ajouté : `/voice deplacer` |
 
 ## Communauté
 
@@ -75,13 +78,35 @@ Statuts : **existait** (déjà dans Etho), **ajouté** (codé dans cette refonte
 | Croissance, duos, séries, ratios, confidentialité des statistiques | oui | non | ajouté |
 | Comptage : nombres seulement | oui | non | ajouté |
 | `/voice hasard`, salons vides réutilisés | oui | non | ajouté |
+| Messages programmés | oui | oui | ajouté |
+| Rôles par réaction sur un message existant | oui | oui | ajouté |
+| Réactions automatiques sur un mot | oui | non | ajouté |
+| Archive des messages épinglés | oui | non | ajouté |
+| Remerciement pour le rôle de soutien | oui | oui | ajouté |
+| Invitations bonus | oui | oui | ajouté : `/invitations bonus` |
+| Giveaways : invitations minimum, rôle des gagnants | oui | oui | ajouté |
+| Boutique : stock limité | non | oui | ajouté |
+| Fin de live : durée, pic de spectateurs, jeu | non | oui | ajouté |
+
+## Reste à faire
+
+- Giveaways : départ programmé, délai pour réclamer, preuve du tirage.
+- Suggestions : relecture avant publication, étiquettes, classement.
+- Boutique : article à durée limitée, limite par membre, codes promo.
+- Messages à l'équipe : contacter un membre en premier, réponses toutes faites.
+- Liste noire vocale, cacher un salon, second tableau de réactions.
+- Lives : filtre sur le titre.
+- Captcha contre les doubles comptes.
 
 ## Non repris volontairement
+
+Commandes par préfixe et leurs alias : Etho n'utilise que les commandes `/`.
+
 
 Animaux, maison et autocollants virtuels de Bleed, casino supplémentaire, suivi de portefeuilles crypto, téléchargement de vidéos TikTok ou Instagram, installation payante, offres Premium. Ce sont des produits à part ou des fonctions qui dépendent de services non officiels.
 
 ## Modules ajoutés
 
-Les 19 nouveaux modules sont éteints par défaut et décrits dans `src/modules/extras/catalog.ts`. Un descripteur de champ donne la validation, le panneau `/module nom:…`, l’API et la page de la console.
+Les 29 modules sont éteints par défaut et décrits dans `src/modules/extras/catalog.ts`. Un descripteur de champ donne la validation, le panneau `/module nom:…`, l’API et la page de la console.
 
-« Ajouté » veut dire codé et couvert par des tests ou un aperçu local. Rien n’a encore été essayé sur le vrai Discord.
+« Ajouté » veut dire codé et couvert par des tests ou un aperçu local. Sur le vrai Discord, seuls l’ajout du bot, `/module`, `/help`, `/setup`, `/invitations voir`, `/stats croissance`, `/role` et `/snipe` éteint ont été essayés.

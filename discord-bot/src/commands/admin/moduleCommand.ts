@@ -1,22 +1,16 @@
 import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import { Command, CommandContext } from '../../types/command.js';
-import { MODULES, getModule, isModuleEnabled, setModuleEnabled } from '../../services/moduleRegistry.js';
+import { MODULES, isModuleEnabled, setModuleEnabled } from '../../services/moduleRegistry.js';
 import { noticeEmbed } from '../../utils/embeds.js';
 import { formatString, getTranslation } from '../../utils/i18n.js';
 import { guildConfigService } from '../../services/guildConfigService.js';
-import { EXTRA_BY_ID } from '../../modules/extras/catalog.js';
-import { settingsView } from '../../modules/extras/panel.js';
+import { guildSetupService } from '../../services/guildSetupService.js';
+import { settingsDef, settingsView } from '../../modules/extras/panel.js';
 import { trg } from '../../utils/tr.js';
 
-/**
- * /module — Active ou désactive un module entier du bot sur ce serveur. C'est le même interrupteur que celui du hub du
- * dashboard (registre central : services/moduleRegistry.ts) : un changement fait ici apparaît tout de suite dans le
- * dashboard, et inversement. Quand un module est désactivé, ses commandes répondent par un message d'erreur.
- * Distinct de `/automod toggle`, qui contrôle les détecteurs de l'AutoMod (spam, liens, etc.).
- */
-function findModule(query: string) {
+function findModule(guildId: string, query: string) {
   const q = query.trim().toLowerCase();
-  return MODULES.find((m) => m.id === q || m.label.toLowerCase() === q);
+  return MODULES.find((m) => m.id === q || [m.label, trg(guildId, m.label)].some((x) => x.toLowerCase() === q));
 }
 
 export const moduleCommand: Command = {
@@ -35,10 +29,10 @@ export const moduleCommand: Command = {
     const focused = interaction.options.getFocused().toLowerCase();
     const guildId = interaction.guildId;
     const t = getTranslation(guildConfigService.getConfig(guildId).language);
-    const choices = MODULES.filter((m) => !focused || m.id.includes(focused) || m.label.toLowerCase().includes(focused))
+    const choices = MODULES.filter((m) => !focused || m.id.includes(focused) || trg(guildId, m.label).toLowerCase().includes(focused))
       .slice(0, 25)
       .map((m) => ({
-        name: `${m.emoji} ${m.label}${guildId ? (isModuleEnabled(guildId, m.id) ? t.module_choice_enabled : t.module_choice_disabled) : ''}`.slice(0, 100),
+        name: `${m.emoji} ${trg(guildId, m.label)}${guildId ? (isModuleEnabled(guildId, m.id) ? t.module_choice_enabled : t.module_choice_disabled) : ''}`.slice(0, 100),
         value: m.id,
       }));
     await interaction.respond(choices);
@@ -52,52 +46,13 @@ export const moduleCommand: Command = {
     }
     const guildId = ctx.guild.id;
 
-    let moduleKey: string | null = null;
-    let active: boolean | null = null;
+    const wanted = ctx.interaction.options.getString('nom');
+    const active = ctx.interaction.options.getBoolean('activer');
+    if (!wanted) return void (await ctx.reply(guildSetupService.buildPanel(guildId) as never));
 
-    moduleKey = ctx.interaction.options.getString('nom');
-    active = ctx.interaction.options.getBoolean('activer');
-
-    const extra = moduleKey ? EXTRA_BY_ID.get(findModule(moduleKey)?.id ?? '') : undefined;
-    if (extra) {
-      if (active !== null) setModuleEnabled(guildId, extra.id, active, 'DISCORD_COMMAND', ctx.author.id);
-      await ctx.interaction.reply(settingsView(ctx.guild, extra));
-      return;
-    }
-
-    if (!moduleKey || active === null) {
-      const lines = MODULES.map((m) => `${isModuleEnabled(guildId, m.id) ? '🟢' : '⚫'} ${m.emoji} **${trg(ctx.guild, m.label)}** \`${m.id}\``);
-      const embed = ctx
-        .createEmbed('info')
-        .setTitle(t.module_list_title)
-        .setDescription(lines.join('\n'))
-        .setFooter({ text: t.module_list_footer });
-      await ctx.reply({ embeds: [embed] });
-      return;
-    }
-
-    const info = findModule(moduleKey);
-    if (!info) {
-      await ctx.reply({ embeds: [noticeEmbed('error', formatString(t.module_unknown, { module: moduleKey }))], ephemeral: true });
-      return;
-    }
-
-    setModuleEnabled(guildId, info.id, active, 'DISCORD_COMMAND', ctx.author.id);
-    const def = getModule(info.id)!;
-
-    await ctx.reply({
-      embeds: [
-        noticeEmbed(
-          active ? 'success' : 'warning',
-          formatString(t.module_toggled_desc, {
-            emoji: def.emoji,
-            label: def.label,
-            state: active ? t.module_state_on : t.module_state_off,
-            note: active ? '' : t.module_off_note,
-          }),
-          { title: active ? t.module_title_enabled : t.module_title_disabled }
-        ),
-      ],
-    });
+    const def = findModule(guildId, wanted);
+    if (!def) return void (await ctx.reply({ embeds: [noticeEmbed('error', formatString(t.module_unknown, { module: wanted }))], ephemeral: true }));
+    if (active !== null) setModuleEnabled(guildId, def.id, active, 'DISCORD_COMMAND', ctx.author.id);
+    await ctx.interaction.reply(settingsView(ctx.guild, settingsDef(def.id)!));
   },
 };

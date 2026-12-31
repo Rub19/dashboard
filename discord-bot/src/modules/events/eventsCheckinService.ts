@@ -86,7 +86,7 @@ export class EventsCheckinService {
     EventRSVPService.recalculateStats(event);
 
     logger.info(`[EventsCheckinService] Check-in validé pour ${params.username} sur "${event.title}"`);
-    return { success: true, message: 'Pointage validé avec succès ! Votre présence est enregistrée.', participant };
+    return { success: true, message: 'Pointage validé avec succès ! Ta présence est enregistrée.', participant };
   }
 
   /**

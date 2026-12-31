@@ -147,7 +147,7 @@ export class BackupRepository {
     const item = list.find((b) => b.backupId === backupId);
     if (!item) return false;
     if (item.isProtected) {
-      throw new Error('Impossible de supprimer une sauvegarde protégée. Retirez la protection d\'abord.');
+      throw new Error('Impossible de supprimer une sauvegarde protégée. Retire la protection d\'abord.');
     }
     const filtered = list.filter((b) => b.backupId !== backupId);
     this.backupsCache.set(guildId, filtered);

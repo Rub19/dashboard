@@ -47,7 +47,7 @@ export function checkHierarchy(
   if (moderator.id === target.id) {
     return {
       allowed: false,
-      reason: trg(target.guild.id, 'Vous ne pouvez pas exécuter une sanction sur vous-même.'),
+      reason: trg(target.guild.id, 'Tu ne peux pas exécuter une sanction sur toi-même.'),
     };
   }
 
@@ -55,7 +55,7 @@ export function checkHierarchy(
   if (target.id === botMember.id) {
     return {
       allowed: false,
-      reason: trg(target.guild.id, 'Vous ne pouvez pas exécuter une sanction sur le bot.'),
+      reason: trg(target.guild.id, 'Tu ne peux pas exécuter une sanction sur le bot.'),
     };
   }
 
@@ -84,7 +84,7 @@ export function checkHierarchy(
       return {
         allowed: false,
         reason:
-          trg(target.guild.id, 'Vous ne pouvez pas sanctionner un membre possédant un rôle égal ou supérieur au vôtre.'),
+          trg(target.guild.id, 'Tu ne peux pas sanctionner un membre possédant un rôle égal ou supérieur au tien.'),
       };
     }
   }

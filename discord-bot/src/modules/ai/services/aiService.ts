@@ -85,7 +85,7 @@ export class AIService {
     if (safetyCheck.flagged) {
       if (safetyCheck.bannedWordDetected) {
         await message.reply({
-          embeds: [baseEmbed('error').setDescription(trg(guildId, '🚫 **AutoMod** : Votre message a été bloqué car il contient un terme interdit (`{bannedWordDetected}`).', { bannedWordDetected: safetyCheck.bannedWordDetected }))],
+          embeds: [baseEmbed('error').setDescription(trg(guildId, '🚫 **AutoMod** : Ton message a été bloqué car il contient un terme interdit (`{bannedWordDetected}`).', { bannedWordDetected: safetyCheck.bannedWordDetected }))],
         });
       } else {
         await message.reply({
@@ -230,7 +230,7 @@ export class AIService {
     } catch (err: any) {
       logger.error('[AIService] Erreur génération réponse IA :', err);
       await message.reply({
-        embeds: [baseEmbed('error').setDescription(trg(guildId, 'L\'assistant IA est temporairement indisponible. Veuillez réessayer dans un instant.'))],
+        embeds: [baseEmbed('error').setDescription(trg(guildId, 'L\'assistant IA est temporairement indisponible. Réessaye dans un instant.'))],
       }).catch(() => {});
       return false;
     }

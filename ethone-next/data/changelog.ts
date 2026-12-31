@@ -63312,4 +63312,77 @@ CHANGELOG_BY_LANG.en.unshift(v2_2_0_en);
 CHANGELOG_BY_LANG.es.unshift(v2_2_0_es);
 CHANGELOG_BY_LANG.de.unshift(v2_2_0_de);
 
+const v2_3_0_fr: ChangelogEntry = {
+  version: "v2.3.0",
+  date: "2026-12-31",
+  title: "Messages programmés, modules plus clairs et rôles par réaction",
+  items: [
+    "Nouveau module Messages programmés : toutes les heures, chaque jour, chaque semaine ou chaque mois.",
+    "Rôles par réaction sur n’importe quel message, réactions automatiques, archive des épingles et salons fermés la nuit.",
+    "`/antiraid bannir` bannit une liste de comptes d’un coup. L’équipe est toujours protégée.",
+    "`/voice deplacer` envoie tout un vocal dans un autre, et `/invitations bonus` ajoute des invitations.",
+    "Giveaways : invitations minimum et rôle donné aux gagnants. Boutique : stock limité.",
+    "Fin de live : durée, pic de spectateurs et jeu affichés dans l’annonce.",
+    "`/module` et `/setup` refaits avec des blocs repliables, et tous les modules réécrits plus simplement.",
+    "Carte d’accueil refaite, traduite, avec l’accès direct à la console.",
+    "Le bot tutoie partout, avec le nouveau logo.",
+  ],
+};
+
+const v2_3_0_en: ChangelogEntry = {
+  version: "v2.3.0",
+  date: "2026-12-31",
+  title: "Scheduled messages, clearer modules and reaction roles",
+  items: [
+    "New Scheduled messages module: hourly, daily, weekly or monthly.",
+    "Reaction roles on any message, automatic reactions, pin archive and channels closed at night.",
+    "`/antiraid bannir` bans a list of accounts at once. Staff is always protected.",
+    "`/voice deplacer` moves a whole voice channel to another, and `/invitations bonus` adds invites.",
+    "Giveaways: minimum invites and a role for winners. Shop: limited stock.",
+    "End of stream: duration, peak viewers and game shown in the alert.",
+    "`/module` and `/setup` rebuilt with collapsible blocks, and every module rewritten in simpler words.",
+    "Welcome card rebuilt and translated, with a direct link to the console.",
+    "The new logo is used everywhere.",
+  ],
+};
+
+const v2_3_0_es: ChangelogEntry = {
+  version: "v2.3.0",
+  date: "2026-12-31",
+  title: "Mensajes programados, módulos más claros y roles por reacción",
+  items: [
+    "Nuevo módulo Mensajes programados: cada hora, cada día, cada semana o cada mes.",
+    "Roles por reacción en cualquier mensaje, reacciones automáticas, archivo de fijados y canales cerrados de noche.",
+    "`/antiraid bannir` banea una lista de cuentas de una vez. El equipo siempre está protegido.",
+    "`/voice deplacer` mueve todo un canal de voz a otro, e `/invitations bonus` añade invitaciones.",
+    "Sorteos: invitaciones mínimas y rol para los ganadores. Tienda: existencias limitadas.",
+    "Fin del directo: duración, máximo de espectadores y juego en el aviso.",
+    "`/module` y `/setup` rehechos con bloques plegables, y todos los módulos reescritos con palabras más simples.",
+    "Tarjeta de bienvenida rehecha y traducida, con acceso directo a la consola.",
+    "El nuevo logo se usa en todas partes.",
+  ],
+};
+
+const v2_3_0_de: ChangelogEntry = {
+  version: "v2.3.0",
+  date: "2026-12-31",
+  title: "Geplante Nachrichten, klarere Module und Reaktionsrollen",
+  items: [
+    "Neues Modul Geplante Nachrichten: stündlich, täglich, wöchentlich oder monatlich.",
+    "Reaktionsrollen auf jeder Nachricht, automatische Reaktionen, Pin-Archiv und nachts geschlossene Kanäle.",
+    "`/antiraid bannir` bannt eine Liste von Konten auf einmal. Das Team ist immer geschützt.",
+    "`/voice deplacer` verschiebt einen ganzen Sprachkanal, und `/invitations bonus` fügt Einladungen hinzu.",
+    "Giveaways: Mindestanzahl Einladungen und Rolle für Gewinner. Shop: begrenzter Vorrat.",
+    "Streamende: Dauer, höchste Zuschauerzahl und Spiel in der Meldung.",
+    "`/module` und `/setup` neu mit einklappbaren Blöcken, alle Module einfacher beschrieben.",
+    "Willkommenskarte neu und übersetzt, mit direktem Link zur Konsole.",
+    "Das neue Logo wird überall verwendet.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v2_3_0_fr);
+CHANGELOG_BY_LANG.en.unshift(v2_3_0_en);
+CHANGELOG_BY_LANG.es.unshift(v2_3_0_es);
+CHANGELOG_BY_LANG.de.unshift(v2_3_0_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

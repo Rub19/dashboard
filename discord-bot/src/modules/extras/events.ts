@@ -4,6 +4,7 @@ import { isSensitiveRole } from '../../utils/roleSafety.js';
 import { trg } from '../../utils/tr.js';
 import { ownerImmunityService } from '../../services/ownerImmunityService.js';
 import { applySanction } from '../moderation/services/sanctionPipeline.js';
+import { reactionRole } from './automation.js';
 import type { EventRule } from './fields.js';
 import { takeTurn } from './replies.js';
 import { isStaff, manageable, on } from './server.js';
@@ -48,10 +49,13 @@ export async function onHappening(member: GuildMember | PartialGuildMember, seen
 
 export async function onReactionEvent(reaction: MessageReaction | PartialMessageReaction, user: User | PartialUser, added: boolean): Promise<void> {
   const { guild } = reaction.message;
-  if (!guild || user.bot || !on(guild.id, 'eventrules')) return;
+  if (!guild || user.bot || !(on(guild.id, 'eventrules') || on(guild.id, 'reactionroles'))) return;
   const { id, name } = reaction.emoji;
   const member = await guild.members.fetch(user.id).catch(() => null);
-  if (member) await onHappening(member, { on: added ? 'reaction' : 'unreaction', emoji: [id && `<:${name}:${id}>`, id && `<a:${name}:${id}>`, id, !id && name?.replace(/\uFE0F/g, '')].filter((e): e is string => Boolean(e)) });
+  if (!member) return;
+  const emoji = [id && `<:${name}:${id}>`, id && `<a:${name}:${id}>`, id, !id && name?.replace(/\uFE0F/g, '')].filter((e): e is string => Boolean(e));
+  await reactionRole(member, reaction.message.id, emoji, added);
+  await onHappening(member, { on: added ? 'reaction' : 'unreaction', emoji });
 }
 
 export async function onVoiceEvent(before: VoiceState, after: VoiceState): Promise<void> {

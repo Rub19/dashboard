@@ -69,7 +69,7 @@ export class InteractionAntiSpamService {
           allowed: false,
           retryAfterMs,
           reason: 'BUTTON_COOLDOWN',
-          message: `Doucement ! Veuillez patienter ${(retryAfterMs / 1000).toFixed(1)}s avant de recliquer.`,
+          message: `Doucement ! Patiente ${(retryAfterMs / 1000).toFixed(1)}s avant de recliquer.`,
         };
       }
     }
@@ -107,7 +107,7 @@ export class InteractionAntiSpamService {
         allowed: false,
         retryAfterMs,
         reason: 'COMMAND_THROTTLED',
-        message: `Limite de commandes atteinte (${maxBurst}/${(windowMs / 1000)}s). Veuillez patienter ${(retryAfterMs / 1000).toFixed(1)}s.`,
+        message: `Limite de commandes atteinte (${maxBurst}/${(windowMs / 1000)}s). Patiente ${(retryAfterMs / 1000).toFixed(1)}s.`,
       };
     }
 

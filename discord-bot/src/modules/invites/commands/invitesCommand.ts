@@ -1,4 +1,4 @@
-import { SlashCommandBuilder } from 'discord.js';
+import { PermissionFlagsBits, SlashCommandBuilder } from 'discord.js';
 import type { Command } from '../../../types/command.js';
 import { footer, text } from '../../../utils/components.js';
 import { BRAND_ACCENT } from '../../../utils/v2.js';
@@ -18,13 +18,21 @@ export const invitesCommand: Command = {
     .addSubcommand((s) => s.setName('voir').setDescription('Invitations d’un membre et prochaine récompense').addUserOption((o) => o.setName('membre').setDescription('Membre, toi par défaut')))
     .addSubcommand((s) => s.setName('classement').setDescription('Membres qui ont fait venir le plus de monde'))
     .addSubcommand((s) => s.setName('qui').setDescription('Qui a invité ce membre').addUserOption((o) => o.setName('membre').setDescription('Membre').setRequired(true)))
-    .addSubcommand((s) => s.setName('lien').setDescription('Affiche ton lien d’invitation')),
+    .addSubcommand((s) => s.setName('lien').setDescription('Affiche ton lien d’invitation'))
+    .addSubcommand((s) => s.setName('bonus').setDescription('Ajoute ou retire des invitations à un membre (équipe)').addUserOption((o) => o.setName('membre').setDescription('Membre').setRequired(true)).addIntegerOption((o) => o.setName('nombre').setDescription('Bonus total du membre, zéro pour l’effacer').setMinValue(-10000).setMaxValue(10000).setRequired(true))),
   execute: async (ctx) => {
     const i = ctx.interaction;
     if (!i.inCachedGuild()) return;
     const { guild } = i;
     const t = (s: string, v?: Record<string, unknown>) => trg(guild, s, v);
     const sub = i.options.getSubcommand();
+    if (sub === 'bonus') {
+      if (!i.memberPermissions.has(PermissionFlagsBits.ManageGuild)) return void (await i.reply(note(t('Il faut la permission « Gérer le serveur ».'), AMBER)));
+      const who = i.options.getUser('membre', true);
+      const n = i.options.getInteger('nombre', true);
+      inviteRepository.setBonus(guild.id, who.id, n);
+      return void (await i.reply(note(n ? t('Bonus de {user} : {n} invitations.', { user: `<@${who.id}>`, n }) : t('Bonus de {user} effacé.', { user: `<@${who.id}>` }), BRAND_ACCENT)));
+    }
     if (sub === 'lien') {
       await i.deferReply({ flags: 64 });
       const all = await guild.invites.fetch().catch(() => null);

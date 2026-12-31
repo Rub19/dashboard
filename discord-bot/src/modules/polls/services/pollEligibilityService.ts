@@ -45,7 +45,7 @@ export class PollEligibilityService {
     if (el.forbiddenRoleIds && el.forbiddenRoleIds.length > 0) {
       const hasForbidden = el.forbiddenRoleIds.some((r) => userCtx.userRoleIds.includes(r));
       if (hasForbidden) {
-        return { eligible: false, reason: 'L\'un de vos rôles Discord vous interdit de participer à ce vote.' };
+        return { eligible: false, reason: 'L\'un de tes rôles Discord t’interdit de participer à ce vote.' };
       }
     }
 
@@ -53,7 +53,7 @@ export class PollEligibilityService {
     if (el.minAccountAgeDays && userCtx.accountAgeDays < el.minAccountAgeDays) {
       return {
         eligible: false,
-        reason: `Votre compte Discord doit avoir au moins ${el.minAccountAgeDays} jours d'ancienneté pour voter.`,
+        reason: `Ton compte Discord doit avoir au moins ${el.minAccountAgeDays} jours d'ancienneté pour voter.`,
       };
     }
 
@@ -61,7 +61,7 @@ export class PollEligibilityService {
     if (el.minGuildMembershipDays && userCtx.guildMemberDays < el.minGuildMembershipDays) {
       return {
         eligible: false,
-        reason: `Vous devez être membre du serveur depuis au moins ${el.minGuildMembershipDays} jours pour voter.`,
+        reason: `Tu dois être membre du serveur depuis au moins ${el.minGuildMembershipDays} jours pour voter.`,
       };
     }
 
@@ -70,12 +70,12 @@ export class PollEligibilityService {
       if (el.logicGate === 'ALL') {
         const hasAll = el.allowedRoleIds.every((r) => userCtx.userRoleIds.includes(r));
         if (!hasAll) {
-          return { eligible: false, reason: 'Vous devez posséder tous les rôles requis pour participer à ce vote.' };
+          return { eligible: false, reason: 'Tu dois posséder tous les rôles requis pour participer à ce vote.' };
         }
       } else {
         const hasAny = el.allowedRoleIds.some((r) => userCtx.userRoleIds.includes(r));
         if (!hasAny) {
-          return { eligible: false, reason: 'Vous ne possédez pas le rôle Discord requis pour voter.' };
+          return { eligible: false, reason: 'Tu ne possèdes pas le rôle Discord requis pour voter.' };
         }
       }
     }

@@ -113,12 +113,12 @@ export const ruleInputSchema = z
   })
   .superRefine((r, ctx) => {
     const issue = (message: string) => ctx.addIssue({ code: 'custom', message });
-    if (r.actions.length === 0) issue('Ajoutez au moins une action.');
+    if (r.actions.length === 0) issue('Ajoute au moins une action.');
     if (r.triggerType === 'keyword' || r.triggerType === 'member_profile') {
-      if (r.keywords.length + r.regexPatterns.length === 0) issue('Indiquez au moins un mot-clé ou une expression régulière.');
+      if (r.keywords.length + r.regexPatterns.length === 0) issue('Indique au moins un mot-clé ou une expression régulière.');
     }
-    if (r.triggerType === 'keyword_preset' && r.presets.length === 0) issue('Choisissez au moins une liste prédéfinie.');
-    if (r.triggerType === 'mention_spam' && r.mentionTotalLimit === undefined) issue('Indiquez la limite de mentions par message.');
+    if (r.triggerType === 'keyword_preset' && r.presets.length === 0) issue('Choisis au moins une liste prédéfinie.');
+    if (r.triggerType === 'mention_spam' && r.mentionTotalLimit === undefined) issue('Indique la limite de mentions par message.');
     if (r.triggerType === 'member_profile' && r.actions.some((a) => a.type === 'block_message')) {
       issue("Bloquer le message n'est pas possible pour une règle sur le profil des membres.");
     }
@@ -227,15 +227,15 @@ export function mapDiscordError(err: unknown): NativeAutomodError {
   const status = typeof e?.status === 'number' ? e.status : undefined;
   logger.warn('[NativeAutomod] Erreur Discord', err);
   if (code === 50013 || code === 50001 || status === 403) {
-    return new NativeAutomodError("Le bot n'a pas la permission « Gérer le serveur » nécessaire pour gérer l'AutoMod de Discord. Ajoutez-la à son rôle puis réessayez.", 403);
+    return new NativeAutomodError("Le bot n'a pas la permission « Gérer le serveur » nécessaire pour gérer l'AutoMod de Discord. Ajoute-la à son rôle puis réessaie.", 403);
   }
   if (status === 404 || code === 10066) return new NativeAutomodError('Règle introuvable : elle a peut-être été supprimée depuis Discord.', 404);
   if ((code !== undefined && code >= 200000 && code < 201000) || (code !== undefined && code >= 30000 && code < 31000)) {
     return new NativeAutomodError('Discord refuse cette règle : le nombre maximal de règles de ce type est atteint sur le serveur.', 409);
   }
-  if (status === 429) return new NativeAutomodError('Discord limite temporairement les requêtes. Réessayez dans quelques secondes.', 429);
-  if (status === 400) return new NativeAutomodError("Discord a refusé cette règle : vérifiez les mots-clés, expressions régulières (syntaxe Rust) et actions.", 400);
-  return new NativeAutomodError("Impossible de contacter Discord pour gérer l'AutoMod. Réessayez plus tard.", 502);
+  if (status === 429) return new NativeAutomodError('Discord limite temporairement les requêtes. Réessaie dans quelques secondes.', 429);
+  if (status === 400) return new NativeAutomodError("Discord a refusé cette règle : vérifie les mots-clés, expressions régulières (syntaxe Rust) et actions.", 400);
+  return new NativeAutomodError("Impossible de contacter Discord pour gérer l'AutoMod. Réessaie plus tard.", 502);
 }
 
 function assertBotPermissions(guild: Guild, needsTimeout: boolean): void {

@@ -66,7 +66,7 @@ export function createSpotifyEmbed(track: SpotifyTrack, user: User, isLivePresen
   }
 
   if (track.isSaved) {
-    lines.push(`💚 ${t('**Ce titre fait partie de vos favoris**')}`);
+    lines.push(`💚 ${t('**Ce titre fait partie de tes favoris**')}`);
   }
 
   embed.setDescription(lines.join('\n'));
@@ -115,7 +115,7 @@ export async function handleSpotifyButton(interaction: any): Promise<void> {
 
   if (interaction.user.id !== targetUserId) {
     await interaction.reply({
-      content: trg(interaction, 'Vous ne pouvez contrôler que votre propre session Spotify (ou tapez `/spotify login` pour associer votre compte).'),
+      content: trg(interaction, 'Tu ne peux contrôler que ta propre session Spotify (ou tape `/spotify login` pour associer ton compte).'),
       ephemeral: true,
     });
     return;

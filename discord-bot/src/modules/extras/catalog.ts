@@ -8,6 +8,7 @@ const number = (key: string, label: string, fallback: number, min: number, max: 
 const text = (key: string, label: string, fallback: string, max: number, hint?: string): Field => ({ key, type: 'text', label, fallback, max, hint });
 const toggle = (key: string, label: string, fallback: boolean, hint?: string): Field => ({ key, type: 'switch', label, fallback, hint });
 const choice = (key: string, label: string, options: Array<[string, string]>, hint?: string): Field => ({ key, type: 'choice', label, options, fallback: options[0][0], hint });
+const items = (key: string, label: string, item: Field[], hint?: string): Field => ({ key, type: 'items', label, item, hint, required: true, fallback: [], max: 25 });
 
 export const EXTRAS: ExtraDef[] = [
   {
@@ -42,7 +43,7 @@ export const EXTRAS: ExtraDef[] = [
   {
     id: 'stickyroles',
     label: 'Rôles persistants',
-    emoji: '📌',
+    emoji: '🧷',
     icon: 'Pin',
     category: 'members',
     description: 'Un membre qui part puis revient retrouve ses rôles.',
@@ -89,7 +90,7 @@ export const EXTRAS: ExtraDef[] = [
   {
     id: 'nicklock',
     label: 'Verrouillage de pseudos',
-    emoji: '🏷️',
+    emoji: '🪪',
     icon: 'Tag',
     category: 'moderation',
     description: 'Un pseudo fixé par l’équipe revient tout seul si le membre le change.',
@@ -118,6 +119,8 @@ export const EXTRAS: ExtraDef[] = [
       role('role', 'Rôle donné', 'Il est retiré quand le membre ne remplit plus la condition.', true),
       toggle('tag', 'Porter le tag du serveur', true),
       text('status', 'Texte du statut', '', 60, 'Par exemple le lien d’invitation. Vide : le statut n’est pas regardé.'),
+      channel('thanks', 'Salon de remerciement', 'Sans choix, aucun message n’est envoyé.'),
+      text('thanksText', 'Message de remerciement', 'Merci pour ton soutien, {membre} !', 300, '{membre} est remplacé par une mention.'),
     ],
   },
   {
@@ -165,6 +168,85 @@ export const EXTRAS: ExtraDef[] = [
     ],
   },
   {
+    id: 'schedules',
+    label: 'Messages programmés',
+    emoji: '🗓️',
+    icon: 'CalendarClock',
+    category: 'tools',
+    description: 'Etho écrit tes messages à heure fixe : toutes les heures, chaque jour, chaque semaine ou chaque mois.',
+    commands: [],
+    fields: [
+      items('messages', 'Messages', [
+        { ...channel('channel', 'Salon'), required: true },
+        { ...text('text', 'Message', '', 1500), required: true },
+        choice('every', 'Fréquence', [['day', 'Chaque jour'], ['h1', 'Toutes les heures'], ['h3', 'Toutes les 3 heures'], ['h6', 'Toutes les 6 heures'], ['h12', 'Toutes les 12 heures'], ['mon', 'Chaque lundi'], ['tue', 'Chaque mardi'], ['wed', 'Chaque mercredi'], ['thu', 'Chaque jeudi'], ['fri', 'Chaque vendredi'], ['sat', 'Chaque samedi'], ['sun', 'Chaque dimanche'], ['month', 'Le premier du mois']]),
+        number('hour', 'Heure', 9, 0, 23, 'h', 'Heure de Paris.'),
+      ], 'Dans les textes : {serveur} et {membres}.'),
+      toggle('replace', 'Effacer le message précédent', false, 'Garde un seul exemplaire de chaque message dans le salon.'),
+    ],
+  },
+  {
+    id: 'reactionroles',
+    label: 'Rôles par réaction',
+    emoji: '🎀',
+    icon: 'SmilePlus',
+    category: 'members',
+    description: 'Un membre réagit à un message de ton choix et reçoit un rôle. Il le perd en retirant sa réaction.',
+    commands: [],
+    fields: [
+      items('links', 'Rôles', [
+        { ...text('message', 'Lien du message', '', 200, 'Clic droit sur le message, puis « Copier le lien ».'), required: true, pattern: '\\d{17,20}/\\d{17,20}/?$' },
+        { ...text('emoji', 'Émoji', '', 80), required: true },
+        { ...role('role', 'Rôle'), required: true },
+      ]),
+    ],
+  },
+  {
+    id: 'autoreact',
+    label: 'Réactions automatiques',
+    emoji: '😄',
+    icon: 'Smile',
+    category: 'fun',
+    description: 'Etho ajoute un émoji quand un message contient un mot choisi.',
+    commands: [],
+    fields: [
+      items('words', 'Mots', [
+        { ...text('word', 'Mot', '', 80), required: true },
+        { ...text('emoji', 'Émoji', '', 80), required: true },
+      ]),
+      channels('channels', 'Salons concernés', 'Sans choix, tous les salons.'),
+    ],
+  },
+  {
+    id: 'nightclose',
+    label: 'Salons fermés la nuit',
+    emoji: '🌙',
+    icon: 'Moon',
+    category: 'moderation',
+    description: 'Ferme des salons à une heure et les rouvre à une autre, tous les jours.',
+    commands: [],
+    fields: [
+      { ...channels('channels', 'Salons à fermer'), required: true },
+      number('close', 'Fermeture', 23, 0, 23, 'h', 'Heure de Paris. Même heure des deux côtés : toujours ouvert.'),
+      number('open', 'Ouverture', 7, 0, 23, 'h'),
+      toggle('notice', 'Prévenir dans le salon', true),
+    ],
+  },
+  {
+    id: 'pinarchive',
+    label: 'Archive des épingles',
+    emoji: '🗂️',
+    icon: 'Archive',
+    category: 'tools',
+    description: 'Copie chaque message épinglé dans un salon, sans la limite d’épingles de Discord.',
+    commands: [],
+    fields: [
+      channel('channel', 'Salon d’archive', undefined, true),
+      channels('channels', 'Salons suivis', 'Sans choix, tous les salons.'),
+      toggle('unpin', 'Retirer l’épingle après la copie', false),
+    ],
+  },
+  {
     id: 'eventrules',
     label: 'Actions sur événement',
     emoji: '⚡',
@@ -177,7 +259,7 @@ export const EXTRAS: ExtraDef[] = [
   {
     id: 'rolecommand',
     label: 'Commande de rôles',
-    emoji: '🎭',
+    emoji: '🎖️',
     icon: 'UserCog',
     category: 'moderation',
     description: 'Donne ou retire un rôle à un membre, ou à tout le serveur d’un coup.',
@@ -187,7 +269,7 @@ export const EXTRAS: ExtraDef[] = [
   {
     id: 'snipe',
     label: 'Messages supprimés',
-    emoji: '👁️',
+    emoji: '🕵️',
     icon: 'Eye',
     category: 'moderation',
     description: 'L’équipe relit les derniers messages supprimés d’un salon. Rien n’est enregistré sur le disque.',
@@ -241,7 +323,7 @@ export const EXTRAS: ExtraDef[] = [
   {
     id: 'bump',
     label: 'Rappel de bump',
-    emoji: '⏰',
+    emoji: '📣',
     icon: 'BellRing',
     category: 'tools',
     description: 'Prévient deux heures après un bump réussi sur Disboard.',
@@ -255,7 +337,7 @@ export const EXTRAS: ExtraDef[] = [
   {
     id: 'autoboards',
     label: 'Classements automatiques',
-    emoji: '🏆',
+    emoji: '🥇',
     icon: 'Trophy',
     category: 'fun',
     description: 'Publie le classement des membres les plus actifs et récompense le premier.',
@@ -272,7 +354,7 @@ export const EXTRAS: ExtraDef[] = [
   {
     id: 'partygames',
     label: 'Jeux entre membres',
-    emoji: '🎮',
+    emoji: '🎲',
     icon: 'Gamepad2',
     category: 'fun',
     description: 'Morpion, puissance 4, pierre-feuille-ciseaux et « tu préfères ».',
@@ -292,7 +374,7 @@ export const EXTRAS: ExtraDef[] = [
   {
     id: 'ticketplus',
     label: 'Tickets étendus',
-    emoji: '🎫',
+    emoji: '🎟️',
     icon: 'Ticket',
     category: 'tools',
     description: 'Horaires, note du membre, demande de fermeture, notes internes et fils privés.',
@@ -309,16 +391,18 @@ export const EXTRAS: ExtraDef[] = [
   {
     id: 'giveawayplus',
     label: 'Giveaways étendus',
-    emoji: '🎁',
+    emoji: '🎉',
     icon: 'Gift',
     category: 'fun',
-    description: 'Chances en plus, rôles exclus et activité minimale pour tous les giveaways.',
+    description: 'Chances en plus, rôles exclus, conditions et rôle des gagnants pour tous les giveaways.',
     commands: [],
     fields: [
       roles('bonus', 'Rôles avec plus de chances'),
       number('entries', 'Participations en plus', 1, 1, 10, 'participations'),
       roles('bypass', 'Rôles sans condition', 'Ils participent même sans remplir les conditions.'),
       roles('blocked', 'Rôles exclus'),
+      number('invites', 'Invitations minimum', 0, 0, 1000, 'invitations', 'Zéro : aucune invitation demandée. Le module Invitations doit être allumé.'),
+      role('winner', 'Rôle des gagnants', 'Donné à chaque gagnant au moment du tirage.'),
       number('messages', 'Messages sur 7 jours', 0, 0, 1000, 'messages', 'Zéro : aucune activité demandée. Le module Statistiques doit être allumé.'),
     ],
   },

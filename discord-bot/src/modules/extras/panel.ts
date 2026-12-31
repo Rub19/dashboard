@@ -17,14 +17,15 @@ import {
   type Guild,
   type ModalSubmitInteraction,
 } from 'discord.js';
-import { isModuleEnabled, setModuleEnabled } from '../../services/moduleRegistry.js';
+import { getModule, isModuleEnabled, setModuleEnabled } from '../../services/moduleRegistry.js';
 import { emitConfigUpdated } from '../../services/syncConfigEmitter.js';
 import { buttonRow, footer, separator, text } from '../../utils/components.js';
 import { BRAND_ACCENT } from '../../utils/v2.js';
 import { trg } from '../../utils/tr.js';
 import { EXTRA_BY_ID } from './catalog.js';
 import { note, panel, publishPanel } from './community.js';
-import { missingFields, patchSchema, type AutoReply, type EventRule, type ExtraDef, type Field, type FieldValue, type RolePair, type Values } from './fields.js';
+import { empty, missingFields, patchSchema, type AutoReply, type EventRule, type ExtraDef, type Field, type FieldValue, type Item, type RolePair, type Values } from './fields.js';
+import { placeReactions } from './automation.js';
 import { hideChannels } from './server.js';
 import { extrasStore } from './store.js';
 
@@ -45,15 +46,23 @@ function show(guild: Guild, f: Field, value: FieldValue): string {
   if (f.type === 'choice') return t(f.options!.find(([v]) => v === value)?.[1] ?? String(value));
   if (f.type === 'pairs') return (value as RolePair[]).map((p) => `<@&${p.when}> → ${t(p.mode === 'add' ? 'donne' : 'retire')} <@&${p.then}>`).join('\n');
   if (f.type === 'replies') return (value as AutoReply[]).map((r) => `\`${r.word.replaceAll('`', '')}\``).join(' ');
+  if (f.type === 'items') return `\n${(value as Item[]).map((row) => `> ${f.item!.map((sub) => show(guild, sub, row[sub.key] ?? null).slice(0, 80)).join(' · ')}`).join('\n')}`.slice(0, 2500);
   if (f.type === 'rules') return (value as EventRule[]).map((r) => `${ruleName(t, r)} → ${r.do === 'message' ? `<#${r.channel}>` : `${t(r.do === 'add' ? 'donne' : 'retire')} <@&${r.role}>`}`).join('\n').slice(0, 2500);
   return f.unit ? `${value} ${t(f.unit)}` : String(value).slice(0, 150);
 }
 
-export function settingsView(guild: Guild, def: ExtraDef) {
+type SettingsDef = Pick<ExtraDef, 'id' | 'label' | 'emoji' | 'description' | 'commands' | 'fields' | 'actions'>;
+
+export function settingsDef(id: string): SettingsDef | undefined {
+  const core = getModule(id);
+  return EXTRA_BY_ID.get(id) ?? (core && { ...core, fields: [] });
+}
+
+export function settingsView(guild: Guild, def: SettingsDef) {
   const t = (s: string, v?: Record<string, unknown>) => trg(guild, s, v);
   const enabled = isModuleEnabled(guild.id, def.id);
   const values = extrasStore.values(guild.id, def.id);
-  const missing = missingFields(def, values);
+  const missing = missingFields(def as ExtraDef, values);
   const buttons = [
     new ButtonBuilder().setCustomId(`xs:toggle:${def.id}`).setLabel(t(enabled ? 'Éteindre' : 'Allumer')).setStyle(enabled ? ButtonStyle.Secondary : ButtonStyle.Success),
     ...(def.actions ?? []).map((a) => new ButtonBuilder().setCustomId(`xs:act:${def.id}:${a.id}`).setLabel(t(a.label)).setStyle(ButtonStyle.Secondary).setDisabled(!enabled || missing.length > 0)),
@@ -62,6 +71,7 @@ export function settingsView(guild: Guild, def: ExtraDef) {
     [
       text(`## ${def.emoji} ${t(def.label)}`),
       text(t(def.description)),
+      !EXTRA_BY_ID.has(def.id) && text(t('Les réglages de ce module sont dans la console.')),
       enabled && missing.length > 0 && text(`⚠️ ${t('À régler pour que ce module fonctionne : {fields}', { fields: missing.map((f) => t(f.label)).join(', ') })}`),
       def.fields.length > 0 && separator(),
       def.fields.length > 0 && text(def.fields.map((f) => `**${t(f.label)}** · ${show(guild, f, values[f.key])}`).join('\n').slice(0, 3000)),
@@ -141,6 +151,25 @@ export function fieldModal(guild: Guild, def: ExtraDef, f: Field): ModalBuilder 
     }
     return modal;
   }
+  if (f.type === 'items') {
+    const list = value as Item[];
+    for (const sub of f.item!) {
+      const l = label(sub.label, sub.hint ?? '');
+      if (sub.type === 'channel') l.setChannelSelectMenuComponent(new ChannelSelectMenuBuilder().setCustomId(sub.key).setChannelTypes(...DESTINATIONS).setMinValues(0).setMaxValues(1).setRequired(false));
+      else if (sub.type === 'role') l.setRoleSelectMenuComponent(new RoleSelectMenuBuilder().setCustomId(sub.key).setMinValues(0).setMaxValues(1).setRequired(false));
+      else if (sub.type === 'choice') l.setStringSelectMenuComponent(new StringSelectMenuBuilder().setCustomId(sub.key).addOptions(sub.options!.map(([v, name], n) => ({ value: v, label: t(name).slice(0, 100), default: n === 0 }))));
+      else l.setTextInputComponent(new TextInputBuilder().setCustomId(sub.key).setRequired(false).setMaxLength(sub.type === 'number' ? 6 : sub.max ?? 1000).setStyle((sub.max ?? 0) > 200 && sub.type === 'text' ? TextInputStyle.Paragraph : TextInputStyle.Short).setValue(String(sub.fallback ?? '')));
+      modal.addLabelComponents(l);
+    }
+    if (list.length) {
+      modal.addLabelComponents(
+        label('À supprimer', '').setStringSelectMenuComponent(
+          new StringSelectMenuBuilder().setCustomId('drop').setMinValues(0).setMaxValues(list.length).setRequired(false).addOptions(list.map((row, n) => ({ value: String(n), label: `${n + 1}. ${f.item!.filter((sub) => ['text', 'choice'].includes(sub.type)).map((sub) => show(guild, sub, row[sub.key])).join(' · ')}`.replace(/\s+/g, ' ').slice(0, 100) })))
+        )
+      );
+    }
+    return modal;
+  }
   if (f.type === 'rules') {
     const list = value as EventRule[];
     modal.addTextDisplayComponents(new TextDisplayBuilder().setContent(t('Les actions s’ajoutent depuis la console : https://discord.ethone.dev/bot/connexion')));
@@ -184,6 +213,20 @@ function readModal(i: ModalSubmitInteraction, f: Field, before: FieldValue): Fie
     const [word, text] = [fields.getTextInputValue('word').trim(), fields.getTextInputValue('text').trim()];
     return word && text ? [...kept.filter((r) => r.word.toLowerCase() !== word.toLowerCase()), { word, text }] : kept;
   }
+  if (f.type === 'items') {
+    const list = before as Item[];
+    const drop = new Set(list.length ? fields.getStringSelectValues('drop') : []);
+    const kept = list.filter((_, n) => !drop.has(String(n)));
+    const row: Item = Object.fromEntries(f.item!.map((sub) => {
+      if (sub.type === 'channel') return [sub.key, picked(sub.key, 'channels')[0] ?? null];
+      if (sub.type === 'role') return [sub.key, picked(sub.key, 'roles')[0] ?? null];
+      if (sub.type === 'choice') return [sub.key, fields.getStringSelectValues(sub.key)[0]];
+      const typed = fields.getTextInputValue(sub.key).trim();
+      return [sub.key, sub.type === 'number' ? Number(typed) : typed];
+    }));
+    const touched = f.item!.some((sub) => sub.required && !empty(row[sub.key]));
+    return touched ? [...kept, row] : kept;
+  }
   if (f.type === 'rules') {
     const list = before as EventRule[];
     const drop = new Set(list.length ? fields.getStringSelectValues('drop') : []);
@@ -200,11 +243,13 @@ export function saveExtra(guild: Guild, def: ExtraDef, body: unknown, source: 'D
     if (!(f.key in patch)) continue;
     const v = patch[f.key];
     if (f.type === 'rules' && (v as EventRule[]).some((r) => (r.channel && !guild.channels.cache.has(r.channel)) || (r.role && (r.role === guild.id || !guild.roles.cache.has(r.role))))) return null;
+    if (f.type === 'items' && (v as Item[]).some((row) => f.item!.some((sub) => row[sub.key] && ((sub.type === 'channel' && !guild.channels.cache.has(String(row[sub.key]))) || (sub.type === 'role' && (row[sub.key] === guild.id || !guild.roles.cache.has(String(row[sub.key])))))))) return null;
     const where = f.type === 'channel' || f.type === 'channels' ? guild.channels.cache : guild.roles.cache;
     const ids = f.type === 'pairs' ? (v as RolePair[]).flatMap((p) => [p.when, p.then]) : ['channel', 'channels', 'role', 'roles'].includes(f.type) ? (Array.isArray(v) ? (v as string[]) : v ? [String(v)] : []) : [];
     if (ids.some((x) => !where.has(x) || (where === guild.roles.cache && x === guild.id))) return null;
   }
   const values = extrasStore.update(guild.id, def.id, patch);
+  if (def.id === 'reactionroles') void placeReactions(guild);
   emitConfigUpdated('extras', guild.id, { id: def.id, values }, source, actor);
   return values;
 }
@@ -227,13 +272,16 @@ export async function handleSettings(i: ButtonInteraction | AnySelectMenuInterac
   const { guild } = i;
   const t = (s: string) => trg(guild, s);
   const [, what, id, extra] = i.customId.split(':');
-  const def = EXTRA_BY_ID.get(id);
-  if (!def) return;
+  const shown = settingsDef(id);
+  if (!shown) return;
   if (!i.memberPermissions.has(PermissionFlagsBits.ManageGuild)) return void (await i.reply(note(t('Il faut la permission « Gérer le serveur ».'), AMBER)));
   if (what === 'toggle' && i.isButton()) {
     setModuleEnabled(guild.id, id, !isModuleEnabled(guild.id, id), 'DISCORD_COMMAND', i.user.id);
-    await i.update(settingsView(guild, def) as never);
-  } else if (what === 'act' && i.isButton()) {
+    return void (await i.update(settingsView(guild, shown) as never));
+  }
+  const def = EXTRA_BY_ID.get(id);
+  if (!def) return;
+  if (what === 'act' && i.isButton()) {
     await i.deferReply({ flags: 64 });
     const r = await runAction(guild, def, extra);
     await i.editReply(note(r.message, r.ok ? 0x4cc38a : AMBER));

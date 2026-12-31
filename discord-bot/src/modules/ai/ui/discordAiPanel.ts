@@ -195,7 +195,7 @@ export class DiscordAiPanel {
           });
         }
         await interaction.reply({
-          embeds: [baseEmbed('success').setDescription(trg(interaction, 'Merci pour votre retour positif ! 👍'))],
+          embeds: [baseEmbed('success').setDescription(trg(interaction, 'Merci pour ton retour positif ! 👍'))],
           flags: MessageFlags.Ephemeral,
         });
       } else if (action === 'ai_unhelpful') {
@@ -210,7 +210,7 @@ export class DiscordAiPanel {
           });
         }
         await interaction.reply({
-          embeds: [baseEmbed('info').setDescription(trg(interaction, 'Merci pour votre retour. Nous améliorons continuellement nos réponses ! 👎'))],
+          embeds: [baseEmbed('info').setDescription(trg(interaction, 'Merci pour ton retour. Nous améliorons continuellement nos réponses ! 👎'))],
           flags: MessageFlags.Ephemeral,
         });
       } else if (action === 'ai_ticket') {
@@ -225,7 +225,7 @@ export class DiscordAiPanel {
             user: interaction.user,
           });
           await interaction.editReply({
-            embeds: [baseEmbed('success').setDescription(trg(interaction, '🎫 Votre ticket de support a été créé avec succès (**#{ticketId}**). L\'équipe de modération a été notifiée !', { ticketId: result.ticketId }))],
+            embeds: [baseEmbed('success').setDescription(trg(interaction, '🎫 Ton ticket de support a été créé avec succès (**#{ticketId}**). L\'équipe de modération a été notifiée !', { ticketId: result.ticketId }))],
           });
         }
       } else if (action === 'ai_summarize') {

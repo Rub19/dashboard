@@ -91,7 +91,7 @@ export const serverStatsCommand: Command = {
     if (sub === 'tokens') {
       const groups = new Map<string, string[]>();
       for (const t of TOKEN_DOCS) groups.set(t.group, [...(groups.get(t.group) ?? []), `\`${t.token}\` — ${t.label} (ex. ${t.example})`]);
-      const embed = ctx.createEmbed('info').setTitle(trg(ctx, '🧩 Jetons des compteurs')).setDescription(trg(ctx, 'Mélangez texte, emojis et jetons : « 🕐 {time12:UTC} UTC », « {members_until:next} avant {members_next} ».'));
+      const embed = ctx.createEmbed('info').setTitle(trg(ctx, '🧩 Jetons des compteurs')).setDescription(trg(ctx, 'Mélange texte, emojis et jetons : « 🕐 {time12:UTC} UTC », « {members_until:next} avant {members_next} ».'));
       for (const [group, lines] of groups) embed.addFields({ name: group, value: lines.join(String.fromCharCode(10)).slice(0, 1024) });
       await ctx.reply({ embeds: [embed] });
       return;

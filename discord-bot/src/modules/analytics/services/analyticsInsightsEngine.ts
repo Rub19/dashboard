@@ -59,7 +59,7 @@ export class AnalyticsInsightsEngine {
       insights.push({
         id: 'ins_peak_hour',
         type: 'peak',
-        text: `Votre pic d'activité principal se situe généralement entre ${data.peakHour}h00 et ${nextH}h00.`,
+        text: `Ton pic d'activité principal se situe généralement entre ${data.peakHour}h00 et ${nextH}h00.`,
         trend: 'positive',
       });
     }

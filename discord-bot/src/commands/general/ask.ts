@@ -23,21 +23,21 @@ const AI_COMMAND_COOLDOWN_SECONDS = 10;
 
 export const askCommand: Command = {
   name: 'ask',
-  description: 'Posez une question à l\'assistant IA officiel du serveur',
+  description: 'Pose une question à l\'assistant IA officiel du serveur',
   category: 'Général',
   slashData: new SlashCommandBuilder()
     .setName('ask')
-    .setDescription('Posez une question à l\'assistant IA du serveur')
+    .setDescription('Pose une question à l\'assistant IA du serveur')
     .addStringOption((opt) =>
       opt
         .setName('question')
-        .setDescription('Votre question ou demande')
+        .setDescription('Ta question ou demande')
         .setRequired(true)
     )
     .addBooleanOption((opt) =>
       opt
         .setName('prive')
-        .setDescription('Répondre de manière privée / éphémère (visible uniquement par vous)')
+        .setDescription('Répondre de manière privée / éphémère (visible uniquement par toi)')
         .setRequired(false)
     ),
   execute: async (ctx: CommandContext) => {

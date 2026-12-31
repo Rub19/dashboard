@@ -12,7 +12,7 @@ import { ownerImmunityService } from '../../../services/ownerImmunityService.js'
 export function buildAutomodWarnEmbed(guildName: string, reason: string, activeStrikes: number) {
   return baseEmbed('warning', { footerText: `Strikes actifs : ${activeStrikes}` })
     .setTitle('⚠️ Avertissement AutoMod')
-    .setDescription(`Votre message sur **${guildName}** a enfreint les règles du serveur.\n**Motif :** ${reason}`);
+    .setDescription(`Ton message sur **${guildName}** a enfreint les règles du serveur.\n**Motif :** ${reason}`);
 }
 
 export interface ActionExecutionContext {

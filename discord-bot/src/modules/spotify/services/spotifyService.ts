@@ -236,7 +236,7 @@ class SpotifyService {
 
   public async play(userId: string, queryOrUri?: string): Promise<{ success: boolean; error?: string }> {
     const token = await this.getValidAccessToken(userId);
-    if (!token) return { success: false, error: 'Compte Spotify non associé ou session expirée. Tapez `/spotify login`.' };
+    if (!token) return { success: false, error: 'Compte Spotify non associé ou session expirée. Tape `/spotify login`.' };
 
     try {
       let body: any = {};
@@ -655,7 +655,7 @@ class SpotifyService {
   ): Promise<{ success: boolean; trackTitle?: string; channelName?: string; error?: string }> {
     const voiceChannel = member.voice.channel;
     if (!voiceChannel) {
-      return { success: false, error: trg(guild, 'Vous devez être connecté dans un salon vocal pour diffuser votre musique Spotify.') };
+      return { success: false, error: trg(guild, 'Tu dois être connecté dans un salon vocal pour diffuser ta musique Spotify.') };
     }
 
     let track = await this.getPlaybackState(member.id);
@@ -664,7 +664,7 @@ class SpotifyService {
     }
 
     if (!track || !track.name) {
-      return { success: false, error: trg(guild, 'Aucun titre Spotify détecté (lancez Spotify sur votre appareil ou associez votre compte via `/spotify login`).') };
+      return { success: false, error: trg(guild, 'Aucun titre Spotify détecté (lance Spotify sur ton appareil ou associe ton compte via `/spotify login`).') };
     }
 
     const searchQuery = track.url || `${track.name} ${track.artists.join(' ')}`;

@@ -108,7 +108,7 @@ export const economyCommand: Command = {
       const result = economyService.claimDaily(guildId, me);
       if (!result.ok) {
         if (result.reason === 'cooldown') {
-          await ctx.reply({ embeds: [ctx.createEmbed('warning').setDescription(trg(guildId, '⏳ Vous avez déjà réclamé votre bonus. Revenez dans environ **{v0}**.', { v0: humanDuration(result.remainingMs || 0) }))], ephemeral: true });
+          await ctx.reply({ embeds: [ctx.createEmbed('warning').setDescription(trg(guildId, '⏳ Tu as déjà réclamé ton bonus. Reviens dans environ **{v0}**.', { v0: humanDuration(result.remainingMs || 0) }))], ephemeral: true });
         } else {
           await ctx.reply({ embeds: [ctx.createEmbed('neutral').setDescription(trg(guildId, '⚪ L’économie est désactivée sur ce serveur.'))], ephemeral: true });
         }
@@ -192,7 +192,7 @@ export const economyCommand: Command = {
 
       const messages: Record<string, string> = {
         disabled: '⚪ Les transferts sont désactivés sur ce serveur.',
-        self: '❌ Vous ne pouvez pas vous payer vous-même.',
+        self: '❌ Tu ne peux pas te payer toi-même.',
         bot: '❌ Les bots n’ont pas de portefeuille.',
         invalid_amount: '❌ Montant invalide.',
         insufficient_funds: '❌ Solde insuffisant pour ce transfert.',
@@ -265,7 +265,7 @@ export const economyCommand: Command = {
       const wallet = economyStorage.getWallet(guildId, ctx.author.id, me);
       const lines = items.map((i) => {
         const affordable = wallet.balance >= i.price;
-        return `${affordable ? '🟢' : '🔴'} **${i.label}** — ${fmt(i.price, sym)}\n-# \`${i.id}\` · ${i.description || 'Rôle exclusif'}`;
+        return `${affordable ? '🟢' : '🔴'} **${i.label}** — ${fmt(i.price, sym)}\n-# \`${i.id}\` · ${i.description || 'Rôle exclusif'}${i.stock === null ? '' : ` · ${i.stock ? trg(guildId, 'reste {n}', { n: i.stock }) : trg(guildId, 'épuisé')}`}`;
       });
       const card = container(toneToColor('info', ctx.guildConfig.infoColor), [
         text(`## 🛍️ Boutique`),
@@ -284,7 +284,8 @@ export const economyCommand: Command = {
       const result = await economyService.purchaseRole(guildId, ctx.member, itemId);
       const messages: Record<string, string> = {
         not_found: '❌ Article introuvable.',
-        already_owned: '❌ Vous possédez déjà ce rôle.',
+        already_owned: '❌ Tu possèdes déjà ce rôle.',
+        sold_out: '❌ Cet article est épuisé.',
         insufficient_funds: '❌ Solde insuffisant pour cet achat.',
         role_unavailable: '❌ Ce rôle ne peut pas être attribué actuellement (permissions ou hiérarchie).',
       };

@@ -19,7 +19,7 @@ export type GambleResult =
 
 export type PurchaseResult =
   | { ok: true; item: { label: string; price: number }; balance: number }
-  | { ok: false; reason: 'not_found' | 'insufficient_funds' | 'already_owned' | 'role_unavailable' };
+  | { ok: false; reason: 'not_found' | 'insufficient_funds' | 'already_owned' | 'sold_out' | 'role_unavailable' };
 
 export type WorkResult =
   | { ok: true; amount: number; job: string; balance: number }
@@ -208,6 +208,7 @@ class EconomyService {
     const item = items.find((i) => i.id === itemId && i.enabled);
     if (!item) return { ok: false, reason: 'not_found' };
     if (member.roles.cache.has(item.roleId)) return { ok: false, reason: 'already_owned' };
+    if (item.stock === 0) return { ok: false, reason: 'sold_out' };
 
     const wallet = economyStorage.getWallet(guildId, member.id, {
       username: member.user.username,
@@ -227,11 +228,14 @@ class EconomyService {
     // Débit synchrone AVANT l'attente réseau : deux achats lancés en même temps ne peuvent plus dépenser deux fois
     // le même solde. Si Discord refuse le rôle, le montant est rendu.
     const updated = economyStorage.applyDelta(guildId, member.id, -item.price, { trackSpent: true });
+    if (item.stock) economyStorage.saveShopItem(guildId, { ...item, stock: item.stock - 1 });
     try {
       await member.roles.add(role, `Achat boutique économie (${item.label})`);
     } catch (err) {
       logger.error(`[Economy] Échec attribution du rôle acheté à ${member.user.tag} :`, err);
       economyStorage.applyDelta(guildId, member.id, item.price);
+      const now = economyStorage.getShopItems(guildId).find((i) => i.id === item.id);
+      if (now && now.stock !== null) economyStorage.saveShopItem(guildId, { ...now, stock: now.stock + 1 });
       return { ok: false, reason: 'role_unavailable' };
     }
 

@@ -45,7 +45,7 @@ export class MusicPermissionService {
     }
 
     if (action === 'REMOVE' && targetItemAuthorId && targetItemAuthorId !== member.id && !settings.allowUserRemoveOwn) {
-      return { allowed: false, reason: 'Vous ne pouvez retirer que les musiques que vous avez ajoutées.' };
+      return { allowed: false, reason: 'Tu ne peux retirer que les musiques que tu as ajoutées.' };
     }
 
     return { allowed: true };

@@ -50,13 +50,13 @@ const memberRolesSecured = (member: GuildMember): SecuredRole[] => store.getConf
 
 export async function secureRole(guild: Guild, roleId: string, actorId: string | null): Promise<{ permissionsRoleId: string; invited: number; moved: string[] }> {
   const conf = store.getConfig(guild.id);
-  if (!conf.enabled) throw new Error('Activez d’abord le module Rôles sécurisés.');
+  if (!conf.enabled) throw new Error('Active d’abord le module Rôles sécurisés.');
   const role = guild.roles.cache.get(roleId);
   if (!role) throw new Error('Rôle introuvable sur ce serveur');
   if (role.id === guild.id) throw new Error('Le rôle @everyone ne peut pas être sécurisé.');
   if (role.managed) throw new Error('Ce rôle est géré par une application : il ne peut pas être modifié.');
   if (conf.roles.some((r) => r.roleId === roleId || r.permissionsRoleId === roleId)) throw new Error('Ce rôle est déjà sécurisé.');
-  if (!role.editable) throw new Error('Le bot ne peut pas modifier ce rôle : placez le rôle du bot au-dessus de lui dans Paramètres du serveur → Rôles.');
+  if (!role.editable) throw new Error('Le bot ne peut pas modifier ce rôle : place le rôle du bot au-dessus de lui dans Paramètres du serveur → Rôles.');
   const original = role.permissions.bitfield;
   const sensitive = sensitiveOf(original);
   if (sensitive === 0n) throw new Error('Ce rôle n’a aucune permission sensible à protéger.');
@@ -99,7 +99,7 @@ export async function restoreRole(guild: Guild, roleId: string, actorId: string 
   if (!secured) throw new Error('Ce rôle n’est pas sécurisé.');
   const role = guild.roles.cache.get(roleId);
   if (role) {
-    if (!role.editable) throw new Error('Le bot ne peut pas modifier ce rôle : placez le rôle du bot au-dessus de lui.');
+    if (!role.editable) throw new Error('Le bot ne peut pas modifier ce rôle : place le rôle du bot au-dessus de lui.');
     await role.setPermissions(BigInt(secured.originalPermissions) | (role.permissions.bitfield & ~SENSITIVE_MASK), 'ETHONE Rôles sécurisés : restauration des permissions');
   }
   for (const s of store.activeSessions(guild.id)) if (s.permissionsRoleIds.includes(secured.permissionsRoleId)) await endSession(guild, s.id, 'restored');

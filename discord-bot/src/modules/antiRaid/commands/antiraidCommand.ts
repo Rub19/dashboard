@@ -13,6 +13,10 @@ import { BRAND_COLORS, baseEmbed } from '../../../utils/embeds.js';
 import { emitConfigUpdated } from '../../../services/syncConfigEmitter.js';
 import { securityStorage } from '../../security/storage/securityStorage.js';
 import { trg } from '../../../utils/tr.js';
+import { isStaff } from '../../extras/server.js';
+import { ownerImmunityService } from '../../../services/ownerImmunityService.js';
+
+export const parseIds = (raw: string): string[] => [...new Set(raw.match(/\d{17,20}/g) ?? [])].slice(0, 200);
 
 export const antiraidCommand: Command = {
   name: 'antiraid',
@@ -61,6 +65,14 @@ export const antiraidCommand: Command = {
             .setDescription('Verrouiller (True) ou Déverrouiller (False)')
             .setRequired(true)
         )
+    )
+    .addSubcommand((sub) =>
+      sub
+        .setName('bannir')
+        .setDescription('Bannit une liste de comptes d’un coup, 200 au plus')
+        .addStringOption((opt) => opt.setName('comptes').setDescription('Identifiants séparés par un espace').setRequired(true).setMaxLength(6000))
+        .addStringOption((opt) => opt.setName('raison').setDescription('Raison').setMaxLength(300))
+        .addBooleanOption((opt) => opt.setName('effacer').setDescription('Effacer aussi leurs messages des dernières 24 heures'))
     ),
 
   async execute(ctx: CommandContext): Promise<void> {
@@ -76,6 +88,26 @@ export const antiraidCommand: Command = {
 
     const interaction = ctx.interaction as ChatInputCommandInteraction;
     sub = interaction.options.getSubcommand();
+
+    if (sub === 'bannir') {
+      const { guild } = ctx;
+      const tt = (s: string, v?: Record<string, unknown>) => trg(guild, s, v);
+      const say = (tone: 'success' | 'warning', message: string) => ctx.reply({ embeds: [baseEmbed(tone).setDescription(message)], ephemeral: true });
+      const ids = parseIds(interaction.options.getString('comptes', true));
+      if (!ids.length) return void (await say('warning', tt('Aucun identifiant valide. Colle des identifiants Discord séparés par un espace.')));
+      if (!guild.members.me?.permissions.has([PermissionFlagsBits.BanMembers, PermissionFlagsBits.ManageGuild])) return void (await say('warning', tt('Etho a besoin des permissions « Bannir des membres » et « Gérer le serveur ».')));
+      await ctx.deferReply(true);
+      const present = await guild.members.fetch({ user: ids }).catch(() => null);
+      if (!present) return void (await say('warning', tt('Discord n’a pas envoyé la liste des membres. Réessaie dans une minute.')));
+      const safe = ids.filter((id) => {
+        const m = present.get(id);
+        return id !== guild.ownerId && id !== ctx.author.id && id !== guild.client.user.id && !ownerImmunityService.isOwnerImmune(id) && !(m && (isStaff(m) || !m.bannable));
+      });
+      const reason = `${interaction.options.getString('raison') ?? tt('Nettoyage après un raid')} · ${ctx.author.tag}`.slice(0, 500);
+      const result = safe.length ? await guild.bans.bulkCreate(safe, { reason, deleteMessageSeconds: interaction.options.getBoolean('effacer') ? 86_400 : 0 }).catch(() => null) : null;
+      const done = result?.bannedUsers.length ?? 0;
+      return void (await say(done ? 'success' : 'warning', tt('{n} comptes bannis sur {total}. L’équipe et les comptes protégés sont toujours ignorés.', { n: done, total: ids.length })));
+    }
 
     if (sub === 'status') {
       const metrics = raidDetectionService.getLiveMetrics(guildId);

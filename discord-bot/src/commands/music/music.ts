@@ -203,7 +203,7 @@ export const musicCommand: Command = {
           return;
         }
         const source = trg(guild, res.lastfm ? 'Titres venus de Last.fm.' : 'Titres venus de tes favoris et de l’historique du serveur.');
-        await replySuccess(ctx, `**${trg(guild, 'Soirée d’écoute de {who} : {n} titres', { who: member.displayName, n: res.count })}**\n${source} ${trg(guild, 'Rejoignez le vocal et ajoutez les vôtres avec `/music play`.')}`);
+        await replySuccess(ctx, `**${trg(guild, 'Soirée d’écoute de {who} : {n} titres', { who: member.displayName, n: res.count })}**\n${source} ${trg(guild, 'Rejoins le vocal et ajoute les tiens avec `/music play`.')}`);
         break;
       }
 

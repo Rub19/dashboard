@@ -107,7 +107,7 @@ export class TemporaryVoiceService {
       const existingChannel = guild.channels.cache.get(userRooms[0].id) as VoiceChannel | undefined;
       return {
         success: false,
-        message: `Vous possédez déjà un salon vocal actif (${userRooms[0].name}).`,
+        message: `Tu possèdes déjà un salon vocal actif (${userRooms[0].name}).`,
         channel: existingChannel,
         room: userRooms[0],
         alreadyExists: true,
@@ -120,7 +120,7 @@ export class TemporaryVoiceService {
     const cooldownMs = (settings.creationCooldownSeconds || 15) * 1000;
     if (now - lastCreated < cooldownMs) {
       const waitSec = Math.ceil((cooldownMs - (now - lastCreated)) / 1000);
-      return { success: false, message: `Veuillez patienter encore ${waitSec}s avant de recréer un salon.` };
+      return { success: false, message: `Patiente encore ${waitSec}s avant de recréer un salon.` };
     }
 
     try {

@@ -44,7 +44,7 @@ type EcoConfig = {
   robCooldownMinutes: number;
   robMinTargetBalance: number;
 };
-type ShopItem = { id: string; roleId: string; roleName: string; label: string; description: string; price: number; enabled: boolean };
+type ShopItem = { id: string; roleId: string; roleName: string; label: string; description: string; price: number; enabled: boolean; stock?: number | null };
 type Wallet = { userId: string; username: string; avatarUrl: string | null; balance: number; rank: number };
 type Tx = { id: string; userId: string; type: string; amount: number; createdAt: string; note: string | null };
 type Activity = { transactions24h: number; volume24h: number; totalCirculating: number };
@@ -622,6 +622,11 @@ export default function ConsoleEconomy({ guildId }: { guildId: string }) {
                     <p className="mt-1 text-[11px] text-[var(--text-muted)]">{tx("Rôle @")}{item.roleName}</p>
                   </div>
                   <Stepper value={item.price} min={0} max={10000000} step={50} unit={<CoinBadge sym={sym} iconUrl={cfg.currencyCustomIconUrl} size={14} />} onCommit={(n) => saveItem({ ...item, price: n })} />
+                  <label className="flex items-center gap-2 text-[12px] text-[var(--text-muted)]">
+                    <input type="checkbox" checked={item.stock != null} onChange={(e) => saveItem({ ...item, stock: e.target.checked ? 10 : null })} />
+                    {tx("Stock limité")}
+                  </label>
+                  {item.stock != null && <Stepper value={item.stock} min={0} max={100000} onCommit={(n) => saveItem({ ...item, stock: n })} />}
                   <Switch checked={item.enabled} onChange={(v) => saveItem({ ...item, enabled: v })} label={item.enabled ? tx("Retirer {label} de la vente", { label: item.label }) : tx("Mettre {label} en vente", { label: item.label })} />
                   <button
                     type="button"

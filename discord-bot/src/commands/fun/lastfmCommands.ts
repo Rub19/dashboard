@@ -23,11 +23,11 @@ function resolveUsername(ctx: CommandContext, explicitUsername?: string | null):
 
 export const lastfmCommand: Command = {
   name: "lastfm",
-  description: "Intègre Last.fm à votre profil et affiche vos statistiques d'écoute",
+  description: "Intègre Last.fm à ton profil et affiche tes statistiques d'écoute",
   category: "Fun",
   slashData: new SlashCommandBuilder()
     .setName("lastfm")
-    .setDescription("Intègre Last.fm à votre profil et affiche vos statistiques d'écoute")
+    .setDescription("Intègre Last.fm à ton profil et affiche tes statistiques d'écoute")
     .addSubcommand((sub) =>
       sub
         .setName("nowplaying")
@@ -37,14 +37,14 @@ export const lastfmCommand: Command = {
     .addSubcommand((sub) =>
       sub
         .setName("recent")
-        .setDescription("Affiche vos scrobbles récents")
+        .setDescription("Affiche tes scrobbles récents")
         .addStringOption((opt) => opt.setName("username").setDescription("Pseudo Last.fm (optionnel)"))
         .addIntegerOption((opt) => opt.setName("limit").setDescription("Nombre de titres (1-10)").setMinValue(1).setMaxValue(10))
     )
     .addSubcommand((sub) =>
       sub
         .setName("topartists")
-        .setDescription("Affiche vos artistes les plus écoutés")
+        .setDescription("Affiche tes artistes les plus écoutés")
         .addStringOption((opt) =>
           opt
             .setName("period")
@@ -61,7 +61,7 @@ export const lastfmCommand: Command = {
     .addSubcommand((sub) =>
       sub
         .setName("toptracks")
-        .setDescription("Affiche vos morceaux les plus écoutés")
+        .setDescription("Affiche tes morceaux les plus écoutés")
         .addStringOption((opt) =>
           opt
             .setName("period")
@@ -77,7 +77,7 @@ export const lastfmCommand: Command = {
     .addSubcommand((sub) =>
       sub
         .setName("topalbums")
-        .setDescription("Affiche vos albums les plus écoutés")
+        .setDescription("Affiche tes albums les plus écoutés")
         .addStringOption((opt) =>
           opt
             .setName("period")
@@ -99,17 +99,17 @@ export const lastfmCommand: Command = {
     .addSubcommand((sub) =>
       sub
         .setName("taste")
-        .setDescription("Compare vos goûts musicaux avec un autre utilisateur")
+        .setDescription("Compare tes goûts musicaux avec un autre utilisateur")
         .addUserOption((opt) => opt.setName("target").setDescription("Membre Discord cible").setRequired(true))
     )
     .addSubcommand((sub) =>
       sub
         .setName("login")
-        .setDescription("Associe votre pseudo Last.fm à votre compte Discord")
-        .addStringOption((opt) => opt.setName("username").setDescription("Votre pseudo Last.fm").setRequired(true))
+        .setDescription("Associe ton pseudo Last.fm à ton compte Discord")
+        .addStringOption((opt) => opt.setName("username").setDescription("Ton pseudo Last.fm").setRequired(true))
     )
     .addSubcommand((sub) =>
-      sub.setName("logout").setDescription("Dissocie votre compte Last.fm de votre profil Discord")
+      sub.setName("logout").setDescription("Dissocie ton compte Last.fm de ton profil Discord")
     )
     .addSubcommand((sub) =>
       sub
@@ -145,12 +145,12 @@ export const lastfmCommand: Command = {
     if (sub === "login") {
       const username = explicitUser?.trim();
       if (!username) {
-        await ctx.reply({ content: trg(ctx, '❌ Veuillez renseigner votre pseudo Last.fm (ex: `/lastfm login rj`).') });
+        await ctx.reply({ content: trg(ctx, '❌ Renseigne ton pseudo Last.fm (ex: `/lastfm login rj`).') });
         return;
       }
       lastFmStorage.set(ctx.author.id, username);
       await ctx.reply({
-        content: trg(ctx, '✅ Votre compte Last.fm **{username}** a été associé à votre profil Discord avec succès ! Vous pouvez désormais taper `/lastfm nowplaying` sans paramètre.', { username }),
+        content: trg(ctx, '✅ Ton compte Last.fm **{username}** a été associé à ton profil Discord avec succès ! Tu peux désormais taper `/lastfm nowplaying` sans paramètre.', { username }),
       });
       return;
     }
@@ -158,9 +158,9 @@ export const lastfmCommand: Command = {
     if (sub === "logout") {
       const removed = lastFmStorage.delete(ctx.author.id);
       if (removed) {
-        await ctx.reply({ content: trg(ctx, '✅ Votre compte Last.fm a été dissocié avec succès.') });
+        await ctx.reply({ content: trg(ctx, '✅ Ton compte Last.fm a été dissocié avec succès.') });
       } else {
-        await ctx.reply({ content: trg(ctx, 'ℹ️ Aucun compte Last.fm n\'était associé à votre profil Discord.') });
+        await ctx.reply({ content: trg(ctx, 'ℹ️ Aucun compte Last.fm n\'était associé à ton profil Discord.') });
       }
       return;
     }
@@ -170,7 +170,7 @@ export const lastfmCommand: Command = {
 
       const user1 = resolveUsername(ctx);
       if (!user1) {
-        const msg = "❌ Vous n'avez pas encore associé votre compte Last.fm. Tapez `/lastfm login <pseudo>` d'abord.";
+        const msg = "❌ Tu n'as pas encore associé ton compte Last.fm. Tape `/lastfm login <pseudo>` d'abord.";
         await ctx.interaction.editReply({ content: msg });
 
         return;
@@ -195,7 +195,7 @@ export const lastfmCommand: Command = {
     const username = resolveUsername(ctx, explicitUser);
     if (!username) {
       const msg =
-        "❌ Aucun pseudo Last.fm fourni. Associez votre compte avec `/lastfm login <pseudo>` ou précisez le nom : `/lastfm nowplaying username:<pseudo>`.";
+        "❌ Aucun pseudo Last.fm fourni. Associe ton compte avec `/lastfm login <pseudo>` ou précise le nom : `/lastfm nowplaying username:<pseudo>`.";
       await ctx.reply({ content: msg });
       return;
     }
@@ -302,11 +302,11 @@ export const lastfmCommand: Command = {
 
 export const fmCommand: Command = {
   name: "fm",
-  description: "Affiche le titre que vous écoutez actuellement sur Last.fm",
+  description: "Affiche le titre que tu écoutes actuellement sur Last.fm",
   category: "Fun",
   slashData: new SlashCommandBuilder()
     .setName("fm")
-    .setDescription("Affiche le titre que vous écoutez actuellement sur Last.fm")
+    .setDescription("Affiche le titre que tu écoutes actuellement sur Last.fm")
     .addStringOption((opt) => opt.setName("username").setDescription("Pseudo Last.fm (optionnel)")),
   execute: async (ctx: CommandContext): Promise<void> => {
     return lastfmCommand.execute(ctx);

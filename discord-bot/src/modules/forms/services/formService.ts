@@ -48,7 +48,7 @@ export class FormService {
     const antiSpam = form.antiSpam;
     if (antiSpam) {
       if (antiSpam.blacklistUserIds?.includes(params.userId)) {
-        return { success: false, error: 'Vous n\'êtes pas autorisé à soumettre ce formulaire.' };
+        return { success: false, error: 'Tu n\'es pas autorisé à soumettre ce formulaire.' };
       }
 
       if (params.metadata) {
@@ -58,7 +58,7 @@ export class FormService {
         ) {
           return {
             success: false,
-            error: `Votre compte Discord doit avoir au moins ${antiSpam.minAccountAgeDays} jours d'ancienneté.`,
+            error: `Ton compte Discord doit avoir au moins ${antiSpam.minAccountAgeDays} jours d'ancienneté.`,
           };
         }
 
@@ -68,7 +68,7 @@ export class FormService {
         ) {
           return {
             success: false,
-            error: `Vous devez être membre du serveur depuis au moins ${antiSpam.minGuildMembershipDays} jours.`,
+            error: `Tu dois être membre du serveur depuis au moins ${antiSpam.minGuildMembershipDays} jours.`,
           };
         }
 
@@ -76,7 +76,7 @@ export class FormService {
           const userRoles = params.metadata.userRoleIds || [];
           const hasRequired = antiSpam.requiredRoleIds.some((r) => userRoles.includes(r));
           if (!hasRequired) {
-            return { success: false, error: 'Vous ne possédez pas le rôle requis pour soumettre ce formulaire.' };
+            return { success: false, error: 'Tu ne possèdes pas le rôle requis pour soumettre ce formulaire.' };
           }
         }
 
@@ -84,7 +84,7 @@ export class FormService {
           const userRoles = params.metadata.userRoleIds || [];
           const hasForbidden = antiSpam.forbiddenRoleIds.some((r) => userRoles.includes(r));
           if (hasForbidden) {
-            return { success: false, error: 'L\'un de vos rôles vous interdit de soumettre ce formulaire.' };
+            return { success: false, error: 'L\'un de tes rôles t’interdit de soumettre ce formulaire.' };
           }
         }
       }
@@ -100,7 +100,7 @@ export class FormService {
       ) {
         return {
           success: false,
-          error: `Vous avez atteint la limite maximale de soumissions (${antiSpam.maxSubmissionsPerUser}) pour ce formulaire.`,
+          error: `Tu as atteint la limite maximale de soumissions (${antiSpam.maxSubmissionsPerUser}) pour ce formulaire.`,
         };
       }
 
@@ -113,7 +113,7 @@ export class FormService {
           const remaining = Math.ceil(antiSpam.cooldownMinutes - elapsedMinutes);
           return {
             success: false,
-            error: `Veuillez patienter encore ${remaining} minute(s) avant de soumettre à nouveau.`,
+            error: `Patiente encore ${remaining} minute(s) avant de soumettre à nouveau.`,
           };
         }
       }

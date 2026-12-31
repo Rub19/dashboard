@@ -31,7 +31,7 @@ export const statrolesCommand: Command = {
 
     if (sub === 'list') {
       if (conf.rules.length === 0) {
-        await ctx.reply({ embeds: [ctx.createEmbed('info').setDescription(trg(ctx, 'Aucune règle. Créez-les depuis le dashboard : **Statroles**.'))], ephemeral: true });
+        await ctx.reply({ embeds: [ctx.createEmbed('info').setDescription(trg(ctx, 'Aucune règle. Crée-les depuis le dashboard : **Statroles**.'))], ephemeral: true });
         return;
       }
       const embed = ctx

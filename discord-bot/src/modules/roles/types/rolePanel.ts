@@ -37,11 +37,11 @@ export const RolePanelSchema = z.object({
   channelId: z.string().nullable().default(null),
   messageId: z.string().nullable().default(null),
   componentType: z.enum(['buttons', 'select_menu']).default('buttons'),
-  placeholder: z.string().default('Sélectionnez vos rôles...'),
-  title: z.string().default('🎭 Choisissez vos Rôles'),
+  placeholder: z.string().default('Sélectionne tes rôles...'),
+  title: z.string().default('🎭 Choisis tes Rôles'),
   description: z
     .string()
-    .default('Cliquez sur les boutons ci-dessous pour obtenir ou retirer vos rôles de profil et notifications.'),
+    .default('Clique sur les boutons ci-dessous pour obtenir ou retirer tes rôles de profil et notifications.'),
   color: z.string().default('#F4F4F6'),
   thumbnail: z.string().nullable().default(null),
   image: z.string().nullable().default(null),

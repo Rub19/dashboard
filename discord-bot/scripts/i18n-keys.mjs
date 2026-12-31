@@ -24,7 +24,7 @@ for (const rel of fs.readdirSync(root, { recursive: true })) {
   const visit = (n) => {
     if (ts.isCallExpression(n) && ts.isIdentifier(n.expression)) {
       const name = n.expression.text;
-      const idx = name === 't' || name === 'trq' || name === 'trs' ? 0 : name === 'tr' || name === 'trg' ? 1 : -1;
+      const idx = name === 't' || name === 'tt' || name === 'trq' || name === 'trs' ? 0 : name === 'tr' || name === 'trg' ? 1 : -1;
       if (idx >= 0) {
         const out = [];
         literals(n.arguments[idx], out);
@@ -54,7 +54,7 @@ const { EXTRAS } = await tsImport('../src/modules/extras/catalog.ts', import.met
 const { PREFERENCES } = await tsImport('../src/modules/extras/games.ts', import.meta.url);
 for (const e of EXTRAS) {
   [e.label, e.description, ...(e.actions ?? []).map((a) => a.label)].forEach((s) => keys.add(s));
-  for (const f of e.fields) [f.label, f.hint, f.unit, f.type === 'text' && /[a-z]/i.test(f.fallback) && f.fallback, ...(f.options ?? []).map((o) => o[1])].filter(Boolean).forEach((s) => keys.add(s));
+  for (const f of e.fields.flatMap((x) => [x, ...(x.item ?? [])])) [f.label, f.hint, f.unit, f.type === 'text' && /[a-z]/i.test(f.fallback) && f.fallback, ...(f.options ?? []).map((o) => o[1])].filter(Boolean).forEach((s) => keys.add(s));
 }
 PREFERENCES.flat().concat('Pierre', 'Feuille', 'Ciseaux', 'Les plus actifs hier', 'Les plus actifs de la semaine', 'Les plus actifs du mois').forEach((s) => keys.add(s));
 

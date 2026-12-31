@@ -86,7 +86,7 @@ class CountingService {
         .setTitle(verdict.reset ? trg(message, '💥 Compteur remis à zéro') : trg(message, '❌ Mauvais nombre'))
         .setDescription(
           verdict.reset
-            ? trg(message, '{why}\nOn était à **{previousCount}**. Recommencez à **1** !', { why, previousCount: verdict.previousCount })
+            ? trg(message, '{why}\nOn était à **{previousCount}**. Recommence à **1** !', { why, previousCount: verdict.previousCount })
             : trg(message, '{why}\nLe prochain nombre est **{expected}**.', { why, expected: verdict.expected })
         );
       if ('send' in message.channel) await message.channel.send({ embeds: [embed], allowedMentions: { users: [message.author.id] } });

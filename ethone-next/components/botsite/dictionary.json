@@ -1498,5 +1498,60 @@
   "en": "A form's required roles are now recognised properly.",
   "es": "Los roles obligatorios de un formulario ya se reconocen bien.",
   "de": "Erforderliche Rollen eines Formulars werden jetzt richtig erkannt."
+ },
+ "Actions sur événement, rôles en masse et messages supprimés": {
+  "en": "Event actions, bulk roles and deleted messages",
+  "es": "Acciones por evento, roles en masa y mensajes borrados",
+  "de": "Ereignisaktionen, Massenrollen und gelöschte Nachrichten"
+ },
+ "Actions sur événement : arrivée, départ, boost, niveau, vocal ou réaction déclenchent un message ou un rôle.": {
+  "en": "Event actions: a join, leave, boost, level, voice join or reaction can post a message or change a role.",
+  "es": "Acciones por evento: una llegada, salida, mejora, nivel, entrada en voz o reacción puede publicar un mensaje o cambiar un rol.",
+  "de": "Ereignisaktionen: Beitritt, Austritt, Boost, Level, Sprachkanal oder Reaktion lösen eine Nachricht oder eine Rolle aus."
+ },
+ "`/role` donne ou retire un rôle à un membre ou à tout le serveur.": {
+  "en": "`/role` gives or removes a role for one member or the whole server.",
+  "es": "`/role` da o quita un rol a un miembro o a todo el servidor.",
+  "de": "`/role` gibt oder entzieht einem Mitglied oder dem ganzen Server eine Rolle."
+ },
+ "`/snipe` relit les derniers messages supprimés d'un salon. Éteint par défaut, rien n'est enregistré.": {
+  "en": "`/snipe` rereads the last deleted messages in a channel. Off by default, nothing is saved.",
+  "es": "`/snipe` relee los últimos mensajes borrados de un canal. Apagado por defecto, no se guarda nada.",
+  "de": "`/snipe` zeigt die zuletzt gelöschten Nachrichten eines Kanals. Standardmäßig aus, nichts wird gespeichert."
+ },
+ "Une sanction peut suivre un message bloqué par l'AutoMod de Discord.": {
+  "en": "A punishment can follow a message blocked by Discord AutoMod.",
+  "es": "Una sanción puede seguir a un mensaje bloqueado por el AutoMod de Discord.",
+  "de": "Auf eine von Discords AutoMod blockierte Nachricht kann eine Strafe folgen."
+ },
+ "`/invitations` montre qui a invité qui, le classement et la prochaine récompense.": {
+  "en": "`/invitations` shows who invited whom, the leaderboard and the next reward.",
+  "es": "`/invitations` muestra quién invitó a quién, la clasificación y la próxima recompensa.",
+  "de": "`/invitations` zeigt, wer wen eingeladen hat, die Rangliste und die nächste Belohnung."
+ },
+ "Les salons compteurs affichent un compte à rebours ou le prochain événement Discord.": {
+  "en": "Counter channels can show a countdown or the next Discord event.",
+  "es": "Los canales contadores pueden mostrar una cuenta atrás o el próximo evento de Discord.",
+  "de": "Zählerkanäle zeigen einen Countdown oder das nächste Discord-Event."
+ },
+ "Statistiques : croissance, duos en vocal, séries de discussion et ratios, avec un réglage de confidentialité.": {
+  "en": "Statistics: growth, voice duos, chat streaks and ratios, with a privacy setting.",
+  "es": "Estadísticas: crecimiento, dúos de voz, rachas de conversación y ratios, con un ajuste de privacidad.",
+  "de": "Statistiken: Wachstum, Sprach-Duos, Gesprächsserien und Ratios, mit Datenschutz-Einstellung."
+ },
+ "`/voice hasard` rejoint un salon où il y a du monde, et les salons vides sont réutilisés.": {
+  "en": "`/voice hasard` joins a channel with people in it, and empty channels are reused.",
+  "es": "`/voice hasard` entra en un canal con gente, y los canales vacíos se reutilizan.",
+  "de": "`/voice hasard` führt in einen Kanal mit Leuten, und leere Kanäle werden wiederverwendet."
+ },
+ "Le comptage peut n'accepter que des nombres.": {
+  "en": "Counting can accept numbers only.",
+  "es": "El conteo puede aceptar solo números.",
+  "de": "Das Zählspiel kann nur Zahlen annehmen."
+ },
+ "`/ping` est remplacé par `/bot ping`.": {
+  "en": "`/ping` is replaced by `/bot ping`.",
+  "es": "`/ping` se sustituye por `/bot ping`.",
+  "de": "`/ping` wird durch `/bot ping` ersetzt."
  }
 }

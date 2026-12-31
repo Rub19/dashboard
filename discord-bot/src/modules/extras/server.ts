@@ -7,6 +7,7 @@ import { applySanction } from '../moderation/services/sanctionPipeline.js';
 import { ownerImmunityService } from '../../services/ownerImmunityService.js';
 import type { RolePair } from './fields.js';
 import { autoReply } from './replies.js';
+import { onHappening } from './events.js';
 import { extrasStore } from './store.js';
 
 export const on = (guildId: string, id: string): boolean => isModuleEnabled(guildId, id);
@@ -249,6 +250,7 @@ export async function onUserUpdate(client: Client, userId: string): Promise<void
 
 export async function onMemberUpdate(old: GuildMember | PartialGuildMember, member: GuildMember): Promise<void> {
   const { guild } = member;
+  if (!old.partial && !old.premiumSinceTimestamp && member.premiumSinceTimestamp) await onHappening(member, { on: 'boost' });
   await holdNick(member);
   if (old.partial || old.displayName !== member.displayName) await tidyNick(member);
   if (old.partial) return;

@@ -1,7 +1,7 @@
 import { EXTRA_COMMANDS } from '../modules/extras/commands.js';
 import { Collection, REST, Routes } from 'discord.js';
 import { helpCommand } from '../commands/general/help.js';
-import { pingCommand } from '../commands/general/ping.js';
+import { invitesCommand } from '../modules/invites/commands/invitesCommand.js';
 import { pullverseCommand, pullverseAnnouncementsCommand } from '../commands/general/pullverse.js';
 import { botCommand } from '../commands/general/bot.js';
 import { ticketCommand } from '../commands/general/ticket.js';
@@ -102,7 +102,7 @@ class CommandRegistry {
 
   constructor() {
     this.register(botCommand);
-    this.register(pingCommand);
+    this.register(invitesCommand);
     this.register(pullverseCommand);
     this.register(pullverseAnnouncementsCommand);
     this.register(helpCommand);

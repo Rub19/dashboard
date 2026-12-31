@@ -5,16 +5,20 @@ import { motion } from "framer-motion";
 import { confirmDialog } from "@/lib/confirmDialog";
 import { pageStagger } from "@/lib/motion-variants";
 import { cn } from "@/lib/utils";
-import { ConsolePage, EmptyLine, GhostButton, Panel, Segmented, StatTile, useGuildApi } from "../kit";
+import { ConsolePage, EmptyLine, GhostButton, Panel, Row as Line, Segmented, StatTile, Switch, TextField, useGuildApi } from "../kit";
 import { tx } from "@/lib/tx";
 
 type Point = { day: string; messages: number; voiceHours: number; joins: number; leaves: number; members: number | null; activeUsers: number };
 type Ranked = { id: string; value: number; name: string; avatarUrl?: string | null };
 type Overview = {
-  config: { enabled: boolean };
+  config: { enabled: boolean; streakReactions?: boolean; ratioCallout?: string };
   totals: { messages: number; voiceHours: number; joins: number; leaves: number; activeUsers: number };
   series: Point[];
   memberCount: number | null;
+  growth?: { members: number; net: number; boosts: number; milestone: number; missing: number; daysLeft: number | null } | null;
+  duos?: Ranked[];
+  streaks?: Ranked[];
+  ratios?: Ranked[];
   topMembersMessages: Ranked[];
   topMembersVoice: Ranked[];
   topChannelsMessages: Ranked[];
@@ -59,6 +63,12 @@ export default function ConsoleStats({ guildId }: { guildId: string }) {
     if (await api("/stats/data", { method: "DELETE" })) void load();
   };
 
+  const saveConfig = async (patch: { streakReactions?: boolean; ratioCallout?: string }) => {
+    const r = await api<{ config: Overview["config"] }>("/stats/config", { method: "PUT", json: patch });
+    if (r) setOv((o) => o && { ...o, config: r.config });
+  };
+
+  const growth = ov?.growth;
   const series = ov?.series ?? [];
   const max = Math.max(1, ...series.map((p) => p[metric] ?? 0));
 
@@ -108,7 +118,24 @@ export default function ConsoleStats({ guildId }: { guildId: string }) {
       <div className="grid gap-4 md:grid-cols-2">
         <TopList title={tx("Salons les plus actifs")} items={ov?.topChannelsMessages} unit="messages" prefix="#" />
         <TopList title={tx("Salons vocaux")} items={ov?.topChannelsVoice} unit="h" prefix="🔊 " />
+        {ov?.duos && <TopList title={tx("Duos en vocal")} items={ov.duos} unit="h" prefix="" />}
+        {ov?.streaks && <TopList title={tx("Séries de discussion")} items={ov.streaks} unit={tx("jours")} prefix="" />}
+        {ov?.ratios && <TopList title={tx("Ratios")} items={ov.ratios} unit="" prefix="" />}
       </div>
+
+      {growth && (
+        <Panel title={tx("Croissance")}>
+          <Line label={tx("Prochain palier")} hint={growth.daysLeft === null ? tx("Pas de date : le serveur ne grandit pas sur cette période.") : tx("Dans {n} jours environ, à ce rythme.", { n: fmt(growth.daysLeft) })}>
+            <span className="text-sm tabular-nums text-[var(--text-primary)]">{tx("{milestone} membres, encore {missing}", { milestone: fmt(growth.milestone), missing: fmt(growth.missing) })}</span>
+          </Line>
+          <Line label={tx("Solde de la période")}>
+            <span className="text-sm tabular-nums text-[var(--text-primary)]">{growth.net > 0 ? `+${fmt(growth.net)}` : fmt(growth.net)}</span>
+          </Line>
+          <Line label={tx("Boosts")}>
+            <span className="text-sm tabular-nums text-[var(--text-primary)]">{fmt(growth.boosts)}</span>
+          </Line>
+        </Panel>
+      )}
 
       <Panel
         title={tx("Classement des membres")}
@@ -153,6 +180,17 @@ export default function ConsoleStats({ guildId }: { guildId: string }) {
           </ul>
         )}
       </Panel>
+
+      {ov && (
+        <Panel title={tx("Réglages")}>
+          <Line label={tx("Réaction aux séries")} hint={tx("Etho réagit au message quand deux membres prolongent leur série de jours.")}>
+            <Switch checked={ov.config.streakReactions === true} onChange={(v) => void saveConfig({ streakReactions: v })} label={tx("Réaction aux séries")} />
+          </Line>
+          <Line label={tx("Message de ratio")} hint={tx("Publié quand une réponse « ratio » reçoit plus de réactions que le message visé. {membre} et {cible} sont remplacés. Vide : rien n’est publié.")}>
+            <TextField value={ov.config.ratioCallout ?? ""} maxLength={300} width="w-full" allowEmpty onCommit={(v) => void saveConfig({ ratioCallout: v })} />
+          </Line>
+        </Panel>
+      )}
 
       <Panel title={tx("Données")}>
         <div className="flex items-center justify-between gap-3 px-5 py-3.5">

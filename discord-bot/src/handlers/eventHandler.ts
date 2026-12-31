@@ -59,6 +59,7 @@ import { statsCollector } from '../modules/stats/services/statsCollector.js';
 import { guardMemberUpdate as guardSecureRoles } from '../modules/secureroles/services/secureRolesService.js';
 import { logger } from '../utils/logger.js';
 import * as extras from '../modules/extras/server.js';
+import { onAutoModBlock, onHappening, onReactionEvent, onVoiceEvent, remember } from '../modules/extras/events.js';
 import { onBump, onDirectMessage, onThreadReply } from '../modules/extras/community.js';
 import { config } from '../config.js';
 
@@ -175,6 +176,7 @@ export function registerEvents(client: Client): void {
     void syncSupporter(member);
     onGuildMemberAdd(member);
     void extras.onJoin(member).catch(quiet('arrivée'));
+    void onHappening(member, { on: 'join' }).catch(quiet('action sur événement'));
     if (sanctionConfig.get(member.guild.id).history.joins) memberEvents.add(member.guild.id, member.id, { type: 'join' });
   });
   // Soutiens : tag du serveur affiché ou retiré du profil
@@ -190,6 +192,7 @@ export function registerEvents(client: Client): void {
   client.on(Events.GuildMemberRemove, (member) => {
     onGuildMemberRemove(member);
     void extras.onLeave(member).catch(quiet('départ'));
+    void onHappening(member, { on: 'leave' }).catch(quiet('action sur événement'));
     if (sanctionConfig.get(member.guild.id).history.joins) memberEvents.add(member.guild.id, member.id, { type: 'leave' });
     ownerShieldService.handleGuildMemberRemove(member);
   });
@@ -220,10 +223,13 @@ export function registerEvents(client: Client): void {
     void protectionEngine.onMessageDelete(message).catch(() => {});
     if (moduleOn(message.guildId, 'automod')) autoModService.handleMessageDelete(message);
     if (moduleOn(message.guildId, 'starboard')) starboardService.handleMessageDelete(message);
+    remember(message);
   });
-  client.on(Events.MessageBulkDelete, (messages, channel) =>
-    handleMessageDeleteBulk(messages, channel)
-  );
+  client.on(Events.AutoModerationActionExecution, (e) => void onAutoModBlock(e).catch(quiet('sanction AutoMod')));
+  client.on(Events.MessageBulkDelete, (messages, channel) => {
+    handleMessageDeleteBulk(messages, channel);
+    for (const message of messages.values()) remember(message);
+  });
   client.on(Events.MessageUpdate, (oldMsg, newMsg) => {
     handleMessageUpdate(oldMsg, newMsg);
     if (!newMsg.partial && newMsg.inGuild()) onBump(newMsg);
@@ -348,6 +354,7 @@ export function registerEvents(client: Client): void {
     // Salons vocaux temporaires : un module désactivé ne crée ni ne supprime aucun salon.
     if (isModuleEnabled(guildId, 'voice')) voiceService.handleVoiceStateUpdate(oldState, newState);
     if (isModuleEnabled(guildId, 'roles')) void autoRoleService.handleVoiceState(oldState, newState).catch((err) => logger.warn('[AutoRole] rôles en vocal :', err?.message));
+    void onVoiceEvent(oldState, newState).catch(quiet('action sur événement'));
     voiceStayService.onVoiceStateUpdate(oldState, newState);
     if (isModuleEnabled(guildId, 'stats')) statsCollector.onVoiceStateUpdate(oldState, newState);
     ownerShieldService.handleVoiceStateUpdate(oldState, newState);
@@ -369,10 +376,13 @@ export function registerEvents(client: Client): void {
 
   // Starboard : réactions ⭐
   client.on(Events.MessageReactionAdd, (reaction, user) => {
+    if (moduleOn(reaction.message.guildId, 'stats')) void statsCollector.onReaction(reaction).catch(() => {});
     if (moduleOn(reaction.message.guildId, 'starboard')) starboardService.handleReactionAdd(reaction, user);
+    void onReactionEvent(reaction, user, true).catch(quiet('action sur événement'));
   });
   client.on(Events.MessageReactionRemove, (reaction, user) => {
     if (moduleOn(reaction.message.guildId, 'starboard')) starboardService.handleReactionRemove(reaction, user);
+    void onReactionEvent(reaction, user, false).catch(quiet('action sur événement'));
     void protectionEngine.onReactionRemove(reaction, user).catch(() => {});
   });
   client.on(Events.MessageReactionRemoveAll, (message) => {

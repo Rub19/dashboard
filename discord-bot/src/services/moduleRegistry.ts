@@ -172,7 +172,7 @@ export const MODULES: ModuleDef[] = [
   { id: 'giveaways', label: 'Tirages au sort', emoji: '🎁', description: 'Concours avec sélection aléatoire de gagnants.', commands: ['giveaway'] },
   { id: 'events', label: 'Événements', emoji: '📅', description: 'Événements avec inscriptions et rappels.', commands: ['event'] },
   { id: 'forms', label: 'Formulaires', emoji: '📝', description: 'Formulaires et candidatures.', commands: ['form'] },
-  { id: 'invites', label: 'Invitations', emoji: '✉️', description: 'Suivi des invitations et parrainages.', commands: [] },
+  { id: 'invites', label: 'Invitations', emoji: '✉️', description: 'Suivi des invitations et parrainages.', commands: ['invitations'] },
   {
     id: 'starboard',
     label: 'Starboard',

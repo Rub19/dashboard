@@ -954,7 +954,6 @@ export default function BotControlClient({ initialTab = "overview" }: BotControl
     { name: "/ask question:... [prive:bool]", desc: tx("Posez une question à l'assistant IA avec option réponse privée"), cat: "Intelligence Artificielle", perm: "Tous" },
     { name: "/summarize [nombre:5-50]", desc: tx("Résume les derniers messages échangés dans le salon textuel actuel"), cat: "Intelligence Artificielle", perm: "Tous" },
     { name: "/help", desc: tx("Affiche le catalogue interactif et multi-pages du serveur"), cat: "Général", perm: "Tous" },
-    { name: "/ping", desc: tx("Vérifie la latence de communication du bot"), cat: "Général", perm: "Tous" },
     { name: "/settings", desc: tx("Panneau de personnalisation du serveur, couleurs et confidentialité"), cat: "Administration", perm: "Gérer le serveur" },
     { name: "/language [langue:fr|en|es|de]", desc: tx("Définit ou consulte la langue du bot (Français, English, Español, Deutsch)"), cat: "Administration", perm: "Gérer le serveur" },
     { name: "/music play recherche:...", desc: tx("Joue une musique (salon vocal obligatoire)"), cat: "Musique", perm: "Tous / DJ" },

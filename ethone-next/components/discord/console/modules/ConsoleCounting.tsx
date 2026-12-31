@@ -10,7 +10,7 @@ import { pageStagger } from "@/lib/motion-variants";
 import { ConsolePage, EmptyLine, GhostButton, Panel, Row, StatTile, Stepper, Switch, useGuildApi } from "../kit";
 import { tx } from "@/lib/tx";
 
-type Config = { enabled: boolean; channelId: string | null; allowConsecutive: boolean; resetOnMistake: boolean; count: number; highScore: number; totalCorrect: number; totalMistakes: number; lastResetAt: string | null };
+type Config = { enabled: boolean; channelId: string | null; allowConsecutive: boolean; resetOnMistake: boolean; numbersOnly: boolean; count: number; highScore: number; totalCorrect: number; totalMistakes: number; lastResetAt: string | null };
 type Overview = { config: Config; leaderboard: { userId: string; correct: number; mistakes: number; name: string; avatarUrl: string | null }[] };
 
 /** Compteur (format Keeper) : salon de comptage, règles et meilleurs compteurs. */
@@ -28,7 +28,7 @@ export default function ConsoleCounting({ guildId }: { guildId: string }) {
     void load();
   }, [load]);
 
-  const save = async (patch: Partial<Pick<Config, "channelId" | "allowConsecutive" | "resetOnMistake">>) => {
+  const save = async (patch: Partial<Pick<Config, "channelId" | "allowConsecutive" | "resetOnMistake" | "numbersOnly">>) => {
     if (patch.channelId !== undefined && ov?.config.channelId && patch.channelId !== ov.config.channelId && ov.config.count > 0) {
       if (!(await confirmDialog(tx("Changer de salon remet le compteur à 0 (il est à {count}).", { count: ov.config.count }), { title: tx("Changer de salon"), confirmLabel: tx("Changer") }))) return;
     }
@@ -99,6 +99,9 @@ export default function ConsoleCounting({ guildId }: { guildId: string }) {
             </Row>
             <Row label={tx("Erreur = retour à 0")} hint={tx("Sinon, le mauvais nombre est supprimé et le compte continue.")}>
               <Switch checked={cfg.resetOnMistake} onChange={(v) => save({ resetOnMistake: v })} label={tx("Erreur = retour à 0")} />
+            </Row>
+            <Row label={tx("Nombres seulement")} hint={tx("Supprime les messages du salon qui ne commencent pas par un nombre.")}>
+              <Switch checked={cfg.numbersOnly} onChange={(v) => save({ numbersOnly: v })} label={tx("Nombres seulement")} />
             </Row>
           </>
         )}

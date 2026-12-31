@@ -21,6 +21,7 @@ export const countingCommand: Command = {
         .setName('setup')
         .setDescription('Choisit le salon de comptage et active le jeu (Gérer le serveur)')
         .addChannelOption((o) => o.setName('salon').setDescription('Salon où l’on compte').addChannelTypes(ChannelType.GuildText).setRequired(true))
+        .addBooleanOption((o) => o.setName('nombres_seuls').setDescription('Supprimer les messages qui ne sont pas des nombres'))
     )
     .addSubcommand((s) => s.setName('reset').setDescription('Remet le compteur à zéro (Gérer le serveur)')),
 
@@ -44,7 +45,7 @@ export const countingCommand: Command = {
         await ctx.reply({ embeds: [ctx.createEmbed('error').setDescription(trg(guildId, '❌ Indique le salon : `/counting setup salon:#comptage`.'))], ephemeral: true });
         return;
       }
-      const updated = countingStorage.updateConfig(guildId, { channelId: channel.id, enabled: true, count: 0, lastUserId: null });
+      const updated = countingStorage.updateConfig(guildId, { channelId: channel.id, enabled: true, count: 0, lastUserId: null, numbersOnly: ctx.interaction.options.getBoolean('nombres_seuls') ?? countingStorage.getConfig(guildId).numbersOnly });
       emitConfigUpdated('counting', guildId, updated, 'DISCORD_COMMAND', ctx.author.id);
       await ctx.reply({ embeds: [ctx.createEmbed('success').setDescription(trg(guildId, '🔢 Le jeu de comptage est actif dans <#{id}>. Premier nombre : **1**.', { id: channel.id }))] });
       return;

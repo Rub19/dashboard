@@ -63235,4 +63235,81 @@ CHANGELOG_BY_LANG.en.unshift(v2_1_0_en);
 CHANGELOG_BY_LANG.es.unshift(v2_1_0_es);
 CHANGELOG_BY_LANG.de.unshift(v2_1_0_de);
 
+const v2_2_0_fr: ChangelogEntry = {
+  version: "v2.2.0",
+  date: "2026-12-31",
+  title: "Actions sur événement, rôles en masse et messages supprimés",
+  items: [
+    "Actions sur événement : arrivée, départ, boost, niveau, vocal ou réaction déclenchent un message ou un rôle.",
+    "`/role` donne ou retire un rôle à un membre ou à tout le serveur.",
+    "`/snipe` relit les derniers messages supprimés d'un salon. Éteint par défaut, rien n'est enregistré.",
+    "Une sanction peut suivre un message bloqué par l'AutoMod de Discord.",
+    "`/invitations` montre qui a invité qui, le classement et la prochaine récompense.",
+    "Les salons compteurs affichent un compte à rebours ou le prochain événement Discord.",
+    "Statistiques : croissance, duos en vocal, séries de discussion et ratios, avec un réglage de confidentialité.",
+    "`/voice hasard` rejoint un salon où il y a du monde, et les salons vides sont réutilisés.",
+    "Le comptage peut n'accepter que des nombres.",
+    "`/ping` est remplacé par `/bot ping`.",
+  ],
+};
+
+const v2_2_0_en: ChangelogEntry = {
+  version: "v2.2.0",
+  date: "2026-12-31",
+  title: "Event actions, bulk roles and deleted messages",
+  items: [
+    "Event actions: a join, leave, boost, level, voice join or reaction can post a message or change a role.",
+    "`/role` gives or removes a role for one member or the whole server.",
+    "`/snipe` rereads the last deleted messages in a channel. Off by default, nothing is saved.",
+    "A punishment can follow a message blocked by Discord AutoMod.",
+    "`/invitations` shows who invited whom, the leaderboard and the next reward.",
+    "Counter channels can show a countdown or the next Discord event.",
+    "Statistics: growth, voice duos, chat streaks and ratios, with a privacy setting.",
+    "`/voice hasard` joins a channel with people in it, and empty channels are reused.",
+    "Counting can accept numbers only.",
+    "`/ping` is replaced by `/bot ping`.",
+  ],
+};
+
+const v2_2_0_es: ChangelogEntry = {
+  version: "v2.2.0",
+  date: "2026-12-31",
+  title: "Acciones por evento, roles en masa y mensajes borrados",
+  items: [
+    "Acciones por evento: una llegada, salida, mejora, nivel, entrada en voz o reacción puede publicar un mensaje o cambiar un rol.",
+    "`/role` da o quita un rol a un miembro o a todo el servidor.",
+    "`/snipe` relee los últimos mensajes borrados de un canal. Apagado por defecto, no se guarda nada.",
+    "Una sanción puede seguir a un mensaje bloqueado por el AutoMod de Discord.",
+    "`/invitations` muestra quién invitó a quién, la clasificación y la próxima recompensa.",
+    "Los canales contadores pueden mostrar una cuenta atrás o el próximo evento de Discord.",
+    "Estadísticas: crecimiento, dúos de voz, rachas de conversación y ratios, con un ajuste de privacidad.",
+    "`/voice hasard` entra en un canal con gente, y los canales vacíos se reutilizan.",
+    "El conteo puede aceptar solo números.",
+    "`/ping` se sustituye por `/bot ping`.",
+  ],
+};
+
+const v2_2_0_de: ChangelogEntry = {
+  version: "v2.2.0",
+  date: "2026-12-31",
+  title: "Ereignisaktionen, Massenrollen und gelöschte Nachrichten",
+  items: [
+    "Ereignisaktionen: Beitritt, Austritt, Boost, Level, Sprachkanal oder Reaktion lösen eine Nachricht oder eine Rolle aus.",
+    "`/role` gibt oder entzieht einem Mitglied oder dem ganzen Server eine Rolle.",
+    "`/snipe` zeigt die zuletzt gelöschten Nachrichten eines Kanals. Standardmäßig aus, nichts wird gespeichert.",
+    "Auf eine von Discords AutoMod blockierte Nachricht kann eine Strafe folgen.",
+    "`/invitations` zeigt, wer wen eingeladen hat, die Rangliste und die nächste Belohnung.",
+    "Zählerkanäle zeigen einen Countdown oder das nächste Discord-Event.",
+    "Statistiken: Wachstum, Sprach-Duos, Gesprächsserien und Ratios, mit Datenschutz-Einstellung.",
+    "`/voice hasard` führt in einen Kanal mit Leuten, und leere Kanäle werden wiederverwendet.",
+    "Das Zählspiel kann nur Zahlen annehmen.",
+    "`/ping` wird durch `/bot ping` ersetzt.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v2_2_0_fr);
+CHANGELOG_BY_LANG.en.unshift(v2_2_0_en);
+CHANGELOG_BY_LANG.es.unshift(v2_2_0_es);
+CHANGELOG_BY_LANG.de.unshift(v2_2_0_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

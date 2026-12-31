@@ -8,6 +8,7 @@ import {
 import { Command, CommandContext } from '../../../types/command.js';
 import { TemporaryVoiceService } from '../services/temporaryVoiceService.js';
 import { voiceRepository } from '../storage/voiceRepository.js';
+import { randomVoiceChannel } from '../services/randomVoice.js';
 import { DiscordVoicePanel } from '../ui/discordVoicePanel.js';
 import { baseEmbed, successEmbed } from '../../../utils/embeds.js';
 import { trg } from '../../../utils/tr.js';
@@ -58,7 +59,8 @@ export const voiceCommand: Command = {
       sub
         .setName('panel')
         .setDescription('Publier le panneau de création permanent dans ce salon textuel (Admin)')
-    ),
+    )
+    .addSubcommand((sub) => sub.setName('hasard').setDescription('Rejoindre au hasard un salon vocal ouvert où il y a du monde')),
 
   execute: async (ctx: CommandContext) => {
     if (!ctx.guild || !ctx.member) {
@@ -71,6 +73,18 @@ export const voiceCommand: Command = {
 
     let subcommand = 'create';
     subcommand = ctx.interaction.options.getSubcommand(false) || 'create';
+
+    if (subcommand === 'hasard') {
+      const target = randomVoiceChannel(member);
+      const moved = target && member.voice.channelId ? await member.voice.setChannel(target).then(() => true, () => false) : false;
+      const text = !target
+        ? trg(ctx, 'Aucun salon vocal ouvert n’a du monde pour le moment.')
+        : moved
+          ? trg(ctx, 'Te voilà dans <#{id}>.', { id: target.id })
+          : trg(ctx, 'Rejoins <#{id}> : il y a du monde.', { id: target.id });
+      await ctx.reply({ embeds: [baseEmbed(target ? 'success' : 'warning').setDescription(text)], ephemeral: true });
+      return;
+    }
 
     // --- 1. SUBCOMMAND: CREATE ---
     if (subcommand === 'create') {

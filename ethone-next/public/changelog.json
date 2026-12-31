@@ -1,5 +1,22 @@
 [
   {
+    "version": "v2.2.0",
+    "date": "2026-12-31",
+    "title": "Actions sur événement, rôles en masse et messages supprimés",
+    "items": [
+      "Actions sur événement : arrivée, départ, boost, niveau, vocal ou réaction déclenchent un message ou un rôle.",
+      "`/role` donne ou retire un rôle à un membre ou à tout le serveur.",
+      "`/snipe` relit les derniers messages supprimés d'un salon. Éteint par défaut, rien n'est enregistré.",
+      "Une sanction peut suivre un message bloqué par l'AutoMod de Discord.",
+      "`/invitations` montre qui a invité qui, le classement et la prochaine récompense.",
+      "Les salons compteurs affichent un compte à rebours ou le prochain événement Discord.",
+      "Statistiques : croissance, duos en vocal, séries de discussion et ratios, avec un réglage de confidentialité.",
+      "`/voice hasard` rejoint un salon où il y a du monde, et les salons vides sont réutilisés.",
+      "Le comptage peut n'accepter que des nombres.",
+      "`/ping` est remplacé par `/bot ping`."
+    ]
+  },
+  {
     "version": "v2.1.0",
     "date": "2026-12-31",
     "title": "Formulaires, réponses automatiques et appels sur le site",
@@ -616,16 +633,6 @@
       "Le cache distant périmé est affiché immédiatement puis rafraîchi depuis HenrikDev sans remplacer une copie locale plus récente.",
       "Le profil, le classement, la boutique, les missions, le battlepass et les réglages personnels utilisent maintenant un cache local et Supabase.",
       "Les catalogues publics des cartes, agents et armes restent servis par valorant-api.com avec cache local uniquement."
-    ]
-  },
-  {
-    "version": "v1.75.157",
-    "date": "2026-10-18",
-    "title": "Cache Valorant isolé par utilisateur",
-    "items": [
-      "Le cache local des matchs est maintenant isolé par utilisateur connecté et par compte Riot.",
-      "Le modèle de cache Swift est pleinement Codable pour la compilation iOS.",
-      "Les données en cache restent disponibles hors ligne sans mélanger les comptes."
     ]
   }
 ]

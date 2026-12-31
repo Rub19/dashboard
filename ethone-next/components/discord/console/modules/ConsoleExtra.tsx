@@ -9,8 +9,9 @@ import { tx } from "@/lib/tx";
 
 type Pair = { when: string; then: string; mode: "add" | "remove" };
 type Reply = { word: string; text: string };
-type Value = string | string[] | number | boolean | null | Pair[] | Reply[];
-type Field = { key: string; type: "channel" | "channels" | "role" | "roles" | "text" | "number" | "choice" | "switch" | "pairs" | "replies"; label: string; hint?: string; min?: number; max?: number; unit?: string; options?: [string, string][] };
+type Rule = { on: string; match: string; do: "message" | "add" | "remove"; channel: string | null; role: string | null; text: string };
+type Value = string | string[] | number | boolean | null | Pair[] | Reply[] | Rule[];
+type Field = { key: string; type: "channel" | "channels" | "role" | "roles" | "text" | "number" | "choice" | "switch" | "pairs" | "replies" | "rules"; label: string; hint?: string; min?: number; max?: number; unit?: string; options?: [string, string][] };
 type Extra = { id: string; label: string; description: string; enabled: boolean; commands: string[]; fields: Field[]; values: Record<string, Value>; missing: string[]; actions?: { id: string; label: string }[] };
 
 function TextArea({ value, max, label, onCommit }: { value: string; max: number; label: string; onCommit: (v: string) => void }) {
@@ -117,6 +118,96 @@ function Replies({ value, max, onChange }: { value: Reply[]; max: number; onChan
   );
 }
 
+const EVENTS = [
+  ["join", "Un membre arrive"],
+  ["leave", "Un membre part"],
+  ["boost", "Un membre booste"],
+  ["level", "Un membre monte de niveau"],
+  ["voice", "Un membre rejoint un vocal"],
+  ["reaction", "Une réaction est ajoutée"],
+  ["unreaction", "Une réaction est retirée"],
+] as const;
+const EFFECTS = [
+  ["message", "Écrire un message"],
+  ["add", "Donner un rôle"],
+  ["remove", "Retirer un rôle"],
+] as const;
+const NEW_RULE: Rule = { on: "join", match: "", do: "message", channel: null, role: null, text: "" };
+
+function ruleReady(r: Rule): boolean {
+  if (r.do === "message" ? !r.channel || !r.text.trim() : !r.role || r.on === "leave") return false;
+  return r.on.endsWith("reaction") ? r.match.trim() !== "" : r.on !== "level" || /^\d{0,4}$/.test(r.match.trim());
+}
+
+function RuleFields({ guildId, rule, set }: { guildId: string; rule: Rule; set: (r: Rule) => void }) {
+  const reaction = rule.on.endsWith("reaction");
+  const input = "rounded-lg border border-[var(--panel-border)] bg-[var(--surface-base,var(--bg-main))] px-3 py-2 text-sm text-[var(--text-primary)] outline-none focus:border-[var(--accent-primary)]/70";
+  return (
+    <div className="space-y-2">
+      <div className="flex flex-wrap items-center gap-2">
+        <Select value={rule.on} options={EVENTS.map(([v, l]) => [v, tx(l)] as const)} onChange={(on) => set({ ...rule, on, match: "", do: on === "leave" ? "message" : rule.do })} aria-label={tx("Événement")} />
+        {(reaction || rule.on === "level") && (
+          <input value={rule.match} maxLength={80} inputMode={reaction ? "text" : "numeric"} onChange={(e) => set({ ...rule, match: e.target.value })} placeholder={reaction ? tx("Émoji") : tx("Niveau, tous si vide")} aria-label={reaction ? tx("Émoji") : tx("Niveau, tous si vide")} className={`${input} w-44`} />
+        )}
+        <Select value={rule.do} options={EFFECTS.filter(([v]) => rule.on !== "leave" || v === "message").map(([v, l]) => [v, tx(l)] as const)} onChange={(v) => set({ ...rule, do: v as Rule["do"] })} aria-label={tx("Action")} />
+        {rule.do !== "message" && <RoleChips guildId={guildId} ids={rule.role ? [rule.role] : []} max={1} addLabel={tx("Rôle")} onChange={(ids) => set({ ...rule, role: ids[0] ?? null })} />}
+      </div>
+      {rule.do === "message" && (
+        <>
+          <ChannelPicker guildId={guildId} value={rule.channel ?? ""} filterTypes={[0, 5]} placeholder={tx("Choisir un salon")} onChange={(id) => set({ ...rule, channel: id || null })} />
+          <textarea value={rule.text} maxLength={1000} rows={2} onChange={(e) => set({ ...rule, text: e.target.value })} placeholder={tx("Message")} aria-label={tx("Message")} className={`${input} w-full`} />
+        </>
+      )}
+    </div>
+  );
+}
+
+function RuleCard({ guildId, rule, onSave, onDrop }: { guildId: string; rule: Rule; onSave: (r: Rule) => void; onDrop: () => void }) {
+  const [draft, setDraft] = useState(rule);
+  const changed = JSON.stringify(draft) !== JSON.stringify(rule);
+  return (
+    <li className="space-y-2 border-b border-[var(--panel-border)] pb-4">
+      <RuleFields guildId={guildId} rule={draft} set={setDraft} />
+      <div className="flex gap-2">
+        {changed && (
+          <GhostButton disabled={!ruleReady(draft)} onClick={() => onSave(draft)}>
+            <Check className="h-3.5 w-3.5" />
+            {tx("Enregistrer")}
+          </GhostButton>
+        )}
+        <GhostButton onClick={onDrop}>
+          <X className="h-3.5 w-3.5" />
+          {tx("Supprimer")}
+        </GhostButton>
+      </div>
+    </li>
+  );
+}
+
+function Rules({ guildId, value, max, onChange }: { guildId: string; value: Rule[]; max: number; onChange: (v: Rule[]) => void }) {
+  const [draft, setDraft] = useState<Rule>(NEW_RULE);
+  return (
+    <div className="space-y-4">
+      <ul className="space-y-4">
+        {value.map((r, i) => (
+          <RuleCard key={`${i}-${JSON.stringify(r)}`} guildId={guildId} rule={r} onSave={(next) => onChange(value.map((x, n) => (n === i ? next : x)))} onDrop={() => onChange(value.filter((_, n) => n !== i))} />
+        ))}
+      </ul>
+      <RuleFields guildId={guildId} rule={draft} set={setDraft} />
+      <GhostButton
+        disabled={!ruleReady(draft) || value.length >= max}
+        onClick={() => {
+          onChange([...value, draft]);
+          setDraft(NEW_RULE);
+        }}
+      >
+        <Check className="h-3.5 w-3.5" />
+        {tx("Ajouter l’action")}
+      </GhostButton>
+    </div>
+  );
+}
+
 function Control({ guildId, f, value, save }: { guildId: string; f: Field; value: Value; save: (v: Value) => void }) {
   if (f.type === "channel") return <ChannelPicker guildId={guildId} value={String(value ?? "")} filterTypes={[0, 5]} placeholder={tx("Choisir un salon")} onChange={(id) => save(id || null)} />;
   if (f.type === "channels") return <ChannelChips guildId={guildId} ids={value as string[]} onChange={save} />;
@@ -126,6 +217,7 @@ function Control({ guildId, f, value, save }: { guildId: string; f: Field; value
   if (f.type === "number") return <Stepper value={Number(value)} min={f.min ?? 0} max={f.max ?? 1000} unit={f.unit ? tx(f.unit) : undefined} onCommit={save} />;
   if (f.type === "choice") return <Select value={String(value)} options={(f.options ?? []).map(([v, l]) => [v, tx(l)] as const)} onChange={save} aria-label={tx(f.label)} />;
   if (f.type === "pairs") return <Pairs guildId={guildId} value={value as Pair[]} max={f.max ?? 25} onChange={save} />;
+  if (f.type === "rules") return <Rules guildId={guildId} value={value as Rule[]} max={f.max ?? 25} onChange={save} />;
   if (f.type === "replies") return <Replies value={value as Reply[]} max={f.max ?? 25} onChange={save} />;
   return <TextArea value={String(value ?? "")} max={f.max ?? 1000} label={tx(f.label)} onCommit={save} />;
 }

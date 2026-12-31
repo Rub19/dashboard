@@ -140,6 +140,8 @@ export interface VoiceTrackerSettings {
   automations: VoiceAutomationRule[];
   defaultBitrate: number;
   notifyOnRoomCreation: boolean;
+  reuseEmptyRooms: boolean;
+  randomChannelId: string | null;
 }
 
 export interface VoiceOverviewKpis {

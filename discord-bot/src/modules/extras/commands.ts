@@ -13,10 +13,12 @@ import type { Command, CommandContext } from '../../types/command.js';
 import { buttonRow, footer, text } from '../../utils/components.js';
 import { BRAND_ACCENT } from '../../utils/v2.js';
 import { trg } from '../../utils/tr.js';
+import { isSensitiveRole } from '../../utils/roleSafety.js';
 import { checkHierarchy } from '../moderation/permissions/hierarchy.js';
 import { confessionModal, fourView, handsView, morpionView, note, panel, preferView, tasksOf, todoView } from './community.js';
+import { recall } from './events.js';
 import { pickPreference } from './games.js';
-import { dropPersonal, lostRoles, mayOwnRole, personal, quarantineList, quarantineMember, releaseMember, restoreRole } from './server.js';
+import { dropPersonal, lostRoles, manageable, mayOwnRole, personal, quarantineList, quarantineMember, releaseMember, restoreRole } from './server.js';
 import { extrasStore } from './store.js';
 
 const AMBER = 0xffc53d;
@@ -267,4 +269,90 @@ export const todoCommand: Command = {
   }),
 };
 
-export const EXTRA_COMMANDS: Command[] = [quarantineCommand, confessionCommand, personalRoleCommand, restoreRoleCommand, channelCommand, gameCommand, todoCommand];
+const bulk = new Set<string>();
+
+export const roleCommand: Command = {
+  name: 'role',
+  description: 'Donne ou retire un rôle à un membre ou à tout le serveur',
+  category: 'Modération',
+  userPermissions: [PermissionFlagsBits.ManageRoles],
+  botPermissions: [PermissionFlagsBits.ManageRoles],
+  slashData: new SlashCommandBuilder()
+    .setName('role')
+    .setDescription('Donne ou retire un rôle à un membre ou à tout le serveur')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
+    .addSubcommand((s) => s.setName('donner').setDescription('Donne un rôle à un membre').addUserOption((o) => o.setName('membre').setDescription('Membre').setRequired(true)).addRoleOption((o) => o.setName('role').setDescription('Rôle').setRequired(true)))
+    .addSubcommand((s) => s.setName('retirer').setDescription('Retire un rôle à un membre').addUserOption((o) => o.setName('membre').setDescription('Membre').setRequired(true)).addRoleOption((o) => o.setName('role').setDescription('Rôle').setRequired(true)))
+    .addSubcommand((s) =>
+      s
+        .setName('tous')
+        .setDescription('Donne ou retire un rôle à tout le serveur')
+        .addStringOption((o) => o.setName('action').setDescription('Donner ou retirer').setRequired(true).addChoices({ name: 'Donner', value: 'add' }, { name: 'Retirer', value: 'remove' }))
+        .addRoleOption((o) => o.setName('role').setDescription('Rôle').setRequired(true))
+        .addStringOption((o) => o.setName('cible').setDescription('Membres concernés, tous les humains par défaut').addChoices({ name: 'Humains', value: 'humans' }, { name: 'Bots', value: 'bots' }, { name: 'Tout le monde', value: 'all' }))
+        .addRoleOption((o) => o.setName('parmi').setDescription('Seulement les membres qui ont déjà ce rôle'))
+    ),
+  execute: inGuild(async (ctx, guild, me, t) => {
+    const sub = ctx.options.getSubcommand();
+    const role = guild.roles.cache.get(ctx.options.getRole('role', true).id);
+    const add = sub === 'donner' || (sub === 'tous' && ctx.options.getString('action') === 'add');
+    if (!manageable(role)) return send(ctx, note(t('Etho ne peut pas gérer ce rôle : place-le sous le sien.'), AMBER));
+    if (me.id !== guild.ownerId && role.position >= me.roles.highest.position) return send(ctx, note(t('Ce rôle est au-dessus du tien.'), AMBER));
+    if (add && isSensitiveRole(role)) return send(ctx, note(t('Ce rôle a des permissions de gestion. Donne-le depuis Discord.'), AMBER));
+    const reason = `${me.user.tag} · /role ${sub}`;
+    const change = (m: GuildMember) => (add ? m.roles.add(role, reason) : m.roles.remove(role, reason)).then(() => true, () => false);
+    if (sub !== 'tous') {
+      const user = ctx.options.getUser('membre', true);
+      await ctx.deferReply(true);
+      const target = await guild.members.fetch(user.id).catch(() => null);
+      if (!target) return send(ctx, note(t('Ce membre n’est pas sur le serveur.'), AMBER));
+      if (target.roles.cache.has(role.id) === add) return send(ctx, note(t(add ? 'Ce membre a déjà ce rôle.' : 'Ce membre n’a pas ce rôle.'), AMBER));
+      const ok = await change(target);
+      return send(ctx, note(ok ? t(add ? '{user} a reçu {role}.' : '{user} n’a plus {role}.', { user: `<@${user.id}>`, role: `<@&${role.id}>` }) : t('Permission manquante pour Etho.'), ok ? GREEN : AMBER));
+    }
+    if (bulk.has(guild.id)) return send(ctx, note(t('Un changement de rôle est déjà en cours sur ce serveur.'), AMBER));
+    bulk.add(guild.id);
+    try {
+      await ctx.deferReply(true);
+      const target = ctx.options.getString('cible') ?? 'humans';
+      const among = ctx.options.getRole('parmi')?.id;
+      const everyone = await guild.members.fetch().catch(() => null);
+      if (!everyone) return await send(ctx, note(t('Discord n’a pas envoyé la liste des membres. Réessaie dans une minute.'), AMBER));
+      const list = [...everyone.filter((m) => m.roles.cache.has(role.id) !== add && (target === 'all' || m.user.bot === (target === 'bots')) && (!among || m.roles.cache.has(among))).values()];
+      let done = 0;
+      let shown = Date.now();
+      for (const [n, m] of list.entries()) {
+        if (await change(m)) done++;
+        if (n >= 9 && done === 0) break;
+        if (Date.now() - shown > 10_000) {
+          shown = Date.now();
+          await send(ctx, note(t('En cours : {n} sur {total}.', { n: n + 1, total: list.length }))).catch(() => null);
+        }
+      }
+      const said = !list.length ? t('Aucun membre à changer.') : t(add ? '{role} donné à {n} membres sur {total}.' : '{role} retiré à {n} membres sur {total}.', { role: `<@&${role.id}>`, n: done, total: list.length });
+      await send(ctx, note(said, done === list.length ? GREEN : AMBER)).catch(() => null);
+    } finally {
+      bulk.delete(guild.id);
+    }
+  }),
+};
+
+export const snipeCommand: Command = {
+  name: 'snipe',
+  description: 'Relit les derniers messages supprimés de ce salon',
+  category: 'Modération',
+  userPermissions: [PermissionFlagsBits.ManageMessages],
+  slashData: new SlashCommandBuilder()
+    .setName('snipe')
+    .setDescription('Relit les derniers messages supprimés de ce salon')
+    .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
+    .addIntegerOption((o) => o.setName('nombre').setDescription('Messages à relire, 1 par défaut').setMinValue(1).setMaxValue(10)),
+  execute: inGuild(async (ctx, guild, _me, t) => {
+    const list = recall(guild.id, ctx.channelId!).slice(0, ctx.options.getInteger('nombre') ?? 1);
+    const cut = Math.floor(3400 / Math.max(1, list.length)) - 80;
+    const lines = list.map((d) => `<@${d.author}> · <t:${Math.floor(d.at / 1000)}:R>\n${d.content.slice(0, cut)}${d.files.length ? `\n-# ${t('Fichiers : {list}', { list: d.files.join(', ').slice(0, 150) })}` : ''}`);
+    await send(ctx, panel([text(`### ${t('Messages supprimés')}`), text(lines.join('\n\n') || t('Rien de récent dans ce salon.'))], BRAND_ACCENT, true));
+  }),
+};
+
+export const EXTRA_COMMANDS: Command[] = [roleCommand, snipeCommand, quarantineCommand, confessionCommand, personalRoleCommand, restoreRoleCommand, channelCommand, gameCommand, todoCommand];

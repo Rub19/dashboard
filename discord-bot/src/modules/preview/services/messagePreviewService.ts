@@ -55,7 +55,7 @@ export function buildCatalog(client: Client, guild: Guild): PreviewEntry[] {
     { id: 'status-info', category: 'statuts', title: 'Information', message: { embeds: [noticeEmbed('info', trg(guild, 'Voici une information sur le serveur.'))] } },
     { id: 'status-denied', category: 'statuts', title: 'Accès refusé', message: { embeds: [noticeEmbed('denied', trg(guild, 'Tu n’as pas la permission d’utiliser cette commande.'))] } },
 
-    { id: 'general-ping', category: 'general', title: '/ping', message: noComponents(buildPingMessage(client, guildConfig, 42)) },
+    { id: 'general-ping', category: 'general', title: '/bot ping', message: noComponents(buildPingMessage(client, guildConfig, 42)) },
     { id: 'general-settings', category: 'general', title: '/settings', message: noComponents(buildSettingsMessage(guildConfig, SAMPLE.username)) },
 
     ...(['warn', 'kick', 'ban'] as const).map<PreviewEntry>((kind) => ({

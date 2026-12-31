@@ -36,6 +36,8 @@ type Settings = {
   creationCooldownSeconds: number;
   creationTextChannelId: string | null;
   sendControlPanelInRoom: boolean;
+  reuseEmptyRooms: boolean;
+  randomChannelId: string | null;
 };
 
 const ACCESS: [Access, string][] = [
@@ -289,6 +291,12 @@ export default function ConsoleVoice({ guildId }: { guildId: string }) {
             </Row>
             <Row label={tx("Panneau de contrôle")} hint={tx("Boutons (verrouiller, renommer, limite…) envoyés dans chaque salon créé.")}>
               <Switch checked={settings.sendControlPanelInRoom} onChange={(v) => saveSettings({ sendControlPanelInRoom: v })} label={tx("Panneau de contrôle")} />
+            </Row>
+            <Row label={tx("Réutiliser les salons vides")} hint={tx("Un salon ouvert qui vient de se vider est donné au membre suivant, à son nom.")}>
+              <Switch checked={settings.reuseEmptyRooms} onChange={(v) => saveSettings({ reuseEmptyRooms: v })} label={tx("Réutiliser les salons vides")} />
+            </Row>
+            <Row label={tx("Salon au hasard")} hint={tx("Rejoindre ce salon vocal envoie dans un salon ouvert où il y a du monde.")}>
+              <ChannelPicker guildId={guildId} value={settings.randomChannelId ?? ""} filterTypes={[2]} placeholder={tx("Choisir un salon")} onChange={(id) => saveSettings({ randomChannelId: id || null })} />
             </Row>
             <Row label={tx("Panneau de création")} hint={tx("Message avec un bouton pour créer son salon sans passer par le vocal.")}>
               <div className="flex flex-wrap items-center gap-2">

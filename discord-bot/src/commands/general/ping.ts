@@ -1,5 +1,4 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, Client, SlashCommandBuilder } from 'discord.js';
-import { Command, CommandContext } from '../../types/command.js';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, Client } from 'discord.js';
 import { GuildConfig } from '../../types/guildConfig.js';
 import { baseEmbed } from '../../utils/embeds.js';
 import { formatString, getTranslation } from '../../utils/i18n.js';
@@ -80,20 +79,3 @@ export function buildPingMessage(client: Client, guildConfig: GuildConfig, apiLa
 
   return { embeds: [embed], components: [row] };
 }
-
-export const pingCommand: Command = {
-  name: 'ping',
-  description: 'Mesure la latence réseau Gateway et API REST avec diagnostic en direct',
-  category: 'Général',
-  slashData: new SlashCommandBuilder()
-    .setName('ping')
-    .setDescription('Mesure la latence réseau Gateway et API REST avec diagnostic en direct'),
-  execute: async (ctx: CommandContext) => {
-    const start = Date.now();
-    await ctx.deferReply();
-    const latency = Date.now() - start;
-
-    const payload = buildPingMessage(ctx.client, ctx.guildConfig, latency);
-    await ctx.editReply(payload);
-  },
-};

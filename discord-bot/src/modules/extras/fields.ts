@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export type FieldType = 'channel' | 'channels' | 'role' | 'roles' | 'text' | 'number' | 'choice' | 'switch' | 'pairs' | 'replies';
+export type FieldType = 'channel' | 'channels' | 'role' | 'roles' | 'text' | 'number' | 'choice' | 'switch' | 'pairs' | 'replies' | 'rules';
 
 export interface RolePair {
   when: string;
@@ -13,7 +13,18 @@ export interface AutoReply {
   text: string;
 }
 
-export type FieldValue = string | string[] | number | boolean | null | RolePair[] | AutoReply[];
+export const EVENTS = ['join', 'leave', 'boost', 'level', 'voice', 'reaction', 'unreaction'] as const;
+
+export interface EventRule {
+  on: (typeof EVENTS)[number];
+  match: string;
+  do: 'message' | 'add' | 'remove';
+  channel: string | null;
+  role: string | null;
+  text: string;
+}
+
+export type FieldValue = string | string[] | number | boolean | null | RolePair[] | AutoReply[] | EventRule[];
 export type Values = Record<string, FieldValue>;
 
 export interface Field {
@@ -63,6 +74,16 @@ const TYPES: Record<FieldType, (f: Field) => z.ZodType> = {
       .array(z.object({ word: z.string().trim().min(1).max(80), text: z.string().trim().min(1).max(1500) }).strict())
       .max(f.max ?? 25)
       .refine((list) => new Set(list.map((r) => r.word.toLowerCase())).size === list.length),
+  rules: (f) =>
+    z
+      .array(
+        z
+          .object({ on: z.enum(EVENTS), match: z.string().trim().max(80), do: z.enum(['message', 'add', 'remove']), channel: id.nullable(), role: id.nullable(), text: z.string().trim().max(1000) })
+          .strict()
+          .refine((r) => (r.do === 'message' ? Boolean(r.channel && r.text) : Boolean(r.role) && r.on !== 'leave'))
+          .refine((r) => (r.on.endsWith('reaction') ? r.match !== '' : r.on !== 'level' || /^\d{0,4}$/.test(r.match)))
+      )
+      .max(f.max ?? 25),
 };
 
 export const fieldSchema = (f: Field): z.ZodType => TYPES[f.type](f);

@@ -285,7 +285,7 @@
         },
         {
           "name": "setup",
-          "syntax": "/counting setup <salon>",
+          "syntax": "/counting setup <salon> [nombres_seuls]",
           "description": "Choisit le salon de comptage et active le jeu (Gérer le serveur)"
         },
         {
@@ -367,6 +367,35 @@
           "name": "list",
           "syntax": "/giveaway list",
           "description": "Liste les giveaways actifs du serveur"
+        }
+      ]
+    },
+    {
+      "name": "invitations",
+      "syntax": "/invitations <voir|classement|qui|lien>",
+      "category": "Communauté",
+      "description": "Qui a invité qui, classement et lien d’invitation",
+      "permissions": [],
+      "subcommands": [
+        {
+          "name": "voir",
+          "syntax": "/invitations voir [membre]",
+          "description": "Invitations d’un membre et prochaine récompense"
+        },
+        {
+          "name": "classement",
+          "syntax": "/invitations classement",
+          "description": "Membres qui ont fait venir le plus de monde"
+        },
+        {
+          "name": "qui",
+          "syntax": "/invitations qui <membre>",
+          "description": "Qui a invité ce membre"
+        },
+        {
+          "name": "lien",
+          "syntax": "/invitations lien",
+          "description": "Affiche ton lien d’invitation"
         }
       ]
     },
@@ -552,7 +581,7 @@
     },
     {
       "name": "stats",
-      "syntax": "/stats <server|member|top|channel|reset>",
+      "syntax": "/stats <server|member|top|channel|croissance|confidentialite|reset>",
       "category": "Communauté",
       "description": "Statistiques d’activité du serveur : messages, vocal, membres, classements",
       "permissions": [],
@@ -569,13 +598,23 @@
         },
         {
           "name": "top",
-          "syntax": "/stats top [messages|voice] [jours]",
+          "syntax": "/stats top [type] [jours]",
           "description": "Classement des membres"
         },
         {
           "name": "channel",
           "syntax": "/stats channel [salon] [jours]",
           "description": "Activité d’un salon"
+        },
+        {
+          "name": "croissance",
+          "syntax": "/stats croissance [jours]",
+          "description": "Arrivées, départs, boosts et prochain palier"
+        },
+        {
+          "name": "confidentialite",
+          "syntax": "/stats confidentialite <off|erase|on>",
+          "description": "Choisis si Etho compte ton activité, sur tous les serveurs"
         },
         {
           "name": "reset",
@@ -1013,14 +1052,6 @@
       "subcommands": []
     },
     {
-      "name": "ping",
-      "syntax": "/ping",
-      "category": "Général",
-      "description": "Mesure la latence réseau Gateway et API REST avec diagnostic en direct",
-      "permissions": [],
-      "subcommands": []
-    },
-    {
       "name": "pullverse",
       "syntax": "/pullverse [membre]",
       "category": "Général",
@@ -1292,6 +1323,32 @@
       ]
     },
     {
+      "name": "role",
+      "syntax": "/role <donner|retirer|tous>",
+      "category": "Modération",
+      "description": "Donne ou retire un rôle à un membre ou à tout le serveur",
+      "permissions": [
+        "Gérer les rôles"
+      ],
+      "subcommands": [
+        {
+          "name": "donner",
+          "syntax": "/role donner <membre> <role>",
+          "description": "Donne un rôle à un membre"
+        },
+        {
+          "name": "retirer",
+          "syntax": "/role retirer <membre> <role>",
+          "description": "Retire un rôle à un membre"
+        },
+        {
+          "name": "tous",
+          "syntax": "/role tous <add|remove> <role> [humans|bots|all] [parmi]",
+          "description": "Donne ou retire un rôle à tout le serveur"
+        }
+      ]
+    },
+    {
       "name": "salon",
       "syntax": "/salon <renew|copierperms>",
       "category": "Modération",
@@ -1319,6 +1376,16 @@
       "description": "Modifie le délai de mode lent du salon",
       "permissions": [
         "Gérer les salons"
+      ],
+      "subcommands": []
+    },
+    {
+      "name": "snipe",
+      "syntax": "/snipe [nombre]",
+      "category": "Modération",
+      "description": "Relit les derniers messages supprimés de ce salon",
+      "permissions": [
+        "Gérer les messages"
       ],
       "subcommands": []
     },
@@ -2005,7 +2072,7 @@
     },
     {
       "name": "voice",
-      "syntax": "/voice <create|delete|info|panel>",
+      "syntax": "/voice <create|delete|info|panel|hasard>",
       "category": "Vocal",
       "description": "Crée et gère ton salon vocal personnel",
       "permissions": [],
@@ -2029,6 +2096,11 @@
           "name": "panel",
           "syntax": "/voice panel",
           "description": "Publier le panneau de création permanent dans ce salon textuel (Admin)"
+        },
+        {
+          "name": "hasard",
+          "syntax": "/voice hasard",
+          "description": "Rejoindre au hasard un salon vocal ouvert où il y a du monde"
         }
       ]
     }

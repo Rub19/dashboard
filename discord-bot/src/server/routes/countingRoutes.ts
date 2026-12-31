@@ -36,6 +36,7 @@ export function createCountingRouter(client: Client) {
         channelId: z.string().regex(/^\d{5,25}$/).nullable(),
         allowConsecutive: z.boolean(),
         resetOnMistake: z.boolean(),
+        numbersOnly: z.boolean(),
       })
       .partial()
       .strict();

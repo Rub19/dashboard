@@ -19,7 +19,9 @@ class StatsStorage {
   private dataDir = path.resolve(process.cwd(), 'data');
   private configPath = path.resolve(this.dataDir, 'stats_configs.json');
   private daysPath = path.resolve(this.dataDir, 'stats_days.json');
+  private privatePath = path.resolve(this.dataDir, 'stats_private.json');
   private configs = new Map<string, StatsConfig>();
+  private hidden = new Set<string>();
   private days = new Map<string, Map<string, DayStats>>(); // guildId -> jour -> compteurs
   private dirty = false;
   private timer: NodeJS.Timeout | null = null;
@@ -36,6 +38,11 @@ class StatsStorage {
   }
 
   private load() {
+    try {
+      if (fs.existsSync(this.privatePath)) this.hidden = new Set(JSON.parse(fs.readFileSync(this.privatePath, 'utf8')) as string[]);
+    } catch (err) {
+      logger.error('[Stats] stats_private.json illisible :', err);
+    }
     try {
       if (fs.existsSync(this.configPath)) {
         const parsed = JSON.parse(fs.readFileSync(this.configPath, 'utf8'));
@@ -148,6 +155,31 @@ class StatsStorage {
   public bumpPair(target: Record<string, number>, key: string, amount: number) {
     if (!(key in target) && Object.keys(target).length >= MAX_PAIR_KEYS_PER_DAY) return;
     target[key] = (target[key] ?? 0) + amount;
+  }
+
+  public isPrivate(userId: string): boolean {
+    return this.hidden.has(userId);
+  }
+
+  public setPrivate(userId: string, value: boolean): void {
+    if (value) this.hidden.add(userId);
+    else this.hidden.delete(userId);
+    fs.writeFileSync(this.privatePath, JSON.stringify([...this.hidden]), 'utf8');
+  }
+
+  public forgetMember(userId: string): void {
+    for (const perDay of this.days.values()) {
+      for (const d of perDay.values()) {
+        delete d.byUser[userId];
+        delete d.voiceByUser[userId];
+        for (const map of [d.byUserChannel, d.voiceByUserChannel, d.duos, d.talks]) {
+          for (const key of Object.keys(map)) if (key.split('|').includes(userId)) delete map[key];
+        }
+        for (const [key, author] of Object.entries(d.ratios)) if (author === userId) delete d.ratios[key];
+      }
+    }
+    this.dirty = true;
+    this.flush();
   }
 
   /** Efface toutes les statistiques d'un serveur (bouton du dashboard). */

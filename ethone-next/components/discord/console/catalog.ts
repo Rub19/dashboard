@@ -134,6 +134,9 @@ export const CATEGORIES: Category[] = [
       { id: "modstats", title: "Statistiques de modération", desc: "Qui modère le plus et quelles sanctions tombent.", icon: ChartColumn, target: view("modstats") },
       { id: "nickclean", title: "Nettoyage des pseudos", desc: "Rend lisibles les pseudos en lettres spéciales et retire les symboles qui les font monter en haut de la liste.", icon: Eraser, target: mod("nickclean"), toggle: "nickclean" },
       { id: "nicklock", title: "Verrouillage de pseudos", desc: "Un pseudo fixé par l’équipe revient tout seul si le membre le change.", icon: Tag, target: mod("nicklock"), toggle: "nicklock" },
+      { id: "rolecommand", title: "Commande de rôles", desc: "Donne ou retire un rôle à un membre, ou à tout le serveur d’un coup.", icon: SquareUserRound, target: mod("rolecommand"), toggle: "rolecommand" },
+      { id: "snipe", title: "Messages supprimés", desc: "L’équipe relit les derniers messages supprimés d’un salon. Rien n’est enregistré sur le disque.", icon: History, target: mod("snipe"), toggle: "snipe" },
+      { id: "automodsanction", title: "Sanction après l’AutoMod", desc: "Sanctionne l’auteur quand l’AutoMod de Discord bloque son message.", icon: ShieldAlert, target: mod("automodsanction"), toggle: "automodsanction" },
       { id: "channeltools", title: "Outils de salon", desc: "Recrée un salon vide à l’identique ou copie ses permissions vers un autre.", icon: Hash, target: mod("channeltools"), toggle: "channeltools" },
     ],
   },
@@ -215,6 +218,7 @@ export const CATEGORIES: Category[] = [
       { id: "autochannels", title: "Salons automatiques", desc: "Images seulement, fils, réactions, publication et nettoyage, salon par salon.", icon: Images, target: mod("autochannels"), toggle: "autochannels" },
       { id: "modmail", title: "Messages à l’équipe", desc: "Un membre écrit à Etho en privé, ton équipe lui répond depuis un fil.", icon: MailOpen, target: mod("modmail"), toggle: "modmail" },
       { id: "autoreply", title: "Réponses automatiques", desc: "Etho répond quand un message contient un mot choisi, avec un délai par membre.", icon: MessageCircleReply, target: mod("autoreply"), toggle: "autoreply" },
+      { id: "eventrules", title: "Actions sur événement", desc: "Quand un membre arrive, réagit, booste ou monte de niveau, Etho écrit un message ou change un rôle.", icon: Sparkles, target: mod("eventrules"), toggle: "eventrules" },
       { id: "bump", title: "Rappel de bump", desc: "Prévient deux heures après un bump réussi sur Disboard.", icon: BellRing, target: mod("bump"), toggle: "bump" },
       { id: "todo", title: "Liste de tâches", desc: "Chaque membre garde sa liste, visible par lui seul.", icon: ListChecks, target: mod("todo"), toggle: "todo" },
       { id: "ticketplus", title: "Tickets étendus", desc: "Horaires, note du membre, demande de fermeture, notes internes et fils privés.", icon: Ticket, target: mod("ticketplus"), toggle: "ticketplus" },
@@ -235,7 +239,7 @@ export const CATEGORIES: Category[] = [
   },
 ];
 
-export const EXTRA_IDS = ["honeypot", "quarantine", "stickyroles", "rolelinks", "personalroles", "rolerestore", "nicklock", "nickclean", "supportrole", "channeltools", "autochannels", "modmail", "confessions", "autoreply", "bump", "autoboards", "partygames", "todo", "ticketplus", "giveawayplus"];
+export const EXTRA_IDS = ["honeypot", "quarantine", "stickyroles", "rolelinks", "personalroles", "rolerestore", "nicklock", "nickclean", "supportrole", "channeltools", "autochannels", "modmail", "confessions", "autoreply", "bump", "autoboards", "partygames", "todo", "ticketplus", "giveawayplus", "eventrules", "rolecommand", "snipe", "automodsanction"];
 export const EXTRA_FEATURES = CATEGORIES.flatMap((c) => c.features).filter((f) => EXTRA_IDS.includes(f.id));
 
 export const CATEGORY_BY_ID = Object.fromEntries(CATEGORIES.map((c) => [c.id, c])) as Record<CategoryId, Category>;

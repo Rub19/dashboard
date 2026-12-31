@@ -11,6 +11,7 @@ const MAX_CONTRIBUTORS = 500;
 
 export type CountingVerdict =
   | { kind: 'ignored' }
+  | { kind: 'stray' }
   | { kind: 'ok'; expected: number; record: boolean }
   | { kind: 'mistake'; expected: number; given: number; reason: 'wrong-number' | 'consecutive'; reset: boolean; previousCount: number };
 
@@ -23,7 +24,7 @@ class CountingService {
     const conf = countingStorage.getConfig(guildId);
     if (!conf.enabled || !conf.channelId || conf.channelId !== channelId) return { kind: 'ignored' };
     const match = NUMBER_AT_START.exec(content);
-    if (!match) return { kind: 'ignored' };
+    if (!match) return { kind: conf.numbersOnly ? 'stray' : 'ignored' };
 
     const given = Number(match[1]);
     const expected = conf.count + 1;
@@ -63,11 +64,15 @@ class CountingService {
   }
 
   public async handleMessage(message: Message): Promise<void> {
-    if (!message.guild || message.author.bot || !message.content) return;
+    if (!message.guild || message.author.bot) return;
     const verdict = this.evaluate(message.guild.id, message.channelId, message.author.id, message.content);
     if (verdict.kind === 'ignored') return;
 
     try {
+      if (verdict.kind === 'stray') {
+        await message.delete();
+        return;
+      }
       if (verdict.kind === 'ok') {
         await message.react(verdict.record ? '🏆' : '✅');
         return;

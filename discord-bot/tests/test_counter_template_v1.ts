@@ -26,7 +26,7 @@ roles.set('12345', { id: '12345', members: new Collection([['u1', 1], ['u2', 2]]
 const channels = new Collection<string, any>();
 channels.set('c1', { id: 'c1', name: 'general', type: 0 });
 channels.set('v1', { id: 'v1', name: 'Meetings', type: 2 });
-const guild = { id: G, memberCount: 13_855, members: { cache: members }, roles: { cache: roles }, channels: { cache: channels }, voiceStates: { cache: new Collection([['u1', { channelId: 'v1' }], ['u2', { channelId: null }]]) }, premiumSubscriptionCount: 14, premiumTier: 2 } as any;
+const guild = { id: G, memberCount: 13_855, members: { cache: members }, roles: { cache: roles }, channels: { cache: channels }, voiceStates: { cache: new Collection([['u1', { channelId: 'v1' }], ['u2', { channelId: null }]]) }, scheduledEvents: { cache: new Collection() }, premiumSubscriptionCount: 14, premiumTier: 2 } as any;
 const r = (t: string, now?: Date) => renderTemplate(guild, t, now);
 
 console.log('\nServeur');

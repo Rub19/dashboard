@@ -158,10 +158,10 @@ const MODULE_PAGES: Record<string, string> = {
 };
 
 const MODULE_CATEGORIES: NavigatorCategory[] = [
-  { id: "protect", label: "Sécurité & modération", hint: "Protégez le serveur", modules: ["security", "secureroles", "moderation", "automodnative", "logs", "backups", "honeypot", "quarantine", "rolerestore", "nicklock", "nickclean", "channeltools"] },
+  { id: "protect", label: "Sécurité & modération", hint: "Protégez le serveur", modules: ["security", "secureroles", "moderation", "automodnative", "logs", "backups", "honeypot", "quarantine", "rolerestore", "nicklock", "nickclean", "channeltools", "rolecommand", "snipe", "automodsanction"] },
   { id: "community", label: "Communauté", hint: "Accueille et anime tes membres", modules: ["welcome", "roles", "statroles", "leveling", "invites", "suggestions", "polls", "forms", "starboard", "highlights", "birthdays", "stickyroles", "rolelinks", "personalroles", "supportrole"] },
   { id: "fun", label: "Fun & Divertissement", hint: "Paroles, médias, jeux et divertissement", modules: ["fun", "games", "spotify", "music", "streamers", "giveaways", "economy", "counting", "events", "calendar", "voice", "confessions", "autoboards", "partygames", "giveawayplus"] },
-  { id: "tools", label: "Outils du quotidien", hint: "Support et automatisations", modules: ["tickets", "commands", "tags", "reminders", "sticky", "afk", "serverstats", "autochannels", "modmail", "autoreply", "bump", "todo", "ticketplus"] },
+  { id: "tools", label: "Outils du quotidien", hint: "Support et automatisations", modules: ["tickets", "commands", "tags", "reminders", "sticky", "afk", "serverstats", "autochannels", "modmail", "autoreply", "eventrules", "bump", "todo", "ticketplus"] },
   { id: "manage", label: "Gestion & intelligence", hint: "Vue globale, IA et bot", modules: ["overview", "server", "settings", "analytics", "stats", "ai", "bot"] },
 ];
 

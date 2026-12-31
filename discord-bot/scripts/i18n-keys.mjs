@@ -41,11 +41,12 @@ const maps = [
   ['modules/moderation/sanctionConfig.ts', /export const SEVERITY_LABEL[^\n]*/],
   ['modules/moderation/utils/sanctionCard.ts', /export const SANCTION_META[\s\S]*?\n\};/],
   ['modules/moderation/services/appealService.ts', /const STATUS_LABEL[^\n]*/],
+  ['modules/extras/panel.ts', /const EVENT_LABEL[^\n]*/],
   ['modules/reports/services/reportsService.ts', /const SANCTIONS[\s\S]*?\n\};/],
 ];
 for (const [f, re] of maps) {
   const block = fs.readFileSync(path.join(root, f), 'utf8').match(re)?.[0] ?? '';
-  for (const l of block.matchAll(/(?:label|description|[A-Z_]+|light|medium|grave|pending|accepted|refused):\s*'([^']+)'/g)) keys.add(l[1]);
+  for (const l of block.matchAll(/(?:label|description|[A-Z_]+|join|leave|boost|level|voice|reaction|unreaction|light|medium|grave|pending|accepted|refused):\s*'([^']+)'/g)) keys.add(l[1]);
 }
 for (const extra of ['Ban temporaire', 'Softban']) keys.add(extra);
 

@@ -61,7 +61,8 @@
 .et-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
 .et-live { margin-top: 22px; color: var(--soft); font-variant-numeric: tabular-nums; }
 .et-stage { min-width: 0; }
-.et-lyrics { font: 800 clamp(1.7rem, 3.3vw, 2.7rem)/1.12 "Bricolage Grotesque", system-ui, sans-serif; letter-spacing: -0.035em; transform: skewX(var(--cut)); min-height: 4.6em; display: flex; flex-direction: column; justify-content: flex-end; margin-bottom: 22px; }
+.et-lyrics { font: 800 clamp(1.7rem, 3.3vw, 2.7rem)/1.12 "Bricolage Grotesque", system-ui, sans-serif; letter-spacing: -0.035em; min-height: 4.6em; display: flex; flex-direction: column; justify-content: flex-end; margin-bottom: 22px; }
+.et-lyrics p { padding-right: 0.3em; transform: skewX(var(--cut)); transform-origin: 0 100%; overflow-wrap: anywhere; }
 .et-lyrics span { margin-right: 0.24em; display: inline-block; padding-block: 0.08em; color: transparent; background: linear-gradient(var(--amber), var(--amber)) 0 0 / 0% 100% no-repeat #ffffff52; background-clip: text; -webkit-background-clip: text; }
 .et-lyrics .next { margin-top: 6px; font-size: 0.56em; letter-spacing: -0.02em; color: #ffffff73; }
 .et-screen { border-radius: 14px; background: #1a1b1f; padding: 18px; box-shadow: 0 30px 70px -20px #000c; }
@@ -251,7 +252,9 @@
 }
 @media (max-width: 860px) {
   .et-herogrid, .et-quiet .et-wrap, .et-duo, .et-jobgrid, .ed-grid { grid-template-columns: minmax(0, 1fr); }
-  .et-hero::before { inset: 52% -30% -10% -30%; transform: skewY(-4deg); }
+  .et-hero::before { display: none; }
+  .et-stage { position: relative; }
+  .et-stage::before { content: ""; position: absolute; z-index: -1; inset: 176px -100vw -100vh; background: var(--panel); transform: skewY(-4deg); }
   .et-lyrics { min-height: 3.6em; }
   .et-tabs { display: flex; overflow-x: auto; margin-inline: -20px; padding-inline: 20px; scrollbar-width: none; }
   .et-tabs button { flex: none; }

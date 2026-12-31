@@ -8,6 +8,8 @@ import { z } from 'zod';
 export const StatsConfigSchema = z.object({
   guildId: z.string(),
   enabled: z.boolean().default(false),
+  streakReactions: z.boolean().default(false),
+  ratioCallout: z.string().trim().max(300).default(''),
   /** Date de la première activation : la page et les commandes indiquent depuis quand les données existent. */
   startedAt: z.string().nullable().default(null),
   updatedAt: z.string().default(() => new Date().toISOString()),
@@ -33,6 +35,9 @@ export interface DayStats {
   leaves: number;
   /** Nombre de membres vu le plus récemment ce jour-là. */
   members: number | null;
+  duos: Record<string, number>;
+  talks: Record<string, number>;
+  ratios: Record<string, string>;
 }
 
 export const emptyDay = (): DayStats => ({
@@ -49,6 +54,9 @@ export const emptyDay = (): DayStats => ({
   joins: 0,
   leaves: 0,
   members: null,
+  duos: {},
+  talks: {},
+  ratios: {},
 });
 
 export interface SeriesPoint {
@@ -86,6 +94,17 @@ export type ChampionKind = 'messages' | 'voice' | 'score' | 'active' | 'rising';
 export interface Champions {
   days: number;
   categories: Record<ChampionKind, Array<{ id: string; value: number }>>;
+}
+
+export interface Growth {
+  members: number;
+  joins: number;
+  leaves: number;
+  net: number;
+  boosts: number;
+  milestone: number;
+  missing: number;
+  daysLeft: number | null;
 }
 
 export interface PeriodTotals {

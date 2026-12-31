@@ -1,5 +1,5 @@
 import { ChannelType, Client, Guild, PermissionFlagsBits } from 'discord.js';
-import { renderTemplate, needsMemberFetch } from './counterTemplate.js';
+import { renderTemplate, needsEventFetch, needsMemberFetch } from './counterTemplate.js';
 import { serverStatsStorage } from '../storage/serverStatsStorage.js';
 import { StatChannel, StatType } from '../types/serverStats.js';
 import { logger } from '../../../utils/logger.js';
@@ -114,6 +114,7 @@ class ServerStatsService {
   async refreshGuild(guild: Guild, channels: StatChannel[]): Promise<number> {
     let renamed = 0;
     // Certains compteurs ont besoin du cache membres complet (une seule fois par rafraîchissement).
+    if (channels.some((c) => needsEventFetch(c.template))) await guild.scheduledEvents.fetch().catch(() => null);
     if (channels.some((c) => ['humans', 'bots', 'online', 'roleMembers'].includes(c.type) || (c.type === 'custom' && needsMemberFetch(c.template)))) {
       await guild.members.fetch().catch(() => {});
     }

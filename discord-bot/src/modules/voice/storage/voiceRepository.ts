@@ -39,6 +39,8 @@ export const DEFAULT_VOICE_SETTINGS: VoiceTrackerSettings = {
   ],
   defaultBitrate: 64000,
   notifyOnRoomCreation: false,
+  reuseEmptyRooms: false,
+  randomChannelId: null,
 };
 
 export class VoiceRepository {

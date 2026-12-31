@@ -19,6 +19,7 @@ export const CountingConfigSchema = z.object({
   allowConsecutive: z.boolean().default(false),
   /** Une erreur remet le compteur à 0 (sinon le bot signale seulement le bon nombre). */
   resetOnMistake: z.boolean().default(true),
+  numbersOnly: z.boolean().default(false),
   /** Nombre actuel : le prochain à donner est count + 1. */
   count: z.number().int().min(0).default(0),
   lastUserId: z.string().nullable().default(null),

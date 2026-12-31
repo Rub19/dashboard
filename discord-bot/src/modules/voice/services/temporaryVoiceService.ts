@@ -405,6 +405,14 @@ export class TemporaryVoiceService {
 
       const overwrites = VoicePermissionService.buildInitialOverwrites(guild, hub, member);
 
+      if (settings.reuseEmptyRooms && hub.accessMode === 'public') {
+        const reused = await this.reuseEmptyRoom(member, hub, roomName, overwrites, activeRooms);
+        if (reused) {
+          this.userCooldowns.set(member.id, now);
+          return reused;
+        }
+      }
+
       // Determine category:
       // Priority 1: Category where the creation channel (hub trigger channel) is located in Discord
       const hubChannel = guild.channels.cache.get(hub.channelId) || await guild.channels.fetch(hub.channelId).catch(() => null);
@@ -517,6 +525,38 @@ export class TemporaryVoiceService {
       logger.error(`[TemporaryVoice] Erreur lors de la création du salon temporaire:`, err);
       return null;
     }
+  }
+
+  private static async reuseEmptyRoom(
+    member: GuildMember,
+    hub: VoiceHub,
+    name: string,
+    overwrites: ReturnType<typeof VoicePermissionService.buildInitialOverwrites>,
+    rooms: TemporaryVoiceRoom[]
+  ): Promise<VoiceChannel | null> {
+    const { guild } = member;
+    const room = rooms.find((r) => {
+      const channel = guild.channels.cache.get(r.id);
+      return r.hubId === hub.id && r.status === 'EMPTY_COUNTDOWN' && !r.isLocked && !r.isHidden && channel?.type === ChannelType.GuildVoice && channel.members.size === 0;
+    });
+    const channel = room && (guild.channels.cache.get(room.id) as VoiceChannel | undefined);
+    if (!room || !channel) return null;
+    clearTimeout(this.deletionTimers.get(room.id));
+    this.deletionTimers.delete(room.id);
+    Object.assign(room, { status: 'ACTIVE', lastEmptyAt: null, name, ownerId: member.id, ownerTag: member.user.tag, userLimit: hub.userLimit || 0, allowedUserIds: [], blockedUserIds: [], whitelist: [], banlist: [], allowedRoles: [] });
+    voiceRepository.saveRoom(room);
+    try {
+      await channel.permissionOverwrites.set(overwrites);
+      await channel.setUserLimit(hub.userLimit || 0);
+      await member.voice.setChannel(channel);
+    } catch (err) {
+      logger.warn('[TemporaryVoice] Salon vide non réutilisé :', err);
+      this.scheduleEmptyDeletion(guild, room.id, 0);
+      return null;
+    }
+    void channel.setName(name).catch(() => null);
+    if (voiceRepository.getSettings(guild.id).sendControlPanelInRoom) await DiscordVoicePanel.sendPanelMessage(channel, room).catch(() => null);
+    return channel;
   }
 
   /**

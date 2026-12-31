@@ -1,5 +1,20 @@
 # Changelog
 
+## v2.2.0 — 2026-12-31
+
+**Actions sur événement, rôles en masse et messages supprimés**
+
+- Actions sur événement : arrivée, départ, boost, niveau, vocal ou réaction déclenchent un message ou un rôle.
+- `/role` donne ou retire un rôle à un membre ou à tout le serveur.
+- `/snipe` relit les derniers messages supprimés d'un salon. Éteint par défaut, rien n'est enregistré.
+- Une sanction peut suivre un message bloqué par l'AutoMod de Discord.
+- `/invitations` montre qui a invité qui, le classement et la prochaine récompense.
+- Les salons compteurs affichent un compte à rebours ou le prochain événement Discord.
+- Statistiques : croissance, duos en vocal, séries de discussion et ratios, avec un réglage de confidentialité.
+- `/voice hasard` rejoint un salon où il y a du monde, et les salons vides sont réutilisés.
+- Le comptage peut n'accepter que des nombres.
+- `/ping` est remplacé par `/bot ping`.
+
 ## v2.1.0 — 2026-12-31
 
 **Formulaires, réponses automatiques et appels sur le site**

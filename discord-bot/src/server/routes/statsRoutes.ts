@@ -43,6 +43,11 @@ async function resolveMembers(guild: Guild | undefined, ids: string[]): Promise<
   return out;
 }
 
+async function withPairs(guild: Guild | undefined, entries: RankedEntry[]) {
+  const names = await resolveMembers(guild, [...new Set(entries.flatMap((e) => e.id.split('|')))]);
+  return entries.map((e) => ({ ...e, name: e.id.split('|').map((id) => names.get(id)?.name ?? 'Ancien membre').join(' & ') }));
+}
+
 function withChannels(guild: Guild | undefined, entries: RankedEntry[]) {
   return entries.map((e) => ({ id: e.id, value: e.value, name: channelName(guild?.channels.cache.get(e.id), 'salon supprimé', 'salon masqué') }));
 }
@@ -57,12 +62,12 @@ export function createStatsRouter(client: Client) {
 
   router.put('/config', (req: Request, res: Response): void => {
     const guildId = String(req.params.guildId);
-    const parsed = z.object({ enabled: z.boolean() }).strict().safeParse(req.body);
+    const parsed = z.object({ enabled: z.boolean(), streakReactions: z.boolean(), ratioCallout: z.string().trim().max(300) }).partial().strict().safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ error: trq('Configuration invalide'), details: parsed.error.flatten() });
       return;
     }
-    const updated = statsStorage.updateConfig(guildId, { enabled: parsed.data.enabled });
+    const updated = statsStorage.updateConfig(guildId, parsed.data);
     emitConfigUpdated('stats', guildId, updated, 'DASHBOARD', req.user?.id);
     res.json({ success: true, config: updated });
   });
@@ -79,6 +84,10 @@ export function createStatsRouter(client: Client) {
       series: summary.series,
       voiceSessionsNow: statsCollector.activeVoiceSessions(),
       memberCount: guild?.memberCount ?? null,
+      growth: guild ? statsQueries.growth(guildId, days, guild.memberCount, guild.premiumSubscriptionCount ?? 0) : null,
+      duos: await withPairs(guild, statsQueries.duos(guildId, days, 5)),
+      streaks: await withPairs(guild, statsQueries.streaks(guildId, 5)),
+      ratios: await withPairs(guild, statsQueries.ratios(guildId, days, 5)),
       topMembersMessages: await withMembers(guild, summary.topMembersMessages),
       topMembersVoice: await withMembers(guild, summary.topMembersVoice),
       topChannelsMessages: withChannels(guild, summary.topChannelsMessages),

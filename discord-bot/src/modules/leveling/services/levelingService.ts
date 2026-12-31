@@ -1,3 +1,4 @@
+import { onHappening } from '../../extras/events.js';
 import {
   ChannelType,
   Client,
@@ -252,6 +253,8 @@ class LevelingService {
       }
       xpWriteBuffer.updateUser(user);
     }
+
+    void onHappening(member, { on: 'level', level: [oldLevel, newLevel] }).catch(() => {});
 
     // 2. Message de montée de niveau
     const t = getTranslation(guildConfigService.getConfig(guild.id).language);

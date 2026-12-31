@@ -38,6 +38,9 @@ export const TOKEN_DOCS: TokenDoc[] = [
   { token: '{members_until:next}', label: 'Membres restants avant le prochain palier rond', example: '145', group: 'Compte à rebours' },
   { token: '{members_next}', label: 'Prochain palier de membres', example: '15000', group: 'Compte à rebours' },
   { token: '{days_until:2026-12-31}', label: 'Jours restants avant une date', example: '97', group: 'Compte à rebours' },
+  { token: '{countdown:2026-12-31 20:00}', label: 'Compte à rebours en jours puis en heures (heure de Paris). Sans année, il revient chaque année : {countdown:12-31}', example: 'J-12', group: 'Compte à rebours' },
+  { token: '{event}', label: 'Nom du prochain événement Discord', example: 'Soirée jeux', group: 'Compte à rebours' },
+  { token: '{event_countdown}', label: 'Temps restant avant le prochain événement Discord', example: 'J-3', group: 'Compte à rebours' },
   { token: '{msg:7d}', label: 'Messages sur N jours (1d à 365d)', example: '806', group: 'Activité', needsStats: true },
   { token: '{voice:7d}', label: 'Heures de vocal sur N jours', example: '52', group: 'Activité', needsStats: true },
   { token: '{joins:7d}', label: 'Arrivées sur N jours', example: '37', group: 'Activité', needsStats: true },
@@ -60,6 +63,29 @@ const TOKEN_RE = /\{([a-z0-9_]+)(?::([^{}]{1,64}))?\}/g;
 /** Vrai si le modèle a besoin de la liste complète des membres (chargée une fois par rafraîchissement). */
 export function needsMemberFetch(template: string): boolean {
   return /\{(humans|bots|role|top_member|top_voice_member)(?::[^}]*)?\}/.test(template);
+}
+
+export const needsEventFetch = (template: string): boolean => /\{event(_countdown)?\}/.test(template);
+
+const parisClock = (at: Date): number => {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(at).map((x) => [x.type, x.value]));
+  return Date.UTC(Number(p.year), Number(p.month) - 1, Number(p.day), Number(p.hour), Number(p.minute));
+};
+
+export function countdown(arg: string, now: Date): string | null {
+  const m = /^(?:(\d{4})-)?(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?$/.exec(arg);
+  if (!m) return null;
+  const local = parisClock(now);
+  const today = Math.floor(local / 86_400_000);
+  const at = (year: number) => Date.UTC(year, Number(m[2]) - 1, Number(m[3]), Number(m[4] ?? 0), Number(m[5] ?? 0));
+  let end = at(m[1] ? Number(m[1]) : new Date(local).getUTCFullYear());
+  if (new Date(end).getUTCMonth() !== Number(m[2]) - 1 || Number(m[4] ?? 0) > 23 || Number(m[5] ?? 0) > 59) return null;
+  if (!m[1] && Math.floor(end / 86_400_000) < today) end = at(new Date(local).getUTCFullYear() + 1);
+  const days = Math.floor(end / 86_400_000) - today;
+  if (days) return days > 0 ? `J-${days}` : `J+${-days}`;
+  const minutes = Math.ceil((end - local) / 600_000) * 10;
+  if (!m[4] || minutes <= 0) return 'Jour J';
+  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60}` : ''}`;
 }
 
 function parseDays(arg: string | undefined): number | null {
@@ -174,6 +200,14 @@ export function renderTemplate(guild: Guild, template: string, now = new Date())
         const end = new Date(`${arg}T00:00:00Z`).getTime();
         if (Number.isNaN(end)) return bad('date invalide');
         return fmtInt(Math.max(0, Math.ceil((end - now.getTime()) / 86_400_000)));
+      }
+      case 'countdown':
+        return countdown(arg ?? '', now) ?? bad('date attendue : AAAA-MM-JJ, AAAA-MM-JJ HH:MM ou MM-JJ');
+      case 'event':
+      case 'event_countdown': {
+        const next = [...guild.scheduledEvents.cache.values()].filter((e) => (e.scheduledStartTimestamp ?? 0) > now.getTime()).sort((a, b) => a.scheduledStartTimestamp! - b.scheduledStartTimestamp!)[0];
+        if (!next) return name === 'event' ? 'aucun événement' : '–';
+        return name === 'event' ? next.name : (countdown(new Date(parisClock(next.scheduledStartAt!)).toISOString().slice(0, 16), now) ?? '–');
       }
       case 'msg':
       case 'voice':

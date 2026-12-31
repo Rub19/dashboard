@@ -60,7 +60,7 @@ export const statsCommand: Command = {
       s
         .setName('top')
         .setDescription('Classement des membres')
-        .addStringOption((o) => o.setName('type').setDescription('Classement').addChoices({ name: 'Messages', value: 'messages' }, { name: 'Vocal', value: 'voice' }))
+        .addStringOption((o) => o.setName('type').setDescription('Classement').addChoices({ name: 'Messages', value: 'messages' }, { name: 'Vocal', value: 'voice' }, { name: 'Duos en vocal', value: 'duos' }, { name: 'Séries de discussion', value: 'streaks' }, { name: 'Ratios', value: 'ratios' }))
         .addIntegerOption((o) => o.setName('jours').setDescription('Période en jours (défaut : 30)').addChoices(...PERIODS.map((p) => ({ name: `${p} jours`, value: p }))))
     )
     .addSubcommand((s) =>
@@ -69,6 +69,24 @@ export const statsCommand: Command = {
         .setDescription('Activité d’un salon')
         .addChannelOption((o) => o.setName('salon').setDescription('Salon (celui-ci par défaut)').addChannelTypes(ChannelType.GuildText, ChannelType.GuildVoice, ChannelType.GuildAnnouncement, ChannelType.GuildStageVoice))
         .addIntegerOption((o) => o.setName('jours').setDescription('Période en jours (défaut : 30)').addChoices(...PERIODS.map((p) => ({ name: `${p} jours`, value: p }))))
+    )
+    .addSubcommand((s) =>
+      s
+        .setName('croissance')
+        .setDescription('Arrivées, départs, boosts et prochain palier')
+        .addIntegerOption((o) => o.setName('jours').setDescription('Période en jours (défaut : 30)').addChoices(...PERIODS.map((p) => ({ name: `${p} jours`, value: p }))))
+    )
+    .addSubcommand((s) =>
+      s
+        .setName('confidentialite')
+        .setDescription('Choisis si Etho compte ton activité, sur tous les serveurs')
+        .addStringOption((o) =>
+          o
+            .setName('choix')
+            .setDescription('Ce que tu veux faire')
+            .setRequired(true)
+            .addChoices({ name: 'Ne plus me compter', value: 'off' }, { name: 'Ne plus me compter et effacer mes données', value: 'erase' }, { name: 'Me compter à nouveau', value: 'on' })
+        )
     )
     .addSubcommand((s) => s.setName('reset').setDescription('Efface toutes les statistiques de ce serveur (Gérer le serveur)')),
 
@@ -94,6 +112,20 @@ export const statsCommand: Command = {
       return;
     }
 
+    if (sub === 'confidentialite') {
+      const choice = i.options.getString('choix', true);
+      statsStorage.setPrivate(i.user.id, choice !== 'on');
+      if (choice === 'erase') statsStorage.forgetMember(i.user.id);
+      const said =
+        choice === 'on'
+          ? 'Etho compte à nouveau tes messages et ton temps en vocal.'
+          : choice === 'erase'
+            ? 'Tes données sont effacées et Etho ne te compte plus, sur aucun serveur. Les rôles, tirages et classements qui demandent de l’activité te voient à zéro.'
+            : 'Etho ne te compte plus, sur aucun serveur. Les rôles, tirages et classements qui demandent de l’activité te voient à zéro.';
+      await ctx.reply({ embeds: [ctx.createEmbed('success').setDescription(trg(guildId, said))], ephemeral: true });
+      return;
+    }
+
     if (!config.enabled) {
       await ctx.reply({
         embeds: [ctx.createEmbed('warning').setDescription(trg(guildId, '📊 Le module **Statistiques** n’est pas actif sur ce serveur. Un membre avec « Gérer le serveur » peut l’activer avec `/module nom:stats activer:True` ou depuis le dashboard : les données se collectent à partir de l’activation.'))],
@@ -105,6 +137,25 @@ export const statsCommand: Command = {
     await i.deferReply();
     const days = i.options.getInteger('jours') ?? 30;
     const since = config.startedAt ? `Données depuis le ${frDate(new Date(config.startedAt))}` : undefined;
+
+    if (sub === 'croissance') {
+      const g = statsQueries.growth(guildId, days, guild.memberCount, guild.premiumSubscriptionCount ?? 0);
+      const embed = ctx
+        .createEmbed('info')
+        .setTitle(trg(guildId, 'Croissance sur {days} jours', { days }))
+        .addFields(
+          { name: trg(guildId, 'Membres'), value: formatCompact(g.members), inline: true },
+          { name: trg(guildId, 'Arrivées / départs'), value: `+${g.joins} / −${g.leaves}`, inline: true },
+          { name: trg(guildId, 'Boosts'), value: String(g.boosts), inline: true },
+          {
+            name: trg(guildId, 'Prochain palier : {n} membres', { n: g.milestone }),
+            value: g.daysLeft === null ? trg(guildId, 'Encore {n} membres.', { n: g.missing }) : trg(guildId, 'Encore {n} membres, environ {d} jours à ce rythme.', { n: g.missing, d: g.daysLeft }),
+          }
+        );
+      if (since) embed.setFooter({ text: since });
+      await i.editReply({ embeds: [embed] });
+      return;
+    }
 
     if (sub === 'server') {
       const type = i.options.getString('type') ?? 'messages';
@@ -165,6 +216,18 @@ export const statsCommand: Command = {
 
     if (sub === 'top') {
       const type = i.options.getString('type') ?? 'messages';
+      if (type === 'duos' || type === 'streaks' || type === 'ratios') {
+        const [title, list, unit] = {
+          duos: [trg(guildId, 'Duos en vocal sur {days} jours', { days }), statsQueries.duos(guildId, days), hrs] as const,
+          streaks: [trg(guildId, 'Séries de discussion'), statsQueries.streaks(guildId), (v: number) => trg(guildId, '{n} jours de suite', { n: v })] as const,
+          ratios: [trg(guildId, 'Ratios réussis sur {days} jours', { days }), statsQueries.ratios(guildId, days), String] as const,
+        }[type];
+        const rows = list.map((e, idx) => `${MEDALS[idx] ?? `**${idx + 1}.**`} ${e.id.split('|').map((id) => `<@${id}>`).join(' & ')} — **${unit(e.value)}**`);
+        const embed = ctx.createEmbed('info').setTitle(title).setDescription(rows.join('\n') || trg(guildId, 'Aucune donnée sur cette période.'));
+        if (type === 'streaks') embed.setFooter({ text: trg(guildId, 'Une série compte les jours où deux membres se répondent ou se mentionnent l’un l’autre.') });
+        await i.editReply({ embeds: [embed], allowedMentions: { parse: [] } });
+        return;
+      }
       const summary = statsQueries.summary(guildId, days, 10);
       const entries = type === 'voice' ? summary.topMembersVoice : summary.topMembersMessages;
       const body = entries.length

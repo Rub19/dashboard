@@ -45,6 +45,9 @@ Statuts : **existait** (déjà dans Etho), **ajouté** (codé dans cette refonte
 | `/renew`, copie des permissions d'un salon | oui | oui | ajouté |
 | Anti-nuke, anti-raid, AutoMod natif, captcha, sauvegardes | oui | oui | existait |
 | Appels de sanction sur un site | non | oui | existait dans Discord ; page web ajoutée sur /bot/appel |
+| Sanction après un blocage de l'AutoMod Discord | non | oui | ajouté |
+| `/role` pour un membre ou en masse | oui | oui | ajouté |
+| `/snipe` | oui | oui | ajouté : mémoire seule, dix messages par salon |
 
 ## Communauté
 
@@ -66,6 +69,12 @@ Statuts : **existait** (déjà dans Etho), **ajouté** (codé dans cette refonte
 | Rôles perdus rendus au retour d'un membre | oui | partiel | ajouté |
 | Tickets : horaires, note, demande de fermeture, notes, fils privés | oui | oui | ajouté |
 | Niveaux, statistiques, giveaways, suggestions, invitations, sondages, rappels, anniversaires | oui | oui | existait |
+| Actions sur événement (arrivée, départ, boost, niveau, vocal, réaction) | non | oui | ajouté |
+| `/invitations` : voir, classement, qui, lien | oui | oui | ajouté |
+| Compte à rebours et prochain événement dans les salons compteurs | non | oui | ajouté |
+| Croissance, duos, séries, ratios, confidentialité des statistiques | oui | non | ajouté |
+| Comptage : nombres seulement | oui | non | ajouté |
+| `/voice hasard`, salons vides réutilisés | oui | non | ajouté |
 
 ## Non repris volontairement
 

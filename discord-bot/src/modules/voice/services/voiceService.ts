@@ -1,6 +1,7 @@
 import { Client, VoiceState, VoiceChannel } from 'discord.js';
 import { voiceRepository } from '../storage/voiceRepository.js';
 import { TemporaryVoiceService } from './temporaryVoiceService.js';
+import { randomVoiceChannel } from './randomVoice.js';
 import { logger } from '../../../utils/logger.js';
 import { isModuleEnabled } from '../../../services/moduleRegistry.js';
 
@@ -107,6 +108,13 @@ export class VoiceService {
     // 2. Member joined new channel
     if (newChannelId) {
       const guildId = newState.guild.id;
+
+      const { enabled, randomChannelId } = voiceRepository.getSettings(guildId);
+      if (enabled && randomChannelId === newChannelId) {
+        const target = randomVoiceChannel(member, newChannelId);
+        if (target) await member.voice.setChannel(target).catch(() => null);
+        return;
+      }
 
       // Check if this channel is a "Join to Create" Hub
       const hub = voiceRepository.getHubByChannelId(newChannelId);

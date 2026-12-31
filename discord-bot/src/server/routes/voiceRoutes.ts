@@ -11,6 +11,31 @@ import { emitConfigUpdated } from '../../services/syncConfigEmitter.js';
 import { rateLimit } from '../middleware/antiAbuseMiddleware.js';
 import { handleClientError } from '../utils/routeError.js';
 import { trq } from '../../utils/tr.js';
+import { z } from 'zod';
+
+const channelRef = z.string().regex(/^\d{5,25}$/).nullable();
+const VoiceSettingsPatch = z
+  .object({
+    enabled: z.boolean(),
+    defaultCategoryId: channelRef,
+    defaultHubId: z.string().max(100).nullable(),
+    emptyDeletionDelaySeconds: z.number().int().min(0).max(3600),
+    ownershipTransferStrategy: z.enum(['FIRST_REMAINING', 'RANDOM_REMAINING', 'HIGHEST_ROLE', 'OWNERLESS', 'DELETE_ROOM']),
+    maxRoomsPerGuild: z.number().int().min(1).max(200),
+    maxRoomsPerUser: z.number().int().min(1).max(10),
+    creationCooldownSeconds: z.number().int().min(0).max(3600),
+    panelChannelId: channelRef,
+    creationTextChannelId: channelRef,
+    roomCategory: channelRef,
+    defaultRoomNameTemplate: z.string().min(1).max(100),
+    sendControlPanelInRoom: z.boolean(),
+    automationsEnabled: z.boolean(),
+    defaultBitrate: z.number().int().min(8000).max(384000),
+    notifyOnRoomCreation: z.boolean(),
+    reuseEmptyRooms: z.boolean(),
+    randomChannelId: channelRef,
+  })
+  .partial();
 
 export function createVoiceRouter(client: Client): Router {
   const router = Router({ mergeParams: true });
@@ -473,7 +498,13 @@ export function createVoiceRouter(client: Client): Router {
   router.put('/settings', rateLimit('CONFIG', { byGuild: true, actionName: 'voice_settings' }), (req: Request, res: Response) => {
     try {
       const guildId = req.params.guildId as string;
-      const updated = voiceRepository.updateSettings(guildId, req.body);
+      const patch = VoiceSettingsPatch.safeParse(req.body);
+      const random = patch.data?.randomChannelId;
+      if (!patch.success || (random && client.guilds.cache.get(guildId)?.channels.cache.get(random)?.type !== ChannelType.GuildVoice)) {
+        res.status(400).json({ error: trq('Configuration invalide') });
+        return;
+      }
+      const updated = voiceRepository.updateSettings(guildId, patch.data);
       emitConfigUpdated('voice', guildId, updated, 'DASHBOARD', req.user?.id);
       res.json({ settings: updated });
     } catch (err: any) {

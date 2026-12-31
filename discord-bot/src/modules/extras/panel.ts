@@ -9,6 +9,7 @@ import {
   PermissionFlagsBits,
   RoleSelectMenuBuilder,
   StringSelectMenuBuilder,
+  TextDisplayBuilder,
   TextInputBuilder,
   TextInputStyle,
   type AnySelectMenuInteraction,
@@ -23,12 +24,15 @@ import { BRAND_ACCENT } from '../../utils/v2.js';
 import { trg } from '../../utils/tr.js';
 import { EXTRA_BY_ID } from './catalog.js';
 import { note, panel, publishPanel } from './community.js';
-import { missingFields, patchSchema, type AutoReply, type ExtraDef, type Field, type FieldValue, type RolePair, type Values } from './fields.js';
+import { missingFields, patchSchema, type AutoReply, type EventRule, type ExtraDef, type Field, type FieldValue, type RolePair, type Values } from './fields.js';
 import { hideChannels } from './server.js';
 import { extrasStore } from './store.js';
 
 const AMBER = 0xffc53d;
+const EVENT_LABEL: Record<EventRule['on'], string> = { join: 'Un membre arrive', leave: 'Un membre part', boost: 'Un membre booste', level: 'Un membre monte de niveau', voice: 'Un membre rejoint un vocal', reaction: 'Une réaction est ajoutée', unreaction: 'Une réaction est retirée' };
 const DESTINATIONS = [ChannelType.GuildText, ChannelType.GuildAnnouncement];
+
+const ruleName = (t: (s: string) => string, r: EventRule): string => `${t(EVENT_LABEL[r.on])}${r.match ? ` (${r.match})` : ''}`;
 
 function show(guild: Guild, f: Field, value: FieldValue): string {
   const t = (s: string) => trg(guild, s);
@@ -41,6 +45,7 @@ function show(guild: Guild, f: Field, value: FieldValue): string {
   if (f.type === 'choice') return t(f.options!.find(([v]) => v === value)?.[1] ?? String(value));
   if (f.type === 'pairs') return (value as RolePair[]).map((p) => `<@&${p.when}> → ${t(p.mode === 'add' ? 'donne' : 'retire')} <@&${p.then}>`).join('\n');
   if (f.type === 'replies') return (value as AutoReply[]).map((r) => `\`${r.word.replaceAll('`', '')}\``).join(' ');
+  if (f.type === 'rules') return (value as EventRule[]).map((r) => `${ruleName(t, r)} → ${r.do === 'message' ? `<#${r.channel}>` : `${t(r.do === 'add' ? 'donne' : 'retire')} <@&${r.role}>`}`).join('\n').slice(0, 2500);
   return f.unit ? `${value} ${t(f.unit)}` : String(value).slice(0, 150);
 }
 
@@ -136,6 +141,18 @@ export function fieldModal(guild: Guild, def: ExtraDef, f: Field): ModalBuilder 
     }
     return modal;
   }
+  if (f.type === 'rules') {
+    const list = value as EventRule[];
+    modal.addTextDisplayComponents(new TextDisplayBuilder().setContent(t('Les actions s’ajoutent depuis la console : https://discord.ethone.dev/bot/connexion')));
+    if (list.length) {
+      modal.addLabelComponents(
+        label('Actions à supprimer', '').setStringSelectMenuComponent(
+          new StringSelectMenuBuilder().setCustomId('drop').setMinValues(0).setMaxValues(list.length).setRequired(false).addOptions(list.map((r, n) => ({ value: String(n), label: ruleName(t, r).slice(0, 100), ...(r.text ? { description: r.text.slice(0, 100) } : {}) })))
+        )
+      );
+    }
+    return modal;
+  }
   const input = new TextInputBuilder().setCustomId('v').setRequired(f.type === 'number').setMaxLength(f.type === 'number' ? 6 : f.max ?? 1000).setStyle((f.max ?? 0) > 200 && f.type === 'text' ? TextInputStyle.Paragraph : TextInputStyle.Short);
   if (value !== '' && value !== null) input.setValue(String(value));
   const range = f.type === 'number' ? `${f.min} – ${f.max}${f.unit ? ` ${t(f.unit)}` : ''}` : '';
@@ -167,6 +184,11 @@ function readModal(i: ModalSubmitInteraction, f: Field, before: FieldValue): Fie
     const [word, text] = [fields.getTextInputValue('word').trim(), fields.getTextInputValue('text').trim()];
     return word && text ? [...kept.filter((r) => r.word.toLowerCase() !== word.toLowerCase()), { word, text }] : kept;
   }
+  if (f.type === 'rules') {
+    const list = before as EventRule[];
+    const drop = new Set(list.length ? fields.getStringSelectValues('drop') : []);
+    return list.filter((_, n) => !drop.has(String(n)));
+  }
   return fields.getTextInputValue('v').trim();
 }
 
@@ -177,6 +199,7 @@ export function saveExtra(guild: Guild, def: ExtraDef, body: unknown, source: 'D
   for (const f of def.fields) {
     if (!(f.key in patch)) continue;
     const v = patch[f.key];
+    if (f.type === 'rules' && (v as EventRule[]).some((r) => (r.channel && !guild.channels.cache.has(r.channel)) || (r.role && (r.role === guild.id || !guild.roles.cache.has(r.role))))) return null;
     const where = f.type === 'channel' || f.type === 'channels' ? guild.channels.cache : guild.roles.cache;
     const ids = f.type === 'pairs' ? (v as RolePair[]).flatMap((p) => [p.when, p.then]) : ['channel', 'channels', 'role', 'roles'].includes(f.type) ? (Array.isArray(v) ? (v as string[]) : v ? [String(v)] : []) : [];
     if (ids.some((x) => !where.has(x) || (where === guild.roles.cache && x === guild.id))) return null;

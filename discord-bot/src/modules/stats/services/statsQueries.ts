@@ -1,5 +1,5 @@
 import { statsStorage, dayKey, RETENTION_DAYS } from '../storage/statsStorage.js';
-import { ChampionKind, Champions, ChannelStats, DayStats, Insights, MemberRow, MemberStats, PeriodTotals, RankedEntry, ServerSummary, SeriesPoint } from '../types/stats.js';
+import { ChampionKind, Champions, ChannelStats, DayStats, Growth, Insights, MemberRow, MemberStats, PeriodTotals, RankedEntry, ServerSummary, SeriesPoint } from '../types/stats.js';
 
 /** Liste des jours (UTC, ordre chronologique) des `days` derniers jours, aujourd'hui compris. */
 export function lastDays(days: number, now = new Date()): string[] {
@@ -29,7 +29,51 @@ function daysData(guildId: string, days: string[]): Array<[string, DayStats | un
 
 const pct = (now: number, before: number): number | null => (before > 0 ? Math.round(((now - before) / before) * 1000) / 10 : null);
 
+export const nextMilestone = (members: number): number => {
+  const step = members < 100 ? 25 : members < 1000 ? 100 : members < 10_000 ? 1000 : 10_000;
+  return (Math.floor(members / step) + 1) * step;
+};
+
 class StatsQueries {
+  public growth(guildId: string, days: number, members: number, boosts: number, now = new Date()): Growth {
+    const { joins, leaves } = this.totalsOf(guildId, lastDays(days, now));
+    const milestone = nextMilestone(members);
+    const net = joins - leaves;
+    const started = statsStorage.getConfig(guildId).startedAt;
+    const observed = Math.max(1, Math.min(days, started ? Math.ceil((now.getTime() - Date.parse(started)) / 86_400_000) : days));
+    return { members, joins, leaves, net, boosts, milestone, missing: milestone - members, daysLeft: net > 0 ? Math.ceil(((milestone - members) * observed) / net) : null };
+  }
+
+  public duos(guildId: string, days: number, limit = 10, now = new Date()): RankedEntry[] {
+    const all: Record<string, number> = {};
+    for (const [, d] of daysData(guildId, lastDays(days, now))) if (d) addTo(all, d.duos);
+    return ranked(all, limit).map((e) => ({ ...e, value: hours(e.value) }));
+  }
+
+  public ratios(guildId: string, days: number, limit = 10, now = new Date()): RankedEntry[] {
+    const all: Record<string, number> = {};
+    for (const [, d] of daysData(guildId, lastDays(days, now))) for (const id of Object.values(d?.ratios ?? {})) all[id] = (all[id] ?? 0) + 1;
+    return ranked(all, limit);
+  }
+
+  public streakOf(guildId: string, a: string, b: string, now = new Date()): number {
+    const list = lastDays(RETENTION_DAYS, now).reverse();
+    const both = (day: string) => {
+      const talks = statsStorage.peekDay(guildId, day)?.talks;
+      return Boolean(talks && `${a}|${b}` in talks && `${b}|${a}` in talks);
+    };
+    const from = both(list[0]) ? 0 : 1;
+    let n = 0;
+    while (from + n < list.length && both(list[from + n])) n++;
+    return n;
+  }
+
+  public streaks(guildId: string, limit = 10, now = new Date()): RankedEntry[] {
+    const pairs = new Set<string>();
+    for (const [, d] of daysData(guildId, lastDays(2, now))) for (const key of Object.keys(d?.talks ?? {})) pairs.add(key.split('|').sort().join('|'));
+    return ranked(Object.fromEntries([...pairs].map((p) => [p, this.streakOf(guildId, ...(p.split('|') as [string, string]), now)])), limit);
+  }
+
   /** Totaux d'une liste de jours. */
   private totalsOf(guildId: string, list: string[]): PeriodTotals {
     const active = new Set<string>();

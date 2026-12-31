@@ -2,7 +2,7 @@ import express, { Request, Response } from 'express';
 import { ChannelType, Client } from 'discord.js';
 import { serverStatsStorage, MAX_STAT_CHANNELS } from '../../modules/serverStats/storage/serverStatsStorage.js';
 import { serverStatsService, COUNTER_PRESETS } from '../../modules/serverStats/services/serverStatsService.js';
-import { renderTemplate, needsMemberFetch, TOKEN_DOCS } from '../../modules/serverStats/services/counterTemplate.js';
+import { renderTemplate, needsEventFetch, needsMemberFetch, TOKEN_DOCS } from '../../modules/serverStats/services/counterTemplate.js';
 import { StatChannelSchema, StatsConfigSchema } from '../../modules/serverStats/types/serverStats.js';
 import { emitConfigUpdated } from '../../services/syncConfigEmitter.js';
 import { handleClientError } from '../utils/routeError.js';
@@ -51,6 +51,7 @@ export function createServerStatsRouter(client: Client) {
       res.status(400).json({ error: trq('Serveur ou modèle manquant') });
       return;
     }
+    if (needsEventFetch(template)) await guild.scheduledEvents.fetch().catch(() => null);
     if (needsMemberFetch(template)) await guild.members.fetch().catch(() => {});
     res.json(renderTemplate(guild, template));
   });

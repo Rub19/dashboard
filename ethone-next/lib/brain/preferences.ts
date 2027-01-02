@@ -1,3 +1,4 @@
+import { ASSISTANT_NAME } from "@/lib/brain/assistant";
 import { getUserState, setUserState } from "@/lib/user-state";
 
 export const BRAIN_MEMORY_CATEGORIES = [
@@ -92,7 +93,7 @@ export type BrainPreferences = {
 
 export const DEFAULT_BRAIN_PREFERENCES: BrainPreferences = Object.freeze({
   enabled: true,
-  assistantName: "Brain",
+  assistantName: ASSISTANT_NAME,
   persona: "balanced",
   tone: "calm",
   detail: "brief",
@@ -116,6 +117,7 @@ export const DEFAULT_BRAIN_PREFERENCES: BrainPreferences = Object.freeze({
 
 const KEY = "ethone-brain-preferences-v1";
 const STATE_KEY = "brainPreferences";
+export const BRAIN_PREFERENCES_EVENT = "ethone:assistant-preferences";
 
 function safeText(value: unknown, fallback = "", limit = 200): string {
   const clean = String(value ?? "")
@@ -138,7 +140,7 @@ export function sanitizeBrainPreferences(input: unknown): BrainPreferences {
   const retention = Number((memory as Record<string, unknown>).retentionDays);
   return Object.freeze({
     enabled: source.enabled !== false,
-    assistantName: safeText(source.assistantName, DEFAULT_BRAIN_PREFERENCES.assistantName, 32),
+    assistantName: safeText(source.assistantName === "Brain" ? "" : source.assistantName, DEFAULT_BRAIN_PREFERENCES.assistantName, 32),
     persona: BRAIN_PERSONAS.includes(source.persona as BrainPersona) ? (source.persona as BrainPersona) : DEFAULT_BRAIN_PREFERENCES.persona,
     tone: BRAIN_TONES.includes(source.tone as BrainTone) ? (source.tone as BrainTone) : DEFAULT_BRAIN_PREFERENCES.tone,
     detail: BRAIN_DETAIL.includes(source.detail as BrainDetail) ? (source.detail as BrainDetail) : DEFAULT_BRAIN_PREFERENCES.detail,
@@ -216,7 +218,10 @@ export function loadBrainPreferences(): BrainPreferences {
 
 export function saveBrainPreferences(preferences: BrainPreferences) {
   if (typeof window === "undefined") return;
-  localStorage.setItem(KEY, JSON.stringify(preferences));
+  const next = JSON.stringify(preferences);
+  if (localStorage.getItem(KEY) === next) return;
+  localStorage.setItem(KEY, next);
+  window.dispatchEvent(new Event(BRAIN_PREFERENCES_EVENT));
 }
 
 export async function loadBrainPreferencesAsync(): Promise<BrainPreferences> {

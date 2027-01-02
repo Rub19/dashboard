@@ -277,7 +277,7 @@ export default function DynamicIslandSettings() {
               { id: "notification", label: "🔔 Alerte" },
               { id: "upload", label: "📁 Upload" },
               { id: "sync", label: "🔄 Sync" },
-              { id: "brain", label: "🧠 Brain" },
+              { id: "brain", label: "🧠 Hélio" },
               { id: "pomodoro", label: "⏱️ Focus" },
               { id: "clipboard", label: "📋 Presse-papiers" },
               { id: "battery", label: "🔋 Batterie" },

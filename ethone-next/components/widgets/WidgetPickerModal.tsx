@@ -99,7 +99,7 @@ export default function WidgetPickerModal({
             )}
           >
             <Sparkles className="h-3 w-3" />
-            <span>Recommandés Brain</span>
+            <span>Recommandés Hélio</span>
           </button>
 
           {WIDGET_CATEGORIES.map((cat) => {

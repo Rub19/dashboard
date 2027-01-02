@@ -12,12 +12,10 @@ export const AUTOMATION_ACTIONS = Object.freeze([
   Object.freeze({ id: "v8.density.compact", label: "Densité Compacte", group: "density" }),
   Object.freeze({ id: "v8.density.ultra-compact", label: "Densité Ultra compacte", group: "density" }),
   Object.freeze({ id: "v8.density.automatic", label: "Densité Automatique", group: "density" }),
-  Object.freeze({ id: "v8.theme.obsidian", label: "Thème Obsidienne", group: "theme" }),
-  Object.freeze({ id: "v8.theme.cyber-neon", label: "Thème Cyber Néon", group: "theme" }),
-  Object.freeze({ id: "v8.theme.solar-eclipse", label: "Thème Éclipse Solaire", group: "theme" }),
-  Object.freeze({ id: "v8.theme.northern-aurora", label: "Thème Aurore Boréale", group: "theme" }),
-  Object.freeze({ id: "v8.theme.monochrome-studio", label: "Thème Monochrome Studio", group: "theme" }),
-  Object.freeze({ id: "v8.theme.auto", label: "Thème Auto", group: "theme" }),
+  Object.freeze({ id: "v8.look.day", label: "Ambiance jour", group: "theme" }),
+  Object.freeze({ id: "v8.look.night", label: "Ambiance nuit", group: "theme" }),
+  Object.freeze({ id: "v8.look.dark", label: "Ambiance sombre", group: "theme" }),
+  Object.freeze({ id: "v8.look.auto", label: "Ambiance automatique", group: "theme" }),
 ]);
 
 export type AutomationRule = {
@@ -45,8 +43,14 @@ export function triggerLabel(rule: AutomationRule["trigger"]) {
   return `À l'ouverture de ${rule.value}`;
 }
 
+const FORMER_THEMES: Record<string, string> = { "solar-eclipse": "day", "northern-aurora": "night", auto: "auto" };
+
+export function currentActionId(actionId: string) {
+  return actionId.startsWith("v8.theme.") ? `v8.look.${FORMER_THEMES[actionId.slice(9)] ?? "dark"}` : actionId;
+}
+
 export function actionLabel(actionId: string) {
-  return AUTOMATION_ACTIONS.find((entry) => entry.id === actionId)?.label || actionId;
+  return AUTOMATION_ACTIONS.find((entry) => entry.id === currentActionId(actionId))?.label || actionId;
 }
 
 export function matchRules(rules: AutomationRule[], event: { type: (typeof AUTOMATION_TRIGGER_TYPES)[number]; value: string }) {

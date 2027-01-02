@@ -23,7 +23,7 @@ export const NAVIGATION_ITEMS: NavigationItem[] = [
   { id: "matches", label: "matches", icon: "swords", actionId: "v8.matches.open", href: "/matches/" },
   { id: "spaces", label: "spaces", icon: "spaces", actionId: "v8.spaces.open", href: "/spaces/" },
   { id: "flows", label: "flowsTitle", icon: "flows", actionId: "v8.flows.open", href: "/flows/" },
-  { id: "brain", label: "brain", icon: "brain", actionId: "v8.brain.open", href: "/brain/" },
+  { id: "brain", label: "brain", icon: "sun", actionId: "v8.brain.open", href: "/helio/" },
   { id: "team", label: "team", icon: "team", actionId: "v8.team.open", href: "/team/" },
   { id: "mail", label: "mail", icon: "mail", actionId: "v8.mail.open", href: "/mail/" },
   { id: "focus", label: "focus", icon: "focus", actionId: "v8.focus.open", href: "/focus/" },

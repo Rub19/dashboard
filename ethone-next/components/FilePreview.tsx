@@ -311,7 +311,7 @@ export default function FilePreview({
                 <div className="rounded-[var(--panel-radius)] border border-[var(--accent-primary)]/25 bg-[var(--accent-primary)]/[0.06] p-4 shadow-sm">
                   <div className="flex items-center gap-2 text-xs font-semibold text-[var(--accent-primary)]">
                     <Brain className="h-4 w-4" />
-                    <span>Résumé ETHONE Brain</span>
+                    <span>Résumé Hélio</span>
                   </div>
                   <p className="mt-2 text-xs leading-relaxed text-[var(--text-primary)]">
                     {file.brainSummary}

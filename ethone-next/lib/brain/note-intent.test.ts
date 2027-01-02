@@ -2,8 +2,8 @@ import { parseNoteRequest } from "./note-intent";
 
 describe("parseNoteRequest", () => {
   it("extracts a clean title and a bullet list from an explicit request", () => {
-    const r = parseNoteRequest("Crée une note intitulée Test Brain avec la liste : lait, pain, oeufs");
-    expect(r.title).toBe("Test Brain");
+    const r = parseNoteRequest("Crée une note intitulée Test Hélio avec la liste : lait, pain, oeufs");
+    expect(r.title).toBe("Test Hélio");
     expect(r.content).toBe("- lait\n- pain\n- oeufs");
   });
 
@@ -26,7 +26,7 @@ describe("parseNoteRequest", () => {
   });
 
   it("falls back to a default title", () => {
-    expect(parseNoteRequest("crée une note").title).toBe("Nouvelle note Brain");
+    expect(parseNoteRequest("crée une note").title).toBe("Nouvelle note Hélio");
   });
 
   it("caps very long titles", () => {
@@ -65,6 +65,10 @@ describe("parseTaskRequest", () => {
   });
 
   it("falls back to a default title", () => {
-    expect(parseTaskRequest("crée une tâche", now).title).toBe("Nouvelle tâche Brain");
+    expect(parseTaskRequest("crée une tâche", now).title).toBe("Nouvelle tâche Hélio");
   });
+});
+
+it("ne laisse pas de mot orphelin après la date", () => {
+  expect(parseTaskRequest("ajoute une tâche acheter du pain pour demain", new Date(2027, 0, 2)).title).toBe("Acheter du pain");
 });

@@ -41,7 +41,7 @@ const CATEGORY_CHIPS = [
   { id: "Thèmes & Apparence", label: "Thèmes" },
   { id: "Intégrations", label: "Intégrations" },
   { id: "Réglages", label: "Réglages" },
-  { id: "Brain", label: "Brain" },
+  { id: "Hélio", label: "Hélio" },
 ];
 
 import { evaluateCalculation } from "@/lib/instant-calc";
@@ -411,7 +411,7 @@ export default function CommandPalette() {
 
         if (query.trim().startsWith("ask ") || query.trim().startsWith("demande ")) {
           const q = query.replace(/^(ask|demande)\s+/i, "").trim();
-          router.push(`/brain/?q=${encodeURIComponent(q)}`);
+          router.push(`/helio/?q=${encodeURIComponent(q)}`);
           setOpen(false);
           return;
         }
@@ -686,7 +686,7 @@ export default function CommandPalette() {
                 {!query.startsWith("/") && query.trim().length > 1 && !calcResult && (
                   <div
                     onClick={() => {
-                      router.push(`/brain/?q=${encodeURIComponent(query.trim())}`);
+                      router.push(`/helio/?q=${encodeURIComponent(query.trim())}`);
                       setOpen(false);
                     }}
                     className="group mx-2 mb-2 flex items-center justify-between gap-3 rounded-[var(--panel-radius)] border border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/10 p-3.5 transition-all cursor-pointer hover:bg-[var(--accent-primary)]/20"
@@ -697,7 +697,7 @@ export default function CommandPalette() {
                       </div>
                       <div>
                         <p className="text-xs font-bold text-[var(--text-primary)]">
-                          Demander à ETHONE Brain
+                          Demander à Hélio
                         </p>
                         <p className="text-[11px] text-[var(--accent-primary)] font-medium line-clamp-1">
                           &quot;{query}&quot;

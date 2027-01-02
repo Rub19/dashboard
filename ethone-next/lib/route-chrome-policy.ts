@@ -1,5 +1,5 @@
 const DOCK_AUTO_HIDE: string[] = [
-  "/brain",
+  "/helio",
   "/focus",
   "/scratchpad",
   "/tracker",

@@ -11,7 +11,6 @@ import {
 import { Calendar, type CalendarMarker } from "@/components/ui/calendar";
 import CalendarBillingPanel from "@/components/CalendarBillingPanel";
 import CalendarAgendaPanel from "@/components/calendar/CalendarAgendaPanel";
-import BrainFinanceAssistant from "@/components/calendar/BrainFinanceAssistant";
 import { Clock, CreditCard } from "@/components/icons/ph";
 import { useItems, type Item } from "@/lib/hooks/useItems";
 import { cn } from "@/lib/utils";
@@ -203,7 +202,6 @@ export default function CalendarPage() {
       </div>
 
       <div className="shrink-0">
-        <BrainFinanceAssistant bills={bills} onRefresh={reload} selectedDate={selected} />
       </div>
 
       <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 pb-1 lg:grid-cols-12 lg:overflow-hidden">

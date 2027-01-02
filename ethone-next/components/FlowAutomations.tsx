@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useBrain } from "@/lib/hooks/useBrain";
+import { useBrainPreferences } from "@/lib/hooks/useBrainPreferences";
 import { useI18n } from "@/lib/hooks/useI18n";
 import { useToast } from "@/components/ToastProvider";
 import BentoCard from "@/components/BentoCard";
@@ -15,7 +15,7 @@ const TIME_OPTIONS = ["09:00", "12:00", "14:00", "17:00", "18:00", "21:00", "22:
 export default function FlowAutomations({ activeFlow }: { activeFlow?: string }) {
   const i18n = useI18n();
   const { success, error: showError } = useToast();
-  const { preferences, addAutomationRule, toggleAutomationRule, removeAutomationRule } = useBrain();
+  const { preferences, addAutomationRule, toggleAutomationRule, removeAutomationRule } = useBrainPreferences();
   const [triggerType, setTriggerType] = useState<"space" | "route" | "time">("space");
   const [triggerValue, setTriggerValue] = useState<string>(activeFlow || "personal");
   const [action, setAction] = useState<string>(AUTOMATION_ACTIONS[0].id);

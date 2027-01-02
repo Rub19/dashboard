@@ -63,7 +63,7 @@ export default function FileInspector({
   const isImage = category === "images";
 
   function askBrain(prompt: string) {
-    router.push(`/brain/?q=${encodeURIComponent(prompt)}`);
+    router.push(`/helio/?q=${encodeURIComponent(prompt)}`);
   }
 
   return (
@@ -143,7 +143,7 @@ export default function FileInspector({
       <div className="mt-4 rounded-[var(--panel-radius)] border border-[var(--panel-border)] bg-[var(--surface-2)]/40 p-3">
         <div className="flex items-center gap-1.5 text-xs font-semibold text-[var(--text-primary)]">
           <Brain className="h-4 w-4 text-[var(--accent-primary)]" />
-          <span>ETHONE Brain</span>
+          <span>Hélio</span>
         </div>
         <p className="mt-1 text-[11px] text-[var(--text-muted)] leading-relaxed">
           Analysez ou résumez instantanément ce document avec l'IA.
@@ -163,7 +163,7 @@ export default function FileInspector({
             onClick={() => askBrain(`Explique-moi les concepts clés contenus dans "${file.name}".`)}
             className="flex items-center justify-between rounded-[var(--inset-radius)] border border-[var(--panel-border)] px-2.5 py-1.5 text-xs font-medium text-[var(--text-primary)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
           >
-            <span>Poser une question à Brain</span>
+            <span>Poser une question à Hélio</span>
             <ExternalLink className="h-3 w-3 text-[var(--text-muted)]" />
           </button>
         </div>

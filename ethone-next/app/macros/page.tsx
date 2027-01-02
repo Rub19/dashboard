@@ -24,7 +24,7 @@ export default function MacrosPage() {
 
   const pages = DECK_GROUPS.flatMap((group) => group.pages.filter((page) => !page.adminOnly));
   const describe = (data: MacroData) => {
-    if (data.action !== "navigate") return i18n("macroBrain", "Allumer ou éteindre Brain");
+    if (data.action !== "navigate") return i18n("macroBrain", "Allumer ou éteindre Hélio");
     const page = pages.find((item) => item.href.replace(/\/$/, "") === data.href?.replace(/\/$/, ""));
     return `${i18n("deckOpen", "Ouvrir")} ${page ? i18n(page.label) : data.href ?? "—"}`;
   };
@@ -77,7 +77,7 @@ export default function MacrosPage() {
               </option>
             ))}
           </optgroup>
-          <option value="brain">{i18n("macroBrain", "Allumer ou éteindre Brain")}</option>
+          <option value="brain">{i18n("macroBrain", "Allumer ou éteindre Hélio")}</option>
         </select>
         <button type="submit" disabled={!name.trim()}>
           {i18n("taskAdd", "Ajouter")}

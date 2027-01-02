@@ -235,7 +235,7 @@ export function parseNaturalLanguageIntent(query: string): SearchIntentResult {
   ) {
     return {
       hasIntent: true,
-      intentLabel: "Intelligence Artificielle & Brain Labs",
+      intentLabel: "Intelligence Artificielle & Hélio Labs",
       targetCategory: "ai",
       suggestedTags: ["ai", "brain", "copilot", "summaries"],
       matchedKeywords: ["brain", "copilot", "summary"],

@@ -151,7 +151,7 @@ export default function MarketplaceCard({
                 e.stopPropagation();
                 onWhyBrain(item, brainMatch);
               }}
-              title="Voir pourquoi cette recommandation a été choisie par Brain"
+              title="Voir pourquoi cette recommandation a été choisie par Hélio"
               className="shrink-0 flex items-center gap-1 rounded-[var(--inset-radius)] border border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/40 px-2 py-0.5 text-[11px] font-bold text-[var(--accent-primary)] hover:bg-[var(--accent-primary)]/60 transition-colors shadow-xs"
             >
               <Brain className="h-3 w-3" />

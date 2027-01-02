@@ -14,7 +14,7 @@ interface AiTaskDrawerProps {
 }
 
 export default function AiTaskDrawer({ isOpen, onClose, onAddTasks }: AiTaskDrawerProps) {
-  const { success } = useToast();
+  const { success, error: showError } = useToast();
   const [prompt, setPrompt] = useState("");
   const [isGenerating, setIsGenerating] = useState(false);
   const [previewTasks, setPreviewTasks] = useState<GeneratedTask[]>([]);
@@ -27,6 +27,8 @@ export default function AiTaskDrawer({ isOpen, onClose, onAddTasks }: AiTaskDraw
       const tasks = await generateAITasks(prompt);
       setPreviewTasks(tasks);
       setSelectedIndices(new Set(tasks.map((_, i) => i)));
+    } catch {
+      showError("L'IA n'a pas pu préparer ce plan. Réessaie dans un instant.");
     } finally {
       setIsGenerating(false);
     }

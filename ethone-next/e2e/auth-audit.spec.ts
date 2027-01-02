@@ -7,7 +7,7 @@ test.describe.configure({ mode: "serial" });
 
 const SCREENS = [
   { name: "home", path: "/" },
-  { name: "brain", path: "/brain" },
+  { name: "brain", path: "/helio" },
   { name: "mail", path: "/mail" },
   { name: "files", path: "/files" },
   { name: "notes", path: "/notes" },

@@ -4,7 +4,7 @@ import { fetchWorker } from "@/lib/api";
 import { supabase } from "@/lib/supabase";
 
 /**
- * Faits en direct donnés à Brain au moment de la question, à partir des mêmes sources que les pages d'ETHONE
+ * Faits en direct donnés à Hélio au moment de la question, à partir des mêmes sources que les pages d'ETHONE
  * (météo de la ville réglée, dernières parties du Tracker…). Les parties ne sont lues que si la question en parle.
  */
 
@@ -46,7 +46,7 @@ async function recentMatches<T>(cachePrefix: string, workerPath: string): Promis
   }
 }
 
-export async function gatherLiveFacts(question: string, settings: Settings): Promise<string[]> {
+export async function gatherLiveFacts(question: string, settings: Settings, allow = { gaming: true, activity: true }): Promise<string[]> {
   const q = question.toLowerCase();
   const facts: string[] = [];
 
@@ -56,20 +56,20 @@ export async function gatherLiveFacts(question: string, settings: Settings): Pro
     if (w) {
       const t = w.temperature ?? w.temperatureC;
       facts.push(
-        `- 🌤️ Météo actuelle à ${w.city || city} (ville réglée dans ETHONE) : ${t ?? "?"} °C, ressenti ${w.apparentTemperature ?? w.feelsLike ?? "?"} °C, ${w.description || w.condition || ""}, vent ${w.windSpeedKmh ?? w.windSpeed ?? "?"} km/h, humidité ${w.humidityPercent ?? "?"} %.`,
+        `- Météo actuelle à ${w.city || city} (ville réglée dans ETHONE) : ${t ?? "?"} °C, ressenti ${w.apparentTemperature ?? w.feelsLike ?? "?"} °C, ${w.description || w.condition || ""}, vent ${w.windSpeedKmh ?? w.windSpeed ?? "?"} km/h, humidité ${w.humidityPercent ?? "?"} %.`,
       );
     }
   } else {
-    facts.push("- 🌤️ Aucune ville météo réglée (page Météo ou Réglages).");
+    facts.push("- Aucune ville météo réglée (page Météo ou Réglages).");
   }
 
   const name = settings.liveTrackerRiotName?.trim();
   const tag = settings.liveTrackerRiotTag?.trim().replace(/^#/, "");
-  const wantsValo = /valo|valorant|agent|\bacs\b|\bhs\b/.test(q);
-  const wantsLol = /\blol\b|league|champion|ranked|soloq/.test(q);
-  const wantsGame = /partie|game|match|stat|elo|rang|rank|kda/.test(q);
+  const wantsValo = allow.gaming && /valo|valorant|agent|\bacs\b|\bhs\b/.test(q);
+  const wantsLol = allow.gaming && /\blol\b|league|champion|ranked|soloq/.test(q);
+  const wantsGame = allow.gaming && /partie|game|match|stat|elo|rang|rank|kda/.test(q);
   if ((wantsValo || wantsLol || wantsGame) && (!name || !tag)) {
-    facts.push("- 🎮 Aucun Riot ID enregistré dans le Tracker (ETHONE → Tracker) : les parties ne sont pas disponibles.");
+    facts.push("- Aucun Riot ID enregistré dans le Tracker (ETHONE → Tracker) : les parties ne sont pas disponibles.");
   } else if (name && tag) {
     if (wantsValo || (wantsGame && !wantsLol)) {
       const list = await recentMatches<ValoMatch>(`ethone-valo-cache:${name.toLowerCase()}:${tag.toLowerCase()}:`, `/api/stats/valorant-matches?name=${encodeURIComponent(name)}&tag=${encodeURIComponent(tag)}`);
@@ -78,7 +78,7 @@ export async function gatherLiveFacts(question: string, settings: Settings): Pro
         const md = m.metadata || {};
         return `  ${i === 0 ? "• Dernière" : "•"} ${fr(md.result)} ${md.score?.team ?? "?"}-${md.score?.opponent ?? "?"} sur ${md.mapName || "?"} (${md.modeName || "?"}) avec ${md.agentName || "?"} : ${s.kills?.value ?? 0} éliminations, ${s.deaths?.value ?? 0} morts, ${s.assists?.value ?? 0} assistances, ${Math.round(s.headshotsPercentage?.value ?? 0)} % HS, ${Math.round(s.adr?.value ?? 0)} ADR, ${ago(md.timestamp)}`;
       });
-      facts.push(lines.length ? `- 🎯 Parties Valorant récentes de ${name}#${tag} :\n${lines.join("\n")}` : `- 🎯 Aucune partie Valorant trouvée pour ${name}#${tag}.`);
+      facts.push(lines.length ? `- Parties Valorant récentes de ${name}#${tag} :\n${lines.join("\n")}` : `- Aucune partie Valorant trouvée pour ${name}#${tag}.`);
     }
     if (wantsLol) {
       const list = await recentMatches<LolMatch>(`ethone-lol-cache:${name.toLowerCase()}:${tag.toLowerCase()}:`, `/api/stats/lol-matches?name=${encodeURIComponent(name)}&tag=${encodeURIComponent(tag)}`);
@@ -88,11 +88,11 @@ export async function gatherLiveFacts(question: string, settings: Settings): Pro
         const md = m.metadata || {};
         return `  ${i === 0 ? "• Dernière" : "•"} ${fr(md.result)} en ${md.modeName || "?"} avec ${me?.character || md.championName || "?"} : ${s.kills ?? 0} éliminations, ${s.deaths ?? 0} morts, ${s.assists ?? 0} assistances, ${s.cs ?? 0} CS${md.gameDuration ? `, ${md.gameDuration}` : ""}, ${ago(md.timestamp)}`;
       });
-      facts.push(lines.length ? `- ⚔️ Parties League of Legends récentes de ${name}#${tag} :\n${lines.join("\n")}` : `- ⚔️ Aucune partie LoL trouvée pour ${name}#${tag}.`);
+      facts.push(lines.length ? `- Parties League of Legends récentes de ${name}#${tag} :\n${lines.join("\n")}` : `- Aucune partie LoL trouvée pour ${name}#${tag}.`);
     }
   }
 
-  const wantsHabits = /habitude|routine|streak|série|objectif du jour/.test(q);
+  const wantsHabits = allow.activity && /habitude|routine|streak|série|objectif du jour/.test(q);
   if (wantsHabits) {
     try {
       const { data: sessionData } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
@@ -108,12 +108,12 @@ export async function gatherLiveFacts(question: string, settings: Settings): Pro
         if (habits.length) {
           const done = habits.filter((h) => completedIds.has(h.id));
           const pending = habits.filter((h) => !completedIds.has(h.id));
-          const summary = `- 🎯 Habitudes du jour (${done.length}/${habits.length} faites) :\n` +
+          const summary = `- Habitudes du jour (${done.length}/${habits.length} faites) :\n` +
             (done.length ? `  • Complétées : ${done.map((h) => `${h.emoji || ""} ${h.name}`.trim()).join(", ")}\n` : "") +
-            (pending.length ? `  • Restantes : ${pending.map((h) => `${h.emoji || ""} ${h.name}`.trim()).join(", ")}` : "  • Toutes vos habitudes du jour sont accomplies ! 🎉");
+            (pending.length ? `  • Restantes : ${pending.map((h) => `${h.emoji || ""} ${h.name}`.trim()).join(", ")}` : "  • Toutes vos habitudes du jour sont accomplies ! ");
           facts.push(summary.trim());
         } else {
-          facts.push("- 🎯 Aucune habitude enregistrée dans ETHONE (page Habitudes).");
+          facts.push("- Aucune habitude enregistrée dans ETHONE (page Habitudes).");
         }
       }
     } catch {}

@@ -21,7 +21,7 @@ const PACKS: Array<{ id: SoundPack; nameKey: string; name: string; icon: string;
 const CATEGORIES: Array<{ id: SoundVolumeCategory; labelKey: string; label: string; test: SoundType }> = [
   { id: "interface", labelKey: "interfaceVolume", label: "Interface", test: "click" },
   { id: "notifications", labelKey: "notifications", label: "Notifications", test: "notification" },
-  { id: "brain", labelKey: "brainVolume", label: "Brain", test: "brain" },
+  { id: "brain", labelKey: "brainVolume", label: "Hélio", test: "brain" },
   { id: "system", labelKey: "systemVolume", label: "Système", test: "pulse" },
 ];
 

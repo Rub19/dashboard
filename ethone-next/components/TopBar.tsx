@@ -56,7 +56,7 @@ const ROUTE_LABELS: Record<string, string> = {
   "/files": "Fichiers",
   "/settings": "Réglages",
   "/profile": "Profil",
-  "/brain": "Brain",
+  "/helio": "Hélio",
   "/focus": "Focus",
   "/mail": "Mail",
   "/team": "Équipe",
@@ -339,11 +339,11 @@ function DynamicIslandToggle() {
 
 function FeedbackButton() {
   return (
-    <Tooltip label="Assistant Brain & Échange" position="bottom">
+    <Tooltip label="Assistant Hélio & Échange" position="bottom">
       <Link
-        href="/brain"
+        href="/helio"
         className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--inset-radius)] border border-[var(--panel-border)]/70 bg-[var(--surface-raised)]/60 text-[var(--text-muted)] hover:border-[var(--accent-primary)]/40 hover:bg-[var(--surface-hover)] hover:text-[var(--text-primary)] transition-all active:scale-95 cursor-pointer shadow-sm"
-        aria-label="Assistant Brain"
+        aria-label="Assistant Hélio"
       >
         <MessageSquare className="h-[18px] w-[18px]" />
       </Link>

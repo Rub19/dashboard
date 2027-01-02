@@ -36,7 +36,7 @@ export const INTEGRATION_CAPABILITIES: Record<string, ServiceCapabilityDef> = {
     capabilities: [
       "Synchronisation des dépôts et commits récents",
       "Suivi des Pull Requests et issues actives",
-      "Flux d'activité de code pour ETHONE Brain",
+      "Flux d'activité de code pour Hélio",
     ],
     permissions: ["read:user", "repo:status", "public_repo"],
     widgets: ["connections", "productivity"],
@@ -65,7 +65,7 @@ export const INTEGRATION_CAPABILITIES: Record<string, ServiceCapabilityDef> = {
     capabilities: [
       "Synchroniser les rendez-vous du calendrier",
       "Afficher le prochain événement dans la barre d'accueil",
-      "Rappels et notifications proactives de Brain",
+      "Rappels et notifications proactives d'Hélio",
     ],
     permissions: ["calendar.events.readonly", "profile"],
     widgets: ["daystream", "hero"],
@@ -75,7 +75,7 @@ export const INTEGRATION_CAPABILITIES: Record<string, ServiceCapabilityDef> = {
     capabilities: [
       "Parcourir et inspecter vos fichiers Drive dans ETHONE Files",
       "Téléversement cloud direct et quotas de stockage",
-      "Résumés de documents assistés par ETHONE Brain",
+      "Résumés de documents assistés par Hélio",
     ],
     permissions: ["drive.file", "drive.readonly"],
     widgets: ["hero"],
@@ -130,7 +130,7 @@ export const INTEGRATION_CAPABILITIES: Record<string, ServiceCapabilityDef> = {
   notion: {
     capabilities: [
       "Rechercher dans les bases de données et pages",
-      "Résumés de notes pour ETHONE Brain",
+      "Résumés de notes pour Hélio",
     ],
     permissions: ["Pages", "Databases"],
     widgets: ["recent", "connections"],
@@ -152,7 +152,7 @@ export const INTEGRATION_CAPABILITIES: Record<string, ServiceCapabilityDef> = {
     category: "productivity",
   },
   openai: {
-    capabilities: ["Moteur de langage avancé pour ETHONE Brain", "Analyse de documents"],
+    capabilities: ["Moteur de langage avancé pour Hélio", "Analyse de documents"],
     permissions: ["Clé API OpenAI"],
     widgets: ["brain"],
     category: "ai",
@@ -170,7 +170,7 @@ export const INTEGRATION_CAPABILITIES: Record<string, ServiceCapabilityDef> = {
     category: "ai",
   },
   groq: {
-    capabilities: ["Inférence ultra-rapide pour les réponses instantanées de Brain"],
+    capabilities: ["Inférence ultra-rapide pour les réponses instantanées d'Hélio"],
     permissions: ["Clé API Groq"],
     widgets: ["brain"],
     category: "ai",

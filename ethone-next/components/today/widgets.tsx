@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from "react";
 import ClientImage from "@/components/ClientImage";
+import { formatCurrency } from "@/components/CalendarBillingPanel";
 import WidgetFrame from "@/components/today/WidgetFrame";
 import { useFocus } from "@/components/FocusProvider";
 import { useToast } from "@/components/ToastProvider";
@@ -305,7 +306,8 @@ export function BillsWidget(toggle: Toggle) {
     })
     .sort((a, b) => a.due.getTime() - b.due.getTime())
     .slice(0, 5);
-  const money = (amount: number, currency: string) => amount.toLocaleString([], { style: "currency", currency: currency || "EUR" });
+  const { settings } = useSettings();
+  const money = (amount: number, currency: string) => formatCurrency(amount, currency || "€", settings.language);
   const next = bills[0];
   return (
     <WidgetFrame title={i18n("bills")} icon="bills" href="/calendar/" value={next ? money(next.bill.amount, next.bill.currency) : "—"} hint={next ? next.bill.label : i18n("deckBillsEmpty", "Aucune facture")} {...toggle}>

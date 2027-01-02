@@ -76,7 +76,7 @@ export default function MarketplaceHero({
             <div className="flex items-center justify-between gap-2 mb-2.5">
               <span className="inline-flex items-center gap-1.5 rounded-[var(--inset-radius)] border border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/40 px-2 py-0.5 text-[11px] font-bold text-[var(--accent-primary)]">
                 <Brain className="h-3.5 w-3.5 text-[var(--accent-primary)]" />
-                <span>{topPick.match.score}% Match Brain</span>
+                <span>{topPick.match.score}% Match Hélio</span>
               </span>
 
               <button

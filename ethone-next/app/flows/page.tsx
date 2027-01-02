@@ -10,7 +10,7 @@ import { Icon } from "@/lib/icons";
 import { useToast } from "@/components/ToastProvider";
 import Select from "@/components/ui/Select";
 import Input from "@/components/Input";
-import { useBrain } from "@/lib/hooks/useBrain";
+import { useBrainPreferences } from "@/lib/hooks/useBrainPreferences";
 import Button from "@/components/ui/Button";
 import { AUTOMATION_ACTIONS, actionLabel } from "@/lib/brain/automation";
 
@@ -71,7 +71,7 @@ export default function FlowsPage() {
   const [selectedTemplate, setSelectedTemplate] = useState<string>(TEMPLATES[0].id);
   const [newLabel, setNewLabel] = useState("");
   const [activeFlow, setActiveFlow] = useLocalStorage<string>("ethone-active-workspace", "personal");
-  const { automations, addAutomationRule, toggleAutomationRule, removeAutomationRule } = useBrain();
+  const { automations, addAutomationRule, toggleAutomationRule, removeAutomationRule } = useBrainPreferences();
   const [selectedAuto, setSelectedAuto] = useState<Record<string, string>>({});
   const [pendingId, setPendingId] = useState<string | null>(null);
 

@@ -15,7 +15,7 @@ const FEATURES = [
   { icon: NotebookPen, title: "Une page en un clic", body: "Le titre et l'adresse de l'onglet partent dans tes notes ou tes tâches, avec ta session ETHONE habituelle." },
   { icon: Quote, title: "Le passage qui compte", body: "Sélectionne du texte, clic droit : « Enregistrer dans ETHONE » ou « Ajouter comme tâche », avec la source." },
   { icon: Keyboard, title: "Note rapide, partout", body: "Tape une idée dans la popup, ou « eth » puis ton texte dans la barre d'adresse. « eth notes » ouvre directement la page." },
-  { icon: Layers, title: "Ton espace à portée", body: "Accueil, notes, tâches, Brain, calendrier et bot en un clic, ou avec les touches 1 à 6 dans la popup." },
+  { icon: Layers, title: "Ton espace à portée", body: "Accueil, notes, tâches, Hélio, calendrier et bot en un clic, ou avec les touches 1 à 6 dans la popup." },
 ];
 
 const PRIVACY = [

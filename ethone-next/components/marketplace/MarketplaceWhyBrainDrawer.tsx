@@ -25,7 +25,7 @@ export default function MarketplaceWhyBrainDrawer({
 
   const handleFeedback = (type: "useful" | "not-interested") => {
     if (type === "useful") {
-      success("Merci ! Brain adaptera vos futures recommandations.");
+      success("Merci ! Hélio adaptera vos futures recommandations.");
     } else {
       success("Recommandation notée. Moins d'éléments similaires seront proposés.");
     }
@@ -60,7 +60,7 @@ export default function MarketplaceWhyBrainDrawer({
         {/* Brain Score Pill */}
         <div className="flex items-center justify-between rounded-[var(--panel-radius)] border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/20 p-4">
           <div>
-            <span className="text-xs font-semibold text-[var(--accent-primary)]">Score de Compatibilité Brain</span>
+            <span className="text-xs font-semibold text-[var(--accent-primary)]">Score de Compatibilité Hélio</span>
             <p className="text-[11px] text-[var(--accent-primary)]/70 mt-0.5">{match.compatibilityText}</p>
           </div>
           <div className="text-2xl font-black text-[var(--accent-primary)]">
@@ -91,7 +91,7 @@ export default function MarketplaceWhyBrainDrawer({
         <div className="rounded-[var(--inset-radius)] border border-[var(--info)]/20 bg-[var(--info)]/10 p-3 text-[11px] text-[var(--info)]/80 leading-relaxed flex items-center gap-2">
           <ShieldCheck className="h-4 w-4 text-[var(--info)] shrink-0" />
           <span>
-            Le Brain calcule ces critères localement à partir de vos réglages et activités, sans transmettre vos données privées à des tiers.
+            Hélio calcule ces critères localement à partir de vos réglages et activités, sans transmettre vos données privées à des tiers.
           </span>
         </div>
 

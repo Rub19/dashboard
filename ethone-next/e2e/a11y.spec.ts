@@ -32,7 +32,7 @@ const ROUTES = [
   "/spaces/",
   "/system/",
   "/team/",
-  "/brain/",
+  "/helio/",
   "/changelog/",
   "/share/",
   "/drop/",

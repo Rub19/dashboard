@@ -297,12 +297,12 @@ export default function FocusPage() {
             {/* Brain Smart Recommendation Pill */}
             <div className="flex items-center gap-2.5 rounded-[var(--panel-radius)] border border-[var(--accent-primary)]/25 bg-[var(--accent-primary)]/10 px-4 py-2.5 text-xs text-[var(--text-primary)] shadow-sm">
               <Icon name="brain" className="h-4 w-4 text-[var(--accent-primary)] shrink-0" />
-              <span className="text-[var(--text-muted)]">Recommandation Brain :</span>
+              <span className="text-[var(--text-muted)]">Recommandation Hélio :</span>
               <span className="font-semibold text-[var(--text-primary)]">
                 {activeTask
                   ? `Lancez une session sur "${activeTask.title}" avec l'ambiance Pluie pour un focus optimal.`
                   : goalInput
-                    ? `Session en cours sur "${goalInput}". Gardez le cap, Brain analyse votre productivité.`
+                    ? `Session en cours sur "${goalInput}". Gardez le cap, Hélio analyse votre productivité.`
                     : "Associez un objectif ou une tâche à votre session pour maximiser votre flow."}
               </span>
             </div>

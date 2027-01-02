@@ -9,7 +9,7 @@ import type { DockScale, DockGlass } from "@/lib/settings";
 
 const DOCK_PREVIEW_ICONS = [
   { id: "home", labelKey: "home", label: "Accueil", icon: "house" },
-  { id: "brain", label: "Brain", icon: "brain" },
+  { id: "brain", label: "Hélio", icon: "brain" },
   { id: "mail", label: "Mail", icon: "envelope-simple" },
   { id: "files", labelKey: "files", label: "Fichiers", icon: "folder-simple" },
   { id: "notes", labelKey: "notes", label: "Notes", icon: "note" },

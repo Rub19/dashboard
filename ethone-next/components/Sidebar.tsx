@@ -121,7 +121,7 @@ const APPS: AppItem[] = [
   { id: "calendar", href: "/calendar/", icon: SIDEBAR_ICONS.calendar },
   { id: "files", href: "/files/", icon: SIDEBAR_ICONS.files },
   { id: "mail", href: "/mail/", icon: SIDEBAR_ICONS.mail },
-  { id: "brain", href: "/brain/", icon: SIDEBAR_ICONS.brain },
+  { id: "brain", href: "/helio/", icon: SIDEBAR_ICONS.brain },
   { id: "focus", href: "/focus/", icon: SIDEBAR_ICONS.focus },
   { id: "soundscape", href: "/soundscape/", icon: SIDEBAR_ICONS.soundscape },
   { id: "weather", href: "/weather/", icon: SIDEBAR_ICONS.weather },

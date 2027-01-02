@@ -62,7 +62,7 @@ export function parseNoteRequest(prompt: string): NoteRequest {
 
   title = capitalize(title.replace(/^["«“']+|["»”']+$/g, "").trim()).slice(0, 80);
   return {
-    title: title || "Nouvelle note Brain",
+    title: title || "Nouvelle note Hélio",
     content: content ? toMarkdown(content) : null,
   };
 }
@@ -123,8 +123,9 @@ export function parseTaskRequest(prompt: string, now: Date = new Date()): TaskRe
     .replace(/[,;]?\s*(?:c['’]est\s+|c'est\s+)?(?:tr[eè]s\s+)?(?:urgent(?:e)?|asap|important(?:e)?|prioritaire|pas press[ée]e?|quand j['’]ai le temps)\b/gi, " ")
     .replace(/\s+/g, " ")
     .replace(/^[\s,;:.\-–]+|[\s,;:.\-–]+$/g, "")
+    .replace(/\s+(?:pour|avant|d['’]ici|le|ce)$/i, "")
     .trim();
 
-  const title = (rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : "Nouvelle tâche Brain").slice(0, 120);
+  const title = (rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : "Nouvelle tâche Hélio").slice(0, 120);
   return { title, priority, dueDate };
 }

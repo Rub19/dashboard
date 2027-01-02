@@ -156,7 +156,7 @@ function FileCardComponent({
         {file.brainSummary && (
           <div
             className="flex h-6 w-6 items-center justify-center rounded-[var(--inset-radius)] border border-[var(--accent-primary)]/30 bg-[var(--panel-bg)]/[0.85] text-[var(--accent-primary)] shadow-sm backdrop-blur-md"
-            title={`Résumé Brain : ${file.brainSummary}`}
+            title={`Résumé Hélio : ${file.brainSummary}`}
           >
             <Icon name="brain" className="h-3.5 w-3.5" />
           </div>
@@ -287,7 +287,7 @@ function FileCardComponent({
               title={file.brainSummary}
             >
               <Icon name="brain" className="h-2.5 w-2.5" />
-              Brain
+              Hélio
             </span>
           )}
           {file.isFavorite && (

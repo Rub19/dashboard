@@ -28,7 +28,7 @@ import { cn } from "@/lib/utils";
 const FILTERS = [
   { id: "all", key: "tbFAll", label: "Toutes" },
   { id: "unread", key: "tbFUnread", label: "Non lues" },
-  { id: "brain", key: "tbFBrain", label: "Brain" },
+  { id: "brain", key: "tbFHélio", label: "Hélio" },
   { id: "integration", key: "tbFInteg", label: "Intégrations" },
   { id: "system", key: "tbFSystem", label: "Système" },
 ] as const;

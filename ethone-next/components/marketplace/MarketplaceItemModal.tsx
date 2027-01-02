@@ -117,7 +117,7 @@ export default function MarketplaceItemModal({
           {brainMatch && (
             <div className="shrink-0 flex flex-col items-end">
               <span className="inline-flex items-center gap-1.5 rounded-[var(--inset-radius)] border border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/40 px-2.5 py-1 text-xs font-bold text-[var(--accent-primary)] shadow-xs">
-                <span>{brainMatch.score}% Match Brain</span>
+                <span>{brainMatch.score}% Match Hélio</span>
               </span>
               <span className="text-[10px] text-[var(--accent-primary)]/80 mt-1">
                 {brainMatch.compatibilityText}

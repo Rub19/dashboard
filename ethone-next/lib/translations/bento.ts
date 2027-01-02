@@ -6,14 +6,14 @@ export const BENTO_LABELS: Record<Locale, Record<string, string>> = {
   "fr": {
     "tasks": "Tâches",
     "focusTimer": "Focus Timer",
-    "captureBrain": "Capture Brain",
+    "captureBrain": "Capture Hélio",
     "metrics": "Métriques",
     "supportStripe": "Soutenir via Stripe"
   },
   "en": {
     "tasks": "Tasks",
     "focusTimer": "Focus Timer",
-    "captureBrain": "Capture Brain",
+    "captureBrain": "Capture Hélio",
     "metrics": "Metrics",
     "supportStripe": "Support via Stripe"
   },

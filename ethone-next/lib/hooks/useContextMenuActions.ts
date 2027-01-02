@@ -40,7 +40,7 @@ export function useContextMenuActions() {
   }, [startFocus, router]);
 
   const openBrain = useCallback(() => {
-    router.push("/brain/");
+    router.push("/helio/");
   }, [router]);
 
   const cycleWallpaper = useCallback(() => {

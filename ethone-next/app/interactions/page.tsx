@@ -287,15 +287,15 @@ const CATEGORY_MAP: Record<string, string> = {
   fileCreate: "Fichiers & Upload",
   spaceSwitch: "Interface & Navigation",
   uiCustomize: "Interface & Navigation",
-  sync: "Actions IA / Brain",
-  like: "Actions IA / Brain",
-  comment: "Actions IA / Brain",
-  share: "Actions IA / Brain",
+  sync: "Actions IA / Hélio",
+  like: "Actions IA / Hélio",
+  comment: "Actions IA / Hélio",
+  share: "Actions IA / Hélio",
 };
 
 const CATEGORY_META: Record<string, { color: string; icon: React.ElementType }> = {
   "Interface & Navigation": { color: "bg-[var(--accent-primary)]", icon: LayoutGrid },
-  "Actions IA / Brain": { color: "bg-[var(--info)]", icon: Sparkles },
+  "Actions IA / Hélio": { color: "bg-[var(--info)]", icon: Sparkles },
   "Raccourcis & Commandes": { color: "bg-[var(--accent-primary)]", icon: Command },
   "Fichiers & Upload": { color: "bg-amber-400", icon: FileUp },
 };
@@ -372,7 +372,7 @@ export default function InteractionsPage() {
     reactions.forEach((r) => {
       const kind = getKind(r);
       if (new Date(r.created_at).getFullYear() !== selectedYear) return;
-      const cat = CATEGORY_MAP[kind] || "Actions IA / Brain";
+      const cat = CATEGORY_MAP[kind] || "Actions IA / Hélio";
       counts[cat] = (counts[cat] || 0) + 1;
       total += 1;
     });

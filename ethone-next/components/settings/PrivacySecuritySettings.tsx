@@ -31,7 +31,7 @@ export default function PrivacySecuritySettings() {
           <label className="flex items-center justify-between gap-3 rounded-[var(--panel-radius)] border border-[var(--panel-border)] bg-[var(--panel-bg)] p-4">
             <div>
               <p className="text-sm font-semibold text-[var(--text-primary)]">
-                Personnalisation locale Brain
+                Personnalisation locale Hélio
               </p>
               <p className="text-xs text-[var(--text-muted)]">
                 Permet à l&apos;IA d&apos;adapter ses réponses à vos habitudes de travail

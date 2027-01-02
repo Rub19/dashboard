@@ -71,6 +71,7 @@ export function useCloudTasks() {
         dueDate: new Date(next.due_date),
       });
     }
+    return next;
   };
 
   const updateItem = async (id: string, input: Partial<Omit<Item, "id">>) => {

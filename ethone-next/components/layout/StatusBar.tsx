@@ -214,7 +214,7 @@ function StatusPill({ icon, label, value, title, children, onClick, tone = "defa
   );
 }
 
-const AUTO_HIDE_ROUTES = ["/brain", "/focus", "/scratchpad", "/matches", "/mail"];
+const AUTO_HIDE_ROUTES = ["/helio", "/focus", "/scratchpad", "/matches", "/mail"];
 
 export default function StatusBar() {
   const i18n = useI18n();

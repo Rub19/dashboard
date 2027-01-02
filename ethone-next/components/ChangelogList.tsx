@@ -266,7 +266,7 @@ export default function ChangelogList({ entries, limit, compact, className }: Ch
   return (
     <div className={cn("flex flex-col", compact ? "gap-2.5" : "gap-4", className)}>
       {visible.map((entry, index) => (
-        <ChangelogCard key={entry.version} entry={entry} index={index} compact={compact} />
+        <ChangelogCard key={`${entry.version}-${index}`} entry={entry} index={index} compact={compact} />
       ))}
     </div>
   );

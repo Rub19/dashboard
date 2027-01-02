@@ -15,7 +15,7 @@ export const ACTION_EVENTS = Object.freeze({
   "v8.sync.refresh": { source: "ethone", category: "system", icon: "refresh-cw", title: "Synchronisation vérifiée", description: "Les données locales ont été contrôlées." },
   "v8.theme.toggle": { source: "ethone", category: "system", icon: "palette", title: "Thème modifié", description: "L'apparence du système a été adaptée." },
   "v8.appearance.cycle": { source: "ethone", category: "system", icon: "palette", title: "Accent modifié", description: "La couleur active a été adaptée." },
-  "v8.brain.call": { source: "ethone", category: "brain", icon: "brain", title: "Brain sollicité", description: "Une question a été posée à Brain." },
+  "v8.brain.call": { source: "ethone", category: "brain", icon: "brain", title: "Hélio sollicité", description: "Une question a été posée à Hélio." },
 });
 
 export const ROUTE_EVENTS = Object.freeze({
@@ -29,7 +29,7 @@ export const ROUTE_EVENTS = Object.freeze({
   spaces: { category: "work", icon: "layers-3", title: "Spaces ouverts", description: "Vos environnements sont au premier plan." },
   flows: { category: "productivity", icon: "workflow", title: "Flows ouverts", description: "Vos contextes de travail sont au premier plan." },
   widgets: { category: "productivity", icon: "blocks", title: "Widgets ouverts", description: "Vos modules sont au premier plan." },
-  brain: { category: "brain", icon: "brain", title: "Brain ouvert", description: "Votre synthèse contextuelle est au premier plan." },
+  brain: { category: "brain", icon: "brain", title: "Hélio ouvert", description: "Votre synthèse contextuelle est au premier plan." },
   settings: { category: "system", icon: "settings-2", title: "Réglages ouverts", description: "Les préférences du système sont au premier plan." },
 });
 

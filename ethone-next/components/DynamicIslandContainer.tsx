@@ -40,7 +40,7 @@ function viewLabel(view: IslandView, i18n: (key: string, fallback?: string) => s
     case "pomodoro":
       return i18n("pomodoro", "Pomodoro");
     case "brain":
-      return i18n("brain", "Brain");
+      return i18n("brain", "Hélio");
     case "sync":
       return i18n("sync", "Synchronisation");
     case "upload":
@@ -585,7 +585,7 @@ export default function DynamicIslandContainer() {
               className="flex items-center gap-1 hover:opacity-80 transition-opacity"
             >
               <Icon name="brain" pack="phosphor" className="h-3.5 w-3.5 text-[var(--info)] animate-pulse" />
-              <span className="text-xs font-semibold text-[var(--info)]">Brain</span>
+              <span className="text-xs font-semibold text-[var(--info)]">Hélio</span>
             </button>
           )}
         </div>
@@ -616,7 +616,7 @@ export default function DynamicIslandContainer() {
         return (
           <div className={cn(base)}>
             <Icon name="brain" pack="phosphor" className="h-3.5 w-3.5 text-[var(--info)]" />
-            <span className="text-xs font-medium">{i18n("brain", "Brain")}</span>
+            <span className="text-xs font-medium">{i18n("brain", "Hélio")}</span>
           </div>
         );
       case "sync":
@@ -1284,15 +1284,15 @@ export default function DynamicIslandContainer() {
                 </div>
                 <div>
                   <p className="text-sm font-medium text-[var(--text-primary)]">{i18n("brainGenerating", "Génération en cours…")}</p>
-                  <p className="text-xs text-[var(--text-muted)]">{i18n("brainGeneratingHint", "Le Brain réfléchit à votre demande.")}</p>
+                  <p className="text-xs text-[var(--text-muted)]">{i18n("brainGeneratingHint", "Hélio réfléchit à votre demande.")}</p>
                 </div>
                 <button
                   type="button"
-                  onClick={() => router.push("/brain")}
+                  onClick={() => router.push("/helio")}
                   className="flex items-center gap-1.5 rounded-xl bg-[var(--accent-primary)]/15 px-3 py-1.5 text-xs font-medium text-[var(--accent-primary)] transition-colors hover:bg-[var(--accent-primary)]/25"
                 >
                   <Icon name="sparkles" pack="phosphor" className="h-3.5 w-3.5" />
-                  {i18n("openBrain", "Ouvrir le Brain")}
+                  {i18n("openBrain", "Ouvrir Hélio")}
                 </button>
               </div>
             </DynamicIslandView>

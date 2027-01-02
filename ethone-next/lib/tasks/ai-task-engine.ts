@@ -1,5 +1,6 @@
 "use client";
 
+import { askBrainAI } from "@/lib/brain/ai-engine";
 import { type TaskPriority } from "@/components/TasksWidget";
 
 export interface GeneratedTask {
@@ -78,56 +79,22 @@ export const PRESET_TASK_PACKS: TaskSuggestionPack[] = [
 
 export async function generateAITasks(prompt: string): Promise<GeneratedTask[]> {
   if (!prompt.trim()) return [];
-
-  try {
-    const response = await fetch("/api/brain/chat", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        messages: [
-          {
-            role: "user",
-            content: `Génère une liste de 3 à 5 tâches concrètes, précises et directement actionnables à partir de cet objectif : "${prompt}".
-Réponds STRICTEMENT au format JSON pur sans texte avant ou après, sous cette structure :
-[
-  {
-    "title": "Titre précis de la tâche",
-    "category": "Dev" ou "Design" ou "Organisation" ou "Personnel" ou "Projet",
-    "priority": "urgent" ou "high" ou "medium" ou "low",
-    "estimatedMinutes": 15
-  }
-]`,
-          },
-        ],
-      }),
-    });
-
-    if (response.ok) {
-      const data = await response.json();
-      const content = data?.response || data?.choices?.[0]?.message?.content || "";
-      const jsonMatch = content.match(/\[[\s\S]*\]/);
-      if (jsonMatch) {
-        const parsed = JSON.parse(jsonMatch[0]);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed.map((item) => ({
-            title: String(item.title || "Tâche sans titre"),
-            category: String(item.category || "Général"),
-            priority: ["urgent", "high", "medium", "low"].includes(item.priority)
-              ? item.priority
-              : "medium",
-            estimatedMinutes: Number(item.estimatedMinutes) || 15,
-          }));
-        }
-      }
-    }
-  } catch (err) {
-    console.warn("AI Task Generation error, using fallback template:", err);
-  }
-
-  // Fallback intelligent
-  return [
-    { title: `Analyser et préparer : ${prompt}`, category: "Projet", priority: "high", estimatedMinutes: 15 },
-    { title: `Exécuter le plan d'action principal`, category: "Travail", priority: "urgent", estimatedMinutes: 30 },
-    { title: `Vérifier, tester et finaliser les livrables`, category: "Contrôle", priority: "medium", estimatedMinutes: 15 },
-  ];
+  const { content } = await askBrainAI({
+    systemPrompt: `Tu prépares des listes de tâches. Réponds uniquement avec un tableau JSON de 3 à 5 objets, sans texte autour : [{"title":"tâche concrète","priority":"urgent|high|medium|low","estimatedMinutes":15}]`,
+    messages: [{ role: "user", content: prompt }],
+  });
+  const list = /\[[\s\S]*\]/.exec(content);
+  const parsed: unknown = list ? JSON.parse(list[0]) : null;
+  if (!Array.isArray(parsed)) throw new Error("invalid_plan");
+  const tasks = parsed
+    .filter((item) => item && typeof item.title === "string" && item.title.trim())
+    .slice(0, 8)
+    .map((item) => ({
+      title: item.title.trim(),
+      category: "",
+      priority: ["urgent", "high", "medium", "low"].includes(item.priority) ? item.priority : "medium",
+      estimatedMinutes: Number(item.estimatedMinutes) || undefined,
+    }));
+  if (!tasks.length) throw new Error("invalid_plan");
+  return tasks;
 }

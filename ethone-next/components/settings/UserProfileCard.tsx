@@ -136,7 +136,7 @@ export default function UserProfileCard({
               {/* Active Badge */}
               <div className="inline-flex items-center gap-1.5 rounded-full border border-[var(--success)]/30 bg-[var(--success)]/10 px-2 py-0.5 text-[var(--success)]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[var(--success)]" />
-                <span className="text-[10px] font-semibold">{badgeId === "founder" ? "Founder" : badgeId === "developer" ? "Developer" : badgeId === "brain-master" ? "Brain Master" : badgeId === "power-user" ? "Power User" : "Vérifié"}</span>
+                <span className="text-[10px] font-semibold">{badgeId === "founder" ? "Founder" : badgeId === "developer" ? "Developer" : badgeId === "brain-master" ? "Hélio Master" : badgeId === "power-user" ? "Power User" : "Vérifié"}</span>
               </div>
               {/* Status badge */}
               <div className={cn("inline-flex items-center gap-1.5 rounded-full border border-[var(--panel-border)] px-2 py-0.5", statusConfig.bg, statusConfig.text)}>

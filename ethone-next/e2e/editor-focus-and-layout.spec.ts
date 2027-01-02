@@ -47,7 +47,7 @@ test("editor focus and full-height layout on notes, tasks and brain", async ({ p
   expect(taskFormBoxShadow).not.toContain("rgb(52, 211, 153)");
 
   // Brain: textarea focus
-  await page.goto("/brain");
+  await page.goto("/helio");
   await page.waitForLoadState("networkidle");
   const brainInput = page.locator('textarea[data-testid="brain-input"]').first();
   await brainInput.click();

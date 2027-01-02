@@ -684,7 +684,6 @@ EXEMPLE STRICT DE SORTIE EN 4 CARTES (Respecte cette structure avec retours à l
         const aiResponse = await askBrainAI({
           messages: nextMessages.map((m) => ({ role: m.role, content: m.content })),
           systemPrompt,
-          modelId: "auto",
           temperature: 0.5,
           maxTokens: 1200,
         });

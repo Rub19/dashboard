@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.5.0 — 2027-01-02
+
+**Hélio remplace Brain**
+
+- Brain devient Hélio : nouveau nom, nouvelle page et nouveau moteur.
+- Hélio connaît tes vraies tâches, ton agenda, tes notes et tes factures, et tu choisis ce qu’il peut utiliser.
+- Il ajoute des tâches, des notes et des événements, et chaque action peut s’annuler.
+- Mode vocal avec un soleil qui bouge avec ta voix, et réponses qui s’écrivent sous tes yeux.
+- Plus de réponses toutes faites : si l’IA est en panne, Hélio le dit.
+- Tes questions ne passent plus par un service extérieur non prévu.
+- Les panneaux et la pastille de version ne recouvrent plus le contenu.
+
 ## v2.4.0 — 2027-01-02
 
 **Nouveau visage d’Ethone**

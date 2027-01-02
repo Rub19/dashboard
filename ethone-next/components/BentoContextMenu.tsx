@@ -174,7 +174,7 @@ const BentoContextMenu = forwardRef<HTMLDivElement, BentoContextMenuProps>(
         {
           kind: "item",
           id: "brain",
-          label: "Poser une question à Brain IA",
+          label: "Poser une question à Hélio IA",
           icon: Sparkles,
           shortcut: "B",
           action: actions.openBrain,

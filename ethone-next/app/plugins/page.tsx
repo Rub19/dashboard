@@ -237,7 +237,7 @@ export default function PluginsPage() {
     { id: "theme", label: "Thèmes", icon: Palette },
     { id: "layout", label: "Layouts", icon: LayoutGrid },
     { id: "automation", label: "Automatisations", icon: Zap },
-    { id: "brain", label: "Brain Plugins", icon: Bot },
+    { id: "brain", label: "Hélio Plugins", icon: Bot },
     { id: "installed", label: "Installés", icon: Download, count: Object.keys(installed).length },
     { id: "favorites", label: "Favoris", icon: Heart, count: favorites.length },
     {
@@ -265,7 +265,7 @@ export default function PluginsPage() {
             </span>
           </h1>
           <p className="text-xs text-[var(--text-muted)]">
-            Explorez, personnalisez et faites évoluer votre environnement de travail avec le moteur cognitif Brain.
+            Explorez, personnalisez et faites évoluer votre environnement de travail avec le moteur cognitif Hélio.
           </p>
         </div>
 
@@ -306,7 +306,7 @@ export default function PluginsPage() {
           <div className="flex items-center gap-2 text-[var(--accent-primary)]">
             <Brain className="h-4 w-4 text-[var(--accent-primary)] shrink-0" />
             <span>
-              <strong>Intention Brain détectée :</strong> {searchIntent.intentLabel}
+              <strong>Intention Hélio détectée :</strong> {searchIntent.intentLabel}
             </span>
           </div>
 
@@ -399,7 +399,7 @@ export default function PluginsPage() {
               size="sm"
               className="min-w-0 max-w-52 flex-1"
               options={[
-                { id: "recommended", label: "Recommandé (Brain Match)" },
+                { id: "recommended", label: "Recommandé (Hélio Match)" },
                 { id: "popular", label: "Plus populaires" },
                 { id: "rating", label: "Mieux notés" },
                 { id: "newest", label: "Récents" },

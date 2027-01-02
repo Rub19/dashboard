@@ -23,7 +23,7 @@
   ],
   "shortcuts": [
     { "name": "Dashboard", "short_name": "Dashboard", "url": "/", "icons": [{ "src": "/icons/ethone-icon-192.png", "sizes": "192x192", "type": "image/png" }] },
-    { "name": "Brain", "short_name": "Brain", "url": "/brain", "icons": [{ "src": "/icons/ethone-icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Hélio", "short_name": "Hélio", "url": "/helio", "icons": [{ "src": "/icons/ethone-icon-192.png", "sizes": "192x192", "type": "image/png" }] },
     { "name": "Settings", "short_name": "Settings", "url": "/settings", "icons": [{ "src": "/icons/ethone-icon-192.png", "sizes": "192x192", "type": "image/png" }] }
   ],
   "categories": ["productivity", "utilities"],

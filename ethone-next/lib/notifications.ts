@@ -46,8 +46,8 @@ const CATEGORIES: NotificationCategoryConfig[] = [
         textInput: { buttonTitle: "Envoyer", placeholder: "Votre idée..." },
       },
     ],
-    hiddenPreviewsBodyPlaceholder: "%u messages Brain",
-    categorySummaryFormat: "%u messages Brain",
+    hiddenPreviewsBodyPlaceholder: "%u messages Hélio",
+    categorySummaryFormat: "%u messages Hélio",
   },
   {
     id: "ETHONE_CALENDAR",

@@ -20,7 +20,7 @@ const DOCK_LABELS: Record<string, string> = {
   plugins: "Plugins",
   spaces: "Spaces",
   flows: "Flows",
-  brain: "Brain",
+  brain: "Hélio",
   focus: "Focus",
   weather: "Météo",
   team: "Équipe",

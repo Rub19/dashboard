@@ -63561,4 +63561,69 @@ CHANGELOG_BY_LANG.en.unshift(v2_4_0_en);
 CHANGELOG_BY_LANG.es.unshift(v2_4_0_es);
 CHANGELOG_BY_LANG.de.unshift(v2_4_0_de);
 
+const v2_5_0_fr: ChangelogEntry = {
+  version: "v2.5.0",
+  date: "2027-01-02",
+  title: "Hélio remplace Brain",
+  items: [
+    "Brain devient Hélio : nouveau nom, nouvelle page et nouveau moteur.",
+    "Hélio connaît tes vraies tâches, ton agenda, tes notes et tes factures, et tu choisis ce qu’il peut utiliser.",
+    "Il ajoute des tâches, des notes et des événements, et chaque action peut s’annuler.",
+    "Mode vocal avec un soleil qui bouge avec ta voix, et réponses qui s’écrivent sous tes yeux.",
+    "Plus de réponses toutes faites : si l’IA est en panne, Hélio le dit.",
+    "Tes questions ne passent plus par un service extérieur non prévu.",
+    "Les panneaux et la pastille de version ne recouvrent plus le contenu.",
+  ],
+};
+
+const v2_5_0_en: ChangelogEntry = {
+  version: "v2.5.0",
+  date: "2027-01-02",
+  title: "Hélio replaces Brain",
+  items: [
+    "Brain becomes Hélio: new name, new page and new engine.",
+    "Hélio knows your real tasks, calendar, notes and bills, and you choose what it can use.",
+    "It adds tasks, notes and events, and every action can be undone.",
+    "Voice mode with a sun that moves with your voice, and answers written before your eyes.",
+    "No more canned answers: if the AI is down, Hélio says so.",
+    "Your questions no longer go through an unplanned outside service.",
+    "Panels and the version badge no longer cover content.",
+  ],
+};
+
+const v2_5_0_es: ChangelogEntry = {
+  version: "v2.5.0",
+  date: "2027-01-02",
+  title: "Hélio sustituye a Brain",
+  items: [
+    "Brain pasa a ser Hélio: nuevo nombre, nueva página y nuevo motor.",
+    "Hélio conoce tus tareas, agenda, notas y facturas reales, y tú eliges qué puede usar.",
+    "Añade tareas, notas y eventos, y cada acción se puede deshacer.",
+    "Modo de voz con un sol que se mueve con tu voz y respuestas que se escriben ante ti.",
+    "Sin respuestas prefabricadas: si la IA falla, Hélio lo dice.",
+    "Tus preguntas ya no pasan por un servicio externo no previsto.",
+    "Los paneles y la etiqueta de versión ya no tapan el contenido.",
+  ],
+};
+
+const v2_5_0_de: ChangelogEntry = {
+  version: "v2.5.0",
+  date: "2027-01-02",
+  title: "Hélio ersetzt Brain",
+  items: [
+    "Aus Brain wird Hélio: neuer Name, neue Seite und neuer Motor.",
+    "Hélio kennt deine echten Aufgaben, Termine, Notizen und Rechnungen, und du bestimmst, was genutzt wird.",
+    "Es legt Aufgaben, Notizen und Termine an, und jede Aktion lässt sich rückgängig machen.",
+    "Sprachmodus mit einer Sonne, die sich mit deiner Stimme bewegt, und Antworten, die vor deinen Augen entstehen.",
+    "Keine vorgefertigten Antworten mehr: Ist die KI gestört, sagt Hélio es.",
+    "Deine Fragen laufen nicht mehr über einen ungeplanten externen Dienst.",
+    "Fenster und Versionsanzeige verdecken keine Inhalte mehr.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v2_5_0_fr);
+CHANGELOG_BY_LANG.en.unshift(v2_5_0_en);
+CHANGELOG_BY_LANG.es.unshift(v2_5_0_es);
+CHANGELOG_BY_LANG.de.unshift(v2_5_0_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

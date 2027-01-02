@@ -11,7 +11,7 @@ const SIDEBAR_ROUTES = [
   "/calendar/",
   "/files/",
   "/mail/",
-  "/brain/",
+  "/helio/",
   "/focus/",
   "/activity/",
   "/settings/",

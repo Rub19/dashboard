@@ -46,7 +46,7 @@ function currencyCode(symbol: string) {
   return CURRENCIES.find((c) => c.id === symbol)?.code ?? (symbol.length === 3 ? symbol : "EUR");
 }
 
-function formatCurrency(amount: number, currency: string, locale: string) {
+export function formatCurrency(amount: number, currency: string, locale: string) {
   const code = currencyCode(currency);
   try {
     return new Intl.NumberFormat(locale, { style: "currency", currency: code }).format(amount);

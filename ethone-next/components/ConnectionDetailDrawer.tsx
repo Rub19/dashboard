@@ -733,7 +733,7 @@ export default function ConnectionDetailDrawer({
                   </div>
 
                   <div className="rounded-[var(--inset-radius)] border border-[var(--panel-border)] bg-[var(--surface-raised)]/40 p-3">
-                    <span className="text-[10px] text-[var(--text-muted)]">Intégration Brain</span>
+                    <span className="text-[10px] text-[var(--text-muted)]">Intégration Hélio</span>
                     <span className="mt-1 block font-semibold text-[var(--accent-primary)]">
                       Active
                     </span>
@@ -743,7 +743,7 @@ export default function ConnectionDetailDrawer({
 
               {/* Capabilities */}
               {capabilities.length > 0 && (
-                <Section title="Fonctionnalités & Intégration Brain">
+                <Section title="Fonctionnalités & Intégration Hélio">
                   <div className="space-y-1.5">
                     {capabilities.map((c) => (
                       <div

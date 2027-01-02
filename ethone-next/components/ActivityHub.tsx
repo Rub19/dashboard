@@ -104,7 +104,7 @@ const CATEGORY_CHIPS: ChipDef[] = [
   { id: "gaming", label: "Gaming", match: (e) => /discord|steam/i.test(e.source) },
   { id: "media", label: "Média", match: (e) => /spotify|youtube/i.test(e.source) },
   { id: "development", label: "Développement", match: (e) => /github|gitlab/i.test(e.source) },
-  { id: "brain", label: "Brain", match: (e) => e.category === "brain" },
+  { id: "brain", label: "Hélio", match: (e) => e.category === "brain" },
   { id: "settings", label: "Réglages", match: (e) => e.category === "system" && /settings|theme|appearance/.test(e.eventType || "") },
   { id: "security", label: "Sécurité", match: (e) => /password|otp|passkey|login|new.device/i.test(e.eventType || "") },
   { id: "sessions", label: "Sessions", match: (e) => (e.eventType || "").startsWith("route:home") },
@@ -976,7 +976,7 @@ export default function ActivityHub() {
           <Card padding="md">
             <div className="mb-3 flex items-center gap-2">
               <Lightbulb className="h-4 w-4 text-[var(--accent-primary)]" />
-              <h2 className="text-sm font-semibold text-[var(--text-primary)]">{i18n("brainInsights", "Brain Insights")}</h2>
+              <h2 className="text-sm font-semibold text-[var(--text-primary)]">{i18n("brainInsights", "Hélio")}</h2>
             </div>
             {insights.length === 0 ? (
               <p className="text-xs text-[var(--text-muted)]">
@@ -1155,8 +1155,8 @@ export default function ActivityHub() {
                 </Button>
               )}
               {selectedEvent.category === "brain" && (
-                <Button size="sm" variant="secondary" onClick={() => { setSelectedEvent(null); router.push("/brain"); }}>
-                  Consulter ETHONE Brain
+                <Button size="sm" variant="secondary" onClick={() => { setSelectedEvent(null); router.push("/helio"); }}>
+                  Consulter Hélio
                 </Button>
               )}
               {/discord|spotify|github|steam/i.test(selectedEvent.source) && (

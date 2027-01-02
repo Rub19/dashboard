@@ -139,7 +139,7 @@ export const WIDGET_REGISTRY: Record<string, WidgetManifest> = {
   brain: {
     id: "brain",
     version: "2.0.0",
-    name: "ETHONE Brain Intelligence",
+    name: "Hélio Intelligence",
     description: "Centre d'analyse cognitive avec suggestions proactives et résumé des priorités.",
     category: "ethone",
     icon: "brain",

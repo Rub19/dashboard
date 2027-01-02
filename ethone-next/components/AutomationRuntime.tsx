@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import { useBrain } from "@/lib/hooks/useBrain";
+import { useAutomationRunner } from "@/lib/hooks/useBrainPreferences";
 import { useLocalStorage } from "@/lib/hooks/useLocalStorage";
 
 function formatTime(date: Date) {
@@ -11,31 +11,28 @@ function formatTime(date: Date) {
 
 function routeFromPathname(pathname: string) {
   const parts = pathname.split("/").filter(Boolean);
-  return parts[0] || "home";
+  return parts[0] === "helio" ? "brain" : parts[0] || "home";
 }
 
 export default function AutomationRuntime() {
   const pathname = usePathname();
-  const { runAutomations } = useBrain();
-  const [activeFlow] = useLocalStorage<string>("ethone-active-workspace", "personal");
-  const mounted = useRef(false);
+  const run = useAutomationRunner();
+  const [space, setSpace] = useLocalStorage<string>("ethone-active-workspace", "personal");
 
   useEffect(() => {
-    if (!mounted.current) {
-      mounted.current = true;
-      return;
-    }
-    const route = routeFromPathname(pathname);
-    runAutomations({ route, space: activeFlow, localTime: formatTime(new Date()) });
-  }, [pathname, activeFlow, runAutomations]);
+    const change = (event: Event) => setSpace((event as CustomEvent<string>).detail);
+    window.addEventListener("ethone:workspace", change);
+    return () => window.removeEventListener("ethone:workspace", change);
+  }, [setSpace]);
 
   useEffect(() => {
+    const check = () => run({ route: routeFromPathname(pathname), space, localTime: formatTime(new Date()) });
+    check();
     const id = setInterval(() => {
-      if (typeof document !== "undefined" && document.hidden) return;
-      runAutomations({ route: routeFromPathname(pathname), space: activeFlow, localTime: formatTime(new Date()) });
+      if (!document.hidden) check();
     }, 15000);
     return () => clearInterval(id);
-  }, [pathname, activeFlow, runAutomations]);
+  }, [pathname, space, run]);
 
   return null;
 }

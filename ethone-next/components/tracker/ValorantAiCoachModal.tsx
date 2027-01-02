@@ -102,7 +102,7 @@ ${facts}`;
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={isEnglish ? "AI Gaming Coach — ETHONE Brain" : "Coach Gaming IA — ETHONE Brain"}
+      title={isEnglish ? "AI Gaming Coach — Hélio" : "Coach Gaming IA — Hélio"}
       description={isEnglish ? "Generate tactical recommendations and training routines based exclusively on your real match statistics." : "Générez des recommandations tactiques et des routines d'entraînement basées exclusivement sur vos statistiques réelles."}
       size="lg"
       hideFooter

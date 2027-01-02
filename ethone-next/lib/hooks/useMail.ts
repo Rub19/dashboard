@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { fetchWorker, WorkerError } from "@/lib/api";
 import { fetchWorkerCached } from "@/lib/hooks/useCachedFetch";
 import { useMailCache } from "./useMailCache";
@@ -170,9 +170,10 @@ export function useMail() {
   const [pushSubscriptions, setPushSubscriptions] = useState<MailPushSubscription[]>([]);
   const [lists, setLists] = useState<MailList[]>([]);
   const { cache } = useMailCache();
-  const [cacheLoaded, setCacheLoaded] = useState(false);
+  const latest = useRef(0);
 
   const fetchMessages = useCallback(async () => {
+    const turn = ++latest.current;
     setLoading(true);
     setError(null);
     try {
@@ -190,8 +191,9 @@ export function useMail() {
       }
 
       const list = Array.isArray(res?.data) ? res.data : [];
+      if (turn !== latest.current) return;
       setMessages(list);
-      if (typeof res?.meta?.unread === "number") {
+      if (folder === "inbox" && !label && !searchTerm && typeof res?.meta?.unread === "number") {
         setUnread(res.meta.unread);
       }
       if (cache && !search.trim()) {
@@ -199,27 +201,35 @@ export function useMail() {
         await cache.putMessages(cacheKey, list);
       }
     } catch (err) {
-      setError(err instanceof Error ? err : new Error(String(err)));
+      if (turn === latest.current) setError(err instanceof Error ? err : new Error(String(err)));
     } finally {
-      setLoading(false);
+      if (turn === latest.current) setLoading(false);
     }
   }, [folder, label, search, cache]);
 
+  const view = `${folder}:${label ?? ""}`;
+  const [shownView, setShownView] = useState(view);
+  if (shownView !== view) {
+    setShownView(view);
+    setMessages([]);
+    setLoading(true);
+  }
+
   useEffect(() => {
-    async function init() {
-      setLoading(true);
-      if (cache && !cacheLoaded && !search.trim()) {
-        const cacheKey = label ? `${folder}:${label}` : folder;
-        const cached = await cache.getMessages(cacheKey);
-        if (Array.isArray(cached) && cached.length) {
-          setMessages(cached as MailMessage[]);
-        }
-        setCacheLoaded(true);
-      }
-      await fetchMessages();
+    let live = true;
+    let served = false;
+    if (cache && !search.trim()) {
+      void cache.getMessages(label ? `${folder}:${label}` : folder).then((cached) => {
+        if (live && !served && Array.isArray(cached) && cached.length) setMessages(cached as MailMessage[]);
+      }).catch(() => {});
     }
-    init();
-  }, [fetchMessages, cache, cacheLoaded, folder, label, search]);
+    void fetchMessages().then(() => {
+      served = true;
+    });
+    return () => {
+      live = false;
+    };
+  }, [fetchMessages, cache, folder, label, search]);
 
   useLivePoll(fetchMessages, { minGapMs: 30000 });
 
@@ -367,21 +377,32 @@ export function useMail() {
     return res?.data;
   }
 
+  async function getDraft(id: string) {
+    const res = await fetchWorker("/api/mail/drafts");
+    const list = Array.isArray(res?.data) ? (res.data as MailMessage[]) : [];
+    return list.find((draft) => draft.id === id) ?? null;
+  }
+
   async function deleteDraft(id: string) {
     await fetchWorker("/api/mail/drafts", { method: "DELETE", body: JSON.stringify({ id }) });
     await fetchMessages();
   }
 
   async function setFlags(ids: string[], flags: { is_read?: boolean; is_starred?: boolean; is_important?: boolean }) {
+    const touched = messages.filter((m) => ids.includes(m.id));
+    setMessages((list) => list.map((m) => (ids.includes(m.id) ? { ...m, ...flags } : m)));
+    if (folder === "inbox" && typeof flags.is_read === "boolean") {
+      const changed = touched.filter((m) => m.is_read !== flags.is_read).length;
+      setUnread((count) => Math.max(0, count + (flags.is_read ? -changed : changed)));
+    }
     await Promise.all(
       ids.map((id) => fetchWorker("/api/mail/read", { method: "POST", body: JSON.stringify({ id, ...flags }) }))
-    );
-    await fetchMessages();
+    ).finally(fetchMessages);
   }
 
   async function moveMessages(ids: string[], target: string) {
-    await fetchWorker("/api/mail/move", { method: "POST", body: JSON.stringify({ ids, folder: target }) });
-    await fetchMessages();
+    setMessages((list) => list.filter((m) => !ids.includes(m.id)));
+    await fetchWorker("/api/mail/move", { method: "POST", body: JSON.stringify({ ids, folder: target }) }).finally(fetchMessages);
   }
 
   async function bulkAction(ids: string[], action: string, target?: string) {
@@ -501,7 +522,7 @@ export function useMail() {
     } catch (err: unknown) {
       if (err instanceof WorkerError) {
         if (err.detail === "alias_unavailable" || err.message?.toLowerCase().includes("param") || err.status === 400) {
-          throw new Error("Cette adresse email est déjà prise ou indisponible. Veuillez en choisir une autre.");
+          throw new Error("alias_unavailable");
         }
       }
       throw err;
@@ -693,6 +714,7 @@ export function useMail() {
     getThread,
     sendMail,
     saveDraft,
+    getDraft,
     deleteDraft,
     setFlags,
     moveMessages,

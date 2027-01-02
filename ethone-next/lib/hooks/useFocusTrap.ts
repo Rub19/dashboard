@@ -11,14 +11,15 @@ export function useFocusTrap<T extends HTMLElement>(enabled: boolean) {
     if (!enabled || !ref.current) return;
     const container = ref.current;
     previouslyFocused.current = document.activeElement as HTMLElement | null;
-    const elements = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-      (el) => !el.hasAttribute("disabled") && !el.getAttribute("aria-disabled")
-    );
-    const first = elements[0];
-    first?.focus();
+    const focusable = () =>
+      Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
+        (el) => !el.hasAttribute("disabled") && !el.getAttribute("aria-disabled")
+      );
+    (container.querySelector<HTMLElement>("[data-autofocus]") ?? focusable()[0])?.focus();
 
     function onKeyDown(event: KeyboardEvent) {
       if (event.key !== "Tab") return;
+      const elements = focusable();
       if (elements.length === 0) return;
       const active = document.activeElement as HTMLElement;
       const currentIndex = elements.indexOf(active);

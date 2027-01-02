@@ -1,12 +1,15 @@
 "use client";
 
 import { createContext, useContext, useCallback, useMemo, useRef } from "react";
+import { usePathname } from "next/navigation";
 import { toast as sonnerToast, Toaster } from "sonner";
 import { Icon } from "@/lib/icons";
 import { useSound } from "@/lib/sound";
 import { useI18n } from "@/lib/hooks/useI18n";
 import { useIsMobile } from "@/lib/hooks/useMediaQuery";
 import { useNotifications } from "@/lib/hooks/useNotifications";
+import Note from "@/components/Note";
+import { isBotSurface } from "@/lib/skins";
 import RichToast, { type RichToastVariant } from "@/components/RichToast";
 import FlagIcon, { LANGUAGE_LABELS, type Language } from "@/components/FlagIcon";
 import DiscordIcon from "@/components/DiscordIcon";
@@ -126,6 +129,8 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   const { play } = useSound();
   const i18n = useI18n();
   const isMobile = useIsMobile();
+  const pathname = usePathname();
+  const onBot = isBotSurface(pathname, typeof window === "undefined" ? "" : window.location.hostname);
   const { add: addNotification } = useNotifications();
   const activeDedups = useRef<Map<string, string>>(new Map());
   const lastNotified = useRef<Map<string, number>>(new Map());
@@ -182,7 +187,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
       // Render ultra-sleek RichToast for all notifications
       const toastId = sonnerToast.custom(
-        () => (
+        (toastKey) => onBot ? (
           <RichToast
             icon={input.icon || defaultIconFor(type)}
             title={title}
@@ -192,8 +197,19 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             duration={duration}
             badge={input.badge}
           />
+        ) : (
+          <Note
+            icon={input.icon || defaultIconFor(type)}
+            title={title}
+            description={description}
+            variant={input.variant || (type as RichToastVariant)}
+            action={input.action}
+            badge={input.badge}
+            onClose={() => sonnerToast.dismiss(toastKey)}
+            closeLabel={i18n("close", "Fermer")}
+          />
         ),
-        { duration, className: "w-full max-w-[23rem] bg-transparent border-0 shadow-none p-0" }
+        { duration, className: onBot ? "w-full max-w-[23rem] bg-transparent border-0 shadow-none p-0" : "note-slot" }
       );
 
       const id = String(toastId);
@@ -211,7 +227,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
       return id;
     },
-    [play, addNotification]
+    [play, addNotification, onBot, i18n]
   );
 
   const success = useCallback(
@@ -503,11 +519,11 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={api}>
       {children}
       <Toaster
-        position={isMobile ? "bottom-center" : "bottom-right"}
+        position={onBot ? (isMobile ? "bottom-center" : "bottom-right") : "top-center"}
         closeButton={false}
-        expand
+        expand={onBot}
         visibleToasts={4}
-        offset={isMobile ? "1.25rem" : "3.25rem"}
+        offset={onBot ? (isMobile ? "1.25rem" : "3.25rem") : "max(16px, env(safe-area-inset-top))"}
         gap={10}
         toastOptions={{
           unstyled: true,

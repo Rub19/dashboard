@@ -19,7 +19,7 @@ import { FocusProvider } from "@/components/FocusProvider";
 import { SoundProvider } from "@/lib/sound";
 import { ToastProvider } from "@/context/ToastContext";
 import OfflineIndicator from "@/components/OfflineIndicator";
-import VersionUpdateToast from "@/components/VersionUpdateToast";
+import UpdateNotice from "@/components/UpdateNotice";
 import CookieConsentBanner from "@/components/legal/CookieConsentBanner";
 import HtmlLang from "@/components/HtmlLang";
 import CommandPaletteProvider from "@/components/CommandPaletteProvider";
@@ -157,7 +157,7 @@ export default function RootLayout({
                           <ServiceWorker />
                           <NotificationBridge />
                           <RawKeySync />
-                          <VersionUpdateToast />
+                          <UpdateNotice />
                           <CookieConsentBanner />
                           <OAuthHandler />
                           <UploadQueueProvider>

@@ -63626,4 +63626,65 @@ CHANGELOG_BY_LANG.en.unshift(v2_5_0_en);
 CHANGELOG_BY_LANG.es.unshift(v2_5_0_es);
 CHANGELOG_BY_LANG.de.unshift(v2_5_0_de);
 
+const v2_6_0_fr: ChangelogEntry = {
+  version: "v2.6.0",
+  date: "2027-01-02",
+  title: "Mail et notifications refaits",
+  items: [
+    "Page Mail refaite de zéro : dossiers, liste par jour, lecture en grand et réponse rapide.",
+    "Le message s’envole quand tu l’envoies, et « Annuler » rattrape un archivage.",
+    "Les brouillons se rouvrent, et le dossier Suivis affiche enfin ses mails.",
+    "Nouveau centre de notifications, regroupé par service, à balayer sur téléphone.",
+    "Nouvelle bannière de mise à jour et nouveaux messages en haut de l’écran.",
+    "Sécurité : un mail piégé ne peut plus s’ouvrir hors de son cadre protégé.",
+  ],
+};
+
+const v2_6_0_en: ChangelogEntry = {
+  version: "v2.6.0",
+  date: "2027-01-02",
+  title: "Mail and notifications rebuilt",
+  items: [
+    "Mail page rebuilt from scratch: folders, list by day, full reading view and quick reply.",
+    "Your message flies away when sent, and Undo brings back an archived mail.",
+    "Drafts open again, and the Starred folder finally shows its mail.",
+    "New notification centre, grouped by service, with swipe on phones.",
+    "New update banner and new messages at the top of the screen.",
+    "Security: a malicious mail can no longer open outside its protected frame.",
+  ],
+};
+
+const v2_6_0_es: ChangelogEntry = {
+  version: "v2.6.0",
+  date: "2027-01-02",
+  title: "Correo y notificaciones rehechos",
+  items: [
+    "Página de correo rehecha desde cero: carpetas, lista por día, lectura amplia y respuesta rápida.",
+    "El mensaje sale volando al enviarlo, y Deshacer recupera un correo archivado.",
+    "Los borradores se vuelven a abrir y Destacados muestra por fin sus correos.",
+    "Nuevo centro de notificaciones, agrupado por servicio, con deslizamiento en el móvil.",
+    "Nuevo aviso de actualización y nuevos mensajes en la parte superior.",
+    "Seguridad: un correo malicioso ya no puede abrirse fuera de su marco protegido.",
+  ],
+};
+
+const v2_6_0_de: ChangelogEntry = {
+  version: "v2.6.0",
+  date: "2027-01-02",
+  title: "Mail und Mitteilungen neu gebaut",
+  items: [
+    "Mail-Seite komplett neu: Ordner, Liste nach Tagen, große Leseansicht und Schnellantwort.",
+    "Die Nachricht fliegt beim Senden davon, und Rückgängig holt Archiviertes zurück.",
+    "Entwürfe lassen sich wieder öffnen, und Markiert zeigt endlich seine Mails.",
+    "Neue Mitteilungszentrale, nach Dienst gruppiert, mit Wischen am Handy.",
+    "Neuer Update-Hinweis und neue Meldungen oben am Bildschirm.",
+    "Sicherheit: Eine schädliche Mail kann nicht mehr außerhalb ihres geschützten Rahmens geöffnet werden.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v2_6_0_fr);
+CHANGELOG_BY_LANG.en.unshift(v2_6_0_en);
+CHANGELOG_BY_LANG.es.unshift(v2_6_0_es);
+CHANGELOG_BY_LANG.de.unshift(v2_6_0_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

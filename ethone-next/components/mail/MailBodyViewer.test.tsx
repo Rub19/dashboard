@@ -98,36 +98,41 @@ describe("MailBodyViewer Component", () => {
     const iframe = screen.getByTitle("Message m-1");
     expect(iframe).toBeTruthy();
     expect(iframe.getAttribute("sandbox")).toBe("allow-popups allow-popups-to-escape-sandbox allow-same-origin");
-    expect(screen.getByText("Rendu isolé & assaini")).toBeTruthy();
   });
 
   it("permet de basculer en mode texte brut", async () => {
     await act(async () => {
       render(<MailBodyViewer msg={mockMessage} />);
     });
-    const toggleButton = screen.getByText("Texte brut");
+    const toggleButton = screen.getByText("Texte seul");
     await act(async () => {
       fireEvent.click(toggleButton);
     });
-    expect(screen.getByText("Rendu HTML")).toBeTruthy();
+    expect(screen.getByText("Mise en page")).toBeTruthy();
     expect(screen.getByText("Votre candidature à Claude Startups")).toBeTruthy();
   });
 
-  it("permet d'alterner entre le thème Ethone et le fond clair original", async () => {
+  it("garde le fond clair d'un mail mis en page et permet d'en changer", async () => {
     await act(async () => {
       render(<MailBodyViewer msg={mockMessage} />);
     });
-    expect(screen.getByText("Thème Ethone")).toBeTruthy();
-    const themeButton = screen.getByTitle("Basculer sur fond clair (original)");
+    const frame = screen.getByTitle("Message m-1");
+    expect(frame.getAttribute("data-paper")).toBe("true");
     await act(async () => {
-      fireEvent.click(themeButton);
+      fireEvent.click(screen.getByText("Couleurs d'Ethone"));
     });
-    expect(screen.getByText("Fond clair (original)")).toBeTruthy();
-    const returnButton = screen.getByTitle("Appliquer le thème Ethone");
+    expect(frame.getAttribute("data-paper")).toBe("false");
+    expect(screen.getByText("Couleurs d'origine")).toBeTruthy();
+  });
+
+  it("affiche les balises d'un mail texte sans les exécuter et n'ouvre aucune page hors du cadre", async () => {
+    const body_text = "</pre><script>alert(1)</script>";
     await act(async () => {
-      fireEvent.click(returnButton);
+      render(<MailBodyViewer msg={{ ...mockMessage, body_html: undefined, body_text }} />);
     });
-    expect(screen.getByText("Thème Ethone")).toBeTruthy();
+    expect(screen.getByText(body_text)).toBeTruthy();
+    expect(document.querySelector("script")).toBeNull();
+    expect(screen.queryByTitle("Ouvrir dans un nouvel onglet")).toBeNull();
   });
 
   it("affiche directement la vue texte quand aucun HTML n'est fourni", async () => {

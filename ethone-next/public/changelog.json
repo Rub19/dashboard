@@ -1,5 +1,18 @@
 [
   {
+    "version": "v2.6.0",
+    "date": "2027-01-02",
+    "title": "Mail et notifications refaits",
+    "items": [
+      "Page Mail refaite de zéro : dossiers, liste par jour, lecture en grand et réponse rapide.",
+      "Le message s’envole quand tu l’envoies, et « Annuler » rattrape un archivage.",
+      "Les brouillons se rouvrent, et le dossier Suivis affiche enfin ses mails.",
+      "Nouveau centre de notifications, regroupé par service, à balayer sur téléphone.",
+      "Nouvelle bannière de mise à jour et nouveaux messages en haut de l’écran.",
+      "Sécurité : un mail piégé ne peut plus s’ouvrir hors de son cadre protégé."
+    ]
+  },
+  {
     "version": "v2.5.0",
     "date": "2027-01-02",
     "title": "Hélio remplace Brain",
@@ -629,15 +642,6 @@
       "Classement : le vrai titre du joueur remplace l'identifiant brut, et la ligne « Vous » n'apparaît que si vous êtes classé",
       "Jeu : section « Boutique » repliable avec les packs en premier, comme dans VALPAW",
       "Équipement d'arme : la raison s'affiche si Riot ne renvoie pas l'équipement au lieu d'une page vide"
-    ]
-  },
-  {
-    "version": "v1.79.2",
-    "date": "2026-10-22",
-    "title": "E:VAL iOS : connexion Riot réparée",
-    "items": [
-      "La page de connexion Riot ne reste plus bloquée sur « Oups ! Un problème est survenu » : les anciens cookies Riot sont effacés et la page se recharge",
-      "La reconnexion silencieuse détecte la nouvelle page de connexion Riot au lieu d'attendre 12 secondes"
     ]
   }
 ]

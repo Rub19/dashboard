@@ -1,5 +1,16 @@
 # Changelog
 
+## v2.6.0 — 2027-01-02
+
+**Mail et notifications refaits**
+
+- Page Mail refaite de zéro : dossiers, liste par jour, lecture en grand et réponse rapide.
+- Le message s’envole quand tu l’envoies, et « Annuler » rattrape un archivage.
+- Les brouillons se rouvrent, et le dossier Suivis affiche enfin ses mails.
+- Nouveau centre de notifications, regroupé par service, à balayer sur téléphone.
+- Nouvelle bannière de mise à jour et nouveaux messages en haut de l’écran.
+- Sécurité : un mail piégé ne peut plus s’ouvrir hors de son cadre protégé.
+
 ## v2.5.0 — 2027-01-02
 
 **Hélio remplace Brain**

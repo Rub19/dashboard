@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { fetchWorker, uploadPublic } from "@/lib/api";
@@ -89,9 +90,11 @@ function DropContent() {
   if (!slug) {
     return (
       <div className="flex h-full min-h-0 w-full items-center justify-center overflow-y-auto os-scroll">
-        <FlatCard>
-          <p className="text-sm text-[var(--muted)]">{i18n("noDropLink")}</p>
-        </FlatCard>
+        <div className="tasks-empty">
+          <Icon name="inbox" className="h-12 w-12" />
+          <p>{i18n("dropNeedLink", "Ouvre le lien de dépôt que tu as reçu pour envoyer des fichiers.")}</p>
+          <Link href="/files/" className="tasks-plan">{i18n("dropGoFiles", "Aller à mes fichiers")}</Link>
+        </div>
       </div>
     );
   }

@@ -373,6 +373,7 @@ export default function NotificationCenter({ mobile = false }: { mobile?: boolea
               ? "border-[var(--accent-primary)]/40 bg-[var(--accent-primary)]/15 text-[var(--accent-primary)] hover:bg-[var(--accent-primary)]/25"
               : "border-[var(--panel-border)] bg-[var(--surface-raised)]/60 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
           )}
+          data-testid="notification-trigger"
           title={i18n("tbNotifBell", "Centre de notifications")}
           aria-label={i18n("tbNotifBell", "Centre de notifications")}
         >

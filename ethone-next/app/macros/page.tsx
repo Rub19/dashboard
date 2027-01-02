@@ -1,122 +1,106 @@
 "use client";
 
-import { useState } from "react";
-import FlatCard from "@/components/FlatCard";
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { useSettings } from "@/components/SettingsProvider";
+import { useToast } from "@/components/ToastProvider";
+import { useI18n } from "@/lib/hooks/useI18n";
 import { useUserData } from "@/lib/hooks/useUserData";
 import { Icon } from "@/lib/icons";
-import { useI18n } from "@/lib/hooks/useI18n";
-import { useToast } from "@/components/ToastProvider";
-import Select from "@/components/ui/Select";
-import Input from "@/components/Input";
-import Button from "@/components/ui/Button";
+import { DECK_GROUPS } from "@/lib/deck";
 
-const ACTIONS = [
-  { id: "navigate", i18nKey: "openPage", label: "Ouvrir page", defaults: { href: "/" } },
-  { id: "toggle", i18nKey: "toggle", label: "Basculer", defaults: { setting: "brainEnabled" } },
-];
+type MacroData = { action?: string; href?: string; setting?: string };
+
+const isPage = (href?: string): href is string => Boolean(href && /^\/(?![/\\])/.test(href));
 
 export default function MacrosPage() {
   const i18n = useI18n();
+  const router = useRouter();
+  const { settings, update } = useSettings();
   const { success, error: showError } = useToast();
   const { items: macros, create, remove } = useUserData("macro");
-  const [label, setLabel] = useState("");
-  const [action, setAction] = useState("navigate");
-  const [href, setHref] = useState("/");
+  const [name, setName] = useState("");
+  const [target, setTarget] = useState("/tasks/");
 
-  async function add() {
-    if (!label.trim()) return;
-    const data = action === "navigate" ? { action, href } : { action, setting: "brainEnabled" };
+  const pages = DECK_GROUPS.flatMap((group) => group.pages.filter((page) => !page.adminOnly));
+  const describe = (data: MacroData) => {
+    if (data.action !== "navigate") return i18n("macroBrain", "Allumer ou éteindre Brain");
+    const page = pages.find((item) => item.href.replace(/\/$/, "") === data.href?.replace(/\/$/, ""));
+    return `${i18n("deckOpen", "Ouvrir")} ${page ? i18n(page.label) : data.href ?? "—"}`;
+  };
+
+  const add = async (event: FormEvent) => {
+    event.preventDefault();
+    const label = name.trim();
+    if (!label) return;
     try {
-      await create(label, "", data);
-      setLabel("");
+      await create(label, "", target === "brain" ? { action: "toggle", setting: "brainEnabled" } : { action: "navigate", href: target });
+      setName("");
       success(i18n("created"));
     } catch {
       showError(i18n("error"));
     }
-  }
+  };
 
-  async function deleteMacro(id: string) {
+  const run = (data: MacroData) => {
+    if (data.action === "navigate") {
+      if (isPage(data.href)) router.push(data.href);
+      else showError(i18n("error"));
+      return;
+    }
+    update({ brainEnabled: !settings.brainEnabled });
+    success(i18n("applied"));
+  };
+
+  const erase = async (id: string) => {
     try {
       await remove(id);
       success(i18n("deleted"));
     } catch {
       showError(i18n("error"));
     }
-  }
+  };
 
   return (
-    <div className="h-full min-h-0 w-full flex flex-col overflow-hidden">
-      <h1 className="shrink-0 mb-4 text-2xl font-bold">{i18n("macrosTitle")}</h1>
-
-      <div className="stagger-children min-h-0 w-full flex-1 overflow-y-auto os-scroll space-y-6">
-      <FlatCard>
-        <div className="space-y-4">
-          <p className="text-sm text-[var(--muted)]">{i18n("macrosDescription")}</p>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <Input
-              type="text"
-              value={label}
-              onChange={(e) => setLabel(e.target.value)}
-              onKeyDown={(e) => e.key === "Enter" && add()}
-              aria-label={i18n("create")}
-              placeholder={i18n("create")}
-              inputSize="compact"
-              className="min-w-0 flex-1"
-            />
-            <Select
-              value={action}
-              onChange={setAction}
-              options={ACTIONS.map((a) => ({ id: a.id, label: i18n(a.i18nKey) }))}
-              aria-label={i18n("action")}
-              className="min-w-0"
-            />
-            {action === "navigate" && (
-              <Input
-                type="text"
-                value={href}
-                onChange={(e) => setHref(e.target.value)}
-                aria-label={i18n("url")}
-                placeholder="/page"
-                inputSize="compact"
-                className="min-w-0 flex-1"
-              />
-            )}
-            <Button
-              type="button"
-              variant="primary"
-              size="md"
-              aria-label={i18n("add")}
-              onClick={add}
-              leftIcon={<Icon name="plus" className="h-4 w-4" />}
-            />
-          </div>
-        </div>
-      </FlatCard>
-
-      <div className="stagger-children space-y-3">
-        {macros.map((m) => {
-          const data = m.data as { action?: string; href?: string; setting?: string };
-          return (
-            <FlatCard key={m.id}>
-              <div className="flex items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--panel-radius)] bg-[var(--accent-primary)]/10 text-[var(--accent-primary)]">
-                    <Icon name="workflow" className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <p className="font-medium">{m.label}</p>
-                    <p className="text-xs text-[var(--muted)]">{i18n(data.action === "navigate" ? "openPage" : "toggle")} {data.href || data.setting}</p>
-                  </div>
-                </div>
-                <button type="button" aria-label={i18n("delete")} onClick={() => deleteMacro(m.id)} className="text-[var(--muted)] hover:text-[var(--danger)]">
-                  <Icon name="trash-2" className="h-4 w-4" />
-                </button>
-              </div>
-            </FlatCard>
-          );
-        })}
-      </div>
-      </div>
+    <div className="tasks-page">
+      <header className="tasks-head">
+        <h1>{i18n("macrosTitle")}</h1>
+        <p>{i18n("macroIntro", "Un bouton pour chaque chose que tu fais souvent.")}</p>
+      </header>
+      <form className="tasks-add" onSubmit={add}>
+        <input value={name} onChange={(event) => setName(event.target.value)} placeholder={i18n("macroName", "Nom du raccourci")} aria-label={i18n("macroName", "Nom du raccourci")} />
+        <select value={target} onChange={(event) => setTarget(event.target.value)} aria-label={i18n("action")}>
+          <optgroup label={i18n("openPage")}>
+            {pages.map((page) => (
+              <option key={page.id} value={page.href}>
+                {i18n(page.label)}
+              </option>
+            ))}
+          </optgroup>
+          <option value="brain">{i18n("macroBrain", "Allumer ou éteindre Brain")}</option>
+        </select>
+        <button type="submit" disabled={!name.trim()}>
+          {i18n("taskAdd", "Ajouter")}
+        </button>
+      </form>
+      {macros.length === 0 ? (
+        <p className="tasks-empty">{i18n("macroEmpty", "Donne un nom à ton premier raccourci au-dessus.")}</p>
+      ) : (
+        <ul className="tiles">
+          {macros.map((macro) => (
+            <li key={macro.id} className="tile">
+              <button type="button" className="tile__main" onClick={() => run(macro.data as MacroData)}>
+                <Icon name="bolt" className="h-6 w-6" />
+                <strong>{macro.label}</strong>
+                <span>{describe(macro.data as MacroData)}</span>
+              </button>
+              <button type="button" className="task-tool" aria-label={`${i18n("delete")} ${macro.label}`} onClick={() => erase(macro.id)}>
+                <Icon name="trash-2" className="h-5 w-5" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

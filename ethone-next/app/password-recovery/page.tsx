@@ -10,7 +10,6 @@ import AuthCardShell from "@/components/auth/AuthCardShell";
 import AuthScreen from "@/components/auth/AuthScreen";
 import AuthInputField from "@/components/auth/AuthInputField";
 import Button from "@/components/ui/Button";
-import { Mail } from "@/components/icons/ph";
 import TurnstileWidget, { type TurnstileWidgetHandle } from "@/components/auth/TurnstileWidget";
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";

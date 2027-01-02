@@ -35,20 +35,20 @@ export default function SettingsOverview({ onNavigate }: SettingsOverviewProps) 
   const userStatus = USER_STATUS_CONFIG[settings.status] || USER_STATUS_CONFIG.online;
   const go = (id: string) => (onNavigate ? onNavigate(id) : openSettingsCategory(id));
 
-  const toggles: Array<{ key: "soundEffects" | "notifications" | "haptics" | "reducedMotion" | "dockVisible" | "dynamicIslandVisible"; label: string; icon: string }> = [
+  const toggles: Array<{ key: "soundEffects" | "notifications" | "haptics" | "reducedMotion" | "glassEnabled" | "dynamicIslandVisible"; label: string; icon: string }> = [
     { key: "soundEffects", label: "Sons", icon: "volume-2" },
     { key: "notifications", label: "Notifications", icon: "bell" },
     { key: "haptics", label: "Vibrations", icon: "smartphone" },
     { key: "reducedMotion", label: "Animations réduites", icon: "zap" },
-    { key: "dockVisible", label: "Dock", icon: "credit-card" },
+    { key: "glassEnabled", label: "Effet verre", icon: "drop" },
     { key: "dynamicIslandVisible", label: "Dynamic Island", icon: "disc" },
   ];
 
   const syncLabel = { idle: "Synchronisé", syncing: "Synchronisation…", offline: "Hors ligne", error: "Erreur de synchro" }[syncStatus] ?? "Synchronisé";
   const tiles = [
-    { id: "themes", label: "Thème", value: settings.theme.replace(/-/g, " "), icon: "palette" },
+    { id: "appearance", label: "Ambiance", value: { auto: "Automatique", day: "Jour", night: "Nuit", dark: "Sombre" }[settings.appearance], icon: "palette" },
     { id: "sync", label: "Cloud", value: syncLabel, icon: "arrows-clockwise" },
-    { id: "soundscapes", label: "Ambiance", value: ambientSound !== "none" ? ambientSound : "Aucune", icon: "cloud-rain" },
+    { id: "soundscapes", label: "Fond sonore", value: ambientSound !== "none" ? ambientSound : "Aucune", icon: "cloud-rain" },
     { id: "language", label: "Langue", value: settings.language.toUpperCase(), icon: "globe" },
   ];
 

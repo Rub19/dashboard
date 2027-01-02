@@ -3,11 +3,11 @@ import { resolveCategory } from "./useSettingsNavigation";
 
 describe("ETHONE Settings 2.0 Master Architecture Test Suite", () => {
   describe("1. Deterministic Category Order & Integrity", () => {
-    it("should have all 22 standard categories strictly defined with unique IDs", () => {
-      expect(CATEGORY_ORDER.length).toBe(22);
+    it("should have all 20 standard categories strictly defined with unique IDs", () => {
+      expect(CATEGORY_ORDER.length).toBe(20);
       const ids = CATEGORY_ORDER.map((c) => c.id);
       const unique = new Set(ids);
-      expect(unique.size).toBe(22);
+      expect(unique.size).toBe(20);
     });
 
     it("should contain all expected core categories for Settings 2.0", () => {
@@ -15,13 +15,11 @@ describe("ETHONE Settings 2.0 Master Architecture Test Suite", () => {
         "general",
         "profile",
         "appearance",
-        "themes",
         "animations",
         "audio",
         "soundscapes",
         "notifications",
         "dynamic-island",
-        "dock",
         "workspace",
         "language",
         "connections",
@@ -70,7 +68,6 @@ describe("ETHONE Settings 2.0 Master Architecture Test Suite", () => {
         "audio",
         "soundscapes",
         "connections",
-        "themes",
         "security",
         "performance",
         "about",
@@ -81,7 +78,7 @@ describe("ETHONE Settings 2.0 Master Architecture Test Suite", () => {
         current = resolveCategory(next);
         expect(current).toBe(next);
       }
-      expect(current).toBe("about");
+      expect(current).toBe(sequence[99 % sequence.length]);
     });
   });
 });

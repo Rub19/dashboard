@@ -437,7 +437,7 @@ export default function InteractionsPage() {
           {
             label: "Volume Total",
             value: loading ? "—" : stats.total.toLocaleString(language),
-            sub: "↑ +14% vs semaine passée",
+            sub: "Depuis le début",
             icon: Activity,
             color: "text-[var(--accent-primary)]",
             subColor: "text-[var(--accent-primary)]",
@@ -452,8 +452,8 @@ export default function InteractionsPage() {
           },
           {
             label: "Heure de Pointe",
-            value: loading ? "—" : stats.peakHour,
-            sub: "Session Focus habituelle",
+            value: loading || !stats.total ? "—" : stats.peakHour,
+            sub: stats.total ? "Le moment où tu es le plus actif" : "Pas encore de données",
             icon: Clock,
             color: "text-amber-400",
             subColor: "text-amber-400",
@@ -463,7 +463,7 @@ export default function InteractionsPage() {
             value: loading ? "—" : `${stats.streak} Jours`,
             sub: stats.recordDate
               ? `Record : ${stats.maxCount} le ${stats.recordDate.toLocaleDateString(language, { month: "short", day: "numeric" })}`
-              : "Record personnel en cours",
+              : "Aucun record pour l'instant",
             icon: Flame,
             color: "text-rose-400",
             subColor: "text-rose-400",

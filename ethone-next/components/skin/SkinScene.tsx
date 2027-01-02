@@ -11,10 +11,10 @@ const HILLS = [
   "M-60 850C300 760 620 840 860 800S1240 760 1500 820S1700 860 1800 820V960H-60Z",
 ];
 
-function Landscape({ colors, mode, sun }: { colors: SceneColors; mode: SkinMode; sun: boolean }) {
+function Landscape({ colors, mode, sun }: { colors: SceneColors; mode?: SkinMode; sun: boolean }) {
   const id = useId();
   return (
-    <svg className={`skin-scene__view skin-scene__view--${mode}`} viewBox="0 0 1440 960" preserveAspectRatio="xMidYMax slice">
+    <svg className={mode && `skin-scene__view skin-scene__view--${mode}`} viewBox="0 0 1440 960" preserveAspectRatio="xMidYMax slice">
       <defs>
         <linearGradient id={`${id}sky`} x1="0" y1="0" x2="0" y2="1">
           {colors.sky.map(([offset, color]) => (
@@ -46,6 +46,10 @@ function Landscape({ colors, mode, sun }: { colors: SceneColors; mode: SkinMode;
   );
 }
 
+export function ScenePreview({ colors }: { colors: SceneColors }) {
+  return <Landscape colors={colors} sun />;
+}
+
 export default function SkinScene({ shift = 0, sun = true }: { shift?: number; sun?: boolean }) {
   const { settings } = useSettings();
   const { modes } = getSkin(settings.skin);
@@ -53,6 +57,7 @@ export default function SkinScene({ shift = 0, sun = true }: { shift?: number; s
     <div className="skin-scene" aria-hidden="true" style={{ "--shift": shift } as CSSProperties}>
       <Landscape colors={modes.day.scene} mode="day" sun={sun} />
       <Landscape colors={modes.night.scene} mode="night" sun={sun} />
+      <Landscape colors={modes.dark.scene} mode="dark" sun={sun} />
     </div>
   );
 }

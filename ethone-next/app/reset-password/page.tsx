@@ -10,7 +10,7 @@ import AuthCardShell from "@/components/auth/AuthCardShell";
 import AuthScreen from "@/components/auth/AuthScreen";
 import AuthInputField from "@/components/auth/AuthInputField";
 import Button from "@/components/ui/Button";
-import { Lock, Loader2 } from "@/components/icons/ph";
+import { Loader2 } from "@/components/icons/ph";
 import { required, passwordStrength, match, validate } from "@/lib/form-validation";
 
 export default function ResetPasswordPage() {

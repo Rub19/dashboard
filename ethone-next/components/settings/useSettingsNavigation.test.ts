@@ -12,8 +12,8 @@ describe("Settings Navigation Architecture & Determinism", () => {
   it("resolves sub-sections to their parent category deterministically", () => {
     expect(resolveCategory("typography")).toBe("appearance");
     expect(resolveCategory("density")).toBe("appearance");
-    expect(resolveCategory("themes")).toBe("themes");
-    expect(resolveCategory("accents")).toBe("themes");
+    expect(resolveCategory("themes")).toBe("appearance");
+    expect(resolveCategory("accents")).toBe("appearance");
     expect(resolveCategory("sound")).toBe("audio");
     expect(resolveCategory("soundscapes")).toBe("soundscapes");
     expect(resolveCategory("sound-mixer")).toBe("soundscapes");
@@ -32,11 +32,11 @@ describe("Settings Navigation Architecture & Determinism", () => {
     expect(resolveCategory("completely-unknown-section-123")).toBe("general");
   });
 
-  it("ensures all 22 standard categories are defined with unique IDs and icons", () => {
-    expect(CATEGORY_ORDER.length).toBe(22);
+  it("ensures all 20 standard categories are defined with unique IDs and icons", () => {
+    expect(CATEGORY_ORDER.length).toBe(20);
     const ids = CATEGORY_ORDER.map((c) => c.id);
     const uniqueIds = new Set(ids);
-    expect(uniqueIds.size).toBe(22);
+    expect(uniqueIds.size).toBe(20);
     CATEGORY_ORDER.forEach((cat) => {
       expect(cat.id).toBeTruthy();
       expect(cat.label).toBeTruthy();

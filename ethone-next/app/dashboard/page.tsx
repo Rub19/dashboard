@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import DashboardOverview from "@/components/DashboardOverview";
+import TodayHome from "@/components/today/TodayHome";
 import Modal from "@/components/ui/Modal";
 import confetti from "canvas-confetti";
 
@@ -33,7 +33,7 @@ function DashboardContent() {
 
   return (
     <>
-      <DashboardOverview />
+      <TodayHome />
       <Modal
         isOpen={open}
         onClose={() => setOpen(false)}
@@ -55,7 +55,7 @@ function DashboardContent() {
 
 export default function DashboardPage() {
   return (
-    <Suspense fallback={<DashboardOverview />}>
+    <Suspense fallback={<TodayHome />}>
       <DashboardContent />
     </Suspense>
   );

@@ -397,7 +397,7 @@ export default function PluginsPage() {
               onChange={(v) => setSortBy(v as any)}
               aria-label="Trier par"
               size="sm"
-              className="w-52 shrink-0"
+              className="min-w-0 max-w-52 flex-1"
               options={[
                 { id: "recommended", label: "Recommandé (Brain Match)" },
                 { id: "popular", label: "Plus populaires" },

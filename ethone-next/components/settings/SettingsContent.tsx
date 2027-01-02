@@ -53,7 +53,7 @@ import { CATEGORY_ORDER, sectionCategory } from "./SettingsNavigation";
 // statically imported into SettingsContent's own chunk regardless of which
 // one the user actually opens -- code-split them so each category's JS
 // loads only when that category is visited.
-const AppearanceSettings = dynamic(() => import("./AppearanceSettings"), { ssr: false, loading: () => <SkeletonCard /> });
+const AppearancePanel = dynamic(() => import("./AppearancePanel"), { ssr: false, loading: () => <SkeletonCard /> });
 const UserProfileCard = dynamic(() => import("./UserProfileCard"), { ssr: false, loading: () => <SkeletonCard /> });
 const MaintenancePanel = dynamic(() => import("./MaintenancePanel"), { ssr: false, loading: () => <SkeletonCard /> });
 const LanguageControl = dynamic(() => import("./LanguageControl"), { ssr: false, loading: () => <SkeletonCard /> });
@@ -62,7 +62,6 @@ const SettingsOverview = dynamic(() => import("./SettingsOverview"), { ssr: fals
 const SoundscapeMixer = dynamic(() => import("./SoundscapeMixer"), { ssr: false, loading: () => <SkeletonCard /> });
 const DynamicIslandSettings = dynamic(() => import("./DynamicIslandSettings"), { ssr: false, loading: () => <SkeletonCard /> });
 const SoundSettings = dynamic(() => import("./SoundSettings"), { ssr: false, loading: () => <SkeletonCard /> });
-const DockSettings = dynamic(() => import("./DockSettings"), { ssr: false, loading: () => <SkeletonCard /> });
 const ShortcutsSettings = dynamic(() => import("./ShortcutsSettings"), { ssr: false, loading: () => <SkeletonCard /> });
 const PerformanceSettings = dynamic(() => import("./PerformanceSettings"), { ssr: false, loading: () => <SkeletonCard /> });
 const PrivacySecuritySettings = dynamic(() => import("./PrivacySecuritySettings"), { ssr: false, loading: () => <SkeletonCard /> });
@@ -1206,32 +1205,7 @@ export default function SettingsContent({
         category: "appearance",
         keywords: ["préférences", "apparence", "verre", "flou", "contraste"],
         fields: [],
-        children: <AppearanceSettings />,
-      },
-      {
-        id: "typography",
-        label: i18n("typography"),
-        icon: "type",
-        category: "appearance",
-        keywords: ["préférences", "typographie", "police", "taille"],
-        fields: typographyFields,
-      },
-      {
-        id: "density",
-        label: i18n("density"),
-        icon: "gauge",
-        category: "appearance",
-        keywords: ["préférences", "density", "densité", "espacement"],
-        fields: densityFields,
-      },
-      {
-        id: "themes",
-        label: "Thèmes & Palettes",
-        icon: "sparkles",
-        category: "themes",
-        keywords: ["thème", "obsidian", "cyber", "aurora", "couleurs", "accents"],
-        fields: [],
-        children: <AppearanceSettings />,
+        children: <AppearancePanel />,
       },
       {
         id: "animations",
@@ -1302,15 +1276,6 @@ export default function SettingsContent({
         keywords: ["dynamic island", "capsule", "preview", "simulateur", "spotify"],
         fields: [],
         children: <DynamicIslandSettings />,
-      },
-      {
-        id: "dock",
-        label: "Dock & Barre des tâches",
-        icon: "credit-card",
-        category: "dock",
-        keywords: ["dock", "taille", "verre", "magnify", "icônes"],
-        fields: [],
-        children: <DockSettings />,
       },
       {
         id: "workspace",
@@ -1464,7 +1429,7 @@ export default function SettingsContent({
         ),
       },
     ],
-    [i18n, accountFields, typographyFields, densityFields, notificationsFields, workspaceFields, languageFields, securityFields, makeOptions, latestVersion]
+    [i18n, accountFields, notificationsFields, workspaceFields, languageFields, securityFields, makeOptions, latestVersion]
   );
 
   const advancedSections: SectionDef[] = useMemo(

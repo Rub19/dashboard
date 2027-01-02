@@ -1,5 +1,14 @@
 # Changelog
 
+## v2.4.0 — 2027-01-02
+
+**Nouveau visage d’Ethone**
+
+- Nouveau logo, nouveau menu et accueil en paysage avec des widgets à choisir.
+- Trois ambiances : jour, nuit et sombre, ou automatique selon l’heure.
+- Page de connexion, tâches, connexions, macros et personas refaites.
+- Les logos des services s’affichent sans dépendre d’un autre site.
+
 ## v2.3.3 — 2026-12-31
 
 **Lecteur musique au nom d’Etho**

@@ -161,7 +161,7 @@ const MAP: Record<string, Partial<Record<IconPack, string>>> = {
   bell: { lucide: "bell", phosphor: "bell", tabler: "bell", heroicons: "bell", radix: "bell" },
   shield: { lucide: "shield", phosphor: "shield", tabler: "shield", heroicons: "shield-check", radix: "shield" },
   globe: { lucide: "globe", phosphor: "globe", tabler: "world", heroicons: "globe-alt", radix: "globe" },
-  dock: { lucide: "dock", phosphor: "dock", tabler: "dock", heroicons: "squares-plus", radix: "drag-handle-horizontal" },
+  dock: { lucide: "dock", phosphor: "app-window", tabler: "dock", heroicons: "squares-plus", radix: "drag-handle-horizontal" },
   timer: { lucide: "timer", phosphor: "timer", tabler: "clock", heroicons: "clock", radix: "stopwatch" },
   arrowRight: { lucide: "arrow-right", phosphor: "arrow-right", tabler: "arrow-right", heroicons: "arrow-right", radix: "arrow-right" },
   "arrow-up": { lucide: "arrow-up", phosphor: "arrow-up", tabler: "arrow-up", heroicons: "arrow-up", radix: "arrow-up" },
@@ -187,14 +187,14 @@ const MAP: Record<string, Partial<Record<IconPack, string>>> = {
   "rotate-ccw": { lucide: "rotate-ccw", phosphor: "arrow-counter-clockwise", tabler: "rotate-2", heroicons: "arrow-uturn-left", radix: "rotate-counter-clockwise" },
   "refresh-cw": { lucide: "refresh-cw", phosphor: "arrows-clockwise", tabler: "refresh", heroicons: "arrow-path", radix: "reload" },
   "share-2": { lucide: "share-2", phosphor: "share-network", tabler: "share-3", heroicons: "share", radix: "share-2" },
-  "gamepad-2": { lucide: "gamepad-2", phosphor: "gamepad", tabler: "device-gamepad", heroicons: "device-phone-mobile", radix: "magic-wand" },
-  gamepad: { lucide: "gamepad-2", phosphor: "gamepad", tabler: "device-gamepad", heroicons: "device-phone-mobile", radix: "magic-wand" },
+  "gamepad-2": { lucide: "gamepad-2", phosphor: "game-controller", tabler: "device-gamepad", heroicons: "device-phone-mobile", radix: "magic-wand" },
+  gamepad: { lucide: "gamepad-2", phosphor: "game-controller", tabler: "device-gamepad", heroicons: "device-phone-mobile", radix: "magic-wand" },
   swords: { lucide: "swords", phosphor: "sword", tabler: "swords", heroicons: "bolt", radix: "lightning-bolt" },
   layers: { lucide: "layers", phosphor: "stack", tabler: "stack-2", heroicons: "squares-2x2", radix: "layers" },
   database: { lucide: "database", phosphor: "database", tabler: "database", heroicons: "circle-stack", radix: "stack" },
   wifi: { lucide: "wifi", phosphor: "wifi-high", tabler: "wifi", heroicons: "wifi", radix: "dot" },
   "moon-star": { lucide: "moon-star", phosphor: "moon-stars", tabler: "moon-stars", heroicons: "moon", radix: "moon" },
-  gem: { lucide: "gem", phosphor: "gem", tabler: "gem", heroicons: "sparkles", radix: "magic-wand" },
+  gem: { lucide: "gem", phosphor: "diamond", tabler: "gem", heroicons: "sparkles", radix: "magic-wand" },
   "layers-3": { lucide: "layers-3", phosphor: "stack", tabler: "layers-3", heroicons: "squares-2x2", radix: "layers" },
   smartphone: { lucide: "smartphone", phosphor: "device-mobile", tabler: "device-mobile", heroicons: "device-phone-mobile", radix: "mobile" },
   "wifi-off": { lucide: "wifi-off", phosphor: "wifi-slash", tabler: "wifi-off", heroicons: "wifi", radix: "cross-1" },
@@ -223,7 +223,7 @@ const MAP: Record<string, Partial<Record<IconPack, string>>> = {
   quote: { lucide: "quote", phosphor: "quotes", tabler: "quote", heroicons: "chat-bubble-left-ellipsis", radix: "quote" },
   unlink: { lucide: "unlink", phosphor: "link-break", tabler: "link-off", heroicons: "link-slash", radix: "link-break" },
   "remove-formatting": { lucide: "remove-formatting", phosphor: "eraser", tabler: "clear-formatting", heroicons: "no-symbol", radix: "cross-1" },
-  strikethrough: { lucide: "strikethrough", phosphor: "strikethrough", tabler: "strikethrough", heroicons: "minus", radix: "strikethrough" },
+  strikethrough: { lucide: "strikethrough", phosphor: "text-strikethrough", tabler: "strikethrough", heroicons: "minus", radix: "strikethrough" },
   text: { lucide: "text", phosphor: "text-t", tabler: "typography", heroicons: "pencil-square", radix: "text" },
   "hard-drive": { lucide: "hard-drive", phosphor: "hard-drives", tabler: "device-floppy", heroicons: "server", radix: "stack" },
   "external-link": { lucide: "external-link", phosphor: "arrow-up-right", tabler: "external-link", heroicons: "arrow-top-right-on-square", radix: "external-link" },
@@ -253,7 +253,7 @@ const MAP: Record<string, Partial<Record<IconPack, string>>> = {
   italic: { lucide: "italic", phosphor: "text-italic", tabler: "italic", heroicons: "italic", radix: "font-italic" },
   underline: { lucide: "underline", phosphor: "text-underline", tabler: "underline", heroicons: "underline", radix: "underline" },
   "align-left": { lucide: "align-left", phosphor: "align-left", tabler: "align-left", heroicons: "bars-3-bottom-left", radix: "align-left" },
-  "align-center": { lucide: "align-center", phosphor: "align-center", tabler: "align-center", heroicons: "bars-3", radix: "align-center" },
+  "align-center": { lucide: "align-center", phosphor: "text-align-center", tabler: "align-center", heroicons: "bars-3", radix: "align-center" },
   "align-right": { lucide: "align-right", phosphor: "align-right", tabler: "align-right", heroicons: "bars-3-bottom-right", radix: "align-right" },
   list: { lucide: "list", phosphor: "list-bullets", tabler: "list", heroicons: "list-bullet", radix: "list-bullet" },
   "list-ordered": { lucide: "list-ordered", phosphor: "list-numbers", tabler: "list-numbers", heroicons: "list-numbered", radix: "text-number" },
@@ -367,6 +367,8 @@ function IconComponent({
 
   const [prefix, suffix] = iconId.split(":");
   const valid = prefix && suffix && (iconPack === "lucide" ? true : iconExists(iconPack, suffix));
+  const Fallback = valid ? null : getLucideIcon(name);
+  if (Fallback) return <StaticLucideIcon icon={Fallback} {...props} />;
   return <IconifyIcon icon={valid ? iconId : `${PREFIXES.lucide}:help-circle`} aria-hidden="true" focusable="false" {...props} />;
 }
 

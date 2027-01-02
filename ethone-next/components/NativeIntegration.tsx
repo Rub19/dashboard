@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { isBotSurface } from "@/lib/skins";
 import { useSettings } from "@/components/SettingsProvider";
 import { useCommandPalette } from "@/components/CommandPaletteProvider";
 import { useItems } from "@/lib/hooks/useItems";
@@ -21,6 +22,8 @@ function useQuickActions(router: ReturnType<typeof useRouter>, openPalette: () =
 export default function NativeIntegration() {
   const router = useRouter();
   const { settings } = useSettings();
+  const pathname = usePathname();
+  const skinned = !isBotSurface(pathname, typeof window === "undefined" ? "" : window.location.hostname);
   const { setOpen } = useCommandPalette();
   const tasks = useItems("tasks");
   // Read via a ref rather than adding `tasks` to the notification effect's
@@ -76,9 +79,13 @@ export default function NativeIntegration() {
         "--monet-tertiary", "--monet-surface", "--monet-surface-variant",
         "--monet-on-surface", "--monet-background",
       ];
-      for (const key of keys) root.style.removeProperty(key);
+      if (skinned) return;
+      const timer = window.setTimeout(() => {
+        for (const key of keys) root.style.removeProperty(key);
+      }, 0);
+      return () => window.clearTimeout(timer);
     }
-  }, [settings.useMaterialYou]);
+  }, [settings.useMaterialYou, skinned]);
 
   useEffect(() => {
     if (isNativeAndroid()) {

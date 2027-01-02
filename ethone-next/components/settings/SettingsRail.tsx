@@ -10,7 +10,7 @@ import { CATEGORY_ORDER, type CategoryDef } from "./SettingsNavigation";
 /** Catégories rangées en groupes, comme les réglages d'un système d'exploitation. */
 export const SETTINGS_GROUPS: Array<{ id: string; label: string; ids: string[] }> = [
   { id: "you", label: "Toi", ids: ["general", "profile"] },
-  { id: "look", label: "Apparence", ids: ["appearance", "themes", "animations", "dynamic-island", "dock", "workspace"] },
+  { id: "look", label: "Apparence", ids: ["appearance", "animations", "dynamic-island", "workspace"] },
   { id: "sound", label: "Son & alertes", ids: ["audio", "soundscapes", "notifications"] },
   { id: "system", label: "Système", ids: ["language", "connections", "sync", "storage", "performance", "accessibility", "shortcuts"] },
   { id: "safety", label: "Sécurité", ids: ["privacy", "security"] },

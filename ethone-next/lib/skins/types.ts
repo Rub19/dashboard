@@ -1,6 +1,6 @@
 import type { ThemeDefinition } from "@/lib/theme-tokens";
 
-export type SkinMode = "day" | "night";
+export type SkinMode = "day" | "night" | "dark";
 export type AppearancePreference = "auto" | SkinMode;
 
 export type SceneColors = {

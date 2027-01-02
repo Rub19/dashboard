@@ -16,11 +16,11 @@ export function getSkin(id?: string | null): SkinDefinition {
 }
 
 export function isAppearancePreference(value: unknown): value is AppearancePreference {
-  return value === "auto" || value === "day" || value === "night";
+  return value === "auto" || value === "day" || value === "night" || value === "dark";
 }
 
 export function resolveSkinMode(preference: AppearancePreference | undefined, now: Date): SkinMode {
-  if (preference === "day" || preference === "night") return preference;
+  if (preference === "day" || preference === "night" || preference === "dark") return preference;
   const hour = now.getHours();
   return hour >= DAY_STARTS_AT && hour < NIGHT_STARTS_AT ? "day" : "night";
 }
@@ -39,7 +39,7 @@ export function skinnedSettings(settings: Settings, mode: SkinMode): Settings {
     accentColor: "auto",
     fontFamily: "sans",
     themeFonts: {},
-    darkMode: mode === "night",
+    darkMode: mode !== "day",
     glassLevel: settings.glassEnabled ? "high" : "off",
     interfaceBlurEnabled: settings.glassEnabled,
     radius: 16,

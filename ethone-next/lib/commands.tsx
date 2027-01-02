@@ -10,13 +10,7 @@ import { useWindowManager } from "@/components/WindowManagerProvider";
 import { Icon } from "@/lib/icons";
 import { useFocus } from "@/components/FocusProvider";
 import { activityJournal } from "@/lib/activity-journal";
-import { transitionTheme } from "@/lib/theme-transition";
-import {
-  PRESET_THEMES,
-  PRESET_THEME_IDS,
-  UNIVERSAL_ACCENTS,
-  type PremiumThemeId,
-} from "@/lib/theme-engine";
+import type { AppearancePreference } from "@/lib/skins";
 
 export type CommandItem = {
   id: string;
@@ -36,6 +30,13 @@ export type CommandItem = {
 };
 
 
+
+const LOOKS: { id: AppearancePreference; label: string; hint: string }[] = [
+  { id: "auto", label: "Automatique", hint: "Suit l'heure de la journée" },
+  { id: "day", label: "Jour", hint: "Ciel clair" },
+  { id: "night", label: "Nuit", hint: "Crépuscule bleu" },
+  { id: "dark", label: "Sombre", hint: "Noir et gris" },
+];
 
 export function useCommandItems(setOpen: (v: boolean) => void): CommandItem[] {
   const router = useRouter();
@@ -113,42 +114,6 @@ export function useCommandItems(setOpen: (v: boolean) => void): CommandItem[] {
     setOpen(false);
   }, [settings, setOpen]);
 
-  const selectTheme = useCallback(
-    (themeId: string) => {
-      // Reset the accent to the newly picked theme's own design — otherwise a
-      // separately-stored accentColor (e.g. a prior "Vert Émeraude" pick)
-      // keeps overriding every theme selected here, even though the command
-      // palette / settings correctly show the new theme's name.
-      const themeDef = PRESET_THEMES[themeId as PremiumThemeId] || settings.customThemes?.find((t) => t.id === themeId);
-      const themeAccent = themeDef?.accentPrimary || settings.customAccent;
-      void themeAccent;
-      transitionTheme(themeId, (id) => update({ theme: id, accentColor: "auto" }), {
-        accentColor: "auto",
-        glassLevel: settings.glassLevel,
-        performanceMode: settings.performanceMode,
-        customThemes: settings.customThemes,
-        reducedMotion: settings.reducedMotion,
-      });
-      setOpen(false);
-    },
-    [settings, update, setOpen]
-  );
-
-  const selectAccent = useCallback(
-    (accentId: string) => {
-      update({ accentColor: accentId as typeof settings.accentColor });
-      transitionTheme(settings.theme, () => {}, {
-        accentColor: accentId,
-        glassLevel: settings.glassLevel,
-        performanceMode: settings.performanceMode,
-        customThemes: settings.customThemes,
-        reducedMotion: settings.reducedMotion,
-      });
-      setOpen(false);
-    },
-    [settings, update, setOpen]
-  );
-
   return useMemo(() => {
     const base: CommandItem[] = [
       // 1. Navigation Principale
@@ -209,7 +174,6 @@ export function useCommandItems(setOpen: (v: boolean) => void): CommandItem[] {
       { id: "action-mark-notifications-read", label: "Marquer toutes les notifications comme lues", subtitle: "Acquitter les alertes", category: "Actions Rapides", icon: <Icon name="check" />, keywords: ["marquer tout lu", "read all", "clear unread", "acquitter notifications"], action: () => { window.dispatchEvent(new CustomEvent("v8:mark-all-notifications-read")); } },
       { id: "action-add-widget", label: "Ajouter un Widget", subtitle: "Parcourir le catalogue des widgets (System 2.0)", category: "Actions Rapides", icon: <Icon name="plus" />, contexts: ["/"], keywords: ["widget", "ajouter widget", "add widget", "picker", "catalogue widgets"], action: () => { navigate("/"); window.dispatchEvent(new CustomEvent("v8:open-widget-picker")); } },
       { id: "action-customize-home", label: "Organiser l'Accueil & Widgets", subtitle: "Réorganiser ou masquer des widgets", category: "Actions Rapides", icon: <Icon name="sliders-horizontal" />, contexts: ["/"], keywords: ["organiser", "widgets", "layout", "customiser", "deplacer"], action: () => { navigate("/"); window.dispatchEvent(new CustomEvent("v8:toggle-customize-home")); } },
-      { id: "action-lock-layout", label: "Verrouiller / Déverrouiller les Widgets", subtitle: "Empêcher le déplacement accidentel des widgets", category: "Actions Rapides", icon: <Icon name="lock" />, contexts: ["/"], keywords: ["lock", "verrouiller", "bloquer layout"], action: () => { window.dispatchEvent(new CustomEvent("v8:toggle-lock-layout")); } },
       { id: "action-open-connections", label: "Ouvrir les Connexions & Intégrations", subtitle: "Gérer vos services connectés (Connections 2.0)", category: "Intégrations", icon: <Icon name="plug" />, keywords: ["connections", "integrations", "services", "oauth", "api"], action: () => { navigate("/connections"); } },
       { id: "action-test-connections", label: "Tester toutes les connexions", subtitle: "Vérifier la santé de tous les services actifs", category: "Intégrations", icon: <Icon name="zap" />, contexts: ["/connections"], keywords: ["test connections", "tester", "ping", "diagnostics", "sante"], action: () => { navigate("/connections"); window.dispatchEvent(new CustomEvent("v8:test-all-connections")); } },
       { id: "action-connect-spotify", label: "Connecter Spotify", subtitle: "Lier votre compte musical", category: "Intégrations", icon: <Icon name="music" />, keywords: ["spotify", "musique", "connect spotify"], action: () => { navigate("/connections?service=spotify"); } },
@@ -227,36 +191,23 @@ export function useCommandItems(setOpen: (v: boolean) => void): CommandItem[] {
       { id: "action-focus-toggle", label: "Pause / Reprendre Focus", subtitle: "Basculer l'état de la session active", category: "Productivité", icon: <Icon name="pause" />, keywords: ["pause focus", "reprendre focus", "resume focus"], action: () => { window.dispatchEvent(new CustomEvent("v8:focus-command", { detail: { action: "toggle" } })); } },
       { id: "action-focus-stop", label: "Arrêter Focus", subtitle: "Stopper la session en cours", category: "Productivité", icon: <Icon name="square" />, keywords: ["stop focus", "arreter focus", "annuler focus"], action: () => { window.dispatchEvent(new CustomEvent("v8:focus-command", { detail: { action: "stop" } })); } },
 
-      // 4. Thèmes Haute Fidélité (Theme Engine 3.0)
-      ...PRESET_THEME_IDS.map((themeId) => {
-        const def = PRESET_THEMES[themeId];
-        return {
-          id: `theme-${themeId}`,
-          label: `Thème : ${def.label}`,
-          subtitle: def.description,
-          category: "Thèmes & Apparence",
-          icon: <Icon name="palette" />,
-          keywords: ["theme", "palette", themeId, def.label.toLowerCase(), "sombre", "clair", "oled", "cyber", "glass"],
-          action: () => selectTheme(themeId),
-        };
-      }),
-
-      // 5. Couleurs d'Accent Universelles
-      ...UNIVERSAL_ACCENTS.map((acc) => ({
-        id: `accent-${acc.id}`,
-        label: `Accent : ${acc.label}`,
-        subtitle: `Changer la couleur d'accent en ${acc.label} (${acc.hex})`,
+      ...LOOKS.map((look) => ({
+        id: `look-${look.id}`,
+        label: `Ambiance : ${look.label}`,
+        subtitle: look.hint,
         category: "Thèmes & Apparence",
-        icon: <span className="h-3 w-3 rounded-full" style={{ backgroundColor: acc.hex }} />,
-        keywords: ["accent", "couleur", acc.id, acc.label.toLowerCase(), "color", "tint"],
-        action: () => selectAccent(acc.id),
+        icon: <Icon name="palette" />,
+        keywords: ["theme", "ambiance", "apparence", "mode", look.label.toLowerCase(), look.id],
+        action: () => {
+          update({ appearance: look.id });
+          setOpen(false);
+        },
       })),
 
       // 6. Réglages Sub-sections
       { id: "settings-appearance", label: "Réglages d'Apparence & Thèmes", subtitle: "Thèmes, studio de personnalisation, icônes et polices", category: "Réglages", icon: <Icon name="palette" />, keywords: ["appearance", "apparence", "themes", "icones", "studio"], action: () => navigate("/settings/appearance/") },
       { id: "settings-security", label: "Sécurité & Authentification", subtitle: "Mots de passe, 2FA et clés Passkeys", category: "Réglages", icon: <Icon name="lock" />, keywords: ["security", "securite", "password", "mot de passe", "2fa", "passkey"], action: () => navigate("/settings/security/") },
       { id: "settings-notifications", label: "Préférences des Notifications", subtitle: "Sons, push, emails et alertes", category: "Réglages", icon: <Icon name="bell" />, keywords: ["notifications", "alertes", "sons", "volume", "push"], action: () => navigate("/settings/notifications/") },
-      { id: "settings-dock", label: "Personnalisation du Dock", subtitle: "Alignement, taille, effet verre et auto-masquage", category: "Réglages", icon: <Icon name="layout" />, keywords: ["dock", "barre", "alignement", "taille", "verre"], action: () => navigate("/settings/dock/") },
 
       // 7. Intégrations Directes
       { id: "plugin-spotify", label: "Ouvrir Spotify", subtitle: "Lecteur musical et playlists", category: "Intégrations", icon: <Icon name="music" />, requiresOnline: true, keywords: ["spotify", "musique", "player", "playlist", "audio"], action: () => open("/plugins/spotify/", "Spotify") },
@@ -276,11 +227,11 @@ export function useCommandItems(setOpen: (v: boolean) => void): CommandItem[] {
     return base;
   }, [
     navigate,
+    setOpen,
     open,
     startFocus,
     stopFocus,
-    selectTheme,
-    selectAccent,
+    update,
     openNotificationCenter,
     syncActivity,
     refreshNetwork,

@@ -63508,4 +63508,57 @@ CHANGELOG_BY_LANG.en.unshift(v2_3_3_en);
 CHANGELOG_BY_LANG.es.unshift(v2_3_3_es);
 CHANGELOG_BY_LANG.de.unshift(v2_3_3_de);
 
+const v2_4_0_fr: ChangelogEntry = {
+  version: "v2.4.0",
+  date: "2027-01-02",
+  title: "Nouveau visage d’Ethone",
+  items: [
+    "Nouveau logo, nouveau menu et accueil en paysage avec des widgets à choisir.",
+    "Trois ambiances : jour, nuit et sombre, ou automatique selon l’heure.",
+    "Page de connexion, tâches, connexions, macros et personas refaites.",
+    "Les logos des services s’affichent sans dépendre d’un autre site.",
+  ],
+};
+
+const v2_4_0_en: ChangelogEntry = {
+  version: "v2.4.0",
+  date: "2027-01-02",
+  title: "A new look for Ethone",
+  items: [
+    "New logo, new menu and a landscape home with widgets you choose.",
+    "Three looks: day, night and dark, or automatic with the time of day.",
+    "Sign-in, tasks, connections, macros and personas pages rebuilt.",
+    "Service logos no longer depend on another site.",
+  ],
+};
+
+const v2_4_0_es: ChangelogEntry = {
+  version: "v2.4.0",
+  date: "2027-01-02",
+  title: "Nueva imagen de Ethone",
+  items: [
+    "Nuevo logo, nuevo menú e inicio con paisaje y widgets a elegir.",
+    "Tres ambientes: día, noche y oscuro, o automático según la hora.",
+    "Páginas de acceso, tareas, conexiones, macros y personas rehechas.",
+    "Los logos de los servicios ya no dependen de otro sitio.",
+  ],
+};
+
+const v2_4_0_de: ChangelogEntry = {
+  version: "v2.4.0",
+  date: "2027-01-02",
+  title: "Ethone im neuen Gewand",
+  items: [
+    "Neues Logo, neues Menü und Startseite als Landschaft mit wählbaren Widgets.",
+    "Drei Stimmungen: Tag, Nacht und Dunkel, oder automatisch nach Uhrzeit.",
+    "Anmeldung, Aufgaben, Verbindungen, Makros und Personas neu gebaut.",
+    "Dienst-Logos hängen nicht mehr von einer anderen Seite ab.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v2_4_0_fr);
+CHANGELOG_BY_LANG.en.unshift(v2_4_0_en);
+CHANGELOG_BY_LANG.es.unshift(v2_4_0_es);
+CHANGELOG_BY_LANG.de.unshift(v2_4_0_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

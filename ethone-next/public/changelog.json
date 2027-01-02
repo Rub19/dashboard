@@ -1,5 +1,16 @@
 [
   {
+    "version": "v2.4.0",
+    "date": "2027-01-02",
+    "title": "Nouveau visage d’Ethone",
+    "items": [
+      "Nouveau logo, nouveau menu et accueil en paysage avec des widgets à choisir.",
+      "Trois ambiances : jour, nuit et sombre, ou automatique selon l’heure.",
+      "Page de connexion, tâches, connexions, macros et personas refaites.",
+      "Les logos des services s’affichent sans dépendre d’un autre site."
+    ]
+  },
+  {
     "version": "v2.3.3",
     "date": "2026-12-31",
     "title": "Lecteur musique au nom d’Etho",
@@ -622,17 +633,6 @@
     "items": [
       "Paramètres : glissez un compte vers la gauche pour le retirer (glissement complet = suppression directe), l'appui long qui buggait est supprimé",
       "Toucher le compte actif quand la session Riot est expirée rouvre la connexion Riot"
-    ]
-  },
-  {
-    "version": "v1.79.0",
-    "date": "2026-10-22",
-    "title": "E:VAL iOS : rangs façon VALPAW, archives des contrats",
-    "items": [
-      "Rang actuel et actes récents affichés dans une pastille à la couleur du rang, avec l'anneau du taux de victoire",
-      "Actes notés « V26 // ACTE VI » comme dans VALPAW",
-      "Hub : nouvelle page Contrats avec l'archive des passes de combat par acte, et numéro de version en bas",
-      "Profil : indicateur de chargement au lieu d'un écran noir, texte des statistiques traduit"
     ]
   }
 ]

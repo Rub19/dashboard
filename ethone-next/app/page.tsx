@@ -1,5 +1,5 @@
-import DashboardOverview from "@/components/DashboardOverview";
+import TodayHome from "@/components/today/TodayHome";
 
 export default function Home() {
-  return <DashboardOverview />;
+  return <TodayHome />;
 }

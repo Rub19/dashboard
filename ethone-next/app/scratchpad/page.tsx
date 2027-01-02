@@ -127,7 +127,7 @@ export default function ScratchpadPage() {
   };
 
   return (
-    <div className="stagger-children h-full min-h-0 w-full flex flex-col overflow-hidden">
+    <div className="stagger-children h-full min-h-0 w-full flex flex-col overflow-hidden px-4 pt-6 sm:px-8">
       <div className="shrink-0 mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold">{i18n("scratchpadTitle", "Bloc-notes rapide")}</h1>
@@ -135,7 +135,7 @@ export default function ScratchpadPage() {
             Capturez des idées volantes, synchronisées instantanément.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             variant="outline"

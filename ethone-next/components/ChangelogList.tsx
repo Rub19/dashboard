@@ -96,8 +96,8 @@ const TYPE_CONFIG: Record<
     icon: Sparkles,
     dot: "bg-[var(--accent-primary)]",
     iconColor: "text-[var(--accent-primary)]",
-    badgeBg: "bg-[var(--accent-primary)]",
-    badgeBorder: "border-[var(--accent-primary)]",
+    badgeBg: "bg-[var(--accent-primary)]/12",
+    badgeBorder: "border-[var(--accent-primary)]/30",
     badgeText: "text-[var(--accent-primary)]",
     borderColor: "var(--glow-color)",
   },
@@ -203,7 +203,7 @@ function ChangelogCard({
   const content = (
     <div
       className={cn(
-        "relative flex flex-col gap-2.5 overflow-hidden rounded-[var(--panel-radius)] border border-[var(--panel-border)] bg-[var(--panel-bg)] p-4 shadow-[var(--panel-shadow)] backdrop-blur-[var(--panel-blur)] transition-all duration-200",
+        "relative flex flex-col gap-2.5 overflow-hidden [overflow-wrap:anywhere] rounded-[var(--panel-radius)] border border-[var(--panel-border)] bg-[var(--panel-bg)] p-4 shadow-[var(--panel-shadow)] backdrop-blur-[var(--panel-blur)] transition-all duration-200",
         compact ? "p-3.5" : "p-5",
         dim ? "opacity-90" : "hover:border-[var(--accent)]/30",
       )}

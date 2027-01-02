@@ -1,6 +1,9 @@
 "use client";
 
-import { Icon as IconifyIcon, type IconProps } from "@iconify/react";
+import { addCollection, Icon as IconifyIcon, type IconifyJSON, type IconProps } from "@iconify/react";
+import collections from "@/lib/service-icons.json";
+
+(collections as unknown as IconifyJSON[]).forEach((collection) => addCollection(collection));
 
 // tracker.gg has no Simple Icons entry — keep a hand-drawn mark for it.
 function TrackerGgSvg({ className, color }: { className?: string; color?: string }) {

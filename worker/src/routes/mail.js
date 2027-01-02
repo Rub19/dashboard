@@ -28,6 +28,10 @@ import { forwardToList, getListByAlias } from "../services/mail-lists.js";
 import { forwardInbound } from "../services/mail-forwards.js";
 import { notifyUser } from "../services/mail-push.js";
 
+function safeBody(value, limit) {
+  return String(value ?? "").replace(/\r\n?/g, "\n").replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, "").trim().slice(0, limit);
+}
+
 function safeText(value, limit = 320) {
   const raw = String(value ?? "").replace(/[\u0000-\u001f\u007f]/g, "").trim();
   return raw.slice(0, limit);
@@ -96,7 +100,7 @@ function firstRow(response) {
 async function resolveAliasForUser(env, auth, body) {
   const requestedAliasId = safeText(body.alias_id, 64);
   if (requestedAliasId) {
-    const response = await supabaseRequest(env, `/rest/v1/ethone_mail_aliases?id=eq.${encodeURIComponent(requestedAliasId)}&user_id=eq.${auth.userId}&limit=1`, {
+    const response = await supabaseRequest(env, `/rest/v1/ethone_mail_aliases?id=eq.${encodeURIComponent(requestedAliasId)}&user_id=eq.${encodeURIComponent(auth.userId)}&limit=1`, {
       method: "GET",
       headers: { "Accept": "application/vnd.pgrst.object+json" },
       maxBytes: 4096
@@ -119,7 +123,7 @@ async function resolveAliasForUser(env, auth, body) {
 async function resolveThreadForOutbound(env, userId, { inReplyTo, references, subject, to, cc = [] }) {
   const refs = [inReplyTo, ...(Array.isArray(references) ? references : [references])].filter(Boolean);
   if (refs.length) {
-    const match = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?user_id=eq.${userId}&headers->>%27Message-ID%27=in.(${refs.map(encodeURIComponent).join(",")})&limit=1`, {
+    const match = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?user_id=eq.${encodeURIComponent(userId)}&headers->>%27Message-ID%27=in.(${refs.map(encodeURIComponent).join(",")})&limit=1`, {
       method: "GET",
       headers: { "Accept": "application/vnd.pgrst.object+json" },
       maxBytes: 4096
@@ -132,7 +136,7 @@ async function resolveThreadForOutbound(env, userId, { inReplyTo, references, su
     .trim();
   if (!normalizedSubject) return null;
 
-  const thread = await supabaseRequest(env, `/rest/v1/ethone_mail_threads?user_id=eq.${userId}&subject=eq.${encodeURIComponent(normalizedSubject)}&limit=1`, {
+  const thread = await supabaseRequest(env, `/rest/v1/ethone_mail_threads?user_id=eq.${encodeURIComponent(userId)}&subject=eq.${encodeURIComponent(normalizedSubject)}&limit=1`, {
     method: "GET",
     headers: { "Accept": "application/vnd.pgrst.object+json" },
     maxBytes: 4096
@@ -166,8 +170,8 @@ export async function mailSendRoute({ request, env, auth }) {
   const cc = safeEmailList(body.cc);
   const bcc = safeEmailList(body.bcc);
   const subject = safeText(body.subject, 998);
-  const text = safeText(body.text, 10000);
-  const html = safeText(body.html, 50000);
+  const text = safeBody(body.text, 100000);
+  const html = safeBody(body.html, 500000);
   const replyTo = safeEmail(body.reply_to || body.replyTo);
   const fromName = safeText(body.from_name, 80);
   const draftId = safeText(body.draft_id, 64);
@@ -233,7 +237,7 @@ export async function mailSendRoute({ request, env, auth }) {
 
   // Delete the draft if it was sent.
   if (draftId) {
-    await supabaseRequest(env, `/rest/v1/ethone_mail_messages?id=eq.${encodeURIComponent(draftId)}&user_id=eq.${auth.userId}&folder=eq.drafts`, {
+    await supabaseRequest(env, `/rest/v1/ethone_mail_messages?id=eq.${encodeURIComponent(draftId)}&user_id=eq.${encodeURIComponent(auth.userId)}&folder=eq.drafts`, {
       method: "DELETE",
       maxBytes: 2048
     }).catch(() => null);
@@ -243,7 +247,7 @@ export async function mailSendRoute({ request, env, auth }) {
 
   // Update thread counters.
   if (threadId) {
-    await supabaseRequest(env, `/rest/v1/ethone_mail_threads?id=eq.${encodeURIComponent(threadId)}&user_id=eq.${auth.userId}`, {
+    await supabaseRequest(env, `/rest/v1/ethone_mail_threads?id=eq.${encodeURIComponent(threadId)}&user_id=eq.${encodeURIComponent(auth.userId)}`, {
       method: "PATCH",
       headers: { "Prefer": "return=minimal" },
       body: {
@@ -292,7 +296,7 @@ export async function mailThreadRoute({ request, env, auth }) {
   const threadId = safeText(url.searchParams.get("thread_id"), 64);
   if (!threadId) throw httpError("INVALID_PARAMETER", 400, { detail: "thread_id" });
 
-  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?user_id=eq.${auth.userId}&thread_id=eq.${encodeURIComponent(threadId)}&deleted_at=is.null&order=received_at.asc`, {
+  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?user_id=eq.${encodeURIComponent(auth.userId)}&thread_id=eq.${encodeURIComponent(threadId)}&deleted_at=is.null&order=received_at.asc`, {
     method: "GET",
     maxBytes: 4 * 1024 * 1024
   });
@@ -358,7 +362,7 @@ export async function mailLabelsRoute({ request, env, auth }) {
     const body = await request.json().catch(() => ({}));
     const labelId = safeText(body.id, 64);
     if (!labelId) throw httpError("INVALID_PARAMETER", 400, { detail: "id" });
-    await supabaseRequest(env, `/rest/v1/ethone_mail_labels?id=eq.${encodeURIComponent(labelId)}&user_id=eq.${auth.userId}`, { method: "DELETE", maxBytes: 2048 });
+    await supabaseRequest(env, `/rest/v1/ethone_mail_labels?id=eq.${encodeURIComponent(labelId)}&user_id=eq.${encodeURIComponent(auth.userId)}`, { method: "DELETE", maxBytes: 2048 });
     return { data: { deleted: true } };
   }
 
@@ -388,7 +392,7 @@ export async function mailLabelsRoute({ request, env, auth }) {
 
   await Promise.all(
     ids.map(async (id) => {
-      const current = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?id=eq.${encodeURIComponent(id)}&user_id=eq.${auth.userId}&select=labels`, {
+      const current = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(auth.userId)}&select=labels`, {
         method: "GET",
         headers: { "Accept": "application/vnd.pgrst.object+json" },
         maxBytes: 2048
@@ -423,7 +427,7 @@ export async function mailDraftsRoute({ request, env, auth }) {
     const body = await request.json().catch(() => ({}));
     const id = safeText(body.id, 64);
     if (!id) throw httpError("INVALID_PARAMETER", 400, { detail: "id" });
-    await supabaseRequest(env, `/rest/v1/ethone_mail_messages?id=eq.${encodeURIComponent(id)}&user_id=eq.${auth.userId}&folder=eq.drafts`, { method: "DELETE", maxBytes: 2048 });
+    await supabaseRequest(env, `/rest/v1/ethone_mail_messages?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(auth.userId)}&folder=eq.drafts`, { method: "DELETE", maxBytes: 2048 });
     return { data: { deleted: true } };
   }
 
@@ -434,14 +438,14 @@ export async function mailDraftsRoute({ request, env, auth }) {
   const cc = safeEmailList(body.cc);
   const bcc = safeEmailList(body.bcc);
   const subject = safeText(body.subject, 998);
-  const text = safeText(body.text, 10000);
-  const html = safeText(body.html, 50000);
+  const text = safeBody(body.text, 100000);
+  const html = safeBody(body.html, 500000);
 
   const alias = await resolveAliasForUser(env, auth, body);
   if (!alias) throw httpError("SERVICE_ERROR", 500, { detail: "alias" });
 
   if (id) {
-    const existing = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?id=eq.${encodeURIComponent(id)}&user_id=eq.${auth.userId}&folder=eq.drafts&limit=1`, {
+    const existing = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(auth.userId)}&folder=eq.drafts&limit=1`, {
       method: "GET",
       headers: { "Accept": "application/vnd.pgrst.object+json" },
       maxBytes: 4096
@@ -577,7 +581,7 @@ export async function mailSignaturesRoute({ request, env, auth }) {
     const body = await request.json().catch(() => ({}));
     const id = safeText(body.id, 64);
     if (!id) throw httpError("INVALID_PARAMETER", 400, { detail: "id" });
-    await supabaseRequest(env, `/rest/v1/ethone_mail_signatures?id=eq.${encodeURIComponent(id)}&user_id=eq.${auth.userId}`, { method: "DELETE", maxBytes: 2048 });
+    await supabaseRequest(env, `/rest/v1/ethone_mail_signatures?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(auth.userId)}`, { method: "DELETE", maxBytes: 2048 });
     return { data: { deleted: true } };
   }
 
@@ -588,20 +592,20 @@ export async function mailSignaturesRoute({ request, env, auth }) {
 
   const id = safeText(body.id, 64);
   if (id) {
-    await supabaseRequest(env, `/rest/v1/ethone_mail_signatures?id=eq.${encodeURIComponent(id)}&user_id=eq.${auth.userId}`, {
+    await supabaseRequest(env, `/rest/v1/ethone_mail_signatures?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(auth.userId)}`, {
       method: "PATCH",
       headers: { "Prefer": "return=minimal" },
       body: { name, content },
       maxBytes: 4096
     });
     if (body.is_default === true) {
-      await supabaseRequest(env, `/rest/v1/ethone_mail_signatures?user_id=eq.${auth.userId}&id=neq.${encodeURIComponent(id)}&is_default=eq.true`, {
+      await supabaseRequest(env, `/rest/v1/ethone_mail_signatures?user_id=eq.${encodeURIComponent(auth.userId)}&id=neq.${encodeURIComponent(id)}&is_default=eq.true`, {
         method: "PATCH",
         headers: { "Prefer": "return=minimal" },
         body: { is_default: false },
         maxBytes: 2048
       }).catch(() => null);
-      await supabaseRequest(env, `/rest/v1/ethone_mail_signatures?id=eq.${encodeURIComponent(id)}&user_id=eq.${auth.userId}`, {
+      await supabaseRequest(env, `/rest/v1/ethone_mail_signatures?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(auth.userId)}`, {
         method: "PATCH",
         headers: { "Prefer": "return=minimal" },
         body: { is_default: true },
@@ -631,7 +635,7 @@ export async function mailAliasRoute({ request, env, auth }) {
   if (!auth?.userId) throw httpError("UNAUTHORIZED", 401);
 
   if (request.method === "GET") {
-    const response = await supabaseRequest(env, `/rest/v1/ethone_mail_aliases?user_id=eq.${auth.userId}&order=created_at.desc`, {
+    const response = await supabaseRequest(env, `/rest/v1/ethone_mail_aliases?user_id=eq.${encodeURIComponent(auth.userId)}&order=created_at.desc`, {
       method: "GET",
       maxBytes: 8192
     });
@@ -890,7 +894,7 @@ export async function mailBulkActionRoute({ request, env, auth }) {
         await updateMailMessage(env, id, auth.userId, { is_important: action === "important" }).catch(() => null);
       } else if (action === "label" || action === "unlabel") {
         if (!target) return;
-        const current = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?id=eq.${encodeURIComponent(id)}&user_id=eq.${auth.userId}&select=labels`, {
+        const current = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(auth.userId)}&select=labels`, {
           method: "GET",
           headers: { "Accept": "application/vnd.pgrst.object+json" },
           maxBytes: 2048
@@ -916,8 +920,8 @@ export async function mailScheduleRoute({ request, env, auth }) {
   const cc = safeEmailList(body.cc);
   const bcc = safeEmailList(body.bcc);
   const subject = safeText(body.subject, 998);
-  const text = safeText(body.text, 10000);
-  const html = safeText(body.html, 50000);
+  const text = safeBody(body.text, 100000);
+  const html = safeBody(body.html, 500000);
   const attachments = Array.isArray(body.attachments) ? body.attachments.slice(0, 10) : [];
 
   if (!to.length && !cc.length && !bcc.length) throw httpError("INVALID_PARAMETER", 400, { detail: "to" });

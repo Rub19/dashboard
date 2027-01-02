@@ -66,7 +66,7 @@ export async function getPendingOutbox(env, limit = 10) {
 export function markOutboxSent(env, id) {
   const origin = projectOrigin(env);
   if (!origin || !id) return Promise.resolve(false);
-  return supabaseRequest(env, `/rest/v1/ethone_mail_outbox?id=eq.${id}`, {
+  return supabaseRequest(env, `/rest/v1/ethone_mail_outbox?id=eq.${encodeURIComponent(id)}`, {
     method: "PATCH",
     headers: { "Prefer": "return=minimal" },
     body: { sent_at: new Date().toISOString() },

@@ -145,7 +145,7 @@ function startOfDay(d: Date) {
 }
 
 function dateKey(d: Date) {
-  return startOfDay(d).toISOString().slice(0, 10);
+  return startOfDay(d).toLocaleDateString("sv-SE");
 }
 
 function formatMonthLabel(date: Date, locale = "fr") {

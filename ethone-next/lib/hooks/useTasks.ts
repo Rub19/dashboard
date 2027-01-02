@@ -183,9 +183,10 @@ export function useTasks() {
         setStatus("idle");
         return next;
       } catch (err) {
+        const failure = new Error(errorMessage(err));
         setStatus("error");
-        setError(new Error(errorMessage(err)));
-        return null;
+        setError(failure);
+        throw failure;
       }
     },
     [withUserId],
@@ -228,11 +229,11 @@ export function useTasks() {
         setStatus("idle");
         return next;
       } catch (err) {
-        setStatus("error");
-        setError(new Error(errorMessage(err)));
+        const failure = new Error(errorMessage(err));
         tasksInFlight = null;
         await load();
-        return null;
+        setStatus("error");
+        throw failure;
       }
     },
     [items, load, withUserId],
@@ -256,9 +257,10 @@ export function useTasks() {
         if (deleteError) throw deleteError;
         setStatus("idle");
       } catch (err) {
+        const failure = new Error(errorMessage(err));
         setStatus("error");
-        setError(new Error(errorMessage(err)));
         setItems(previous);
+        throw failure;
       }
     },
     [items, withUserId],

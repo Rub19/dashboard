@@ -53,7 +53,7 @@ function supabaseRequest(env, path, options = {}) {
     headers: { ...serviceHeaders(secret), ...(options.headers || {}) },
     body: options.body ? JSON.stringify(options.body) : undefined,
     retries: options.retries ?? 0,
-    maxBytes: options.maxBytes ?? 8192
+    maxBytes: options.maxBytes ?? 4 * 1024 * 1024
   });
 }
 
@@ -78,7 +78,7 @@ export function resolveAliasByEmail(env, email) {
 export function getPrimaryAlias(env, userId) {
   const origin = projectOrigin(env);
   if (!origin || !userId) return Promise.resolve(null);
-  return supabaseRequest(env, `/rest/v1/ethone_mail_aliases?user_id=eq.${userId}&is_primary=eq.true`, {
+  return supabaseRequest(env, `/rest/v1/ethone_mail_aliases?user_id=eq.${encodeURIComponent(userId)}&is_primary=eq.true`, {
     method: "GET",
     headers: { "Accept": "application/vnd.pgrst.object+json" },
     maxBytes: 4096
@@ -89,17 +89,29 @@ export function getUserIdByAlias(env, alias) {
   return resolveAliasByEmail(env, alias).then((row) => row?.user_id || null);
 }
 
+const RESERVED_ALIASES = new Set([
+  "abuse", "admin", "administrateur", "administrator", "billing", "contact", "dmarc", "ethone", "facturation", "help", "hello",
+  "hostmaster", "info", "legal", "mail", "mailer-daemon", "moderation", "news", "newsletter", "no-reply", "noreply",
+  "notifications", "official", "officiel", "payment", "postmaster", "privacy", "root", "sales", "security", "securite",
+  "service", "staff", "support", "system", "team", "webmaster"
+]);
+
+export function isReservedAlias(alias) {
+  const local = String(alias || "").split("@")[0].toLowerCase().split("+")[0];
+  return RESERVED_ALIASES.has(local) || RESERVED_ALIASES.has(local.replace(/[._-]/g, ""));
+}
+
 export async function createAlias(env, userId, alias, displayName) {
   const origin = projectOrigin(env);
   if (!origin || !userId) return null;
 
   const safeAlias = safeEmail(alias);
-  if (!safeAlias || !safeAlias.endsWith("@ethone.dev")) return null;
+  if (!safeAlias || !safeAlias.endsWith("@ethone.dev") || isReservedAlias(safeAlias)) return null;
 
   const existing = await resolveAliasByEmail(env, safeAlias);
   if (existing) return null;
 
-  const hasPrimary = await supabaseRequest(env, `/rest/v1/ethone_mail_aliases?user_id=eq.${userId}&is_primary=eq.true&select=id`, {
+  const hasPrimary = await supabaseRequest(env, `/rest/v1/ethone_mail_aliases?user_id=eq.${encodeURIComponent(userId)}&is_primary=eq.true&select=id`, {
     method: "GET",
     headers: { "Accept": "application/vnd.pgrst.object+json" },
     maxBytes: 4096
@@ -117,7 +129,7 @@ export async function updateAlias(env, userId, aliasId, patch) {
   const origin = projectOrigin(env);
   if (!origin || !userId || !aliasId) return null;
 
-  const existing = await supabaseRequest(env, `/rest/v1/ethone_mail_aliases?id=eq.${aliasId}&user_id=eq.${userId}&limit=1`, {
+  const existing = await supabaseRequest(env, `/rest/v1/ethone_mail_aliases?id=eq.${encodeURIComponent(aliasId)}&user_id=eq.${encodeURIComponent(userId)}&limit=1`, {
     method: "GET",
     headers: { "Accept": "application/vnd.pgrst.object+json" },
     maxBytes: 4096
@@ -127,7 +139,7 @@ export async function updateAlias(env, userId, aliasId, patch) {
   const body = {};
   if (patch && "display_name" in patch) body.display_name = safeText(patch.display_name, 80);
   if (patch && patch.is_primary === true) {
-    await supabaseRequest(env, `/rest/v1/ethone_mail_aliases?user_id=eq.${userId}&is_primary=eq.true`, {
+    await supabaseRequest(env, `/rest/v1/ethone_mail_aliases?user_id=eq.${encodeURIComponent(userId)}&is_primary=eq.true`, {
       method: "PATCH",
       headers: { "Prefer": "return=minimal" },
       body: { is_primary: false },
@@ -138,7 +150,7 @@ export async function updateAlias(env, userId, aliasId, patch) {
 
   if (Object.keys(body).length === 0) return existing;
 
-  return supabaseRequest(env, `/rest/v1/ethone_mail_aliases?id=eq.${aliasId}&user_id=eq.${userId}`, {
+  return supabaseRequest(env, `/rest/v1/ethone_mail_aliases?id=eq.${encodeURIComponent(aliasId)}&user_id=eq.${encodeURIComponent(userId)}`, {
     method: "PATCH",
     headers: { "Prefer": "return=representation" },
     body,
@@ -155,7 +167,7 @@ export async function createRandomAlias(env, userId, displayName) {
     const alias = `${local}@ethone.dev`;
     const existing = await resolveAliasByEmail(env, alias);
     if (!existing) {
-      const hasPrimary = await supabaseRequest(env, `/rest/v1/ethone_mail_aliases?user_id=eq.${userId}&is_primary=eq.true&select=id`, {
+      const hasPrimary = await supabaseRequest(env, `/rest/v1/ethone_mail_aliases?user_id=eq.${encodeURIComponent(userId)}&is_primary=eq.true&select=id`, {
         method: "GET",
         headers: { "Accept": "application/vnd.pgrst.object+json" },
         maxBytes: 4096
@@ -188,7 +200,7 @@ export function storeMailMessage(env, message) {
 export function updateMailMessage(env, messageId, userId, patch) {
   const origin = projectOrigin(env);
   if (!origin || !messageId || !userId) return Promise.resolve(null);
-  return supabaseRequest(env, `/rest/v1/ethone_mail_messages?id=eq.${encodeURIComponent(messageId)}&user_id=eq.${userId}`, {
+  return supabaseRequest(env, `/rest/v1/ethone_mail_messages?id=eq.${encodeURIComponent(messageId)}&user_id=eq.${encodeURIComponent(userId)}`, {
     method: "PATCH",
     headers: { "Prefer": "return=minimal" },
     body: patch,
@@ -203,7 +215,7 @@ export function resolveThreadForMessage(env, userId, { subject, fromAddress, inR
   // 1. Try to match an existing thread by Message-ID references.
   const refs = [inReplyTo, ...references].filter(Boolean);
   if (refs.length) {
-    return supabaseRequest(env, `/rest/v1/ethone_mail_messages?user_id=eq.${userId}&headers->>%27Message-ID%27=in.(${refs.map(encodeURIComponent).join(",")})&limit=1`, {
+    return supabaseRequest(env, `/rest/v1/ethone_mail_messages?user_id=eq.${encodeURIComponent(userId)}&headers->>%27Message-ID%27=in.(${refs.map(encodeURIComponent).join(",")})&limit=1`, {
       method: "GET",
       headers: { "Accept": "application/vnd.pgrst.object+json" },
       maxBytes: 4096
@@ -218,7 +230,7 @@ export function resolveThreadForMessage(env, userId, { subject, fromAddress, inR
     .trim();
   if (!normalizedSubject) return Promise.resolve(null);
 
-  return supabaseRequest(env, `/rest/v1/ethone_mail_threads?user_id=eq.${userId}&subject=eq.${encodeURIComponent(normalizedSubject)}&limit=1`, {
+  return supabaseRequest(env, `/rest/v1/ethone_mail_threads?user_id=eq.${encodeURIComponent(userId)}&subject=eq.${encodeURIComponent(normalizedSubject)}&limit=1`, {
     method: "GET",
     headers: { "Accept": "application/vnd.pgrst.object+json" },
     maxBytes: 4096
@@ -250,7 +262,7 @@ export async function createOrUpdateThread(env, userId, message) {
 
   if (existing) {
     // Update participants and counters.
-    await supabaseRequest(env, `/rest/v1/ethone_mail_threads?id=eq.${existing}&user_id=eq.${userId}`, {
+    await supabaseRequest(env, `/rest/v1/ethone_mail_threads?id=eq.${encodeURIComponent(existing)}&user_id=eq.${encodeURIComponent(userId)}`, {
       method: "PATCH",
       headers: { "Prefer": "return=minimal" },
       body: {
@@ -282,7 +294,7 @@ export async function createOrUpdateThread(env, userId, message) {
 export function getDefaultSignature(env, userId) {
   const origin = projectOrigin(env);
   if (!origin || !userId) return Promise.resolve(null);
-  return supabaseRequest(env, `/rest/v1/ethone_mail_signatures?user_id=eq.${userId}&is_default=eq.true&limit=1`, {
+  return supabaseRequest(env, `/rest/v1/ethone_mail_signatures?user_id=eq.${encodeURIComponent(userId)}&is_default=eq.true&limit=1`, {
     method: "GET",
     headers: { "Accept": "application/vnd.pgrst.object+json" },
     maxBytes: 4096
@@ -292,7 +304,7 @@ export function getDefaultSignature(env, userId) {
 export function getSignatures(env, userId) {
   const origin = projectOrigin(env);
   if (!origin || !userId) return Promise.resolve([]);
-  return supabaseRequest(env, `/rest/v1/ethone_mail_signatures?user_id=eq.${userId}&order=created_at.asc`, {
+  return supabaseRequest(env, `/rest/v1/ethone_mail_signatures?user_id=eq.${encodeURIComponent(userId)}&order=created_at.asc`, {
     method: "GET",
     maxBytes: 8192
   }).then((res) => Array.isArray(res?.data) ? res.data : []);
@@ -301,7 +313,7 @@ export function getSignatures(env, userId) {
 export function getLabels(env, userId) {
   const origin = projectOrigin(env);
   if (!origin || !userId) return Promise.resolve([]);
-  return supabaseRequest(env, `/rest/v1/ethone_mail_labels?user_id=eq.${userId}&order=created_at.asc`, {
+  return supabaseRequest(env, `/rest/v1/ethone_mail_labels?user_id=eq.${encodeURIComponent(userId)}&order=created_at.asc`, {
     method: "GET",
     maxBytes: 8192
   }).then((res) => Array.isArray(res?.data) ? res.data : []);
@@ -310,7 +322,7 @@ export function getLabels(env, userId) {
 export function getContacts(env, userId, { limit = 50 } = {}) {
   const origin = projectOrigin(env);
   if (!origin || !userId) return Promise.resolve([]);
-  return supabaseRequest(env, `/rest/v1/ethone_mail_contacts?user_id=eq.${userId}&order=frequency.desc,last_contacted_at.desc&limit=${limit}`, {
+  return supabaseRequest(env, `/rest/v1/ethone_mail_contacts?user_id=eq.${encodeURIComponent(userId)}&order=frequency.desc,last_contacted_at.desc&limit=${limit}`, {
     method: "GET",
     maxBytes: 8192
   }).then((res) => Array.isArray(res?.data) ? res.data : []);
@@ -322,7 +334,7 @@ export async function upsertContact(env, userId, { email, name, direction = "inb
   const safe = safeEmail(email);
   if (!safe) return null;
 
-  const existing = await supabaseRequest(env, `/rest/v1/ethone_mail_contacts?user_id=eq.${userId}&email=ilike.${encodeURIComponent(safe)}&limit=1`, {
+  const existing = await supabaseRequest(env, `/rest/v1/ethone_mail_contacts?user_id=eq.${encodeURIComponent(userId)}&email=ilike.${encodeURIComponent(safe)}&limit=1`, {
     method: "GET",
     headers: { "Accept": "application/vnd.pgrst.object+json" },
     maxBytes: 4096
@@ -331,7 +343,7 @@ export async function upsertContact(env, userId, { email, name, direction = "inb
   const now = new Date().toISOString();
   if (existing) {
     const updatedName = name && String(name).trim() ? safeText(name, 80) : existing.name;
-    await supabaseRequest(env, `/rest/v1/ethone_mail_contacts?id=eq.${existing.id}&user_id=eq.${userId}`, {
+    await supabaseRequest(env, `/rest/v1/ethone_mail_contacts?id=eq.${encodeURIComponent(existing.id)}&user_id=eq.${encodeURIComponent(userId)}`, {
       method: "PATCH",
       headers: { "Prefer": "return=minimal" },
       body: {
@@ -420,7 +432,7 @@ function buildMessageQuery(userId, filters) {
   }
   const deletedFilter = folderDeletedFilter(filters.folder);
   if (deletedFilter) parts.push(deletedFilter);
-  parts.push(`user_id=eq.${userId}`);
+  parts.push(`user_id=eq.${encodeURIComponent(userId)}`);
   if (filters.direction) parts.push(`direction=eq.${encodeURIComponent(filters.direction)}`);
   if (filters.label) parts.push(`labels=cs.{${encodeURIComponent(filters.label)}}`);
   if (filters.labels) {
@@ -502,7 +514,7 @@ export async function countUnreadInFolder(env, userId, folder) {
   if (!origin || !userId || !folder) return 0;
 
   if (folder === "starred") {
-    const response = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?user_id=eq.${userId}&is_starred=eq.true&is_read=eq.false&deleted_at=is.null&select=id`, {
+    const response = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?user_id=eq.${encodeURIComponent(userId)}&is_starred=eq.true&is_read=eq.false&deleted_at=is.null&select=id`, {
       method: "GET",
       maxBytes: 8192
     });
@@ -511,7 +523,7 @@ export async function countUnreadInFolder(env, userId, folder) {
 
   if (folder === "trash") return 0;
 
-  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?user_id=eq.${userId}&folder=eq.${encodeURIComponent(folder)}&is_read=eq.false&deleted_at=is.null&select=id`, {
+  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?user_id=eq.${encodeURIComponent(userId)}&folder=eq.${encodeURIComponent(folder)}&is_read=eq.false&deleted_at=is.null&select=id`, {
     method: "GET",
     maxBytes: 8192
   });
@@ -535,7 +547,7 @@ export async function getScheduledMessages(env, userId = null) {
   if (!origin) return [];
   const now = new Date().toISOString();
   let path = `/rest/v1/ethone_mail_messages?folder=eq.drafts&scheduled_at=not.is.null&scheduled_at=lte.${encodeURIComponent(now)}`;
-  if (userId) path += `&user_id=eq.${userId}`;
+  if (userId) path += `&user_id=eq.${encodeURIComponent(userId)}`;
   path += `&order=scheduled_at.asc&limit=100`;
   const response = await supabaseRequest(env, path, { method: "GET", maxBytes: 65536 });
   return Array.isArray(response?.data) ? response.data : [];
@@ -544,7 +556,7 @@ export async function getScheduledMessages(env, userId = null) {
 export async function getMessageById(env, userId, messageId, select = "*") {
   const origin = projectOrigin(env);
   if (!origin || !userId || !messageId) return null;
-  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?id=eq.${messageId}&user_id=eq.${userId}&select=${encodeURIComponent(select)}&limit=1`, {
+  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?id=eq.${encodeURIComponent(messageId)}&user_id=eq.${encodeURIComponent(userId)}&select=${encodeURIComponent(select)}&limit=1`, {
     method: "GET",
     headers: { "Accept": "application/vnd.pgrst.object+json" },
     maxBytes: 65536
@@ -584,7 +596,7 @@ async function sendOneScheduledMessage(env, message) {
     headers
   });
   if (message.thread_id) {
-    await supabaseRequest(env, `/rest/v1/ethone_mail_threads?id=eq.${message.thread_id}&user_id=eq.${message.user_id}`, {
+    await supabaseRequest(env, `/rest/v1/ethone_mail_threads?id=eq.${encodeURIComponent(message.thread_id)}&user_id=eq.${encodeURIComponent(message.user_id)}`, {
       method: "PATCH",
       headers: { "Prefer": "return=minimal" },
       body: { message_count: 1, last_message_at: now },

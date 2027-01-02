@@ -108,7 +108,8 @@ export function useUserState<T>(key: string, initial: T, opts: Options = {}) {
       setLoaded(true);
       return;
     }
-    getUserState<T | typeof ABSENT>(key, ABSENT).then((remote) => {
+    let retry: ReturnType<typeof setTimeout> | undefined;
+    const read = () => getUserState<T | typeof ABSENT>(key, ABSENT).then((remote) => {
       if (cancelled) return;
       if (remote === ABSENT) {
         // Rien sur le serveur pour cette clé : la copie locale y sera envoyée une fois (si elle diffère du défaut).
@@ -119,9 +120,13 @@ export function useUserState<T>(key: string, initial: T, opts: Options = {}) {
         setValue(remote as T);
       }
       setLoaded(true);
+    }).catch(() => {
+      if (!cancelled) retry = setTimeout(read, 6000);
     });
+    void read();
     return () => {
       cancelled = true;
+      clearTimeout(retry);
     };
     // `initial` littéral = nouvel objet à chaque rendu : on suit son contenu (initialKey), pas sa référence.
   }, [enabled, key, initialKey, storageKey, legacyKey, authReady, currentUserId]);
@@ -136,7 +141,7 @@ export function useUserState<T>(key: string, initial: T, opts: Options = {}) {
         const json = JSON.stringify(remote);
         persisted.current = json;
         setValue((current) => (JSON.stringify(current) === json ? current : (remote as T)));
-      });
+      }).catch(() => {});
     });
   }, [enabled, currentUserId, key]);
 

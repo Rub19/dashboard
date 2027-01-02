@@ -1,3 +1,5 @@
+const LOCKED_LINK = "Mot de passe requis ou incorrect.";
+
 const PUBLIC_MESSAGES = Object.freeze({
   AUTH_REQUIRED: "Authentification requise.",
   AUTH_INVALID: "La session est invalide.",
@@ -9,6 +11,15 @@ const PUBLIC_MESSAGES = Object.freeze({
   AUTH_RATE_LIMITED: "Trop de tentatives. Reessayez plus tard.",
   TURNSTILE_FAILED: "Verification anti-bot echouee. Reessayez.",
   FORBIDDEN: "Acces refuse.",
+  SHARE_PASSWORD_REQUIRED: LOCKED_LINK,
+  SHARE_EXPIRED: "Ce lien a expiré.",
+  SHARE_LIMIT_REACHED: "Ce lien a atteint sa limite de téléchargements.",
+  SHARE_FORBIDDEN: "Ce lien est privé.",
+  DROP_PASSWORD_REQUIRED: LOCKED_LINK,
+  DROP_EXPIRED: "Ce lien de dépôt a expiré.",
+  DROP_LIMIT_REACHED: "Ce lien de dépôt a déjà reçu tous ses fichiers.",
+  DROP_NOT_READY: "Le propriétaire doit reconnecter Google Drive pour recevoir des fichiers.",
+  FILE_TOO_LARGE: "Ce fichier est trop lourd.",
   TOTP_ALREADY_ENABLED: "L'authentification a deux facteurs est deja activee.",
   TOTP_NOT_SETUP: "L'authentification a deux facteurs n'est pas configuree.",
   TOTP_INVALID: "Code invalide.",

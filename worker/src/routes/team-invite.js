@@ -11,14 +11,18 @@ function safeEmail(value) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : "";
 }
 
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+}
+
 export async function teamInviteRoute({ request, env, auth }) {
   if (!auth?.userId) throw httpError("AUTH_REQUIRED", 401);
 
   const body = await request.json().catch(() => ({}));
   const email = safeEmail(body.email);
   const displayName = safeText(body.display_name || body.displayName, 80);
-  const inviteUrl = safeText(body.invite_url || body.inviteUrl, 2048);
   const token = safeText(body.token, 128);
+  const inviteUrl = `https://ethone.dev/team/?team-invite=${encodeURIComponent(token)}`;
 
   if (!email) throw httpError("INVALID_PARAMETER", 400, { detail: "email" });
   if (!token) throw httpError("INVALID_PARAMETER", 400, { detail: "token" });
@@ -32,7 +36,7 @@ export async function teamInviteRoute({ request, env, auth }) {
 
   const subject = "Invitation à rejoindre ETHONE";
   const name = displayName || "collègue";
-  const html = `<p>Bonjour ${name},</p>
+  const html = `<p>Bonjour ${escapeHtml(name)},</p>
 <p>Vous êtes invité à rejoindre une équipe sur ETHONE.</p>
 <p><a href="${inviteUrl}" style="padding:10px 16px;background:#7be5c3;color:#07110e;border-radius:8px;text-decoration:none;display:inline-block;font-weight:600;">Rejoindre l'équipe</a></p>
 <p>Si le bouton ne fonctionne pas, copiez ce lien : ${inviteUrl}</p>

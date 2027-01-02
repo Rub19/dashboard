@@ -110,7 +110,7 @@ export async function listAccounts(env, userId, limit = 50) {
   const origin = projectOrigin(env);
   if (!origin || !userId) return [];
   const safeLimit = Math.min(100, Math.max(1, Number(limit) || 50));
-  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_accounts?user_id=eq.${userId}&order=created_at.desc&limit=${safeLimit}`, {
+  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_accounts?user_id=eq.${encodeURIComponent(userId)}&order=created_at.desc&limit=${safeLimit}`, {
     method: "GET",
     maxBytes: 16384
   });
@@ -184,7 +184,7 @@ export async function updateAccount(env, userId, id, payload) {
     patch.credentials = payload.credentials;
   }
 
-  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_accounts?id=eq.${id}&user_id=eq.${userId}`, {
+  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_accounts?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(userId)}`, {
     method: "PATCH",
     headers: { "Prefer": "return=representation" },
     body: patch,
@@ -196,7 +196,7 @@ export async function updateAccount(env, userId, id, payload) {
 export async function deleteAccount(env, userId, id) {
   const origin = projectOrigin(env);
   if (!origin || !userId || !id) throw new Error("Invalid context.");
-  await supabaseRequest(env, `/rest/v1/ethone_mail_accounts?id=eq.${id}&user_id=eq.${userId}`, {
+  await supabaseRequest(env, `/rest/v1/ethone_mail_accounts?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(userId)}`, {
     method: "DELETE",
     maxBytes: 2048
   });
@@ -433,7 +433,7 @@ export async function syncAccount(env, userId, id) {
   const origin = projectOrigin(env);
   if (!origin || !userId || !id) return { ok: false, error: "Invalid context." };
 
-  const account = await supabaseRequest(env, `/rest/v1/ethone_mail_accounts?id=eq.${id}&user_id=eq.${userId}&limit=1`, {
+  const account = await supabaseRequest(env, `/rest/v1/ethone_mail_accounts?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(userId)}&limit=1`, {
     method: "GET",
     headers: { "Accept": "application/vnd.pgrst.object+json" },
     maxBytes: 4096
@@ -474,7 +474,7 @@ export async function syncAccount(env, userId, id) {
     }
   }
 
-  await supabaseRequest(env, `/rest/v1/ethone_mail_accounts?id=eq.${account.id}&user_id=eq.${userId}`, {
+  await supabaseRequest(env, `/rest/v1/ethone_mail_accounts?id=eq.${encodeURIComponent(account.id)}&user_id=eq.${encodeURIComponent(userId)}`, {
     method: "PATCH",
     headers: { "Prefer": "return=minimal" },
     body: { sync_at: new Date().toISOString() },

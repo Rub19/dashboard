@@ -98,14 +98,6 @@ export default function FileDropOverlay({ onDrop, disabled }: FileDropOverlayPro
             setDragging(false);
             setMeta(null);
           }}
-          onDrop={(e) => {
-            e.preventDefault();
-            counter.current = 0;
-            setDragging(false);
-            setMeta(null);
-            const files = Array.from(e.dataTransfer.files || []);
-            if (files.length) onDrop(files);
-          }}
           aria-hidden="true"
         >
           {/* Animated Edge Glow Around Screen Borders */}

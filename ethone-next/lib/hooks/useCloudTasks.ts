@@ -37,7 +37,7 @@ function toInput(input: Partial<Omit<Item, "id">>): Partial<TaskInput> {
   if ("body" in input) next.description = input.body || null;
   if ("done" in input) next.is_completed = input.done;
   if (input.data?.priority) next.priority = (input.data.priority === "urgent" ? "high" : String(input.data.priority)) as CloudTask["priority"];
-  if (input.data?.dueDate) next.due_date = String(input.data.dueDate);
+  if (input.data && "dueDate" in input.data) next.due_date = input.data.dueDate ? String(input.data.dueDate) : null;
   return next;
 }
 

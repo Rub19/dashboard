@@ -29,7 +29,7 @@ function startOfDay(d: Date) {
 }
 
 function dateKey(d: Date) {
-  return startOfDay(d).toISOString().slice(0, 10);
+  return startOfDay(d).toLocaleDateString("sv-SE");
 }
 
 function isSameDay(a: Date, b: Date) {
@@ -46,7 +46,7 @@ function weekKey(d: Date) {
   c.setHours(0, 0, 0, 0);
   const day = weekday(c);
   c.setDate(c.getDate() - day);
-  return c.toISOString().slice(0, 10);
+  return c.toLocaleDateString("sv-SE");
 }
 
 function getKind(record: { data?: Record<string, unknown> }): string {

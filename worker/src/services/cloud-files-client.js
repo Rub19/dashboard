@@ -116,7 +116,7 @@ export async function listCloudFiles(env, userId, { parentId = null, trashed = f
   const origin = projectOrigin(env);
   if (!origin || !userId) return [];
   const params = new URLSearchParams();
-  params.set("user_id", `eq.${userId}`);
+  params.set("user_id", `eq.${encodeURIComponent(userId)}`);
   params.set("trashed", `eq.${trashed === true}`);
   if (parentId) {
     // safeText(value, maximum) takes only two arguments — a stray "" here
@@ -124,7 +124,7 @@ export async function listCloudFiles(env, userId, { parentId = null, trashed = f
     // the `maximum` argument, so `.slice(0, "")` always returned "" and this
     // filter silently matched drive_parent_id = "" instead of the real
     // folder id, breaking folder navigation.
-    params.set("drive_parent_id", `eq.${safeText(parentId, 128)}`);
+    params.set("drive_parent_id", `eq.${encodeURIComponent(safeText(parentId, 128))}`);
   } else {
     params.set("drive_parent_id", "in.(null,root)");
   }

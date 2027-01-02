@@ -191,8 +191,8 @@ export async function uploadPublic(
   });
 
   if (!res.ok) {
-    const text = await res.text().catch(() => "");
-    throw new Error(`Worker ${res.status}: ${text}`);
+    const body = await res.json().catch(() => null);
+    throw new WorkerError(body?.error?.message || `Worker ${res.status}`, res.status, body?.error?.code);
   }
 
   return res.json().catch(() => null);

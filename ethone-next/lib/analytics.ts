@@ -1,5 +1,5 @@
 import type { Bill, BillCategory } from "@/lib/bills-manager";
-import { getNextDueDate } from "@/lib/bills-manager";
+import { getNextDueDate, isPaidOn } from "@/lib/bills-manager";
 import type { Task } from "@/lib/hooks/useTasks";
 
 // Pure data-transform helpers for the /analytics page. Kept dependency-free
@@ -44,9 +44,9 @@ export function billsMonthSnapshot(bills: Bill[], now: Date = new Date()): Bills
   for (const bill of bills) {
     const next = getNextDueDate(bill, firstDay);
     if (!next) continue;
-    const nextDate = new Date(next);
+    const nextDate = new Date(`${next}T00:00`);
     if (nextDate < firstDay || nextDate > lastDay) continue;
-    if (bill.paid) {
+    if (isPaidOn(bill, next)) {
       snapshot.paidCount += 1;
       snapshot.paidAmount += bill.amount;
     } else {

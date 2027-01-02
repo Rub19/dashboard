@@ -317,7 +317,7 @@ export function createActivityJournal(): ActivityJournal {
   }
 
   function pending(): ActivityEntry[] {
-    return state.entries.filter((entry) => !entry.synced);
+    return state.entries.filter((entry) => !entry.synced && !entry.eventType?.startsWith("route:"));
   }
 
   function pendingCount(): number {
@@ -375,15 +375,8 @@ export function createActivityJournal(): ActivityJournal {
       saveState(state);
       emit();
       return { ok: true, count: unsynced.length, error: null };
-    } catch {
-      // In case of offline, guest mode or network unreachable, persist locally
-      unsynced.forEach((entry) => {
-        const stored = state.entries.find((e) => e.id === entry.id);
-        if (stored) stored.synced = true;
-      });
-      saveState(state);
-      emit();
-      return { ok: true, count: unsynced.length, error: null };
+    } catch (failure) {
+      return { ok: false, count: 0, error: failure instanceof Error ? failure : new Error(String(failure)) };
     } finally {
       setSyncing(false);
     }

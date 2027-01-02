@@ -9,7 +9,7 @@ const TABLE = "ethone_user_state";
 // keys). Share one fetch of that row across all concurrent/near-concurrent
 // callers instead of N identical SELECTs.
 type Payload = Record<string, unknown>;
-let _rowInFlight: Promise<Payload> | null = null;
+let _rowInFlight: { userId: string; run: Promise<Payload> } | null = null;
 let _rowCache: { at: number; userId: string; payload: Payload } | null = null;
 const ROW_TTL = 3000;
 
@@ -17,22 +17,24 @@ async function loadPayload(userId: string): Promise<Payload> {
   if (_rowCache && _rowCache.userId === userId && Date.now() - _rowCache.at < ROW_TTL) {
     return _rowCache.payload;
   }
-  if (_rowInFlight) return _rowInFlight;
-  _rowInFlight = (async () => {
+  if (_rowInFlight?.userId === userId) return _rowInFlight.run;
+  const run: Promise<Payload> = (async () => {
     try {
       const { data: row, error } = await supabase
         .from(TABLE)
         .select("payload")
         .eq("user_id", userId)
-        .single();
-      const payload = (error || !row ? {} : (row.payload || {})) as Payload;
+        .maybeSingle();
+      if (error) throw error;
+      const payload = (row?.payload || {}) as Payload;
       _rowCache = { at: Date.now(), userId, payload };
       return payload;
     } finally {
-      _rowInFlight = null;
+      if (_rowInFlight?.userId === userId) _rowInFlight = null;
     }
   })();
-  return _rowInFlight;
+  _rowInFlight = { userId, run };
+  return run;
 }
 
 /** Drop the shared row cache (call after setUserState or on sign-out). */
@@ -74,7 +76,7 @@ async function writeUserState<T>(key: string, value: T): Promise<void> {
   const userId = data?.session?.user?.id;
   if (!userId) return;
 
-  const existing = await loadPayload(userId).catch(() => ({} as Payload));
+  const existing = await loadPayload(userId);
   // Valeur déjà enregistrée à l'identique : rien à envoyer (garde commune à tous les appelants ; plusieurs
   // réécrivaient la même valeur au chargement).
   if (key in existing && stableJson(existing[key]) === stableJson(value)) return;

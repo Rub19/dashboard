@@ -9,7 +9,7 @@ import { useI18n } from "@/lib/hooks/useI18n";
 import { useConnections } from "./useConnections";
 import { OAUTH_APP_CLIENT_IDS } from "@/lib/oauth";
 import { cleanClientId } from "@/lib/settings";
-import { listBills, getNextDueDate } from "@/lib/bills-manager";
+import { listBills, getNextDueDate, isPaidOn } from "@/lib/bills-manager";
 
 export type NowPlaying = {
   id?: string;
@@ -142,7 +142,7 @@ function mapLocalBills(): ApiData[] {
       dueAt: nextDue ?? b.dueDate,
       date: nextDue ?? b.dueDate,
       due: nextDue ?? b.dueDate,
-      paid: b.paid,
+      paid: nextDue ? isPaidOn(b, nextDue) : b.paid,
       category: b.category,
       recurrence: b.recurrence,
     };

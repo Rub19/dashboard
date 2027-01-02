@@ -1,4 +1,4 @@
-import { listDevices, getDeviceBySession, insertDevice, updateDevice, deleteDevice, insertSecurityEvent } from "./security-identity-client.js";
+import { listDevices, getDeviceById, getDeviceBySession, insertDevice, updateDevice, deleteDevice, insertSecurityEvent } from "./security-identity-client.js";
 import { invalidateSessionRevocationCache } from "../middleware/auth.js";
 
 const TRUST_TTL_MS = 30 * 24 * 60 * 60 * 1000;
@@ -143,11 +143,22 @@ export async function clearMfaPending(env, userId, sessionId) {
 }
 
 export async function listUserDevices(env, userId) {
-  return listDevices(env, userId);
+  const devices = await listDevices(env, userId);
+  return devices.filter((device) => device?.metadata?.removed !== true);
 }
 
 export async function removeDevice(env, userId, deviceId) {
-  await deleteDevice(env, userId, deviceId);
+  const device = await getDeviceById(env, userId, deviceId);
+  if (device?.session_id) {
+    await updateDevice(env, userId, deviceId, {
+      revokedAt: device.revoked_at || new Date().toISOString(),
+      trusted: false,
+      metadata: { ...(device.metadata || {}), removed: true }
+    });
+    invalidateSessionRevocationCache(userId, device.session_id);
+  } else {
+    await deleteDevice(env, userId, deviceId);
+  }
 
   await insertSecurityEvent(env, {
     userId,

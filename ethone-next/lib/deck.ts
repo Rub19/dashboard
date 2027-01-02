@@ -15,7 +15,7 @@ const extra = (id: string, label = id): DeckPage => ({ id, label, href: `/${id}/
 export const DECK_GROUPS: DeckGroup[] = [
   { id: "today", label: "deckToday", icon: "home", pages: pages("home", "calendar", "weather", "activity") },
   { id: "todo", label: "deckTodo", icon: "tasks", pages: pages("tasks", "habits", "focus", "flows") },
-  { id: "notes", label: "notes", icon: "notes", pages: [...pages("notes", "files", "brain"), extra("scratchpad", "deckScratchpad"), extra("drop")] },
+  { id: "notes", label: "notes", icon: "notes", pages: [...pages("notes", "files", "brain"), extra("scratchpad", "deckScratchpad")] },
   { id: "mail", label: "mail", icon: "mail", pages: pages("mail", "team", "spaces", "interactions") },
   { id: "play", label: "games", icon: "gamepad-2", pages: [...pages("games", "matches"), extra("soundscape"), ...pages("discord")] },
   {

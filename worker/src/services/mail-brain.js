@@ -103,7 +103,7 @@ function parseJsonFromAssistant(content) {
 export async function getRules(env, userId) {
   const origin = projectOrigin(env);
   if (!origin || !userId) return [];
-  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_rules?user_id=eq.${userId}&is_active=eq.true&order=priority.desc,created_at.asc`, {
+  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_rules?user_id=eq.${encodeURIComponent(userId)}&is_active=eq.true&order=priority.desc,created_at.asc`, {
     method: "GET",
     maxBytes: 8192
   });
@@ -158,7 +158,7 @@ async function isDirectReply(env, userId, inReplyTo) {
   const clean = normalizeMessageId(inReplyTo);
   if (!clean) return false;
   const refs = [inReplyTo, `<${clean}>`].filter((v, i, a) => a.indexOf(v) === i);
-  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?user_id=eq.${userId}&headers->>%27Message-ID%27=in.(${refs.map(encodeURIComponent).join(",")})&direction=eq.outbound&limit=1`, {
+  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?user_id=eq.${encodeURIComponent(userId)}&headers->>%27Message-ID%27=in.(${refs.map(encodeURIComponent).join(",")})&direction=eq.outbound&limit=1`, {
     method: "GET",
     headers: { "Accept": "application/vnd.pgrst.object+json" },
     maxBytes: 2048
@@ -169,7 +169,7 @@ async function isDirectReply(env, userId, inReplyTo) {
 async function contactFrequency(env, userId, fromAddress) {
   const email = safeEmail(fromAddress);
   if (!email) return 0;
-  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_contacts?user_id=eq.${userId}&email=ilike.${encodeURIComponent(email)}&limit=1`, {
+  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_contacts?user_id=eq.${encodeURIComponent(userId)}&email=ilike.${encodeURIComponent(email)}&limit=1`, {
     method: "GET",
     headers: { "Accept": "application/vnd.pgrst.object+json" },
     maxBytes: 2048
@@ -231,7 +231,7 @@ export async function getNotifications(env, userId, { limit = 20, unreadOnly = f
   const origin = projectOrigin(env);
   if (!origin || !userId) return [];
   const safeLimit = Math.min(100, Math.max(1, limit));
-  let path = `/rest/v1/ethone_mail_notifications?user_id=eq.${userId}&order=created_at.desc&limit=${safeLimit}`;
+  let path = `/rest/v1/ethone_mail_notifications?user_id=eq.${encodeURIComponent(userId)}&order=created_at.desc&limit=${safeLimit}`;
   if (unreadOnly) path += "&is_read=eq.false";
   const response = await supabaseRequest(env, path, {
     method: "GET",
@@ -243,7 +243,7 @@ export async function getNotifications(env, userId, { limit = 20, unreadOnly = f
 export async function markNotificationRead(env, userId, id, isRead = true) {
   const origin = projectOrigin(env);
   if (!origin || !userId || !id) return false;
-  await supabaseRequest(env, `/rest/v1/ethone_mail_notifications?id=eq.${id}&user_id=eq.${userId}`, {
+  await supabaseRequest(env, `/rest/v1/ethone_mail_notifications?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(userId)}`, {
     method: "PATCH",
     headers: { "Prefer": "return=minimal" },
     body: { is_read: isRead === true },
@@ -256,7 +256,7 @@ export async function getMailMessage(env, userId, id) {
   const origin = projectOrigin(env);
   if (!origin || !userId || !id) return null;
   const select = "id,user_id,subject,from_address,from_name,to_addresses,body_text,body_html,labels,folder,is_read,is_important,is_spam,attachments,headers,brain_summary,brain_suggested_replies,extracted_tasks,extracted_events,analyzed_at";
-  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?id=eq.${id}&user_id=eq.${userId}&select=${encodeURIComponent(select)}&limit=1`, {
+  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_messages?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(userId)}&select=${encodeURIComponent(select)}&limit=1`, {
     method: "GET",
     headers: { "Accept": "application/vnd.pgrst.object+json" },
     maxBytes: 65536

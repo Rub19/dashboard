@@ -183,7 +183,7 @@ export async function subscribe(env, userId, { endpoint, p256dh, auth, user_agen
   if (!origin || !userId) throw new Error("Invalid context.");
   if (!endpoint || !/^https?:\/\//.test(endpoint)) throw new Error("Invalid endpoint.");
 
-  await supabaseRequest(env, `/rest/v1/ethone_mail_push_subscriptions?user_id=eq.${userId}&endpoint=eq.${encodeURIComponent(endpoint)}`, {
+  await supabaseRequest(env, `/rest/v1/ethone_mail_push_subscriptions?user_id=eq.${encodeURIComponent(userId)}&endpoint=eq.${encodeURIComponent(endpoint)}`, {
     method: "DELETE",
     maxBytes: 2048
   }).catch(() => null);
@@ -206,7 +206,7 @@ export async function subscribe(env, userId, { endpoint, p256dh, auth, user_agen
 export async function unsubscribe(env, userId, { endpoint }) {
   const origin = projectOrigin(env);
   if (!origin || !userId || !endpoint) throw new Error("Invalid context.");
-  await supabaseRequest(env, `/rest/v1/ethone_mail_push_subscriptions?user_id=eq.${userId}&endpoint=eq.${encodeURIComponent(endpoint)}`, {
+  await supabaseRequest(env, `/rest/v1/ethone_mail_push_subscriptions?user_id=eq.${encodeURIComponent(userId)}&endpoint=eq.${encodeURIComponent(endpoint)}`, {
     method: "DELETE",
     maxBytes: 2048
   });
@@ -217,7 +217,7 @@ export async function listSubscriptions(env, userId, limit = 50) {
   const origin = projectOrigin(env);
   if (!origin || !userId) return [];
   const safeLimit = Math.min(100, Math.max(1, Number(limit) || 50));
-  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_push_subscriptions?user_id=eq.${userId}&order=created_at.desc&limit=${safeLimit}`, {
+  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_push_subscriptions?user_id=eq.${encodeURIComponent(userId)}&order=created_at.desc&limit=${safeLimit}`, {
     method: "GET",
     maxBytes: 16384
   });
@@ -282,7 +282,8 @@ export async function notifyUser(env, userId, message) {
 
 export async function processWebhookMail(env, rawBody, signature) {
   const secret = env.WEBHOOK_SECRET;
-  if (secret) {
+  if (!secret) throw new Error("Webhook secret is not configured.");
+  {
     const expected = base64UrlBytes(signature || "");
     const key = await crypto.subtle.importKey("raw", stringToU8(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
     const actual = new Uint8Array(await crypto.subtle.sign("HMAC", key, new Uint8Array(rawBody)));

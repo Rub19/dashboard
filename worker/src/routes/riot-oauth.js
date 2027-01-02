@@ -37,7 +37,9 @@ function requireField(body, key, pattern) {
 function safeReturnUrl(input) {
   try {
     const url = new URL(input);
-    if (!/^https?:$/.test(url.protocol)) return "/settings/connections?service=riot";
+    const local = url.hostname === "localhost" || url.hostname === "127.0.0.1";
+    const own = url.protocol === "https:" && (url.hostname === "ethone.dev" || url.hostname.endsWith(".ethone.dev"));
+    if (!own && !local) return "https://ethone.dev/settings/connections?service=riot";
     return url.href;
   } catch {
     return "/settings/connections?service=riot";

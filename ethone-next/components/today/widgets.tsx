@@ -2,11 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import ClientImage from "@/components/ClientImage";
-import { formatCurrency } from "@/components/CalendarBillingPanel";
 import WidgetFrame from "@/components/today/WidgetFrame";
 import { useFocus } from "@/components/FocusProvider";
 import { useToast } from "@/components/ToastProvider";
-import { getNextDueDate, listBills } from "@/lib/bills-manager";
+import { formatCurrency, getNextDueDate, isPaidOn, listBills } from "@/lib/bills-manager";
 import { useCloudTasks } from "@/lib/hooks/useCloudTasks";
 import { useI18n } from "@/lib/hooks/useI18n";
 import type { Item } from "@/lib/hooks/useItems";
@@ -302,7 +301,7 @@ export function BillsWidget(toggle: Toggle) {
   const bills = listBills()
     .flatMap((bill) => {
       const next = bill.paid && bill.recurrence === "none" ? null : getNextDueDate(bill);
-      return next ? [{ bill, due: new Date(`${next.slice(0, 10)}T12:00`) }] : [];
+      return next && !isPaidOn(bill, next) ? [{ bill, due: new Date(`${next.slice(0, 10)}T12:00`) }] : [];
     })
     .sort((a, b) => a.due.getTime() - b.due.getTime())
     .slice(0, 5);

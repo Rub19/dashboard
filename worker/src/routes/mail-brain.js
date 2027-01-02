@@ -206,7 +206,7 @@ export async function mailRulesRoute(request, env, context) {
     const url = urlFrom(ctx.context, ctx.request);
     const limit = Math.min(100, Math.max(1, Number(url.searchParams.get("limit")) || 50));
     const offset = Math.max(0, Number(url.searchParams.get("offset")) || 0);
-    const response = await supabaseRequest(ctx.env, `/rest/v1/ethone_mail_rules?user_id=eq.${auth.userId}&order=priority.desc,created_at.asc&limit=${limit}&offset=${offset}`, {
+    const response = await supabaseRequest(ctx.env, `/rest/v1/ethone_mail_rules?user_id=eq.${encodeURIComponent(auth.userId)}&order=priority.desc,created_at.asc&limit=${limit}&offset=${offset}`, {
       method: "GET",
       maxBytes: 8192
     });
@@ -217,7 +217,7 @@ export async function mailRulesRoute(request, env, context) {
     const body = await readJsonBody(ctx.request, 2);
     const id = safeText(body.id, 64);
     if (!id) throw httpError("INVALID_PARAMETER", 400, { detail: "id" });
-    await supabaseRequest(ctx.env, `/rest/v1/ethone_mail_rules?id=eq.${id}&user_id=eq.${auth.userId}`, {
+    await supabaseRequest(ctx.env, `/rest/v1/ethone_mail_rules?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(auth.userId)}`, {
       method: "DELETE",
       maxBytes: 2048
     });
@@ -243,7 +243,7 @@ export async function mailRulesRoute(request, env, context) {
   if (!id) throw httpError("INVALID_PARAMETER", 400, { detail: "id" });
   const patch = buildRulePatch(body);
   if (!Object.keys(patch).length) throw httpError("INVALID_PARAMETER", 400, { detail: "fields" });
-  const response = await supabaseRequest(ctx.env, `/rest/v1/ethone_mail_rules?id=eq.${id}&user_id=eq.${auth.userId}`, {
+  const response = await supabaseRequest(ctx.env, `/rest/v1/ethone_mail_rules?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(auth.userId)}`, {
     method: "PATCH",
     headers: { "Prefer": "return=representation" },
     body: patch,

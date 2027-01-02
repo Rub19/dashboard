@@ -125,19 +125,7 @@ export function invalidateItemsCache(userId?: string, kind?: "notes" | "tasks" |
   _itemsCache.clear();
 }
 
-const DEFAULT_DEMO_ITEMS: Record<string, Item[]> = {
-  notes: [
-    {
-      id: "demo-note-1",
-      title: "Bienvenue sur ETHONE Notes",
-      body: "<p>Vos notes sont synchronisées instantanément sur Supabase et disponibles sur tous vos appareils en temps réel.</p>",
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    },
-  ],
-  tasks: [],
-  events: [],
-};
+const NO_ITEMS: Item[] = [];
 
 export function useItems(kind: "notes" | "tasks" | "events") {
   const [currentUserId, setCurrentUserId] = useState<string | undefined>(undefined);
@@ -158,10 +146,7 @@ export function useItems(kind: "notes" | "tasks" | "events") {
   const broadcastChannelName = `ethone_sync_${kind}_${currentUserId || "guest"}`;
   const channelRef = useRef<BroadcastChannel | null>(null);
 
-  const [items, setItems] = useState<Item[]>(() => {
-    if (typeof window === "undefined") return DEFAULT_DEMO_ITEMS[kind] || [];
-    return DEFAULT_DEMO_ITEMS[kind] || [];
-  });
+  const [items, setItems] = useState<Item[]>(NO_ITEMS);
 
   // Re-sync local cached items when active userId changes
   useEffect(() => {
@@ -176,11 +161,7 @@ export function useItems(kind: "notes" | "tasks" | "events") {
         }
       }
     } catch {}
-    if (!currentUserId) {
-      setItems(DEFAULT_DEMO_ITEMS[kind] || []);
-    } else {
-      setItems([]);
-    }
+    setItems(NO_ITEMS);
   }, [cacheKey, currentUserId, kind]);
 
   const [loading, setLoading] = useState(false);
@@ -351,46 +332,35 @@ export function useItems(kind: "notes" | "tasks" | "events") {
     };
   }, [kind, cacheKey, notifyTabs]);
 
-  const create = useCallback(
-    async (input: Omit<Item, "id">) => {
-      const tempId = typeof crypto !== "undefined" && crypto.randomUUID ? crypto.randomUUID() : `local-${Date.now()}`;
-      const newItem: Item = {
-        ...input,
-        id: tempId,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-
-      // 1. Instant local optimistic update
-      invalidateItemsCache();
+  const store = useCallback(
+    (change: (list: Item[]) => Item[]) => {
       setItems((prev) => {
-        const next = [newItem, ...prev];
+        const next = change(prev);
         try {
           localStorage.setItem(cacheKey, JSON.stringify(next));
         } catch {}
         notifyTabs(next);
         return next;
       });
+    },
+    [cacheKey, notifyTabs]
+  );
 
-      const actionMap = {
-        notes: "v8.notes.new" as const,
-        tasks: "v8.tasks.create" as const,
-        events: "v8.calendar.create" as const,
-      };
-      activityJournal.capture(actionMap[kind], { ok: true, title: input.title });
-
-      // 2. Instant save to Supabase
+  const create = useCallback(
+    async (input: Omit<Item, "id">): Promise<Item> => {
+      const tempId = crypto.randomUUID();
+      const now = new Date().toISOString();
+      invalidateItemsCache();
+      store((list) => [{ ...input, id: tempId, createdAt: now, updatedAt: now }, ...list]);
       try {
-        const { data: sessionData } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
-        const userId = sessionData?.session?.user?.id;
-        const dbKind = kind === "notes" ? "note" : kind === "tasks" ? "task" : "event";
-
+        const userId = (await supabase.auth.getSession()).data.session?.user?.id;
+        let saved: Item;
         if (userId) {
-          const { data: inserted, error: sbError } = await supabase
+          const { data: row, error: failure } = await supabase
             .from("ethone_items")
             .insert({
               user_id: userId,
-              kind: dbKind,
+              kind: kind === "notes" ? "note" : kind === "tasks" ? "task" : "event",
               title: input.title || "Sans titre",
               body: input.body || "",
               done: input.done === true,
@@ -400,69 +370,40 @@ export function useItems(kind: "notes" | "tasks" | "events") {
             })
             .select("*")
             .single();
-
-          if (!sbError && inserted?.id) {
-            setItems((prev) => {
-              const updatedList = prev.map((i) =>
-                i.id === tempId ? { ...i, id: inserted.id, createdAt: inserted.created_at, updatedAt: inserted.updated_at } : i
-              );
-              try {
-                localStorage.setItem(cacheKey, JSON.stringify(updatedList));
-              } catch {}
-              notifyTabs(updatedList);
-              return updatedList;
-            });
-            return inserted;
-          }
+          if (failure) throw failure;
+          saved = { ...input, id: row.id, createdAt: row.created_at, updatedAt: row.updated_at };
+        } else {
+          const res = await fetchWorker(`/api/${kind}`, { method: "POST", body: JSON.stringify(input) });
+          if (!res?.data?.id) throw new Error("not_saved");
+          saved = res.data;
         }
-
-        const res = await fetchWorker(`/api/${kind}`, {
-          method: "POST",
-          body: JSON.stringify(input),
-        });
-        if (res?.data?.id) {
-          setItems((prev) => {
-            const updatedList = prev.map((i) => (i.id === tempId ? { ...res.data } : i));
-            try {
-              localStorage.setItem(cacheKey, JSON.stringify(updatedList));
-            } catch {}
-            notifyTabs(updatedList);
-            return updatedList;
-          });
-        }
-        return res?.data || newItem;
-      } catch {
-        setIsOffline(true);
-        return newItem;
+        store((list) => [saved, ...list.filter((item) => item.id !== tempId && item.id !== saved.id)]);
+        activityJournal.capture(kind === "notes" ? "v8.notes.new" : kind === "tasks" ? "v8.tasks.create" : "v8.calendar.create", { ok: true, title: input.title });
+        setIsOffline(false);
+        return saved;
+      } catch (failure) {
+        store((list) => list.filter((item) => item.id !== tempId));
+        setIsOffline(!navigator.onLine);
+        throw failure;
       }
     },
-    [kind, cacheKey, notifyTabs]
+    [kind, store]
   );
 
   const update = useCallback(
     async (id: string, input: Partial<Omit<Item, "id">>) => {
       invalidateItemsCache();
-      setItems((prev) => {
-        const next = prev.map((item) =>
-          item.id === id ? { ...item, ...input, updatedAt: new Date().toISOString() } : item
-        );
-        try {
-          localStorage.setItem(cacheKey, JSON.stringify(next));
-        } catch {}
-        notifyTabs(next);
-        return next;
-      });
-
-      if (kind === "notes") {
-        activityJournal.capture("v8.notes.save", { ok: true, title: input.title });
-      }
-
+      const fields = Object.keys(input) as (keyof typeof input)[];
+      let before: Item | undefined;
+      store((list) => list.map((item) => {
+        if (item.id !== id) return item;
+        before = item;
+        return { ...item, ...input, updatedAt: new Date().toISOString() };
+      }));
       try {
-        const { data: sessionData } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
-        const userId = sessionData?.session?.user?.id;
-
+        const userId = (await supabase.auth.getSession()).data.session?.user?.id;
         if (userId) {
-          await supabase
+          const { error: failure } = await supabase
             .from("ethone_items")
             .update({
               ...(input.title !== undefined ? { title: input.title } : {}),
@@ -475,50 +416,51 @@ export function useItems(kind: "notes" | "tasks" | "events") {
             })
             .eq("id", id)
             .eq("user_id", userId);
-          return;
+          if (failure) throw failure;
+        } else {
+          await fetchWorker(`/api/${kind}`, { method: "PATCH", body: JSON.stringify({ id, ...input }) });
         }
-
-        await fetchWorker(`/api/${kind}`, {
-          method: "PATCH",
-          body: JSON.stringify({ id, ...input }),
-        });
-      } catch {
-        setIsOffline(true);
+        if (kind === "notes") activityJournal.capture("v8.notes.save", { ok: true, title: input.title });
+        setIsOffline(false);
+      } catch (failure) {
+        const old = before;
+        if (old) store((list) => list.map((item) => (item.id === id && fields.every((field) => item[field] === input[field]) ? { ...item, ...Object.fromEntries(fields.map((field) => [field, old[field]])) } : item)));
+        setIsOffline(!navigator.onLine);
+        throw failure;
       }
     },
-    [kind, cacheKey, notifyTabs]
+    [kind, store]
   );
 
   const remove = useCallback(
     async (id: string) => {
       invalidateItemsCache();
-      setItems((prev) => {
-        const next = prev.filter((i) => i.id !== id);
-        try {
-          localStorage.setItem(cacheKey, JSON.stringify(next));
-        } catch {}
-        notifyTabs(next);
-        return next;
-      });
-
-      try {
-        const { data: sessionData } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
-        const userId = sessionData?.session?.user?.id;
-
-        if (userId) {
-          await supabase.from("ethone_items").delete().eq("id", id).eq("user_id", userId);
-          return;
+      let before: Item | undefined;
+      let at = 0;
+      store((list) => {
+        const index = list.findIndex((item) => item.id === id);
+        if (index >= 0) {
+          before = list[index];
+          at = index;
         }
-
-        await fetchWorker(`/api/${kind}`, {
-          method: "DELETE",
-          body: JSON.stringify({ id }),
-        });
-      } catch {
-        setIsOffline(true);
+        return list.filter((item) => item.id !== id);
+      });
+      try {
+        const userId = (await supabase.auth.getSession()).data.session?.user?.id;
+        if (userId) {
+          const { error: failure } = await supabase.from("ethone_items").delete().eq("id", id).eq("user_id", userId);
+          if (failure) throw failure;
+        } else {
+          await fetchWorker(`/api/${kind}`, { method: "DELETE", body: JSON.stringify({ id }) });
+        }
+      } catch (failure) {
+        const old = before;
+        if (old) store((list) => (list.some((item) => item.id === id) ? list : [...list.slice(0, at), old, ...list.slice(at)]));
+        setIsOffline(!navigator.onLine);
+        throw failure;
       }
     },
-    [kind, cacheKey, notifyTabs]
+    [kind, store]
   );
 
   return useMemo(

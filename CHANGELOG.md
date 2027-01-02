@@ -1,5 +1,18 @@
 # Changelog
 
+## v2.6.1 — 2027-01-02
+
+**Notes, Calendrier et Jeux refaits, et gros nettoyage de sécurité**
+
+- Page Notes refaite de zéro : tout s'enregistre tout seul pendant que tu écris, et « Annuler » rattrape une note supprimée.
+- Calendrier refait : un vrai mois, des rendez-vous modifiables, sur plusieurs jours ou qui se répètent.
+- Factures : ce qu'il reste à payer dans le mois, une échéance cochée à la fois, et elles suivent maintenant ton compte d'un appareil à l'autre.
+- Page Jeux refaite, avec une affiche par jeu et une partie en plein écran.
+- Les liens de partage et de dépôt ont enfin leur page.
+- Une tâche, une note ou un fichier qui ne s'enregistre pas le dit, au lieu de disparaître.
+- Retirés : « Brain Finance », qui faisait semblant d'être une IA, et une fausse note de démonstration.
+- Sécurité : plusieurs accès renforcés entre le site et le serveur.
+
 ## v2.6.0 — 2027-01-02
 
 **Mail et notifications refaits**

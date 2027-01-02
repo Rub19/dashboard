@@ -47,7 +47,7 @@ function firstRow(response) {
 export function listTemplates(env, userId, { limit = 100, offset = 0 } = {}) {
   const origin = projectOrigin(env);
   if (!origin || !userId) return Promise.resolve([]);
-  return supabaseRequest(env, `/rest/v1/ethone_mail_templates?user_id=eq.${userId}&order=is_default.desc,created_at.desc&limit=${limit}&offset=${offset}`, {
+  return supabaseRequest(env, `/rest/v1/ethone_mail_templates?user_id=eq.${encodeURIComponent(userId)}&order=is_default.desc,created_at.desc&limit=${limit}&offset=${offset}`, {
     method: "GET",
     maxBytes: 8192
   }).then((res) => Array.isArray(res?.data) ? res.data : []);
@@ -56,7 +56,7 @@ export function listTemplates(env, userId, { limit = 100, offset = 0 } = {}) {
 export function getTemplate(env, userId, id) {
   const origin = projectOrigin(env);
   if (!origin || !userId || !id) return Promise.resolve(null);
-  return supabaseRequest(env, `/rest/v1/ethone_mail_templates?id=eq.${id}&user_id=eq.${userId}&limit=1`, {
+  return supabaseRequest(env, `/rest/v1/ethone_mail_templates?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(userId)}&limit=1`, {
     method: "GET",
     headers: { "Accept": "application/vnd.pgrst.object+json" },
     maxBytes: 4096
@@ -89,7 +89,7 @@ export function updateTemplate(env, userId, id, patch) {
   if (patch.content !== undefined) body.content = safeText(patch.content, 20000);
   if (patch.is_default !== undefined) body.is_default = patch.is_default === true;
   if (!Object.keys(body).length) return Promise.resolve(null);
-  return supabaseRequest(env, `/rest/v1/ethone_mail_templates?id=eq.${id}&user_id=eq.${userId}`, {
+  return supabaseRequest(env, `/rest/v1/ethone_mail_templates?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(userId)}`, {
     method: "PATCH",
     headers: { "Prefer": "return=minimal" },
     body,
@@ -100,7 +100,7 @@ export function updateTemplate(env, userId, id, patch) {
 export function deleteTemplate(env, userId, id) {
   const origin = projectOrigin(env);
   if (!origin || !userId || !id) return Promise.resolve(false);
-  return supabaseRequest(env, `/rest/v1/ethone_mail_templates?id=eq.${id}&user_id=eq.${userId}`, {
+  return supabaseRequest(env, `/rest/v1/ethone_mail_templates?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(userId)}`, {
     method: "DELETE",
     maxBytes: 2048
   }).then((res) => res?.status === 204 || res?.data !== undefined);
@@ -109,13 +109,13 @@ export function deleteTemplate(env, userId, id) {
 export async function setDefaultTemplate(env, userId, id) {
   const origin = projectOrigin(env);
   if (!origin || !userId || !id) return null;
-  await supabaseRequest(env, `/rest/v1/ethone_mail_templates?user_id=eq.${userId}&id=neq.${id}&is_default=eq.true`, {
+  await supabaseRequest(env, `/rest/v1/ethone_mail_templates?user_id=eq.${encodeURIComponent(userId)}&id=neq.${encodeURIComponent(id)}&is_default=eq.true`, {
     method: "PATCH",
     headers: { "Prefer": "return=minimal" },
     body: { is_default: false },
     maxBytes: 2048
   }).catch(() => null);
-  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_templates?id=eq.${id}&user_id=eq.${userId}`, {
+  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_templates?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(userId)}`, {
     method: "PATCH",
     headers: { "Prefer": "return=representation" },
     body: { is_default: true },

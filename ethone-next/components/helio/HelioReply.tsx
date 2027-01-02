@@ -62,8 +62,12 @@ export default function HelioReply({ message, assistant, t, voice, fresh, onGrow
 
   const keep = async () => {
     const title = message.content.split("\n").find((line) => line.trim())?.replace(/[#*`>-]/g, "").trim().slice(0, 70) || assistant.preferences.assistantName;
-    const note = await create({ title, body: noteHtml(message.content) });
-    if (note?.id) setFlash("noted");
+    try {
+      await create({ title, body: noteHtml(message.content) });
+      setFlash("noted");
+    } catch {
+      error(t("undoFail"));
+    }
   };
 
   const speak = () => {

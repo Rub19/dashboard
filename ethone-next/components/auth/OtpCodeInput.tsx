@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback, type ClipboardEvent, type KeyboardEvent } from "react";
+import { useEffect, useRef, useState, useCallback, type ClipboardEvent, type KeyboardEvent, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { triggerHaptic } from "@/lib/haptics";
@@ -118,7 +118,7 @@ export default function OtpCodeInput({
     }
   }, [disabled, isVerifying, isSuccess, update]);
 
-  const canPaste = typeof navigator !== "undefined" && !!navigator.clipboard?.readText;
+  const canPaste = useSyncExternalStore(() => () => {}, () => !!navigator.clipboard?.readText, () => false);
 
   return (
     <div className="flex flex-col gap-2.5">

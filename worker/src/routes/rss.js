@@ -2,21 +2,51 @@ import { httpError } from "../middleware/errors.js";
 
 const MAX_SIZE = 768 * 1024;
 const ALLOWED_PROTOCOLS = new Set(["https:", "http:"]);
-const BLOCKED_HOSTS = new Set(["localhost", "127.0.0.1", "0.0.0.0", "[::1]"]);
+const MAX_REDIRECTS = 4;
 
-function isBlockedHost(host) {
-  return !host || BLOCKED_HOSTS.has(host.toLowerCase());
+export function isBlockedHost(value) {
+  const host = String(value || "").toLowerCase().replace(/\.$/, "");
+  if (!host || host.startsWith("[")) return true;
+  if (/^\d+\.\d+\.\d+\.\d+$/.test(host)) return true;
+  return !host.includes(".") || /\.(?:local|localhost|internal|intranet|lan|home|corp)$/.test(host);
+}
+
+function checkedFeedUrl(value, base) {
+  let url;
+  try {
+    url = new URL(value, base);
+  } catch {
+    throw httpError("INVALID_PARAMETER", 400, { detail: "url" });
+  }
+  if (!ALLOWED_PROTOCOLS.has(url.protocol) || isBlockedHost(url.hostname)) throw httpError("INVALID_PARAMETER", 400, { detail: "url" });
+  return url;
+}
+
+function plain(value) {
+  return String(value)
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function atomLink(content) {
+  const links = [...content.matchAll(/<link\b([^>]*)>/gi)].map((match) => match[1]);
+  const chosen = links.find((attrs) => /rel=["']alternate["']/i.test(attrs)) || links.find((attrs) => !/rel=/i.test(attrs)) || links[0] || "";
+  return plain(/href=["']([^"']+)["']/i.exec(chosen)?.[1] || "");
 }
 
 function extractText(tag, content, fallback = "") {
   const match = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tag}>`, "i").exec(content);
-  return match ? match[1].replace(/<[^>]+>/g, "").trim() : fallback;
+  return match ? match[1] : fallback;
 }
 
 function extractFirst(tag, content) {
   const re = new RegExp(`<${tag}(?:\\s[^>]*)?>([\\s\\S]*?)<\\/${tag}>`, "i");
   const m = re.exec(content);
-  return m ? m[1].replace(/<[^>]+>/g, "").trim() : "";
+  return m ? plain(m[1]) : "";
 }
 
 function parseRss(text) {
@@ -40,7 +70,7 @@ function parseRss(text) {
       const content = match[2];
       items.push({
         title: extractFirst("title", content),
-        link: extractText("link", content, "").replace(/.*href="([^"]+)".*/, "$1") || extractFirst("link", content),
+        link: atomLink(content) || extractFirst("link", content),
         description: extractFirst("summary", content) || extractFirst("content", content),
         pubDate: extractFirst("updated", content) || extractFirst("published", content),
       });
@@ -55,25 +85,23 @@ export async function rssRoute({ request, env, auth }) {
   const feedUrl = String(url.searchParams.get("url") || "").trim();
   if (!feedUrl) throw httpError("INVALID_PARAMETER", 400, { detail: "url" });
 
-  let parsed;
-  try {
-    parsed = new URL(feedUrl);
-  } catch {
-    throw httpError("INVALID_PARAMETER", 400, { detail: "url" });
-  }
-  if (!ALLOWED_PROTOCOLS.has(parsed.protocol) || isBlockedHost(parsed.hostname)) {
-    throw httpError("INVALID_PARAMETER", 400, { detail: "url" });
-  }
+  let target = checkedFeedUrl(feedUrl);
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 8000);
   try {
-    const response = await (typeof env?.__TEST_FETCH__ === "function" ? env.__TEST_FETCH__ : fetch)(parsed.href, {
+    const load = typeof env?.__TEST_FETCH__ === "function" ? env.__TEST_FETCH__ : fetch;
+    const options = {
       method: "GET",
       headers: { accept: "application/rss+xml, application/atom+xml, application/xml, text/xml, */*" },
       signal: controller.signal,
-      redirect: "follow",
-    });
+      redirect: "manual",
+    };
+    let response = await load(target.href, options);
+    for (let hop = 0; hop < MAX_REDIRECTS && response.status >= 300 && response.status < 400 && response.headers.get("location"); hop += 1) {
+      target = checkedFeedUrl(response.headers.get("location"), target);
+      response = await load(target.href, options);
+    }
     clearTimeout(timer);
     if (!response.ok) throw httpError("UPSTREAM_UNAVAILABLE", 502);
     const contentLength = Number(response.headers.get("content-length"));

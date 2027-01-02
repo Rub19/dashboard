@@ -126,11 +126,14 @@ export async function cloudShareRevokeRoute({ request, url, env, auth }) {
 
 export async function cloudDropsCreateRoute({ request, env, auth }) {
   if (!auth?.userId) throw httpError("AUTH_REQUIRED", 401);
-  const body = await readJsonBody(request, 6);
+  const body = await readJsonBody(request, 8);
+  const visibility = validateVisibility(body.visibility, ["public", "password"]);
+  if (visibility === "password" && !String(body.password || "").trim()) throw httpError("INVALID_PARAMETER", 400, { detail: "password" });
   const drop = await createDrop(env, auth.userId, {
     title: body.title,
     description: body.description,
-    visibility: validateVisibility(body.visibility, ["public", "password"]),
+    visibility,
+    driveClientId: String(body.driveClientId || env.GOOGLE_CLIENT_ID || ""),
     password: body.password,
     expiresAt: validateDate(body.expiresAt),
     maxFiles: Number(body.maxFiles) || 0,
@@ -171,6 +174,7 @@ export async function cloudDropUploadRoute({ request, url, env }) {
   const password = queryText(url, "password", { required: false, max: 200 });
   const drop = await getDropBySlug(env, slug, password);
   if (drop.maxFiles > 0 && drop.fileCount >= drop.maxFiles) throw httpError("DROP_LIMIT_REACHED", 410);
+  if (drop.maxSize > 0 && Number(request.headers.get("x-ethone-file-size")) > drop.maxSize) throw httpError("FILE_TOO_LARGE", 413);
   if (!drop.driveClientId) throw httpError("DROP_NOT_READY", 503);
   const file = await uploadFile(env, drop.userId, drop.driveClientId, request);
   await incrementDropFileCount(env, slug);

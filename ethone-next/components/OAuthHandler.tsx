@@ -35,6 +35,16 @@ export default function OAuthHandler() {
     const state = parseOAuthState(rawState);
     const provider = state?.provider;
     if (!provider) return;
+    const nonceKey = `ethone:oauth:nonce:${provider}`;
+    const expected = localStorage.getItem(nonceKey);
+    localStorage.removeItem(nonceKey);
+    if (!expected || state.nonce !== expected) {
+      handled.current = true;
+      setStatus("Cette connexion n'a pas été lancée depuis ETHONE. Recommence depuis la page Connexions.");
+      window.history.replaceState({}, "", window.location.pathname);
+      setTimeout(() => setStatus(null), 6000);
+      return;
+    }
     
     const resolvedClientId =
       state?.clientId ||
@@ -156,7 +166,7 @@ export default function OAuthHandler() {
           window.dispatchEvent(new CustomEvent("v8:refresh-connections", { detail: { provider, connected: true } }));
           window.dispatchEvent(new Event("storage"));
         }
-        setStatus("✨ Connecté avec succès !");
+        setStatus("Compte connecté.");
       })
       .catch((err) => {
         // The exchange genuinely failed (bad code, revoked app, Worker error, etc.).

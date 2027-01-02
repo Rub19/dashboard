@@ -57,6 +57,9 @@ const SIGNOUT_EXACT_KEYS = [
 // single provider (connected/token/refresh_token/clientId/pub/cred), applied
 // here to every provider at once.
 const SIGNOUT_KEY_PREFIXES = [
+  "ethone:items:",
+  "ethone:note-draft:",
+  "ethone:local:cloud-files-v2:",
   "ethone:discord:", // guilds, profile, userId, settings:{guildId}
   "ethone:automod:", // cfg:{guildId}, rules:{guildId}
   "ethone:anti-raid:", // {guildId}

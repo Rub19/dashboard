@@ -42,6 +42,8 @@ export async function proxy(request: NextRequest) {
 
   const publicRoutes = [
     "/login",
+    "/share",
+    "/drop",
     "/password-recovery",
     "/reset-password",
     "/terms",

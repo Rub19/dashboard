@@ -1,4 +1,4 @@
-import { getNextDueDate, parseISODate, type Bill } from "@/lib/bills-manager";
+import { getNextDueDate, isPaidOn, parseISODate, type Bill } from "@/lib/bills-manager";
 import type { BrainMemory } from "@/lib/brain/memory";
 import type { Item } from "@/lib/hooks/useItems";
 
@@ -49,7 +49,7 @@ export function billFacts(question: string, bills: Bill[], now: Date): string {
   const lines = bills.slice(0, 20).map((bill) => {
     const next = getNextDueDate(bill, now);
     const rhythm = { none: "une fois", weekly: "chaque semaine", monthly: "chaque mois", yearly: "chaque année" }[bill.recurrence];
-    return `- ${bill.label.slice(0, 60)} : ${bill.amount} ${bill.currency}, ${rhythm}${next ? `, le ${dayName(parseISODate(next))}` : ""}${bill.paid ? ", payée" : ""}`;
+    return `- ${bill.label.slice(0, 60)} : ${bill.amount} ${bill.currency}, ${rhythm}${next ? `, le ${dayName(parseISODate(next))}` : ""}${(next ? isPaidOn(bill, next) : bill.paid) ? ", payée" : ""}`;
   });
   return `FACTURES ET ABONNEMENTS :\n${lines.join("\n")}`;
 }

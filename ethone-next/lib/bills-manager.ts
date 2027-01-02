@@ -26,6 +26,7 @@ export type Bill = {
   category: BillCategory;
   recurrence: Recurrence;
   createdAt: string;
+  paidDates?: string[];
 };
 
 const STORAGE_KEY = "ethone-bills-v1";
@@ -141,39 +142,81 @@ export function listBills(): Bill[] {
   });
 }
 
+function occurrence(due: Date, recurrence: Recurrence, step: number): Date {
+  if (recurrence === "weekly") return new Date(due.getFullYear(), due.getMonth(), due.getDate() + step * 7);
+  const months = recurrence === "yearly" ? step * 12 : step;
+  const last = new Date(due.getFullYear(), due.getMonth() + months + 1, 0).getDate();
+  return new Date(due.getFullYear(), due.getMonth() + months, Math.min(due.getDate(), last));
+}
+
 export function getNextDueDate(bill: Bill, from: Date = new Date()): string | null {
   const due = parseISODate(bill.dueDate);
   if (isNaN(due.getTime())) return null;
-
   const start = startOfDay(from);
-  if (bill.recurrence === "none") {
-    const d = startOfDay(due);
-    return d >= start ? bill.dueDate : null;
+  if (bill.recurrence === "none") return due >= start ? bill.dueDate : null;
+  if (due >= start) return toISODate(due);
+  const months = (start.getFullYear() - due.getFullYear()) * 12 + start.getMonth() - due.getMonth();
+  const guess = bill.recurrence === "weekly" ? Math.floor((start.getTime() - due.getTime()) / 604800000) : bill.recurrence === "monthly" ? months : Math.floor(months / 12);
+  for (let step = Math.max(0, guess - 1); step <= guess + 2; step += 1) {
+    const date = occurrence(due, bill.recurrence, step);
+    if (date >= start) return toISODate(date);
   }
+  return null;
+}
 
-  const current = new Date(due);
-  current.setHours(0, 0, 0, 0);
-  let safety = 0;
-  while (current < start && safety < 120) {
-    if (bill.recurrence === "weekly") {
-      current.setDate(current.getDate() + 7);
-    } else if (bill.recurrence === "monthly") {
-      current.setMonth(current.getMonth() + 1);
-    } else if (bill.recurrence === "yearly") {
-      current.setFullYear(current.getFullYear() + 1);
+export function billDates(bill: Bill, from: Date, to: Date): string[] {
+  const dates: string[] = [];
+  let next = getNextDueDate(bill, from);
+  while (next && parseISODate(next) <= to) {
+    dates.push(next);
+    if (bill.recurrence === "none") break;
+    next = getNextDueDate(bill, addDays(parseISODate(next), 1));
+  }
+  return dates;
+}
+
+export const isPaidOn = (bill: Bill, date: string) => bill.paid || Boolean(bill.paidDates?.includes(date));
+
+export function setPaidOn(bill: Bill, date: string, paid: boolean): Bill {
+  if (bill.recurrence === "none") return editBill(bill.id, { paid, paidDates: [] });
+  const others = (bill.paidDates ?? []).filter((day) => day !== date);
+  return editBill(bill.id, { paid: false, paidDates: paid ? [...others, date] : others });
+}
+
+export function restoreBill(bill: Bill): void {
+  saveBills([...loadBills().filter((item) => item.id !== bill.id), bill]);
+}
+
+export function mergeBills(remote: string, local: string | null): string {
+  const read = (raw: string | null): Bill[] => {
+    try {
+      const value = JSON.parse(raw ?? "[]");
+      return Array.isArray(value) ? value.filter(isBill) : [];
+    } catch {
+      return [];
     }
-    safety++;
-  }
+  };
+  const known = read(remote);
+  const extra = read(local).filter((bill) => !known.some((item) => item.id === bill.id));
+  return extra.length ? JSON.stringify([...known, ...extra]) : remote;
+}
 
-  return toISODate(current);
+const CURRENCY_CODES: Record<string, string> = { "€": "EUR", $: "USD", "£": "GBP" };
+
+export function formatCurrency(amount: number, currency: string, locale: string): string {
+  try {
+    return new Intl.NumberFormat(locale, { style: "currency", currency: CURRENCY_CODES[currency] ?? currency }).format(amount);
+  } catch {
+    return `${amount.toFixed(2)} ${currency}`;
+  }
 }
 
 export function upcomingBills(days: number): Bill[] {
   const from = startOfDay(new Date());
   const to = addDays(from, days);
   const upcoming = listBills()
-    .filter((b) => !b.paid)
     .map((b) => ({ bill: b, next: getNextDueDate(b, from) }))
+    .filter((x) => !x.next || !isPaidOn(x.bill, x.next))
     .filter((x): x is { bill: Bill; next: string } => {
       if (!x.next) return false;
       const nextDate = parseISODate(x.next);
@@ -189,9 +232,8 @@ export function totalDueThisMonth(): number {
   const firstDay = new Date(now.getFullYear(), now.getMonth(), 1);
   const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0);
   return listBills().reduce((sum, b) => {
-    if (b.paid) return sum;
     const next = getNextDueDate(b, firstDay);
-    if (!next) return sum;
+    if (!next || isPaidOn(b, next)) return sum;
     const nextDate = parseISODate(next);
     if (nextDate >= firstDay && nextDate <= lastDay) return sum + b.amount;
     return sum;

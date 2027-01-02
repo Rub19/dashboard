@@ -1,0 +1,7 @@
+const fr = { title: "Jeux", play: "Jouer", quit: "Quitter", full: "Plein écran", window: "Réduire", loading: "Le jeu se charge", slow: "Le jeu met du temps à répondre.", retry: "Réessayer", dino: "Des dinosaures rôdent dans les couloirs. Trouve la sortie avant eux.", breach: "Entre dans le système, mission après mission." };
+type GamesCopy = typeof fr;
+const en: GamesCopy = { title: "Games", play: "Play", quit: "Quit", full: "Full screen", window: "Exit full screen", loading: "Loading the game", slow: "The game is slow to respond.", retry: "Try again", dino: "Dinosaurs prowl the corridors. Find the way out before they find you.", breach: "Break into the system, one mission at a time." };
+const es: GamesCopy = { title: "Juegos", play: "Jugar", quit: "Salir", full: "Pantalla completa", window: "Reducir", loading: "Cargando el juego", slow: "El juego tarda en responder.", retry: "Reintentar", dino: "Hay dinosaurios en los pasillos. Encuentra la salida antes que ellos.", breach: "Entra en el sistema, misión a misión." };
+const de: GamesCopy = { title: "Spiele", play: "Spielen", quit: "Beenden", full: "Vollbild", window: "Verkleinern", loading: "Spiel wird geladen", slow: "Das Spiel braucht lange zum Antworten.", retry: "Erneut versuchen", dino: "Dinosaurier streifen durch die Gänge. Finde vor ihnen den Ausgang.", breach: "Dring ins System ein, Mission für Mission." };
+const ALL: Record<string, GamesCopy> = { fr, en, es, de };
+export const gamesCopy = (language: string | undefined): GamesCopy => ALL[language ?? "fr"] ?? en;

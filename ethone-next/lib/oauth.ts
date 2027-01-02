@@ -35,7 +35,11 @@ export async function generateCodeChallenge(verifier: string): Promise<string> {
 }
 
 export async function startOAuthConnect(provider: string, clientId: string, state?: object) {
-  const stateValue = state || { provider, clientId };
+  const nonce = generateCodeVerifier().slice(0, 32);
+  try {
+    localStorage.setItem(`ethone:oauth:nonce:${provider}`, nonce);
+  } catch {}
+  const stateValue = { ...(state || { provider, clientId }), nonce };
   let codeChallenge: string | undefined;
   if (provider === "spotify") {
     const verifier = generateCodeVerifier();

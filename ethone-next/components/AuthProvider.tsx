@@ -74,7 +74,7 @@ const SESSION_TIMEOUT_MS = 6_000;
 //     rather than guessing, since this is also called on a session that
 //     doesn't require 2FA at all, where failing here must never block
 //     sign-in.
-async function syncMfaStatus(): Promise<boolean | null> {
+async function syncMfaStatus(attempt = 0): Promise<boolean> {
   try {
     const res = (await fetchWorker("/api/auth/device", { method: "POST", body: JSON.stringify({}) })) as {
       data?: { mfa_pending?: boolean };
@@ -83,7 +83,9 @@ async function syncMfaStatus(): Promise<boolean | null> {
   } catch (err) {
     if (err instanceof WorkerError && err.code === "MFA_REQUIRED") return true;
     authLog("syncMfaStatus failed", err instanceof Error ? err.message : String(err));
-    return null;
+    if (attempt > 0) return false;
+    await new Promise((resolve) => setTimeout(resolve, 1200));
+    return syncMfaStatus(attempt + 1);
   }
 }
 
@@ -115,7 +117,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       const savedRefresh = localStorage.getItem("ethone-remember-refresh");
       const expiresAt = Number(localStorage.getItem("ethone-remember-expires") || "0");
 
-      if (!savedToken || Date.now() >= expiresAt) {
+      if (!savedRefresh && (!savedToken || Date.now() >= expiresAt)) {
         setSession(null);
         setUser(null);
         return;
@@ -225,7 +227,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     const { data: resolved } = await supabase.auth.getSession();
     if (resolved.session) {
       const pending = await syncMfaStatus();
-      if (pending !== null) setMfaPending(pending);
+      setMfaPending(pending);
     } else {
       setMfaPending(null);
     }
@@ -240,6 +242,11 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
         setSession(newSession);
         setUser(newSession?.user ?? null);
         setLoading(false);
+        if (newSession && (_event === "TOKEN_REFRESHED" || _event === "SIGNED_IN") && localStorage.getItem("ethone-remember-me") === "true" && localStorage.getItem("ethone-remember-refresh")) {
+          localStorage.setItem("ethone-remember-token", newSession.access_token);
+          localStorage.setItem("ethone-remember-refresh", newSession.refresh_token);
+          localStorage.setItem("ethone-remember-expires", String((newSession.expires_at ?? 0) * 1000));
+        }
         // A real, revocable session needs an ethone_devices row: Phase 1's
         // per-request revocation (middleware/auth.js) and the Phase 4
         // Security Center both key off ethone_devices.session_id, matched
@@ -255,7 +262,7 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
         if (_event === "SIGNED_IN" && newSession) {
           void applyLoginEntry(newSession.user).catch(() => {});
           syncMfaStatus().then((pending) => {
-            if (pending !== null) setMfaPending(pending);
+            setMfaPending(pending);
           });
         } else if (_event === "SIGNED_OUT") {
           setMfaPending(null);

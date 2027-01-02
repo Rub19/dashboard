@@ -135,7 +135,7 @@ export async function listKeys(env, userId, limit = 50) {
   const origin = projectOrigin(env);
   if (!origin || !userId) return [];
   const safeLimit = Math.min(100, Math.max(1, Number(limit) || 50));
-  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_pgp_keys?user_id=eq.${userId}&order=created_at.desc&limit=${safeLimit}`, {
+  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_pgp_keys?user_id=eq.${encodeURIComponent(userId)}&order=created_at.desc&limit=${safeLimit}`, {
     method: "GET",
     maxBytes: 16384
   });
@@ -186,7 +186,7 @@ export async function createKey(env, userId, payload) {
 export async function deleteKey(env, userId, id) {
   const origin = projectOrigin(env);
   if (!origin || !userId || !id) throw new Error("Invalid context.");
-  await supabaseRequest(env, `/rest/v1/ethone_mail_pgp_keys?id=eq.${id}&user_id=eq.${userId}`, {
+  await supabaseRequest(env, `/rest/v1/ethone_mail_pgp_keys?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(userId)}`, {
     method: "DELETE",
     maxBytes: 2048
   });

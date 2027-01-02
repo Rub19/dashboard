@@ -100,13 +100,13 @@ export function useCloudFiles(clientId?: string) {
       const res = await fetchWorker(`/api/cloud/files?${params}`);
       const list = Array.isArray(res?.data?.files) ? res.data.files : [];
       setFiles(list);
-      saveLocalFiles(list);
+      saveLocalFiles(list, currentUserId);
       setError(null);
       if (cache && !query.trim() && !trashed && !favorites) {
         await cache.setFiles(list as Record<string, unknown>[]);
       }
     } catch (err) {
-      const local = getLocalFiles();
+      const local = getLocalFiles(currentUserId);
       if (local && local.length > 0) {
         setFiles(local);
       } else if (cache && !query.trim() && !trashed) {
@@ -124,7 +124,7 @@ export function useCloudFiles(clientId?: string) {
     } finally {
       setLoading(false);
     }
-  }, [params, cache, query, trashed, favorites]);
+  }, [params, cache, query, trashed, favorites, currentUserId]);
 
   const fetchFavorites = useCallback(async () => {
     setLoading(true);
@@ -132,13 +132,13 @@ export function useCloudFiles(clientId?: string) {
       const res = await fetchWorker("/api/cloud/files/favorites");
       const list = Array.isArray(res?.data) ? res.data : [];
       setFiles(list);
-      saveLocalFiles(list);
+      saveLocalFiles(list, currentUserId);
       setError(null);
       if (cache) {
         await cache.setFavorites(list as Record<string, unknown>[]);
       }
     } catch (err) {
-      const local = getLocalFiles();
+      const local = getLocalFiles(currentUserId);
       if (local && local.length > 0) {
         setFiles(local.filter((f) => f.isFavorite));
       } else if (cache) {
@@ -156,7 +156,7 @@ export function useCloudFiles(clientId?: string) {
     } finally {
       setLoading(false);
     }
-  }, [cache]);
+  }, [cache, currentUserId]);
 
   const reload = useCallback(() => {
     if (favorites) return fetchFavorites();
@@ -234,25 +234,37 @@ export function useCloudFiles(clientId?: string) {
     return res?.data;
   }
 
-  async function updateFile(driveFileId: string, patch: { name?: string; parentId?: string | null; trashed?: boolean; tags?: string[]; brainSummary?: string }) {
+  async function change(edit: (list: CloudFile[]) => CloudFile[], work: () => Promise<unknown>) {
     setFiles((prev) => {
-      const next = prev.map((f) => (f.driveFileId === driveFileId ? { ...f, ...patch } : f));
-      saveLocalFiles(next);
+      const next = edit(prev);
+      saveLocalFiles(next, currentUserId);
       return next;
     });
     try {
-      await fetchWorker(`/api/cloud/file?driveFileId=${encodeURIComponent(driveFileId)}`, {
-        method: "PATCH",
-        body: JSON.stringify(patch),
-      });
-      if (clientId && patch.name) {
+      await work();
+    } finally {
+      await reload();
+    }
+  }
+
+  const patchCloud = (driveFileId: string, patch: Record<string, unknown>) =>
+    fetchWorker(`/api/cloud/file?driveFileId=${encodeURIComponent(driveFileId)}`, { method: "PATCH", body: JSON.stringify(patch) });
+
+  const patchLocal = (driveFileId: string, patch: Partial<CloudFile>) => (list: CloudFile[]) =>
+    list.map((file) => (file.driveFileId === driveFileId ? { ...file, ...patch } : file));
+
+  const isLink = (driveFileId: string) => driveFileId.startsWith("link-");
+
+  async function updateFile(driveFileId: string, patch: { name?: string; parentId?: string | null; trashed?: boolean; tags?: string[]; brainSummary?: string }) {
+    await change(patchLocal(driveFileId, patch), async () => {
+      if (clientId && patch.name && !isLink(driveFileId)) {
         await fetchWorker("/api/google-drive/files/update", {
           method: "PATCH",
           body: JSON.stringify({ clientId, fileId: driveFileId, name: patch.name, addParents: [], removeParents: [] }),
         });
       }
-    } catch {}
-    await reload();
+      await patchCloud(driveFileId, patch);
+    });
   }
 
   async function renameFile(driveFileId: string, name: string) {
@@ -260,165 +272,63 @@ export function useCloudFiles(clientId?: string) {
   }
 
   async function moveFile(driveFileId: string, newParentId: string | null, currentParentId?: string | null) {
-    setFiles((prev) => {
-      const next = prev.map((f) => (f.driveFileId === driveFileId ? { ...f, parentId: newParentId, driveParentId: newParentId } : f));
-      saveLocalFiles(next);
-      return next;
-    });
-    const addParents = newParentId ? [newParentId] : [];
-    const removeParents = currentParentId ? [currentParentId] : [];
-    try {
-      if (clientId) {
+    await change(patchLocal(driveFileId, { parentId: newParentId, driveParentId: newParentId }), async () => {
+      if (clientId && !isLink(driveFileId)) {
         await fetchWorker("/api/google-drive/files/update", {
           method: "PATCH",
-          body: JSON.stringify({ clientId, fileId: driveFileId, addParents, removeParents }),
+          body: JSON.stringify({ clientId, fileId: driveFileId, addParents: newParentId ? [newParentId] : [], removeParents: currentParentId ? [currentParentId] : [] }),
         });
       }
-      await fetchWorker(`/api/cloud/file?driveFileId=${encodeURIComponent(driveFileId)}`, {
-        method: "PATCH",
-        body: JSON.stringify({ parentId: newParentId }),
-      });
-    } catch {}
-    await reload();
+      await patchCloud(driveFileId, { parentId: newParentId });
+    });
   }
 
   async function trashFile(driveFileId: string) {
-    setFiles((prev) => {
-      const next = prev.map((f) => (f.driveFileId === driveFileId ? { ...f, trashed: true } : f));
-      saveLocalFiles(next);
-      return next;
-    });
-    try {
-      if (clientId) {
-        await fetchWorker("/api/google-drive/files/trash", {
-          method: "POST",
-          body: JSON.stringify({ clientId, fileId: driveFileId }),
-        });
+    await change(patchLocal(driveFileId, { trashed: true }), async () => {
+      if (clientId && !isLink(driveFileId)) {
+        await fetchWorker("/api/google-drive/files/trash", { method: "POST", body: JSON.stringify({ clientId, fileId: driveFileId }) });
       }
-      await fetchWorker(`/api/cloud/file?driveFileId=${encodeURIComponent(driveFileId)}`, {
-        method: "PATCH",
-        body: JSON.stringify({ trashed: true }),
-      });
-    } catch {}
-    await reload();
+      await patchCloud(driveFileId, { trashed: true });
+    });
   }
 
   async function restoreFile(driveFileId: string) {
-    setFiles((prev) => {
-      const next = prev.map((f) => (f.driveFileId === driveFileId ? { ...f, trashed: false } : f));
-      saveLocalFiles(next);
-      return next;
-    });
-    try {
-      await fetchWorker(`/api/cloud/file?driveFileId=${encodeURIComponent(driveFileId)}`, {
-        method: "PATCH",
-        body: JSON.stringify({ trashed: false }),
-      });
-    } catch {}
-    await reload();
+    await change(patchLocal(driveFileId, { trashed: false }), () => patchCloud(driveFileId, { trashed: false }));
   }
 
   async function deleteFile(driveFileId: string) {
-    setFiles((prev) => {
-      const next = prev.filter((f) => f.driveFileId !== driveFileId);
-      saveLocalFiles(next);
-      return next;
-    });
-    try {
-      if (clientId) {
-        await fetchWorker(`/api/google-drive/files/delete?clientId=${encodeURIComponent(clientId)}&fileId=${encodeURIComponent(driveFileId)}`, {
-          method: "DELETE",
-        });
+    await change((list) => list.filter((file) => file.driveFileId !== driveFileId), async () => {
+      if (clientId && !isLink(driveFileId)) {
+        await fetchWorker(`/api/google-drive/files/delete?clientId=${encodeURIComponent(clientId)}&fileId=${encodeURIComponent(driveFileId)}`, { method: "DELETE" });
       }
-      await fetchWorker(`/api/cloud/file?driveFileId=${encodeURIComponent(driveFileId)}`, {
-        method: "PATCH",
-        body: JSON.stringify({ trashed: true }),
-      });
-    } catch {}
+      await patchCloud(driveFileId, { trashed: true });
+    });
   }
 
   async function favoriteFile(driveFileId: string, favorite: boolean) {
-    setFiles((prev) => {
-      const next = prev.map((f) => (f.driveFileId === driveFileId ? { ...f, isFavorite: favorite } : f));
-      saveLocalFiles(next);
-      return next;
-    });
-    try {
-      await fetchWorker(`/api/cloud/file/favorite?driveFileId=${encodeURIComponent(driveFileId)}`, {
-        method: "POST",
-        body: JSON.stringify({ favorite }),
-      });
-    } catch {}
-    await reload();
+    await change(patchLocal(driveFileId, { isFavorite: favorite }), () =>
+      fetchWorker(`/api/cloud/file/favorite?driveFileId=${encodeURIComponent(driveFileId)}`, { method: "POST", body: JSON.stringify({ favorite }) })
+    );
   }
 
-  async function createFolder(name: string, parentId?: string | null) {
-    const newFolder: CloudFile = {
-      id: `folder-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      driveFileId: `folder-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      name,
-      mimeType: "application/vnd.google-apps.folder",
-      isFolder: true,
-      size: 0,
-      parentId: parentId || null,
-      driveParentId: parentId || null,
-      trashed: false,
-      tags: ["folder"],
-      isFavorite: false,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    setFiles((prev) => {
-      const next = [newFolder, ...prev];
-      saveLocalFiles(next);
-      return next;
+  async function createFolder(name: string, folderParentId?: string | null) {
+    if (!clientId || !driveConnected) throw new Error("drive_required");
+    const res = await fetchWorker("/api/google-drive/folders", {
+      method: "POST",
+      body: JSON.stringify({ clientId, name, parentId: folderParentId || null }),
     });
+    if (!res?.data?.folder) throw new Error("folder_not_created");
     activityJournal.capture("v8.files.create", { ok: true, name });
-    if (clientId) {
-      try {
-        const res = await fetchWorker("/api/google-drive/folders", {
-          method: "POST",
-          body: JSON.stringify({ clientId, name, parentId: parentId || null }),
-        });
-        if (res?.data?.folder) {
-          await syncWithDrive();
-          return res.data.folder;
-        }
-      } catch {}
-    }
-    return newFolder;
+    await syncWithDrive();
+    return res.data.folder;
   }
 
-  async function uploadFile(file: File, parentId?: string | null) {
-    const newFile: CloudFile = {
-      id: `file-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      driveFileId: `file-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      name: file.name,
-      mimeType: file.type || "application/octet-stream",
-      isFolder: false,
-      size: file.size,
-      parentId: parentId || null,
-      driveParentId: parentId || null,
-      trashed: false,
-      tags: ["upload"],
-      isFavorite: false,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    };
-    setFiles((prev) => {
-      const next = [newFile, ...prev];
-      saveLocalFiles(next);
-      return next;
-    });
+  async function uploadFile(file: File, folderParentId?: string | null) {
+    if (!clientId || !driveConnected) throw new Error("drive_required");
+    const res = await uploadWorker("/api/google-drive/upload", file, { clientId, parentId: folderParentId || undefined });
     activityJournal.capture("v8.files.create", { ok: true, name: file.name });
-    if (clientId) {
-      try {
-        const res = await uploadWorker("/api/google-drive/upload", file, { clientId, parentId: parentId || undefined });
-        await syncWithDrive();
-        return res?.data || newFile;
-      } catch {}
-    }
-    return newFile;
+    await syncWithDrive();
+    return res?.data;
   }
 
   async function createLink(url: string, title?: string, targetParentId?: string | null) {
@@ -448,20 +358,10 @@ export function useCloudFiles(clientId?: string) {
       updatedAt: new Date().toISOString(),
     };
 
-    if (clientId) {
-      try {
-        await fetchWorker("/api/cloud/files/sync", {
-          method: "POST",
-          body: JSON.stringify({ clientId, files: [linkFile] }),
-        });
-      } catch {}
-    }
-
-    setFiles((prev) => [linkFile, ...prev]);
-    if (cache) {
-      const current = await cache.getFiles();
-      await cache.setFiles([linkFile, ...(current || [])] as Record<string, unknown>[]);
-    }
+    await fetchWorker("/api/cloud/files/sync", {
+      method: "POST",
+      body: JSON.stringify({ clientId, files: [linkFile] }),
+    });
     activityJournal.capture("v8.files.create", { ok: true, name: linkFile.name, link: url });
     await reload();
     return linkFile;
@@ -483,6 +383,8 @@ export function useCloudFiles(clientId?: string) {
     loading,
     error,
     quota,
+    driveConnected,
+    connectionsLoaded,
     parentId,
     setParentId,
     trashed,

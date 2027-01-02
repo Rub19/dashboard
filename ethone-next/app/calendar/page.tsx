@@ -1,286 +1,308 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import {
-  CalendarDate,
-  endOfMonth,
-  getLocalTimeZone,
-  startOfMonth,
-  today,
-} from "@internationalized/date";
-import { Calendar, type CalendarMarker } from "@/components/ui/calendar";
-import CalendarBillingPanel from "@/components/CalendarBillingPanel";
-import CalendarAgendaPanel from "@/components/calendar/CalendarAgendaPanel";
-import { Clock, CreditCard } from "@/components/icons/ph";
-import { useItems, type Item } from "@/lib/hooks/useItems";
-import { cn } from "@/lib/utils";
-import {
-  listBills,
-  getNextDueDate,
-  parseISODate,
-  type Bill,
-} from "@/lib/bills-manager";
+import { AnimatePresence, motion } from "framer-motion";
+import { useEffect, useMemo, useState, type KeyboardEvent } from "react";
+import EntryForm, { type BillForm, type Entry } from "@/components/calendar/EntryForm";
+import { useSettings } from "@/components/SettingsProvider";
+import { useToast } from "@/components/ToastProvider";
 import { detectBrandMeta } from "@/lib/bills-brands";
+import { addBill, billDates, editBill, formatCurrency, isPaidOn, listBills, removeBill, restoreBill, setPaidOn, type Bill } from "@/lib/bills-manager";
+import { dayOf, eventsByDay, monthDays, shiftDay, shiftMonth, writeEvent, type DayEvent, type EventForm } from "@/lib/calendar";
+import { calendarCopy } from "@/lib/calendar-copy";
+import { hapticRigidImpact, hapticSuccessPattern } from "@/lib/haptics";
+import { useItems, type Item } from "@/lib/hooks/useItems";
+import { useMotionPref } from "@/lib/hooks/useMotionPref";
+import { Icon } from "@/lib/icons";
+import { dayKey } from "@/lib/task-groups";
 
-function startOfDay(date: Date) {
-  const d = new Date(date);
-  d.setHours(0, 0, 0, 0);
-  return d;
-}
+type Due = { bill: Bill; day: string; paid: boolean };
+const BILLS_KEY = "ethone-bills-v1";
 
-function isSameCalendarDay(a: Date, b: Date) {
-  return (
-    a.getFullYear() === b.getFullYear() &&
-    a.getMonth() === b.getMonth() &&
-    a.getDate() === b.getDate()
-  );
-}
-
-function billOccurrencesInMonth(bill: Bill, monthStart: Date, monthEnd: Date): string[] {
-  const dates: string[] = [];
-  let from = startOfDay(monthStart);
-  let safety = 0;
-  let next = getNextDueDate(bill, from);
-
-  while (next && safety < 120) {
-    const d = parseISODate(next);
-    if (d > monthEnd) break;
-    if (d >= from) {
-      dates.push(next);
-    }
-    const nextFrom = new Date(d);
-    nextFrom.setDate(nextFrom.getDate() + 1);
-    from = startOfDay(nextFrom);
-    next = getNextDueDate(bill, from);
-    safety++;
-  }
-
-  return dates;
-}
-
-function buildMarkers(bills: Bill[], events: Item[], focused: CalendarDate): CalendarMarker[] {
-  const monthStart = startOfDay(startOfMonth(focused).toDate(getLocalTimeZone()));
-  const monthEndRaw = endOfMonth(focused).toDate(getLocalTimeZone());
-  const monthEnd = new Date(monthEndRaw);
-  monthEnd.setHours(23, 59, 59, 999);
-
-  const dayMap = new Map<
-    string,
-    {
-      count: number;
-      hasUnpaid: boolean;
-      hasPaid: boolean;
-      hasEvents: boolean;
-      logos: string[];
-      labels: string[];
-    }
-  >();
-
-  for (const bill of bills) {
-    const meta = detectBrandMeta(bill.label);
-    const logo = meta.logo;
-    for (const iso of billOccurrencesInMonth(bill, monthStart, monthEnd)) {
-      const current = dayMap.get(iso) ?? {
-        count: 0,
-        hasUnpaid: false,
-        hasPaid: false,
-        hasEvents: false,
-        logos: [],
-        labels: [],
-      };
-      current.count += 1;
-      if (bill.paid) current.hasPaid = true;
-      else current.hasUnpaid = true;
-      if (logo && !current.logos.includes(logo)) {
-        current.logos.push(logo);
-      }
-      current.labels.push(bill.label);
-      dayMap.set(iso, current);
-    }
-  }
-
-  for (const event of events) {
-    if (!event.startAt) continue;
-    const d = new Date(event.startAt);
-    if (isNaN(d.getTime())) continue;
-    if (d < monthStart || d > monthEnd) continue;
-    const iso = d.toISOString().slice(0, 10);
-    const current = dayMap.get(iso) ?? {
-      count: 0,
-      hasUnpaid: false,
-      hasPaid: false,
-      hasEvents: true,
-      logos: [],
-      labels: [],
-    };
-    current.count += 1;
-    current.hasEvents = true;
-    current.labels.push(event.title);
-    dayMap.set(iso, current);
-  }
-
-  return Array.from(dayMap.entries()).map(([date, meta]) => {
-    let tone: CalendarMarker["tone"] = "default";
-    if (meta.hasUnpaid) tone = "error";
-    else if (meta.hasPaid && !meta.hasEvents) tone = "success";
-    else if (meta.hasEvents) tone = "info";
-
-    return {
-      date,
-      count: meta.count,
-      tone,
-      logos: meta.logos,
-      labels: meta.labels,
-    };
-  });
+function totals(list: Due[], language: string): string {
+  const sums = new Map<string, number>();
+  for (const { bill } of list) sums.set(bill.currency, (sums.get(bill.currency) ?? 0) + bill.amount);
+  return [...sums].map(([currency, amount]) => formatCurrency(amount, currency, language)).join(" + ");
 }
 
 export default function CalendarPage() {
-  const [selected, setSelected] = useState<CalendarDate>(() => today(getLocalTimeZone()));
-  const [focused, setFocused] = useState<CalendarDate>(() => startOfMonth(today(getLocalTimeZone())));
+  const { settings } = useSettings();
+  const language = settings.language;
+  const t = useMemo(() => calendarCopy(language), [language]);
+  const { reduced } = useMotionPref();
+  const { success, error } = useToast();
+  const { items, loading, isOffline, create, update, remove } = useItems("events");
+  const [today, setToday] = useState(() => dayKey(new Date()));
+  const [day, setDay] = useState(today);
+  const [month, setMonth] = useState(() => today.slice(0, 7));
+  const [way, setWay] = useState(1);
+  const [view, setView] = useState<"agenda" | "bills">("agenda");
   const [bills, setBills] = useState<Bill[]>([]);
-  const [viewTab, setViewTab] = useState<"agenda" | "bills">("agenda");
-
-  const { items: events, create: createEvent, remove: removeEvent, loading: eventsLoading } = useItems("events");
-
-  function reload() {
-    setBills(listBills());
-  }
+  const [entry, setEntry] = useState<Entry | null>(null);
+  const reload = () => setBills(listBills());
 
   useEffect(() => {
     reload();
-    function onStorage(e: StorageEvent) {
-      if (e.key === "ethone-bills-v1") reload();
-    }
+    const onStorage = (event: StorageEvent) => event.key === BILLS_KEY && reload();
+    const clock = window.setInterval(() => setToday(dayKey(new Date())), 60000);
     window.addEventListener("storage", onStorage);
-    return () => window.removeEventListener("storage", onStorage);
+    return () => {
+      window.clearInterval(clock);
+      window.removeEventListener("storage", onStorage);
+    };
   }, []);
 
-  const markers = useMemo(() => buildMarkers(bills, events, focused), [bills, events, focused]);
+  const days = useMemo(() => monthDays(month), [month]);
+  const events = useMemo(() => eventsByDay(items, days), [items, days]);
+  const dues = useMemo(() => {
+    const list = bills.flatMap((bill) => billDates(bill, dayOf(days[0]), dayOf(days[days.length - 1])).map((date): Due => ({ bill, day: date, paid: isPaidOn(bill, date) })));
+    return list.sort((a, b) => a.day.localeCompare(b.day) || a.bill.label.localeCompare(b.bill.label));
+  }, [bills, days]);
+  const ofMonth = dues.filter((due) => due.day.startsWith(month));
+  const open = ofMonth.filter((due) => !due.paid);
+  const ofDay = events.get(day) ?? [];
+  const dueToday = dues.filter((due) => due.day === day);
+  const monthName = dayOf(`${month}-01`).toLocaleDateString(language, { month: "long" });
+  const hour = (date: Date) => date.toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit" });
 
-  const selectedDate = useMemo(() => startOfDay(selected.toDate(getLocalTimeZone())), [selected]);
+  function move(next: string) {
+    const target = next.slice(0, 7);
+    if (target !== month) {
+      setWay(target > month ? 1 : -1);
+      setMonth(target);
+    }
+    setDay(next);
+  }
 
-  const dayEventsCount = useMemo(() => {
-    return events.filter((e) => {
-      if (!e.startAt) return false;
-      const d = new Date(e.startAt);
-      if (isNaN(d.getTime())) return false;
-      return isSameCalendarDay(d, selectedDate);
-    }).length;
-  }, [events, selectedDate]);
+  function turn(count: number) {
+    const next = shiftMonth(month, count);
+    move(today.startsWith(next) ? today : `${next}-01`);
+  }
 
-  const dayBillsCount = useMemo(() => {
-    return bills.filter((b) => {
-      const next = getNextDueDate(b, selectedDate);
-      if (!next) return false;
-      const d = parseISODate(next);
-      return isSameCalendarDay(d, selectedDate);
-    }).length;
-  }, [bills, selectedDate]);
+  function onKeys(event: KeyboardEvent<HTMLElement>) {
+    const step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const next = shiftDay(day, step);
+    const grid = event.currentTarget;
+    move(next);
+    requestAnimationFrame(() => requestAnimationFrame(() => (grid.parentElement ?? grid).querySelector<HTMLElement>(`[data-day="${next}"]`)?.focus()));
+  }
+
+  async function attempt(work: () => Promise<unknown>) {
+    try {
+      await work();
+      return true;
+    } catch {
+      error(t("failed"));
+      return false;
+    }
+  }
+
+  async function saveEvent(form: EventForm) {
+    const item = entry?.kind === "event" ? entry.item : undefined;
+    const value = writeEvent(form, item?.data);
+    const done = await attempt(() => (item ? update(item.id, value) : create(value)));
+    if (done) {
+      hapticSuccessPattern();
+      move(form.day);
+      setView("agenda");
+    }
+    return done;
+  }
+
+  function saveBill(form: BillForm) {
+    const current = entry?.kind === "bill" ? entry.bill : undefined;
+    const value = { label: form.label.trim(), amount: Number(form.amount), currency: form.currency, dueDate: form.dueDate, recurrence: form.recurrence };
+    if (current) editBill(current.id, value);
+    else addBill({ ...value, paid: false, category: detectBrandMeta(value.label).category ?? "other" });
+    hapticSuccessPattern();
+    reload();
+    move(form.dueDate);
+    return true;
+  }
+
+  async function erase() {
+    if (!entry) return;
+    hapticRigidImpact();
+    setEntry(null);
+    if (entry.kind === "bill" && entry.bill) {
+      const bill = entry.bill;
+      removeBill(bill.id);
+      reload();
+      success(t("removed"), bill.label, {
+        label: t("undo"),
+        onClick: () => {
+          restoreBill(bill);
+          reload();
+        },
+      });
+    }
+    if (entry.kind === "event" && entry.item) {
+      const { title, body, startAt, endAt, data } = entry.item;
+      if (!(await attempt(() => remove((entry.item as Item).id)))) return;
+      success(t("removed"), title, { label: t("undo"), onClick: () => void attempt(() => create({ title, body, startAt, endAt, data })) });
+    }
+  }
+
+  const billRow = (due: Due, dated = false) => (
+    <li key={`${due.bill.id}-${due.day}`} className="cal-bill" data-paid={due.paid}>
+      <button type="button" className="cal-bill__open" onClick={() => setEntry({ kind: "bill", day: due.day, bill: due.bill })}>
+        <strong>{due.bill.label}</strong>
+        <span>
+          {dated ? dayOf(due.day).toLocaleDateString(language, { weekday: "short", day: "numeric" }) : t(due.paid ? "paid" : "due")}
+        </span>
+      </button>
+      <b>{formatCurrency(due.bill.amount, due.bill.currency, language)}</b>
+      <button
+        type="button"
+        role="checkbox"
+        aria-checked={due.paid}
+        className="task-check"
+        aria-label={`${t(due.paid ? "markDue" : "markPaid")} : ${due.bill.label}`}
+        onClick={() => {
+          if (!due.paid) hapticSuccessPattern();
+          setPaidOn(due.bill, due.day, !due.paid);
+          reload();
+        }}
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m6.5 12.5 3.7 3.7 7.3-8" pathLength="1" />
+        </svg>
+      </button>
+    </li>
+  );
+
+  const eventRow = ({ item, allDay, start, end, day: on }: DayEvent) => (
+    <li key={`${item.id}-${on}`}>
+      <button type="button" className="cal-event" onClick={() => setEntry({ kind: "event", day: on, item })}>
+        <time>{allDay ? t("allDay") : hour(start)}</time>
+        <span>
+          <strong>{item.title}</strong>
+          {(!allDay && end) || item.data?.location ? <small>{[!allDay && end ? `${hour(start)} – ${hour(end)}` : "", typeof item.data?.location === "string" ? item.data.location : ""].filter(Boolean).join(", ")}</small> : null}
+          {item.body && <small>{item.body}</small>}
+        </span>
+      </button>
+    </li>
+  );
 
   return (
-    <div className="stagger-children flex h-full min-h-0 w-full flex-col gap-3 overflow-y-auto os-scroll p-3 sm:p-4 lg:overflow-hidden lg:p-5">
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between shrink-0">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[var(--text-primary)]">
-              Calendrier & Agenda
-            </h1>
-            <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="rounded-full border border-[var(--info)]/30 bg-[var(--info)]/10 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[var(--info)]">
-                {events.length} événements
-              </span>
-              <span className="rounded-full border border-[var(--accent-primary)]/30 bg-[var(--accent-primary)]/10 px-2.5 py-0.5 font-mono text-[10px] font-bold text-[var(--accent-primary)]">
-                {bills.length} abonnements
-              </span>
+    <div className="cal">
+      <section className="cal-month" aria-label={t("title")}>
+        <header>
+          <h1>
+            <span>{monthName}</span> <small>{month.slice(0, 4)}</small>
+          </h1>
+          <div>
+            {!today.startsWith(month) || day !== today ? (
+              <button type="button" className="cal-today" onClick={() => move(today)}>
+                {t("today")}
+              </button>
+            ) : null}
+            <button type="button" className="cal-turn" onClick={() => turn(-1)} aria-label={t("previous")}>
+              <Icon name="chevron-left" />
+            </button>
+            <button type="button" className="cal-turn" onClick={() => turn(1)} aria-label={t("next")}>
+              <Icon name="chevron-right" />
+            </button>
+          </div>
+        </header>
+        <div className="cal-week" aria-hidden="true">
+          {days.slice(0, 7).map((value) => (
+            <span key={value}>{dayOf(value).toLocaleDateString(language, { weekday: "short" }).replace(".", "")}</span>
+          ))}
+        </div>
+        <div className="cal-stage">
+          <AnimatePresence initial={false} custom={way}>
+            <motion.div
+              key={month}
+              className="cal-grid"
+              style={{ gridTemplateRows: `repeat(${days.length / 7}, minmax(0, 1fr))` }}
+              onKeyDown={onKeys}
+              custom={way}
+              variants={{ enter: (side: number) => ({ x: reduced ? 0 : `${side * 100}%`, opacity: reduced ? 0 : 1 }), rest: { x: 0, opacity: 1 }, leave: (side: number) => ({ x: reduced ? 0 : `${side * -100}%`, opacity: reduced ? 0 : 1 }) }}
+              initial="enter"
+              animate="rest"
+              exit="leave"
+              transition={reduced ? { duration: 0 } : { type: "spring", bounce: 0, duration: 0.5 }}
+            >
+              {days.map((value) => {
+                const list = events.get(value) ?? [];
+                const owed = dues.filter((due) => due.day === value);
+                const marks = [...list.map(({ item, allDay, start }) => ({ key: item.id, label: item.title, time: allDay ? "" : hour(start), kind: "event" })), ...owed.map((due) => ({ key: due.bill.id, label: due.bill.label, time: "", kind: due.paid ? "paid" : "due" }))];
+                const room = marks.length > 3 ? 2 : 3;
+                const date = dayOf(value);
+                return (
+                  <button
+                    key={value}
+                    type="button"
+                    data-day={value}
+                    className="cal-day"
+                    data-out={!value.startsWith(month)}
+                    data-today={value === today}
+                    aria-pressed={value === day}
+                    aria-current={value === today ? "date" : undefined}
+                    tabIndex={value === day ? 0 : -1}
+                    aria-label={[date.toLocaleDateString(language, { weekday: "long", day: "numeric", month: "long" }), ...marks.map((mark) => mark.label)].join(", ")}
+                    onClick={() => move(value)}
+                    onDoubleClick={() => setEntry({ kind: "event", day: value })}
+                  >
+                    <b>{date.getDate()}</b>
+                    {marks.slice(0, room).map((mark) => (
+                      <span key={mark.key} className="cal-mark" data-kind={mark.kind}>
+                        {mark.time && <i>{mark.time}</i>}
+                        {mark.label}
+                      </span>
+                    ))}
+                    {marks.length > room && <em>{t("more", { n: marks.length - room })}</em>}
+                  </button>
+                );
+              })}
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </section>
+      <section className="cal-side" aria-live="polite">
+        <div className="cal-views" role="group" aria-label={t("title")}>
+          {(["agenda", "bills"] as const).map((value) => (
+            <button key={value} type="button" aria-pressed={view === value} onClick={() => setView(value)}>
+              {view === value && <motion.span layoutId="cal-view" transition={reduced ? { duration: 0 } : { type: "spring", bounce: 0.16, duration: 0.5 }} />}
+              <em>{t(value)}</em>
+            </button>
+          ))}
+        </div>
+        <div className="cal-side__scroll">
+          {isOffline && <p className="cal-note">{t("offline")}</p>}
+          {view === "agenda" ? (
+            <>
+              <h2>{dayOf(day).toLocaleDateString(language, { weekday: "long", day: "numeric", month: "long" })}</h2>
+              {ofDay.length > 0 && <ul>{ofDay.map(eventRow)}</ul>}
+              {dueToday.length > 0 && <ul>{dueToday.map((due) => billRow(due))}</ul>}
+              {!ofDay.length && !dueToday.length && !loading && (
+                <div className="cal-free">
+                  <strong>{t("free")}</strong>
+                  <p>{t("freeHint")}</p>
+                </div>
+              )}
+            </>
+          ) : ofMonth.length ? (
+            <>
+              <h2>{t(open.length ? "left" : "settled", { month: monthName })}</h2>
+              {open.length > 0 && <p className="cal-sum">{totals(open, language)}</p>}
+              <ul>{ofMonth.map((due) => billRow(due, true))}</ul>
+            </>
+          ) : (
+            <div className="cal-free">
+              <strong>{t("noBills")}</strong>
+              <p>{t("noBillsHint")}</p>
             </div>
-          </div>
-          <p className="hidden text-xs text-[var(--text-muted)] sm:block">
-            Planifiez vos rendez-vous, suivez vos échéances et optimisez vos dépenses.
-          </p>
+          )}
         </div>
-      </div>
-
-      <div className="shrink-0">
-      </div>
-
-      <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 pb-1 lg:grid-cols-12 lg:overflow-hidden">
-        <div className="flex min-h-[26rem] flex-col lg:h-full lg:min-h-0 lg:col-span-7 xl:col-span-8">
-          <Calendar
-            value={selected}
-            onChange={setSelected}
-            onMonthChange={setFocused}
-            captionLayout="dropdown"
-            className="h-full"
-            markers={markers}
-            locale="fr-FR"
-          />
-        </div>
-        <div className="flex min-h-[24rem] flex-col lg:h-full lg:min-h-0 lg:col-span-5 xl:col-span-4">
-          <div className="flex items-center gap-1.5 p-1 rounded-xl border border-[var(--panel-border)] bg-[var(--surface-raised)]/60 mb-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setViewTab("agenda")}
-              className={cn(
-                "flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer",
-                viewTab === "agenda"
-                  ? "bg-[var(--accent-primary)] text-[var(--accent-contrast)] shadow-xs"
-                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-              )}
-            >
-              <Clock className="h-3.5 w-3.5" />
-              <span>Agenda</span>
-              {dayEventsCount > 0 && (
-                <span
-                  className={cn(
-                    "px-1.5 py-0.2 rounded-full text-[10px] font-mono",
-                    viewTab === "agenda" ? "bg-white/20 text-white" : "bg-[var(--text-primary)]/10 text-[var(--text-muted)]"
-                  )}
-                >
-                  {dayEventsCount}
-                </span>
-              )}
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewTab("bills")}
-              className={cn(
-                "flex-1 flex items-center justify-center gap-1.5 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all cursor-pointer",
-                viewTab === "bills"
-                  ? "bg-[var(--accent-primary)] text-[var(--accent-contrast)] shadow-xs"
-                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-              )}
-            >
-              <CreditCard className="h-3.5 w-3.5" />
-              <span>Factures</span>
-              {dayBillsCount > 0 && (
-                <span
-                  className={cn(
-                    "px-1.5 py-0.2 rounded-full text-[10px] font-mono",
-                    viewTab === "bills" ? "bg-white/20 text-white" : "bg-[var(--text-primary)]/10 text-[var(--text-muted)]"
-                  )}
-                >
-                  {dayBillsCount}
-                </span>
-              )}
-            </button>
-          </div>
-
-          <div key={`${selected.toString()}-${viewTab}`} className="rise-in flex min-h-0 flex-1 flex-col">
-            {viewTab === "agenda" ? (
-              <CalendarAgendaPanel
-                date={selected}
-                events={events}
-                loading={eventsLoading}
-                onCreateEvent={createEvent}
-                onDeleteEvent={removeEvent}
-              />
-            ) : (
-              <CalendarBillingPanel date={selected} bills={bills} onChange={reload} />
-            )}
-          </div>
-        </div>
-      </div>
+        <button type="button" className="cal-add" onClick={() => setEntry({ kind: view === "bills" ? "bill" : "event", day })}>
+          <Icon name="plus" />
+          {t("add")}
+        </button>
+      </section>
+      {entry && <EntryForm entry={entry} t={t} onClose={() => setEntry(null)} onEvent={saveEvent} onBill={saveBill} onRemove={() => void erase()} />}
     </div>
   );
 }

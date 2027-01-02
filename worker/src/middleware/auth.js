@@ -1,6 +1,6 @@
 import { base64UrlBytes, decodeJwtPart, timingSafeEqual } from "../utils/crypto.js";
 import { httpError } from "./errors.js";
-import { getDeviceBySession } from "../services/security-identity-client.js";
+import { getDeviceBySession, getTotpRecord } from "../services/security-identity-client.js";
 
 const MAX_TOKEN_LENGTH = 8192;
 const CLOCK_SKEW_SECONDS = 60;
@@ -41,14 +41,17 @@ async function getSessionGuardState(env, userId, sessionId) {
   const cached = revocationCache.get(cacheKey);
   if (cached && cached.expiresAt > Date.now()) return cached;
 
-  let state = { revoked: false, mfaPending: false };
+  let state;
   try {
     const device = await getDeviceBySession(env, userId, sessionId);
-    state = { revoked: Boolean(device?.revoked_at), mfaPending: Boolean(device?.mfa_pending) };
+    if (device) {
+      state = { revoked: Boolean(device.revoked_at), mfaPending: Boolean(device.mfa_pending), registered: true };
+    } else {
+      const totp = await getTotpRecord(env, userId);
+      state = { revoked: false, mfaPending: totp?.data?.verified === true, registered: false };
+    }
   } catch {
-    // If the lookup itself fails (Supabase hiccup), fail open on this specific
-    // check rather than locking every authenticated user out of the app —
-    // JWT signature/expiry verification above already did the real gatekeeping.
+    return cached || { revoked: false, mfaPending: false };
   }
 
   revocationCache.set(cacheKey, { ...state, expiresAt: Date.now() + REVOCATION_CACHE_TTL_MS });
@@ -230,7 +233,8 @@ export async function authenticateRequest(request, env, route) {
   if (guard.revoked) {
     throw httpError("SESSION_REVOKED", 401);
   }
-  if (guard.mfaPending && !MFA_EXEMPT_ROUTE_IDS.has(route?.id)) {
+  const registering = guard.registered === false && route?.id === "device.upsert";
+  if (guard.mfaPending && !registering && !MFA_EXEMPT_ROUTE_IDS.has(route?.id)) {
     throw httpError("MFA_REQUIRED", 401);
   }
   return auth;

@@ -59,7 +59,7 @@ export async function listActivity(env, userId, { limit = 100, since = "" } = {}
   const origin = projectOrigin(env);
   if (!origin || !userId) return [];
   const params = new URLSearchParams();
-  params.set("user_id", `eq.${userId}`);
+  params.set("user_id", `eq.${encodeURIComponent(userId)}`);
   if (since) params.set("created_at", `gte.${encodeURIComponent(safeText(since, 40))}`);
   params.set("order", "created_at.desc");
   params.set("limit", String(Math.max(1, Math.min(2000, Number(limit) || 100))));

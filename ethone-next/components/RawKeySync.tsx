@@ -1,5 +1,6 @@
 "use client";
 
+import { mergeBills } from "@/lib/bills-manager";
 import { useEffect } from "react";
 import { supabase } from "@/lib/supabase";
 import { getUserState, setUserState } from "@/lib/user-state";
@@ -11,25 +12,40 @@ import { subscribeUserStateChanges } from "@/lib/hooks/useUserState";
  * du compte est recopiée en local (avec un événement `storage` pour les écrans qui l'écoutent) ; les écritures locales
  * sont envoyées au compte.
  */
-const RAW_KEYS = ["ethone-presets", "ethone-focus-history", "ethone_focus_daily_goal_minutes"];
+const BILLS_KEY = "ethone-bills-v1";
+const RAW_KEYS = ["ethone-presets", "ethone-focus-history", "ethone_focus_daily_goal_minutes", BILLS_KEY];
+const BILLS_JOINED_KEY = "ethone:bills-joined";
+const OWNER_KEY = "ethone:raw-owner";
 const ABSENT = Symbol("absent");
-// ponytail: comparaison périodique (3 s) plutôt qu'un événement émis par chaque module ; à remplacer si un module en émet un.
+
 const POLL_MS = 3000;
 
 export default function RawKeySync() {
   useEffect(() => {
     let userId: string | null = null;
     let unsubscribe: (() => void) | null = null;
-    const known = new Map<string, string | null>(); // dernière valeur alignée avec le compte
+    const known = new Map<string, string | null>();
 
     const pull = async () => {
       if (!userId) return;
+      const owner = localStorage.getItem(OWNER_KEY);
+      const foreign = owner !== null && owner !== userId;
       for (const key of RAW_KEYS) {
         const remote = await getUserState<string | typeof ABSENT>(`raw:${key}`, ABSENT);
         const local = localStorage.getItem(key);
-        if (remote === ABSENT) {
-          if (local !== null) await setUserState(`raw:${key}`, local).catch(() => undefined);
+        if (remote === ABSENT && foreign) {
+          localStorage.removeItem(key);
+          known.set(key, null);
+          window.dispatchEvent(new StorageEvent("storage", { key, newValue: null, oldValue: local }));
+        } else if (remote === ABSENT) {
+          if (local !== null) await setUserState(`raw:${key}`, local);
           known.set(key, local);
+        } else if (key === BILLS_KEY && !foreign && localStorage.getItem(BILLS_JOINED_KEY) !== userId) {
+          const merged = mergeBills(remote, local);
+          localStorage.setItem(key, merged);
+          if (merged !== remote) await setUserState(`raw:${key}`, merged);
+          known.set(key, merged);
+          window.dispatchEvent(new StorageEvent("storage", { key, newValue: merged, oldValue: local }));
         } else if (remote !== local) {
           localStorage.setItem(key, remote);
           known.set(key, remote);
@@ -38,7 +54,10 @@ export default function RawKeySync() {
           known.set(key, local);
         }
       }
+      localStorage.setItem(OWNER_KEY, userId);
+      localStorage.setItem(BILLS_JOINED_KEY, userId);
     };
+    const refresh = () => void pull().catch(() => undefined);
 
     const push = () => {
       if (!userId || known.size === 0) return;
@@ -58,8 +77,8 @@ export default function RawKeySync() {
       known.clear();
       userId = id;
       if (!id) return;
-      void pull();
-      unsubscribe = subscribeUserStateChanges(id, () => void pull());
+      refresh();
+      unsubscribe = subscribeUserStateChanges(id, refresh);
     };
 
     supabase.auth.getSession().then(({ data }) => attach(data.session?.user?.id ?? null));

@@ -34,19 +34,27 @@ function securityHeaders(response, route) {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
-function isUploadRoute(route) {
-  return route && (
-    route.id === "google-drive.upload" ||
-    route.id === "google-drive.upload.chunk" ||
-    route.id === "games.dino.override.set"
-  );
-}
+const DEFAULT_BODY_LIMIT = 16 * 1024;
+const MEGABYTE = 1024 * 1024;
+const BODY_LIMITS = Object.freeze({
+  "google-drive.upload": Infinity,
+  "google-drive.upload.chunk": Infinity,
+  "cloud.drops.upload": Infinity,
+  "games.dino.override.set": Infinity,
+  "mail.send": 30 * MEGABYTE,
+  "mail.schedule": 30 * MEGABYTE,
+  "mail.drafts.save": MEGABYTE,
+  "bills.scan": 10 * MEGABYTE,
+  "brain.complete": 256 * 1024,
+  "items.notes.create": MEGABYTE,
+  "items.notes.update": MEGABYTE
+});
 
 function validateRequestShape(request, url, route) {
   if (url.href.length > 4096) throw httpError("INVALID_REQUEST", 414);
-  if (isUploadRoute(route)) return;
+  const limit = BODY_LIMITS[route?.id] ?? DEFAULT_BODY_LIMIT;
   const declared = Number(request.headers.get("content-length"));
-  if (Number.isFinite(declared) && declared > 16384) throw httpError("INVALID_REQUEST", 413);
+  if (Number.isFinite(declared) && declared > limit) throw httpError("INVALID_REQUEST", 413);
 }
 
 async function handleRequest(request, env, executionCtx) {
@@ -93,7 +101,7 @@ async function handleRequest(request, env, executionCtx) {
             remaining: userRate.remaining ?? edgeRate.remaining ?? null
           })
         }, { status: routeResponse?.status, headers: routeResponse?.headers });
-        response = successResponse(context.result, { requestId, source: context.route.service, method: request.method, public: context.route?.public === true });
+        response = successResponse(context.result, { requestId, source: context.route.service, method: request.method, public: context.route?.public === true && context.route?.service !== "cloud" && !request.headers.has("authorization") });
       }
     }
   } catch (error) {

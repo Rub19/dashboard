@@ -1,7 +1,7 @@
 import { httpError } from "./errors.js";
 import { emptyResponse } from "../utils/response.js";
 
-const METHODS = Object.freeze(["GET", "POST", "PATCH", "DELETE", "HEAD", "OPTIONS"]);
+const METHODS = Object.freeze(["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"]);
 const HEADERS = Object.freeze([
   "authorization",
   "content-range",

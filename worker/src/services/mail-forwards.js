@@ -89,16 +89,16 @@ function sameHash(a, b) {
 const hmacSecret = (env) => env.MAIL_FORWARD_SECRET || env.OAUTH_STATE_SECRET || env.SUPABASE_JWT_SECRET;
 
 export async function listForwards(env, userId) {
-  return rows(await db(env, `/rest/v1/ethone_mail_forwards?user_id=eq.${userId}&select=${PUBLIC_COLUMNS}&order=created_at.asc`));
+  return rows(await db(env, `/rest/v1/ethone_mail_forwards?user_id=eq.${encodeURIComponent(userId)}&select=${PUBLIC_COLUMNS}&order=created_at.asc`));
 }
 
 async function loadForward(env, userId, id) {
-  return rows(await db(env, `/rest/v1/ethone_mail_forwards?id=eq.${encodeURIComponent(id)}&user_id=eq.${userId}&limit=1`))[0] || null;
+  return rows(await db(env, `/rest/v1/ethone_mail_forwards?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(userId)}&limit=1`))[0] || null;
 }
 
 async function aliasAddress(env, userId, aliasId) {
   const query = aliasId ? `id=eq.${encodeURIComponent(aliasId)}&` : "is_primary=eq.true&";
-  const alias = rows(await db(env, `/rest/v1/ethone_mail_aliases?${query}user_id=eq.${userId}&select=id,alias&limit=1`))[0];
+  const alias = rows(await db(env, `/rest/v1/ethone_mail_aliases?${query}user_id=eq.${encodeURIComponent(userId)}&select=id,alias&limit=1`))[0];
   return alias || null;
 }
 
@@ -106,7 +106,7 @@ async function sendCode(env, forward, aliasLabel) {
   const code = randomCode();
   const hash = await codeHash(hmacSecret(env), forward.id, code);
   const now = Date.now();
-  await db(env, `/rest/v1/ethone_mail_forwards?id=eq.${forward.id}`, {
+  await db(env, `/rest/v1/ethone_mail_forwards?id=eq.${encodeURIComponent(forward.id)}`, {
     method: "PATCH",
     body: { code_hash: hash, code_expires_at: new Date(now + CODE_TTL_MS).toISOString(), attempts: 0, last_sent_at: new Date(now).toISOString() }
   });
@@ -169,7 +169,7 @@ export async function createForward(env, userId, { destination, aliasId }) {
   try {
     await sendCode(env, created, alias?.alias || "ton adresse ETHONE");
   } catch (error) {
-    await db(env, `/rest/v1/ethone_mail_forwards?id=eq.${created.id}`, { method: "DELETE" }).catch(() => null);
+    await db(env, `/rest/v1/ethone_mail_forwards?id=eq.${encodeURIComponent(created.id)}`, { method: "DELETE" }).catch(() => null);
     throw error;
   }
   return created;
@@ -186,11 +186,11 @@ export async function verifyForward(env, userId, id, code) {
   if (forward.attempts >= MAX_ATTEMPTS) throw Object.assign(new Error("TOO_MANY_ATTEMPTS"), { code: "TOO_MANY_ATTEMPTS" });
   const ok = /^\d{6}$/.test(String(code).trim()) && sameHash(await codeHash(hmacSecret(env), forward.id, code), forward.code_hash);
   if (!ok) {
-    await db(env, `/rest/v1/ethone_mail_forwards?id=eq.${forward.id}`, { method: "PATCH", body: { attempts: forward.attempts + 1 } });
+    await db(env, `/rest/v1/ethone_mail_forwards?id=eq.${encodeURIComponent(forward.id)}`, { method: "PATCH", body: { attempts: forward.attempts + 1 } });
     throw Object.assign(new Error("WRONG_CODE"), { code: "WRONG_CODE", remaining: Math.max(0, MAX_ATTEMPTS - forward.attempts - 1) });
   }
   const updated = rows(
-    await db(env, `/rest/v1/ethone_mail_forwards?id=eq.${forward.id}&select=${PUBLIC_COLUMNS}`, {
+    await db(env, `/rest/v1/ethone_mail_forwards?id=eq.${encodeURIComponent(forward.id)}&select=${PUBLIC_COLUMNS}`, {
       method: "PATCH",
       headers: { Prefer: "return=representation" },
       body: { verified_at: new Date().toISOString(), code_hash: null, code_expires_at: null, attempts: 0, is_active: true }
@@ -203,7 +203,7 @@ const pick = (f) => Object.fromEntries(PUBLIC_COLUMNS.split(",").map((k) => [k, 
 
 export async function setForwardActive(env, userId, id, active) {
   return rows(
-    await db(env, `/rest/v1/ethone_mail_forwards?id=eq.${encodeURIComponent(id)}&user_id=eq.${userId}&select=${PUBLIC_COLUMNS}`, {
+    await db(env, `/rest/v1/ethone_mail_forwards?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(userId)}&select=${PUBLIC_COLUMNS}`, {
       method: "PATCH",
       headers: { Prefer: "return=representation" },
       body: { is_active: Boolean(active) }
@@ -212,7 +212,7 @@ export async function setForwardActive(env, userId, id, active) {
 }
 
 export async function deleteForward(env, userId, id) {
-  await db(env, `/rest/v1/ethone_mail_forwards?id=eq.${encodeURIComponent(id)}&user_id=eq.${userId}`, { method: "DELETE" });
+  await db(env, `/rest/v1/ethone_mail_forwards?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(userId)}`, { method: "DELETE" });
   return { deleted: true };
 }
 

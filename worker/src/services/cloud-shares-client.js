@@ -33,7 +33,7 @@ function supabaseRequest(env, path, options = {}) {
     headers: { ...serviceHeaders(secret), ...(options.headers || {}) },
     body: options.body ? JSON.stringify(options.body) : undefined,
     retries: options.retries ?? 0,
-    maxBytes: options.maxBytes ?? 8192
+    maxBytes: options.maxBytes ?? 4 * 1024 * 1024
   });
 }
 

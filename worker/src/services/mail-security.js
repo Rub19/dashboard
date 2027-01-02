@@ -131,7 +131,7 @@ async function findMatch(env, userId, table, email, domain) {
   if (domain) orParts.push(`domain.eq.${encodeURIComponent(domain)}`);
   if (!orParts.length) return null;
 
-  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_${table}?user_id=eq.${userId}&or=(${orParts.join(",")})&limit=1`, {
+  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_${table}?user_id=eq.${encodeURIComponent(userId)}&or=(${orParts.join(",")})&limit=1`, {
     method: "GET",
     headers: { "Accept": "application/vnd.pgrst.object+json" },
     maxBytes: 4096
@@ -173,7 +173,7 @@ export async function blockSender(env, userId, { email, domain, reason }) {
 }
 
 export async function unblockSender(env, userId, id) {
-  await supabaseRequest(env, `/rest/v1/ethone_mail_blocked_senders?id=eq.${encodeURIComponent(id)}&user_id=eq.${userId}`, {
+  await supabaseRequest(env, `/rest/v1/ethone_mail_blocked_senders?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(userId)}`, {
     method: "DELETE",
     maxBytes: 2048
   });
@@ -199,7 +199,7 @@ export async function trustSender(env, userId, { email, domain }) {
 }
 
 export async function untrustSender(env, userId, id) {
-  await supabaseRequest(env, `/rest/v1/ethone_mail_trusted_senders?id=eq.${encodeURIComponent(id)}&user_id=eq.${userId}`, {
+  await supabaseRequest(env, `/rest/v1/ethone_mail_trusted_senders?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(userId)}`, {
     method: "DELETE",
     maxBytes: 2048
   });
@@ -208,7 +208,7 @@ export async function untrustSender(env, userId, id) {
 
 export async function listBlocked(env, userId, limit = 50) {
   const safeLimit = Math.min(100, Math.max(1, Number(limit) || 50));
-  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_blocked_senders?user_id=eq.${userId}&order=created_at.desc&limit=${safeLimit}`, {
+  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_blocked_senders?user_id=eq.${encodeURIComponent(userId)}&order=created_at.desc&limit=${safeLimit}`, {
     method: "GET",
     maxBytes: 8192
   });
@@ -217,7 +217,7 @@ export async function listBlocked(env, userId, limit = 50) {
 
 export async function listTrusted(env, userId, limit = 50) {
   const safeLimit = Math.min(100, Math.max(1, Number(limit) || 50));
-  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_trusted_senders?user_id=eq.${userId}&order=created_at.desc&limit=${safeLimit}`, {
+  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_trusted_senders?user_id=eq.${encodeURIComponent(userId)}&order=created_at.desc&limit=${safeLimit}`, {
     method: "GET",
     maxBytes: 8192
   });

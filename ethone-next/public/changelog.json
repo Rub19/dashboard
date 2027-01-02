@@ -1,5 +1,20 @@
 [
   {
+    "version": "v2.6.1",
+    "date": "2027-01-02",
+    "title": "Notes, Calendrier et Jeux refaits, et gros nettoyage de sécurité",
+    "items": [
+      "Page Notes refaite de zéro : tout s'enregistre tout seul pendant que tu écris, et « Annuler » rattrape une note supprimée.",
+      "Calendrier refait : un vrai mois, des rendez-vous modifiables, sur plusieurs jours ou qui se répètent.",
+      "Factures : ce qu'il reste à payer dans le mois, une échéance cochée à la fois, et elles suivent maintenant ton compte d'un appareil à l'autre.",
+      "Page Jeux refaite, avec une affiche par jeu et une partie en plein écran.",
+      "Les liens de partage et de dépôt ont enfin leur page.",
+      "Une tâche, une note ou un fichier qui ne s'enregistre pas le dit, au lieu de disparaître.",
+      "Retirés : « Brain Finance », qui faisait semblant d'être une IA, et une fausse note de démonstration.",
+      "Sécurité : plusieurs accès renforcés entre le site et le serveur."
+    ]
+  },
+  {
     "version": "v2.6.0",
     "date": "2027-01-02",
     "title": "Mail et notifications refaits",
@@ -630,18 +645,6 @@
       "Les amis d'un même groupe sont réunis sur une seule carte « Groupe — x/5 » avec « + N autres », comme dans VALPAW",
       "Vous restez invisible : E:VAL lit les présences sans vous afficher en ligne",
       "Cartes de match : « MVP du match » sur une seule ligne, libellé « MVP de l'équipe »"
-    ]
-  },
-  {
-    "version": "v1.79.3",
-    "date": "2026-10-23",
-    "title": "E:VAL iOS : profil, agents et classement réparés",
-    "items": [
-      "Le profil ne reste plus vide (« Profil indisponible ») quand le cache récent existe déjà",
-      "La page Agents affiche de nouveau tous les agents, classés par rôle",
-      "Classement : le vrai titre du joueur remplace l'identifiant brut, et la ligne « Vous » n'apparaît que si vous êtes classé",
-      "Jeu : section « Boutique » repliable avec les packs en premier, comme dans VALPAW",
-      "Équipement d'arme : la raison s'affiche si Riot ne renvoie pas l'équipement au lieu d'une page vide"
     ]
   }
 ]

@@ -58,6 +58,8 @@ export function useBoot() {
 }
 
 const PUBLIC_ROUTES = [
+  "/share",
+  "/drop",
   "/login",
   "/password-recovery",
   "/reset-password",
@@ -80,6 +82,9 @@ const BOOT_MIN_DURATION_MS = 160;
 const BOOT_FULL_HOLD_MS = 260;
 
 const INFO_ROUTES = [
+  "/share",
+  "/drop",
+  "/reset-password",
   "/terms",
   "/privacy",
   "/cookies",
@@ -203,7 +208,7 @@ export default function BootProvider({ children }: { children: ReactNode }) {
 
   const check = useCallback(() => {
     if (typeof window !== "undefined" && !navigator.onLine) {
-      setState("offline");
+      if (!bootReadyRef.current) setState("offline");
       return;
     }
 
@@ -292,7 +297,9 @@ export default function BootProvider({ children }: { children: ReactNode }) {
         retry();
       }
     };
-    const handleOffline = () => setState("offline");
+    const handleOffline = () => {
+      if (!bootReadyRef.current) setState("offline");
+    };
 
     window.addEventListener("online", handleOnline);
     window.addEventListener("offline", handleOffline);

@@ -63687,4 +63687,73 @@ CHANGELOG_BY_LANG.en.unshift(v2_6_0_en);
 CHANGELOG_BY_LANG.es.unshift(v2_6_0_es);
 CHANGELOG_BY_LANG.de.unshift(v2_6_0_de);
 
+const v2_6_1_fr: ChangelogEntry = {
+  version: "v2.6.1",
+  date: "2027-01-02",
+  title: "Notes, Calendrier et Jeux refaits, et gros nettoyage de sécurité",
+  items: [
+    "Page Notes refaite de zéro : tout s'enregistre tout seul pendant que tu écris, et « Annuler » rattrape une note supprimée.",
+    "Calendrier refait : un vrai mois, des rendez-vous modifiables, sur plusieurs jours ou qui se répètent.",
+    "Factures : ce qu'il reste à payer dans le mois, une échéance cochée à la fois, et elles suivent maintenant ton compte d'un appareil à l'autre.",
+    "Page Jeux refaite, avec une affiche par jeu et une partie en plein écran.",
+    "Les liens de partage et de dépôt ont enfin leur page.",
+    "Une tâche, une note ou un fichier qui ne s'enregistre pas le dit, au lieu de disparaître.",
+    "Retirés : « Brain Finance », qui faisait semblant d'être une IA, et une fausse note de démonstration.",
+    "Sécurité : plusieurs accès renforcés entre le site et le serveur.",
+  ],
+};
+
+const v2_6_1_en: ChangelogEntry = {
+  version: "v2.6.1",
+  date: "2027-01-02",
+  title: "Notes, Calendar and Games rebuilt, plus a big security clean-up",
+  items: [
+    "Notes page rebuilt from scratch: everything saves itself as you write, and Undo brings back a deleted note.",
+    "Calendar rebuilt: a real month view, with events you can edit, stretch over several days or repeat.",
+    "Bills: what's left to pay this month, one due date ticked at a time, and they now follow your account across devices.",
+    "Games page rebuilt, with a poster for each game and full-screen play.",
+    "Share and drop links finally have their own page.",
+    "A task, note or file that fails to save now tells you instead of vanishing.",
+    "Removed: “Brain Finance”, which pretended to be an AI, and a fake demo note.",
+    "Security: several checks between the site and the server are now stricter.",
+  ],
+};
+
+const v2_6_1_es: ChangelogEntry = {
+  version: "v2.6.1",
+  date: "2027-01-02",
+  title: "Notas, Calendario y Juegos rehechos, y una gran limpieza de seguridad",
+  items: [
+    "Página de notas rehecha desde cero: todo se guarda solo mientras escribes, y Deshacer recupera una nota eliminada.",
+    "Calendario rehecho: un mes de verdad, con eventos editables, de varios días o que se repiten.",
+    "Facturas: lo que queda por pagar este mes, un vencimiento marcado cada vez, y ahora siguen tu cuenta entre dispositivos.",
+    "Página de juegos rehecha, con un cartel por juego y partida a pantalla completa.",
+    "Los enlaces para compartir y depositar archivos ya tienen su página.",
+    "Una tarea, nota o archivo que no se guarda ahora lo avisa en vez de desaparecer.",
+    "Retirados: «Brain Finance», que fingía ser una IA, y una nota de demostración falsa.",
+    "Seguridad: varios controles reforzados entre el sitio y el servidor.",
+  ],
+};
+
+const v2_6_1_de: ChangelogEntry = {
+  version: "v2.6.1",
+  date: "2027-01-02",
+  title: "Notizen, Kalender und Spiele neu gebaut, dazu viel Sicherheit",
+  items: [
+    "Notizen komplett neu: Alles speichert sich beim Schreiben selbst, und Rückgängig holt eine gelöschte Notiz zurück.",
+    "Kalender neu: eine echte Monatsansicht mit bearbeitbaren, mehrtägigen oder wiederkehrenden Terminen.",
+    "Rechnungen: was diesen Monat noch offen ist, jede Fälligkeit einzeln abgehakt, und sie folgen jetzt deinem Konto auf alle Geräte.",
+    "Spiele-Seite neu, mit einem Plakat pro Spiel und Vollbild.",
+    "Links zum Teilen und Ablegen haben endlich ihre eigene Seite.",
+    "Eine Aufgabe, Notiz oder Datei, die nicht gespeichert wird, sagt es jetzt, statt zu verschwinden.",
+    "Entfernt: „Brain Finance“, das nur so tat, als wäre es eine KI, und eine falsche Demo-Notiz.",
+    "Sicherheit: mehrere Prüfungen zwischen Website und Server sind jetzt strenger.",
+  ],
+};
+
+CHANGELOG_BY_LANG.fr.unshift(v2_6_1_fr);
+CHANGELOG_BY_LANG.en.unshift(v2_6_1_en);
+CHANGELOG_BY_LANG.es.unshift(v2_6_1_es);
+CHANGELOG_BY_LANG.de.unshift(v2_6_1_de);
+
 export const CHANGELOG = CHANGELOG_BY_LANG.fr;

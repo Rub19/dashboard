@@ -1,4 +1,11 @@
 import { requestExternal } from "../utils/external-request.js";
+import { httpError } from "../middleware/errors.js";
+import { resolveAliasByEmail } from "./mail-client.js";
+
+async function requireOwnAlias(env, userId, alias) {
+  const row = await resolveAliasByEmail(env, alias);
+  if (!row || row.user_id !== userId) throw httpError("FORBIDDEN", 403, { detail: "alias_address" });
+}
 
 function safeText(value, limit = 320) {
   const raw = String(value ?? "").replace(/[\u0000-\u001f\u007f]/g, "").trim();
@@ -39,7 +46,7 @@ function supabaseRequest(env, path, options = {}) {
     headers: { ...serviceHeaders(secret), ...(options.headers || {}) },
     body: options.body ? JSON.stringify(options.body) : undefined,
     retries: options.retries ?? 0,
-    maxBytes: options.maxBytes ?? 8192
+    maxBytes: options.maxBytes ?? 4 * 1024 * 1024
   });
 }
 
@@ -57,9 +64,9 @@ export async function listLists(env, userId, limit = 50) {
   const origin = projectOrigin(env);
   if (!origin || !userId) return [];
   const safeLimit = Math.min(100, Math.max(1, Number(limit) || 50));
-  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_lists?user_id=eq.${userId}&order=created_at.desc&limit=${safeLimit}`, {
+  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_lists?user_id=eq.${encodeURIComponent(userId)}&order=created_at.desc&limit=${safeLimit}`, {
     method: "GET",
-    maxBytes: 16384
+    maxBytes: 1024 * 1024
   });
   return Array.isArray(response?.data) ? response.data : [];
 }
@@ -71,6 +78,7 @@ export async function createList(env, userId, { alias_address, name, description
   const alias = normalizeAlias(alias_address);
   if (!alias) throw new Error("A valid alias address is required.");
   if (!safeText(name, 80)) throw new Error("List name is required.");
+  await requireOwnAlias(env, userId, alias);
 
   const response = await supabaseRequest(env, "/rest/v1/ethone_mail_lists", {
     method: "POST",
@@ -95,14 +103,17 @@ export async function updateList(env, userId, id, payload) {
   const patch = {};
   if (payload?.alias_address !== undefined) {
     const alias = normalizeAlias(payload.alias_address);
-    if (alias) patch.alias_address = alias;
+    if (alias) {
+      await requireOwnAlias(env, userId, alias);
+      patch.alias_address = alias;
+    }
   }
   if (payload?.name !== undefined) patch.name = safeText(payload.name, 80);
   if (payload?.description !== undefined) patch.description = safeText(payload.description, 500);
   if (payload?.is_public !== undefined) patch.is_public = payload.is_public === true;
   if (payload?.reply_to_list !== undefined) patch.reply_to_list = payload.reply_to_list === true;
 
-  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_lists?id=eq.${id}&user_id=eq.${userId}`, {
+  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_lists?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(userId)}`, {
     method: "PATCH",
     headers: { "Prefer": "return=representation" },
     body: patch,
@@ -115,12 +126,12 @@ export async function deleteList(env, userId, id) {
   const origin = projectOrigin(env);
   if (!origin || !userId || !id) throw new Error("Invalid context.");
 
-  await supabaseRequest(env, `/rest/v1/ethone_mail_list_members?list_id=eq.${id}`, {
+  await supabaseRequest(env, `/rest/v1/ethone_mail_list_members?list_id=eq.${encodeURIComponent(id)}`, {
     method: "DELETE",
     maxBytes: 2048
   }).catch(() => null);
 
-  await supabaseRequest(env, `/rest/v1/ethone_mail_lists?id=eq.${id}&user_id=eq.${userId}`, {
+  await supabaseRequest(env, `/rest/v1/ethone_mail_lists?id=eq.${encodeURIComponent(id)}&user_id=eq.${encodeURIComponent(userId)}`, {
     method: "DELETE",
     maxBytes: 2048
   });
@@ -131,7 +142,7 @@ export async function listMembers(env, userId, listId, limit = 50) {
   const origin = projectOrigin(env);
   if (!origin || !userId || !listId) return [];
 
-  const list = await supabaseRequest(env, `/rest/v1/ethone_mail_lists?id=eq.${listId}&user_id=eq.${userId}&limit=1`, {
+  const list = await supabaseRequest(env, `/rest/v1/ethone_mail_lists?id=eq.${encodeURIComponent(listId)}&user_id=eq.${encodeURIComponent(userId)}&limit=1`, {
     method: "GET",
     headers: { "Accept": "application/vnd.pgrst.object+json" },
     maxBytes: 4096
@@ -140,9 +151,9 @@ export async function listMembers(env, userId, listId, limit = 50) {
   if (!list) return [];
 
   const safeLimit = Math.min(100, Math.max(1, Number(limit) || 50));
-  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_list_members?list_id=eq.${listId}&order=created_at.desc&limit=${safeLimit}`, {
+  const response = await supabaseRequest(env, `/rest/v1/ethone_mail_list_members?list_id=eq.${encodeURIComponent(listId)}&order=created_at.desc&limit=${safeLimit}`, {
     method: "GET",
-    maxBytes: 16384
+    maxBytes: 1024 * 1024
   });
   return Array.isArray(response?.data) ? response.data : [];
 }
@@ -151,7 +162,7 @@ export async function addMember(env, userId, listId, { email, name }) {
   const origin = projectOrigin(env);
   if (!origin || !userId || !listId) throw new Error("Invalid context.");
 
-  const list = await supabaseRequest(env, `/rest/v1/ethone_mail_lists?id=eq.${listId}&user_id=eq.${userId}&limit=1`, {
+  const list = await supabaseRequest(env, `/rest/v1/ethone_mail_lists?id=eq.${encodeURIComponent(listId)}&user_id=eq.${encodeURIComponent(userId)}&limit=1`, {
     method: "GET",
     headers: { "Accept": "application/vnd.pgrst.object+json" },
     maxBytes: 4096
@@ -180,7 +191,7 @@ export async function removeMember(env, userId, listId, memberId) {
   const origin = projectOrigin(env);
   if (!origin || !userId || !listId || !memberId) throw new Error("Invalid context.");
 
-  const list = await supabaseRequest(env, `/rest/v1/ethone_mail_lists?id=eq.${listId}&user_id=eq.${userId}&limit=1`, {
+  const list = await supabaseRequest(env, `/rest/v1/ethone_mail_lists?id=eq.${encodeURIComponent(listId)}&user_id=eq.${encodeURIComponent(userId)}&limit=1`, {
     method: "GET",
     headers: { "Accept": "application/vnd.pgrst.object+json" },
     maxBytes: 4096
@@ -188,7 +199,7 @@ export async function removeMember(env, userId, listId, memberId) {
 
   if (!list) throw new Error("List not found.");
 
-  await supabaseRequest(env, `/rest/v1/ethone_mail_list_members?id=eq.${memberId}&list_id=eq.${listId}`, {
+  await supabaseRequest(env, `/rest/v1/ethone_mail_list_members?id=eq.${encodeURIComponent(memberId)}&list_id=eq.${encodeURIComponent(listId)}`, {
     method: "DELETE",
     maxBytes: 2048
   });
@@ -211,7 +222,7 @@ export async function getListByAlias(env, alias) {
 export async function getListById(env, userId, listId) {
   const origin = projectOrigin(env);
   if (!origin || !userId || !listId) return null;
-  return supabaseRequest(env, `/rest/v1/ethone_mail_lists?id=eq.${listId}&user_id=eq.${userId}&limit=1`, {
+  return supabaseRequest(env, `/rest/v1/ethone_mail_lists?id=eq.${encodeURIComponent(listId)}&user_id=eq.${encodeURIComponent(userId)}&limit=1`, {
     method: "GET",
     headers: { "Accept": "application/vnd.pgrst.object+json" },
     maxBytes: 4096
@@ -256,7 +267,7 @@ export async function forwardToList(env, userId, list, message, resendApiKey) {
           ...(replyTo ? { reply_to: replyTo } : {})
         }),
         timeoutMs: 12000,
-        maxBytes: 16384
+        maxBytes: 1024 * 1024
       });
       results.push({ email: member.email, sent: true, id: response?.data?.id });
     } catch (error) {

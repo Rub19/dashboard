@@ -31,7 +31,7 @@ async function supabaseRequest(env, path, options = {}) {
     method: options.method || "GET",
     headers: supabaseHeaders(secret, options.prefer),
     body: options.body,
-    maxBytes: options.maxBytes || 8192
+    maxBytes: options.maxBytes || 4 * 1024 * 1024
   });
   return response.data;
 }

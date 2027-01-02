@@ -91,15 +91,32 @@ export default function FilesPage() {
     query,
     setQuery,
     reload,
-    renameFile,
-    trashFile,
-    restoreFile,
-    deleteFile,
-    favoriteFile,
-    createFolder,
-    uploadFile,
+    renameFile: renameFileRaw,
+    trashFile: trashFileRaw,
+    restoreFile: restoreFileRaw,
+    deleteFile: deleteFileRaw,
+    favoriteFile: favoriteFileRaw,
+    createFolder: createFolderRaw,
+    uploadFile: uploadFileRaw,
     syncWithDrive,
   } = useCloudFiles(clientId || undefined);
+
+  async function attempt(work: () => Promise<unknown>, done?: string) {
+    try {
+      await work();
+      if (done) success(done);
+      return true;
+    } catch (failure) {
+      toastError(failure instanceof Error && failure.message === "drive_required" ? "Connecte Google Drive dans Connexions pour ajouter des fichiers." : "Ça n'a pas marché. Réessaie.");
+      return false;
+    }
+  }
+  const renameFile = (id: string, name: string) => attempt(() => renameFileRaw(id, name), "Fichier renommé");
+  const trashFile = (id: string) => attempt(() => trashFileRaw(id));
+  const restoreFile = (id: string) => attempt(() => restoreFileRaw(id));
+  const deleteFile = (id: string) => attempt(() => deleteFileRaw(id));
+  const favoriteFile = (id: string, favorite: boolean) => attempt(() => favoriteFileRaw(id, favorite));
+  const createFolder = (name: string, parent: string | null) => attempt(() => createFolderRaw(name, parent), "Dossier créé");
 
   const [activeSection, setActiveSection] = useState<FileSection>("home");
   const [selectedCategory, setSelectedCategory] = useState<FileCategory>("all");
@@ -139,7 +156,6 @@ export default function FilesPage() {
       const name = prompt("Nom du nouveau dossier :");
       if (name?.trim()) {
         createFolder(name.trim(), parentId);
-        success("Dossier créé");
       }
     }
 
@@ -309,19 +325,19 @@ export default function FilesPage() {
 
   async function handleBulkDelete() {
     if (!await confirmDialog(`Voulez-vous supprimer les ${selectedItems.length} fichier(s) sélectionnés ?`)) return;
-    for (const f of selectedItems) {
-      await trashFile(f.driveFileId);
-    }
+    const results = [];
+    for (const f of selectedItems) results.push(await trashFile(f.driveFileId));
     clear();
-    success(`${selectedItems.length} fichier(s) mis à la corbeille`);
+    const moved = results.filter(Boolean).length;
+    if (moved) success(`${moved} fichier(s) mis à la corbeille`);
   }
 
   async function handleBulkFavorite() {
-    for (const f of selectedItems) {
-      await favoriteFile(f.driveFileId, true);
-    }
+    const results = [];
+    for (const f of selectedItems) results.push(await favoriteFile(f.driveFileId, true));
     clear();
-    success(`${selectedItems.length} fichier(s) ajoutés aux favoris`);
+    const added = results.filter(Boolean).length;
+    if (added) success(`${added} fichier(s) ajoutés aux favoris`);
   }
 
   return (
@@ -344,7 +360,6 @@ export default function FilesPage() {
             const name = prompt("Nom du dossier :");
             if (name?.trim()) {
               createFolder(name.trim(), parentId);
-              success("Dossier créé");
             }
           }}
           onSyncDrive={handleSyncDrive}
@@ -860,7 +875,6 @@ export default function FilesPage() {
         }}
         onCreateFolder={async (name) => {
           await createFolder(name, parentId);
-          success("Dossier créé");
         }}
         onConnectDrive={() => {
           const id = prompt("Entrez votre Client ID Google Drive :");
@@ -915,9 +929,7 @@ export default function FilesPage() {
                 size="sm"
                 onClick={async () => {
                   if (form.name?.trim()) {
-                    await renameFile(modal.file.driveFileId, form.name.trim());
-                    success("Fichier renommé");
-                    setModal(null);
+                    if (await renameFile(modal.file.driveFileId, form.name.trim())) setModal(null);
                   }
                 }}
               >
@@ -931,10 +943,9 @@ export default function FilesPage() {
       {/* Drag & Drop Fullscreen Overlay */}
       <FileDropOverlay
         onDrop={(dropped) => {
-          for (const f of dropped) {
-            uploadFile(f, parentId);
-          }
-          success(`${dropped.length} fichier(s) importé(s)`);
+          void attempt(async () => {
+            for (const file of dropped) await uploadFileRaw(file, parentId);
+          }, dropped.length > 1 ? `${dropped.length} fichiers importés` : "Fichier importé");
         }}
       />
     </div>

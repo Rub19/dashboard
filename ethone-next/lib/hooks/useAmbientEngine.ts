@@ -25,7 +25,7 @@ function routeContext(pathname: string) {
 
 export function useAmbientEngine() {
   const pathname = usePathname();
-  const { settings } = useSettings();
+  const { visual: settings } = useSettings();
   const { state } = useFocus();
   const [activeSpace] = useLocalStorage<string>("ethone-active-workspace", "personal");
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);

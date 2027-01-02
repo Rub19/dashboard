@@ -80,7 +80,6 @@ export default function ResetPasswordPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               minLength={12}
-              leftIcon={<Lock className="h-4 w-4" />}
             />
             <AuthInputField
               id="reset-confirm"
@@ -91,7 +90,6 @@ export default function ResetPasswordPage() {
               onChange={(e) => setConfirm(e.target.value)}
               required
               minLength={12}
-              leftIcon={<Lock className="h-4 w-4" />}
             />
             <Button type="submit" variant="primary" isLoading={loading} disabled={!password || !confirm} className="h-12 w-full rounded-2xl text-sm">
               {i18n("updatePassword")}

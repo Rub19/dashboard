@@ -10,7 +10,7 @@ import { resolvePremiumTheme, applyAccent, resolveAccent } from "@/lib/theme-eng
 
 export default function HtmlLang() {
   useAmbientEngine();
-  const { settings } = useSettings();
+  const { visual: settings } = useSettings();
   const [activeSpace] = useLocalStorage<string>("ethone-active-workspace", "personal");
   const [railExpanded] = useLocalStorage<boolean>("ethone-rail-expanded", false);
   const [viewport, setViewport] = useState(getViewportSnapshot);
@@ -55,7 +55,7 @@ export default function HtmlLang() {
     html.dataset.wallpaper = settings.wallpaper;
     html.dataset.font = effectiveFont(settings);
     html.dataset.accent = settings.accentColor;
-    html.dataset.theme = resolvePremiumTheme(settings.theme);
+    html.dataset.theme = settings.customThemes.find((theme) => theme.id === settings.theme)?.id ?? resolvePremiumTheme(settings.theme);
     html.dataset.aura = settings.aura;
     html.dataset.sessionMode = settings.sessionMode;
     html.style.setProperty("--v8-breathe-duration", settings.ambientEffectsEnabled ? "26s" : "0s");

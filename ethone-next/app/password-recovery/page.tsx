@@ -69,7 +69,6 @@ export default function PasswordRecoveryPage() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder={i18n("emailPlaceholder")}
               required
-              leftIcon={<Mail className="h-4 w-4" />}
             />
             {TURNSTILE_SITE_KEY && (
               <TurnstileWidget

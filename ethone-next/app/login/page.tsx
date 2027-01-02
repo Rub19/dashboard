@@ -9,7 +9,6 @@ import { safeLoginNext } from "@/components/BootProvider";
 import { useToast } from "@/components/ToastProvider";
 import { useI18n } from "@/lib/hooks/useI18n";
 import { authLog } from "@/lib/auth-log";
-import { cn } from "@/lib/utils";
 import { required, email as emailValidator, minLength, maxLength, passwordStrength, match, validate } from "@/lib/form-validation";
 import {
   signInWithPassword,
@@ -18,7 +17,6 @@ import {
   signUpWithPassword,
 } from "@/lib/auth";
 import Switch from "@/components/Switch";
-import Button from "@/components/ui/Button";
 import GoogleIcon from "@/components/icons/GoogleIcon";
 import GithubIcon from "@/components/icons/GithubIcon";
 import DiscordIcon from "@/components/DiscordIcon";
@@ -30,21 +28,8 @@ import OtpCodeInput from "@/components/auth/OtpCodeInput";
 import PasswordStrengthMeter from "@/components/auth/PasswordStrengthMeter";
 import TurnstileWidget, { type TurnstileWidgetHandle } from "@/components/auth/TurnstileWidget";
 import { stepEnter } from "@/lib/motion-variants";
-import { SPRING_PILL } from "@/lib/ease";
 import { useMotionPref } from "@/lib/hooks/useMotionPref";
-import {
-  Mail,
-  Lock,
-  User,
-  Eye,
-  EyeOff,
-  ArrowRight,
-  Check,
-  KeyRound,
-  AlertCircle,
-  ChevronLeft,
-  ShieldCheck,
-} from "@/components/icons/ph";
+import { Check, Eye, EyeOff, KeyRound, Loader2 } from "@/components/icons/ph";
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY || "";
 
@@ -112,7 +97,6 @@ export default function LoginPage() {
   const [oauthLoading, setOauthLoading] = useState<string | null>(null);
 
   const [passkeyReady, setPasskeyReady] = useState(false);
-  const emailInputRef = useRef<HTMLInputElement>(null);
   const successRedirected = useRef(false);
 
   const [registerTurnstileToken, setRegisterTurnstileToken] = useState("");
@@ -382,484 +366,277 @@ export default function LoginPage() {
     return i18n("loginSubtitleDefault", "Connectez-vous à votre environnement numérique unifié.");
   }, [mode, otpStep, maskedEmail, i18n]);
 
-  const modeSwitch = (
+  const busy = isLoading || isSuccess;
+  const verifyingCode = mode === "otp" && otpStep === "code";
+  const step = mode === "password" ? 0 : mode === "register" ? 3 : otpStep === "email" ? 1 : 2;
+
+  const switchMode = (next: AuthMode) => {
+    triggerHaptic("light");
+    setModeAndReset(next);
+  };
+
+  const togglePassword = (
     <button
       type="button"
-      onClick={() => {
-        triggerHaptic("light");
-        setModeAndReset(mode === "register" ? "password" : "register");
-      }}
-      disabled={isLoading}
-      className="group rounded-md text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)] cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/50 focus-visible:ring-offset-4 focus-visible:ring-offset-[var(--bg-main)]"
+      onClick={() => setShowPassword((visible) => !visible)}
+      aria-label={i18n("togglePasswordVisibility", "Afficher ou masquer le mot de passe")}
+      aria-pressed={showPassword}
     >
-      {mode === "register" ? (
-        <span className="font-medium text-[var(--accent-primary)]">{i18n("alreadyHaveAccount", "Déjà un compte ? Se connecter")}</span>
-      ) : (
-        <>
-          {i18n("noAccountYet", "Pas encore de compte ?")}{" "}
-          <span className="inline-flex items-center gap-1 font-medium text-[var(--accent-primary)]">
-            {i18n("createAccount", "Créer un compte")}
-            <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-          </span>
-        </>
-      )}
+      {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
     </button>
   );
 
+  const submitButton = (labels: { idle: string; loading: string; done: string }) => (
+    <button type="submit" className="auth-submit" disabled={busy} data-done={isSuccess} aria-busy={isLoading}>
+      {isLoading && <Loader2 className="h-5 w-5 animate-spin" />}
+      {isSuccess && <Check className="h-5 w-5" />}
+      {isLoading ? labels.loading : isSuccess ? labels.done : labels.idle}
+    </button>
+  );
+
+  const flow = {
+    variants: stepEnter,
+    initial: reduced ? "animate" : "initial",
+    animate: "animate",
+    exit: "exit",
+    className: "auth-form",
+  };
+
   return (
-    <AuthScreen>
-        <AuthCardShell
-          success={isSuccess}
-          shakeKey={error}
-          title={headerTitle}
-          subtitle={headerSubtitle}
-          below={modeSwitch}
-        >
-          {/* Mode Selector Tabs (only when in root mode or register) */}
-          {!(mode === "otp" && otpStep === "code") && (
-            <div className="mb-4 sm:mb-5">
-              <div className="relative grid grid-cols-3 rounded-[calc(var(--inset-radius)+4px)] border border-[var(--panel-border)] bg-[var(--text-primary)]/[0.035] p-1">
-                {(["password", "otp", "register"] as AuthMode[]).map((m) => {
-                  const active = mode === m;
-                  const label =
-                    m === "password"
-                      ? i18n("tabPassword", "Mot de passe")
-                      : m === "otp"
-                      ? i18n("tabOtp", "Code OTP")
-                      : i18n("tabRegister", "S'inscrire");
+    <AuthScreen step={step}>
+      <AuthCardShell
+        success={isSuccess}
+        shakeKey={error}
+        title={headerTitle}
+        subtitle={headerSubtitle}
+        below={
+          <button type="button" className="auth-link" disabled={busy} onClick={() => switchMode(mode === "register" ? "password" : "register")}>
+            {mode === "register"
+              ? i18n("alreadyHaveAccount", "Déjà un compte ? Se connecter")
+              : `${i18n("noAccountYet", "Pas encore de compte ?")} ${i18n("createAccount", "Créer un compte")}`}
+          </button>
+        }
+      >
+        {error && (
+          <p role="alert" className="auth-error">
+            {error}
+          </p>
+        )}
 
-                  return (
-                    <button
-                      key={m}
-                      type="button"
-                      onClick={() => {
-                        triggerHaptic("light");
-                        setModeAndReset(m);
-                      }}
-                      disabled={isLoading}
-                      aria-pressed={active}
-                      className={cn(
-                        "relative z-10 select-none rounded-[var(--inset-radius)] py-2.5 text-sm font-medium transition-colors duration-200 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/50",
-                        active
-                          ? "text-[var(--text-primary)] font-semibold"
-                          : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                      )}
-                    >
-                      {active && (
-                        <motion.span
-                          layoutId="activeAuthTab"
-                          transition={SPRING_PILL}
-                          className="absolute inset-0 z-0 rounded-[var(--inset-radius)] border border-[var(--text-primary)]/10 bg-[var(--bg-card,var(--bg-main))] shadow-[inset_0_1px_0_rgb(255_255_255/0.06),0_6px_16px_-8px_rgb(0_0_0/0.6)]"
-                        >
-                          <span className="absolute bottom-1 left-1/2 h-0.5 w-4 -translate-x-1/2 rounded-full bg-[var(--accent-primary)]" />
-                        </motion.span>
-                      )}
-                      <span className="relative z-10">{label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* Error Notification Banner */}
-          <AnimatePresence mode="wait">
-            {error && (
-              <motion.div
-                key="error"
-                role="alert"
-                initial={{ opacity: 0, height: 0, y: -4 }}
-                animate={{ opacity: 1, height: "auto", y: 0 }}
-                exit={{ opacity: 0, height: 0, y: -4 }}
-                transition={{ duration: 0.16 }}
-                className="mb-4 overflow-hidden"
-              >
-                <div className="flex items-start gap-2.5 rounded-[var(--inset-radius)] border border-[var(--danger)]/20 bg-[var(--danger)]/10 p-3.5 text-sm text-[var(--danger)]">
-                  <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
-                  <span className="leading-snug">{error}</span>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
-
-          {/* Dynamic Form Content */}
-          <AnimatePresence mode="wait" initial={false}>
-            {/* 1. PASSWORD LOGIN FLOW */}
-            {mode === "password" && (
-              <motion.form
-                key="password-flow"
-                onSubmit={handlePasswordLogin}
-                variants={stepEnter}
-                initial={reduced ? "animate" : "initial"}
-                animate="animate"
-                exit="exit"
-                className="space-y-3 sm:space-y-4"
-              >
+        <AnimatePresence mode="wait" initial={false}>
+          {mode === "password" && (
+            <motion.form key="password-flow" onSubmit={handlePasswordLogin} {...flow}>
+              <div className="auth-group">
                 <AuthInputField
                   id="login-email"
                   label={i18n("fieldEmail", "Adresse e-mail")}
                   type="email"
                   autoComplete="email"
-                  placeholder="nom@exemple.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  disabled={isLoading || isSuccess}
-                  leftIcon={<Mail className="h-5 w-5" />}
-                  ref={emailInputRef}
+                  disabled={busy}
                 />
-
                 <AuthInputField
                   id="login-password"
                   label={i18n("tabPassword", "Mot de passe")}
                   type={showPassword ? "text" : "password"}
                   autoComplete="current-password"
-                  placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  disabled={isLoading || isSuccess}
-                  leftIcon={<Lock className="h-5 w-5" />}
-                  rightElement={
-                    <button
-                      type="button"
-                      onClick={() => {
-                        triggerHaptic("light");
-                        setShowPassword((v) => !v);
-                      }}
-                      className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1"
-                      aria-label={i18n("togglePasswordVisibility", "Afficher ou masquer le mot de passe")}
-                    >
-                      {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                    </button>
-                  }
+                  disabled={busy}
+                  rightElement={togglePassword}
                 />
+              </div>
+              <div className="auth-line">
+                <Switch id="remember-me-toggle" checked={rememberMe} onChange={setRememberMe} label={i18n("rememberMe", "Rester connecté")} size="md" />
+                <button type="button" className="auth-link" onClick={() => router.push("/password-recovery")}>
+                  {i18n("forgotPassword", "Mot de passe oublié ?")}
+                </button>
+              </div>
+              {submitButton({
+                idle: i18n("loginSubmit", "Se connecter"),
+                loading: i18n("loginSubmitLoading", "Connexion en cours..."),
+                done: i18n("loginSubmitSuccess", "Connecté !"),
+              })}
+            </motion.form>
+          )}
 
-                <div className="flex items-center justify-between pt-0.5 text-sm text-[var(--text-muted)]">
-                  <Switch
-                    id="remember-me-toggle"
-                    checked={rememberMe}
-                    onChange={setRememberMe}
-                    label={i18n("rememberMe", "Rester connecté")}
-                    size="md"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => router.push("/password-recovery")}
-                    className="rounded-md text-sm text-[var(--text-muted)] hover:text-[var(--accent-primary)] transition-colors outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]/50"
-                  >
-                    {i18n("forgotPassword", "Mot de passe oublié ?")}
-                  </button>
-                </div>
-
-                <Button
-                  type="submit"
-                  variant={isSuccess ? "success" : "primary"}
-                  isLoading={isLoading}
-                  disabled={isSuccess}
-                  className="group btn-sheen shadow-none! mt-2 h-[3.25rem] w-full rounded-[var(--inset-radius)] text-base"
-                  rightIcon={!isLoading && !isSuccess ? <ArrowRight className="h-5 w-5 transition-transform duration-300 [transition-timing-function:var(--ease-snap)] group-hover:translate-x-1" /> : undefined}
-                  leftIcon={isSuccess ? <Check className="h-5 w-5" /> : undefined}
-                >
-                  {isLoading
-                    ? i18n("loginSubmitLoading", "Connexion en cours...")
-                    : isSuccess
-                    ? i18n("loginSubmitSuccess", "Connecté !")
-                    : i18n("loginSubmit", "Se connecter")}
-                </Button>
-              </motion.form>
-            )}
-
-            {/* 2. OTP FLOW (EMAIL STEP) */}
-            {mode === "otp" && otpStep === "email" && (
-              <motion.form
-                key="otp-email-flow"
-                onSubmit={handleSendOtp}
-                variants={stepEnter}
-                initial={reduced ? "animate" : "initial"}
-                animate="animate"
-                exit="exit"
-                className="space-y-3 sm:space-y-4"
-              >
-                <AuthInputField
-                  id="otp-email"
-                  label={i18n("fieldEmail", "Adresse e-mail")}
-                  type="email"
-                  autoComplete="email"
-                  placeholder="nom@exemple.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  disabled={isLoading || isSuccess}
-                  leftIcon={<Mail className="h-5 w-5" />}
-                  ref={emailInputRef}
+          {mode === "otp" && otpStep === "email" && (
+            <motion.form key="otp-email-flow" onSubmit={handleSendOtp} {...flow}>
+              <AuthInputField
+                id="otp-email"
+                label={i18n("fieldEmail", "Adresse e-mail")}
+                type="email"
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={busy}
+              />
+              <div className="auth-line">
+                <Switch
+                  id="remember-me-otp"
+                  checked={rememberMe}
+                  onChange={setRememberMe}
+                  label={i18n("rememberMeDevice", "Rester connecté sur cet appareil")}
+                  size="md"
                 />
-
-                <div className="pt-0.5">
-                  <Switch
-                    id="remember-me-otp"
-                    checked={rememberMe}
-                    onChange={setRememberMe}
-                    label={i18n("rememberMeDevice", "Rester connecté sur cet appareil")}
-                    size="md"
-                  />
-                </div>
-
-                {TURNSTILE_SITE_KEY && (
-                  <TurnstileWidget
-                    ref={otpTurnstileRef}
-                    siteKey={TURNSTILE_SITE_KEY}
-                    action="login_otp"
-                    onToken={setOtpTurnstileToken}
-                    onExpire={() => setOtpTurnstileToken("")}
-                  />
-                )}
-
-                <Button
-                  type="submit"
-                  variant="primary"
-                  isLoading={isLoading}
-                  disabled={isSuccess}
-                  className="group btn-sheen shadow-none! mt-2 h-[3.25rem] w-full rounded-[var(--inset-radius)] text-base"
-                  rightIcon={!isLoading ? <ArrowRight className="h-5 w-5 transition-transform duration-300 [transition-timing-function:var(--ease-snap)] group-hover:translate-x-1" /> : undefined}
-                >
-                  {isLoading ? i18n("otpSendLoading", "Envoi du code...") : i18n("otpSend", "Recevoir le code de connexion")}
-                </Button>
-              </motion.form>
-            )}
-
-            {/* 3. OTP FLOW (CODE VERIFICATION STEP) */}
-            {mode === "otp" && otpStep === "code" && (
-              <motion.div
-                key="otp-code-flow"
-                variants={stepEnter}
-                initial={reduced ? "animate" : "initial"}
-                animate="animate"
-                exit="exit"
-                className="space-y-5"
-              >
-                <OtpCodeInput
-                  value={code}
-                  onChange={setCode}
-                  onComplete={handleVerifyOtp}
-                  disabled={isLoading || isSuccess}
-                  error={!!error}
-                  state={authState}
+              </div>
+              {TURNSTILE_SITE_KEY && (
+                <TurnstileWidget
+                  ref={otpTurnstileRef}
+                  siteKey={TURNSTILE_SITE_KEY}
+                  action="login_otp"
+                  onToken={setOtpTurnstileToken}
+                  onExpire={() => setOtpTurnstileToken("")}
                 />
+              )}
+              {submitButton({
+                idle: i18n("otpSend", "Recevoir le code de connexion"),
+                loading: i18n("otpSendLoading", "Envoi du code..."),
+                done: i18n("loginSubmitSuccess", "Connecté !"),
+              })}
+            </motion.form>
+          )}
 
-                {/* Le widget doit rester monté à cette étape : « Renvoyer le code » a besoin d'un jeton anti-robot tout neuf (un jeton ne sert qu'une fois). */}
-                {TURNSTILE_SITE_KEY && (
-                  <TurnstileWidget
-                    ref={otpTurnstileRef}
-                    siteKey={TURNSTILE_SITE_KEY}
-                    action="login_otp"
-                    onToken={setOtpTurnstileToken}
-                    onExpire={() => setOtpTurnstileToken("")}
-                  />
-                )}
-
-                <div className="flex items-center justify-between text-sm pt-1">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      triggerHaptic("light");
-                      setOtpStep("email");
-                      setCode("");
-                      setError(null);
-                    }}
-                    disabled={isLoading}
-                    className="flex items-center gap-1 text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
-                  >
-                    <ChevronLeft className="h-4 w-4" />
-                    <span>{i18n("otpEditEmail", "Modifier l'adresse")}</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={handleSendOtp}
-                    disabled={isLoading || resendIn > 0}
-                    className={cn(
-                      "transition-colors cursor-pointer",
-                      resendIn > 0
-                        ? "text-[var(--text-muted)] opacity-60 cursor-not-allowed"
-                        : "text-[var(--accent-primary)] hover:brightness-110 font-medium"
-                    )}
-                  >
-                    {resendIn > 0 ? `${i18n("otpResendPrefix", "Renvoyer")} (${resendIn}s)` : i18n("otpResend", "Renvoyer le code")}
-                  </button>
-                </div>
-
-                <Button
+          {verifyingCode && (
+            <motion.form
+              key="otp-code-flow"
+              onSubmit={(e: FormEvent) => {
+                e.preventDefault();
+                void handleVerifyOtp();
+              }}
+              {...flow}
+            >
+              <OtpCodeInput value={code} onChange={setCode} onComplete={handleVerifyOtp} disabled={busy} error={!!error} state={authState} />
+              {TURNSTILE_SITE_KEY && (
+                <TurnstileWidget
+                  ref={otpTurnstileRef}
+                  siteKey={TURNSTILE_SITE_KEY}
+                  action="login_otp"
+                  onToken={setOtpTurnstileToken}
+                  onExpire={() => setOtpTurnstileToken("")}
+                />
+              )}
+              <div className="auth-line">
+                <button
                   type="button"
-                  onClick={() => handleVerifyOtp()}
-                  variant={isSuccess ? "success" : "primary"}
-                  isLoading={authState === "verifying"}
-                  disabled={isSuccess || code.length !== 6}
-                  className="group btn-sheen shadow-none! mt-2 h-[3.25rem] w-full rounded-[var(--inset-radius)] text-base"
-                  leftIcon={isSuccess ? <Check className="h-5 w-5" /> : !isLoading ? <ShieldCheck className="h-5 w-5" /> : undefined}
+                  className="auth-link"
+                  disabled={isLoading}
+                  onClick={() => {
+                    triggerHaptic("light");
+                    setOtpStep("email");
+                    setCode("");
+                    setError(null);
+                  }}
                 >
-                  {authState === "verifying"
-                    ? i18n("otpVerifyLoading", "Vérification du code...")
-                    : isSuccess
-                    ? i18n("otpVerifySuccess", "Code accepté !")
-                    : i18n("otpVerify", "Valider le code")}
-                </Button>
-              </motion.div>
-            )}
+                  {i18n("otpEditEmail", "Modifier l'adresse")}
+                </button>
+                <button type="button" className="auth-link" disabled={isLoading || resendIn > 0} onClick={() => handleSendOtp()}>
+                  {resendIn > 0 ? `${i18n("otpResendPrefix", "Renvoyer")} (${resendIn}s)` : i18n("otpResend", "Renvoyer le code")}
+                </button>
+              </div>
+              <button type="submit" className="auth-submit" disabled={busy || code.length !== 6} data-done={isSuccess} aria-busy={isLoading}>
+                {authState === "verifying"
+                  ? i18n("otpVerifyLoading", "Vérification du code...")
+                  : isSuccess
+                  ? i18n("otpVerifySuccess", "Code accepté !")
+                  : i18n("otpVerify", "Valider le code")}
+              </button>
+            </motion.form>
+          )}
 
-            {/* 4. REGISTER FLOW */}
-            {mode === "register" && (
-              <motion.form
-                key="register-flow"
-                onSubmit={handleRegister}
-                variants={stepEnter}
-                initial={reduced ? "animate" : "initial"}
-                animate="animate"
-                exit="exit"
-                className="space-y-3.5"
-              >
+          {mode === "register" && (
+            <motion.form key="register-flow" onSubmit={handleRegister} {...flow}>
+              <div className="auth-group">
                 <AuthInputField
                   id="register-username"
                   label={i18n("fieldUsername", "Nom d'utilisateur")}
                   type="text"
                   autoComplete="username"
-                  placeholder="alex2026"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  disabled={isLoading || isSuccess}
-                  leftIcon={<User className="h-5 w-5" />}
+                  disabled={busy}
                 />
-
                 <AuthInputField
                   id="register-email"
                   label={i18n("fieldEmail", "Adresse e-mail")}
                   type="email"
                   autoComplete="email"
-                  placeholder="nom@exemple.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  disabled={isLoading || isSuccess}
-                  leftIcon={<Mail className="h-5 w-5" />}
+                  disabled={busy}
                 />
-
-                <div className="space-y-1.5">
-                  <AuthInputField
-                    id="register-password"
-                    label={i18n("tabPassword", "Mot de passe")}
-                    type={showPassword ? "text" : "password"}
-                    autoComplete="new-password"
-                    placeholder="••••••••"
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    disabled={isLoading || isSuccess}
-                    leftIcon={<Lock className="h-5 w-5" />}
-                    rightElement={
-                      <button
-                        type="button"
-                        onClick={() => {
-                          triggerHaptic("light");
-                          setShowPassword((v) => !v);
-                        }}
-                        className="text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors p-1"
-                        aria-label={i18n("togglePasswordVisibility", "Afficher ou masquer le mot de passe")}
-                      >
-                        {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
-                      </button>
-                    }
-                  />
-                  {password ? (
-                    <PasswordStrengthMeter password={password} />
-                  ) : (
-                    <p className="pt-1 text-[11px] text-[var(--text-muted)]">{i18n("passwordRequirement")}</p>
-                  )}
-                </div>
-
+                <AuthInputField
+                  id="register-password"
+                  label={i18n("tabPassword", "Mot de passe")}
+                  type={showPassword ? "text" : "password"}
+                  autoComplete="new-password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={busy}
+                  rightElement={togglePassword}
+                />
                 <AuthInputField
                   id="register-confirm-password"
                   label={i18n("fieldConfirmPassword", "Confirmer le mot de passe")}
-                  type="password"
+                  type={showPassword ? "text" : "password"}
                   autoComplete="new-password"
-                  placeholder="••••••••"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  disabled={isLoading || isSuccess}
-                  leftIcon={<Lock className="h-5 w-5" />}
+                  disabled={busy}
                 />
-
-                {TURNSTILE_SITE_KEY && (
-                  <TurnstileWidget
-                    ref={registerTurnstileRef}
-                    siteKey={TURNSTILE_SITE_KEY}
-                    action="signup"
-                    onToken={setRegisterTurnstileToken}
-                    onExpire={() => setRegisterTurnstileToken("")}
-                  />
-                )}
-
-                <Button
-                  type="submit"
-                  variant={isSuccess ? "success" : "primary"}
-                  isLoading={isLoading}
-                  disabled={isSuccess}
-                  className="group btn-sheen shadow-none! mt-3 h-[3.25rem] w-full rounded-[var(--inset-radius)] text-base"
-                  leftIcon={isSuccess ? <Check className="h-5 w-5" /> : undefined}
-                >
-                  {isLoading
-                    ? i18n("registerSubmitLoading", "Création en cours...")
-                    : isSuccess
-                    ? i18n("registerSubmitSuccess", "Espace créé !")
-                    : i18n("registerSubmit", "Créer mon espace ETHONE")}
-                </Button>
-              </motion.form>
-            )}
-          </AnimatePresence>
-
-          {/* Social Authentication & Alternative Methods (only in login modes) */}
-          {mode !== "register" && !(mode === "otp" && otpStep === "code") && (
-            <div className="mt-4 space-y-3 sm:mt-6 sm:space-y-3.5">
-              <div className="flex items-center gap-3">
-                <div className="h-px flex-1 bg-gradient-to-r from-transparent to-[var(--panel-border)]" />
-                <span className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--text-muted)]">
-                  {i18n("orContinueWith", "ou continuer avec")}
-                </span>
-                <div className="h-px flex-1 bg-gradient-to-l from-transparent to-[var(--panel-border)]" />
               </div>
+              {password ? <PasswordStrengthMeter password={password} /> : <p className="auth-hint">{i18n("passwordRequirement")}</p>}
+              {TURNSTILE_SITE_KEY && (
+                <TurnstileWidget
+                  ref={registerTurnstileRef}
+                  siteKey={TURNSTILE_SITE_KEY}
+                  action="signup"
+                  onToken={setRegisterTurnstileToken}
+                  onExpire={() => setRegisterTurnstileToken("")}
+                />
+              )}
+              {submitButton({
+                idle: i18n("createAccount", "Créer un compte"),
+                loading: i18n("registerSubmitLoading", "Création en cours..."),
+                done: i18n("registerSubmitSuccess", "Espace créé !"),
+              })}
+            </motion.form>
+          )}
+        </AnimatePresence>
 
-              <div className="grid grid-cols-3 gap-2.5">
-                {([
-                  ["google", "Google", <GoogleIcon key="g" className="h-5 w-5 shrink-0" />],
-                  ["github", "GitHub", <GithubIcon key="gh" className="h-5 w-5 shrink-0" />],
-                  ["discord", "Discord", <DiscordIcon key="d" className="h-5 w-5 shrink-0 text-[#5865F2]" />],
-                ] as const).map(([provider, label, providerIcon]) => (
-                  <Button
-                    key={provider}
-                    type="button"
-                    variant="secondary"
-                    isLoading={oauthLoading === provider}
-                    disabled={isLoading || isSuccess}
-                    onClick={() => handleOAuth(provider)}
-                    aria-label={label}
-                    leftIcon={providerIcon}
-                    className="h-11 sm:h-12 rounded-[var(--inset-radius)] text-sm bg-[var(--text-primary)]/[0.03] hover:-translate-y-0.5 hover:border-[var(--text-primary)]/20 hover:bg-[var(--text-primary)]/[0.06] [&_svg]:transition-transform [&_svg]:duration-300 hover:[&_svg]:scale-110"
-                  >
-                    <span className="hidden sm:inline">{label}</span>
-                  </Button>
-                ))}
-              </div>
-
+        {mode !== "register" && !verifyingCode && (
+          <>
+            <button type="button" className="auth-link auth-alt" disabled={busy} onClick={() => switchMode(mode === "otp" ? "password" : "otp")}>
+              {mode === "otp" ? i18n("loginWithPassword", "Utiliser mon mot de passe") : i18n("loginByCode", "Recevoir un code par e-mail")}
+            </button>
+            <div className="auth-other" role="group" aria-label={i18n("otherSignIn", "Autres façons de se connecter")}>
+              {(
+                [
+                  ["google", "Google", <GoogleIcon key="google" className="h-6 w-6" />],
+                  ["github", "GitHub", <GithubIcon key="github" className="h-6 w-6" />],
+                  ["discord", "Discord", <DiscordIcon key="discord" className="h-6 w-6" />],
+                ] as const
+              ).map(([provider, label, icon]) => (
+                <button key={provider} type="button" aria-label={label} title={label} disabled={busy} onClick={() => handleOAuth(provider)}>
+                  {oauthLoading === provider ? <Loader2 className="h-5 w-5 animate-spin" /> : icon}
+                </button>
+              ))}
               {passkeyReady && (
-                <Button
+                <button
                   type="button"
-                  variant="ghost"
-                  disabled={isLoading || isSuccess}
+                  aria-label={i18n("passkeyLogin", "Se connecter avec une clé de sécurité (Passkey)")}
+                  title={i18n("passkeyLogin", "Se connecter avec une clé de sécurité (Passkey)")}
+                  disabled={busy}
                   onClick={handlePasskey}
-                  className="group h-auto min-h-12 w-full rounded-[var(--inset-radius)] py-2.5 text-sm leading-snug [&_.truncate]:whitespace-normal border border-[var(--panel-border)] hover:border-[var(--text-primary)]/20 hover:bg-[var(--text-primary)]/[0.04]"
-                  rightIcon={<ArrowRight className="h-4 w-4 text-[var(--text-muted)] transition-transform duration-200 group-hover:translate-x-0.5" />}
-                  leftIcon={<KeyRound className="h-5 w-5 text-[var(--accent-primary)]" />}
                 >
-                  {i18n("passkeyLogin", "Se connecter avec une clé de sécurité (Passkey)")}
-                </Button>
+                  <KeyRound className="h-6 w-6" />
+                </button>
               )}
             </div>
-          )}
-        </AuthCardShell>
+          </>
+        )}
+      </AuthCardShell>
     </AuthScreen>
   );
 }

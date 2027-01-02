@@ -9,6 +9,8 @@ import { useProfiles, type Profile } from "@/lib/hooks/useProfiles";
 import { loadSettings, saveSettings, saveSettingsAsync, loadSettingsAsync, migrateSettings, cleanClientId, getWriteAt, setWriteAt, Settings, DEFAULTS, type ThemeMode } from "@/lib/settings";
 import { applyPreset, type Preset } from "@/lib/preset-engine";
 import { supabase } from "@/lib/supabase";
+import { useVisualSettings } from "@/lib/hooks/useVisualSettings";
+import { APPEARANCE_STORAGE_KEY, type SkinMode } from "@/lib/skins";
 import { useSyncStore } from "@/lib/stores/sync";
 import {
   THEME_DEFINITIONS,
@@ -78,9 +80,11 @@ export const ACCENTS: Record<string, string> = {
 
 const SettingsContext = createContext<{
   settings: Settings;
+  visual: Settings;
+  skinMode: SkinMode;
   update: (s: Partial<Settings>) => void;
   applyPreset: (preset: Preset | unknown) => { ok: true; preset: Preset } | { ok: false; error: string };
-}>({ settings: DEFAULTS, update: () => {}, applyPreset: () => ({ ok: false, error: "Provider non initialisé" }) });
+}>({ settings: DEFAULTS, visual: DEFAULTS, skinMode: "night", update: () => {}, applyPreset: () => ({ ok: false, error: "Provider non initialisé" }) });
 
 export const useSettings = () => useContext(SettingsContext);
 
@@ -108,6 +112,7 @@ export default function SettingsProvider({
   const { active, activeProfile, loaded, reload } = useProfiles();
   const [currentUserId, setCurrentUserId] = useState<string | undefined>(undefined);
   const [settings, setSettings] = useState<Settings>(() => loadSettings(undefined, undefined));
+  const { visual, mode: skinMode, skinned } = useVisualSettings(settings);
   const settingsRef = useRef(settings);
   useEffect(() => {
     settingsRef.current = settings;
@@ -281,6 +286,14 @@ export default function SettingsProvider({
 
   useEffect(() => {
     const root = document.documentElement;
+    const settings = visual;
+    if (skinned) {
+      root.dataset.skin = settings.skin;
+      root.dataset.appearance = skinMode;
+    } else {
+      delete root.dataset.skin;
+      delete root.dataset.appearance;
+    }
     const prev = previousEffectSettingsRef.current;
     const changed = prev && (prev.theme !== settings.theme || prev.accentColor !== settings.accentColor || prev.customAccent !== settings.customAccent || prev.densityMode !== settings.densityMode || prev.fontSize !== settings.fontSize || prev.radius !== settings.radius || prev.radiusStyle !== settings.radiusStyle || prev.iconRadius !== settings.iconRadius || prev.glassEnabled !== settings.glassEnabled || prev.fontFamily !== settings.fontFamily || prev.dockScale !== settings.dockScale || prev.dockElevation !== settings.dockElevation || prev.dockSize !== settings.dockSize || prev.dockAlign !== settings.dockAlign || prev.dockGlass !== settings.dockGlass || prev.layoutPreset !== settings.layoutPreset || prev.wallpaper !== settings.wallpaper || prev.aura !== settings.aura || prev.backgroundEffect !== settings.backgroundEffect || prev.backgroundSpeed !== settings.backgroundSpeed || prev.shadow !== settings.shadow);
 
@@ -300,7 +313,8 @@ export default function SettingsProvider({
     });
 
     const resolved = resolveTheme(settings.theme);
-    const def = THEME_DEFINITIONS[resolved.theme] || THEME_DEFINITIONS.obsidian;
+    const skinTheme = skinned ? settings.customThemes[0] : undefined;
+    const def = skinTheme ?? THEME_DEFINITIONS[resolved.theme] ?? THEME_DEFINITIONS.obsidian;
     const isDark = def.colorScheme !== "light";
 
     // Derive the legacy app tokens from the resolved premium theme.
@@ -353,7 +367,7 @@ export default function SettingsProvider({
     root.style.colorScheme = isDark ? "dark" : "light";
     root.dataset.glassEnabled = settings.glassEnabled ? "true" : "false";
     root.dataset.cardTilt = settings.cardTilt ? "on" : "off";
-    root.dataset.theme = resolved.theme;
+    root.dataset.theme = skinTheme?.id ?? resolved.theme;
     root.dataset.darkMode = settings.darkMode ? "true" : "false";
     root.dataset.density = settings.densityMode;
     root.dataset.densityMode = settings.densityMode;
@@ -416,7 +430,13 @@ export default function SettingsProvider({
     }
 
     previousEffectSettingsRef.current = settings;
-  }, [settings, active]);
+  }, [visual, skinMode, skinned, active]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(APPEARANCE_STORAGE_KEY, `${settings.appearance}:${settings.skin}`);
+    } catch {}
+  }, [settings.appearance, settings.skin]);
 
   const update = useCallback(
     (partial: Partial<Settings>) => {
@@ -490,8 +510,8 @@ export default function SettingsProvider({
   );
 
   const settingsValue = useMemo(
-    () => ({ settings, update, applyPreset: handleApplyPreset }),
-    [settings, update, handleApplyPreset]
+    () => ({ settings, visual, skinMode, update, applyPreset: handleApplyPreset }),
+    [settings, visual, skinMode, update, handleApplyPreset]
   );
 
   const saveTimeoutRef = useRef<number | null>(null);

@@ -1,4 +1,5 @@
 import type { FontFamilySetting, FontId } from "@/lib/fonts";
+import type { AppearancePreference } from "@/lib/skins/types";
 import { supabase } from "./supabase";
 import {
   resolveLegacyTheme,
@@ -94,6 +95,8 @@ export type SoundAmbient =
 export type SoundVolumeCategory = "interface" | "notifications" | "brain" | "system";
 
 export type Settings = {
+  skin: string;
+  appearance: AppearancePreference;
   darkMode: boolean;
   useMaterialYou: boolean;
   theme: ThemeMode;
@@ -287,6 +290,8 @@ export const USER_STATUS_CONFIG: Record<
 };
 
 export const DEFAULTS: Settings = {
+  skin: "horizon",
+  appearance: "auto",
   darkMode: true,
   useMaterialYou: false,
   theme: "dyno-rose",

@@ -1,96 +1,54 @@
-/**
- * Génère l'emblème ETHONE (monogramme « E » blanc sur tuile sombre à liseré violet / bleu ciel / vert) et toutes
- * ses variantes : SVG, favicons, icônes d'application (dont « maskable »), image de profil du bot Discord.
- * La photo de profil du bot (public/branding/ethone-discord-avatar-v2.png) et la bannière viennent de build-discord-profile.mjs.
- *
- * Usage (depuis ethone-next/) : node scripts/build-brand-assets.mjs
- * Écrit dans public/icons/ et public/branding/. La même géométrie est reprise dans components/BrandMark.tsx.
- */
 import sharp from "sharp";
-import { mkdir, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const icons = resolve(root, "public/icons");
-const branding = resolve(root, "public/branding");
 await mkdir(icons, { recursive: true });
-await mkdir(branding, { recursive: true });
 
-// --- monogramme « E » (viewBox 64), tracé en trait épais aux extrémités arrondies
-const E_PATH = "M21 19v26m0-26h22M21 32h16M21 45h22";
+const bars = (color) =>
+  `<g fill="${color}"><rect x="6" y="8" width="52" height="11" rx="5.5"/><rect x="6" y="26.5" width="24" height="11" rx="5.5"/><rect x="6" y="45" width="52" height="11" rx="5.5"/></g>`;
+const mark = (color, sun = "#ff5a36") => `${bars(color)}<circle cx="45" cy="32" r="8" fill="${sun}"/>`;
+const sky = `<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1648"/><stop offset="1" stop-color="#3d429c"/></linearGradient></defs>`;
+const placed = (scale) => `<g transform="translate(32 32) scale(${scale}) translate(-32 -32)">${mark("#ffffff")}</g>`;
+const svg = (content) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ethone">${content}</svg>\n`;
 
-const DEFS = `<defs>
-    <linearGradient id="ethone-surface" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#181822"/><stop offset="50%" stop-color="#101018"/><stop offset="100%" stop-color="#08080c"/></linearGradient>
-    <linearGradient id="ethone-signal" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8b5cf6"/><stop offset="50%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#34d399"/></linearGradient>
-    <filter id="ethone-glow" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#8b5cf6" flood-opacity="0.35"/></filter>
-  </defs>`;
+const tile = (scale, radius = 15) => svg(`${sky}<rect width="64" height="64" rx="${radius}" fill="url(#sky)"/>${placed(scale)}`);
+const appIcon = tile(0.62);
+const smallIcon = tile(0.76, 14);
+const square = tile(0.6, 0);
+const maskable = tile(0.5, 0);
 
-const MARK = `<path d="${E_PATH}" fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+await writeFile(resolve(icons, "ethone-icon.svg"), appIcon);
+await writeFile(resolve(icons, "ethone-mark.svg"), svg(mark("currentColor")));
+await writeFile(resolve(icons, "ethone-mask-icon.svg"), svg(mark("#000", "#000")));
 
-const fullSvg = (extra = "") => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ETHONE" style="shape-rendering: geometricPrecision;">
-  ${DEFS}
-  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#ethone-signal)" filter="url(#ethone-glow)"/>
-  <rect x="3.5" y="3.5" width="57" height="57" rx="16.5" fill="url(#ethone-surface)"/>
-  <path d="M6 18C6 11.3726 11.3726 6 18 6H46C52.6274 6 58 11.3726 58 18V24C58 24 43 28 32 28C21 28 6 24 6 24V18Z" fill="white" fill-opacity="0.04"/>
-  ${MARK}${extra}
-</svg>
-`;
+const render = (source, size) => sharp(Buffer.from(source), { density: 1200 }).resize(size, size).png({ compressionLevel: 9 });
+for (const size of [16, 32, 48, 64]) await render(smallIcon, size).toFile(resolve(icons, `ethone-favicon-${size}.png`));
+await render(square, 180).toFile(resolve(icons, "ethone-apple-touch-180.png"));
+await render(appIcon, 192).toFile(resolve(icons, "ethone-icon-192.png"));
+await render(appIcon, 512).toFile(resolve(icons, "ethone-icon-512.png"));
+await render(maskable, 512).toFile(resolve(icons, "ethone-icon-maskable-512.png"));
 
-// Version « mask-icon » (Safari, monochrome) : le « E » en noir.
-const maskSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><path d="${E_PATH}" fill="none" stroke="#000" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-`;
-
-// Version « maskable » : fond plein jusqu'aux bords, emblème réduit dans la zone de sécurité (80 %).
-const maskableSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  ${DEFS}
-  <rect width="64" height="64" fill="url(#ethone-surface)"/>
-  <g transform="translate(32 32) scale(0.85) translate(-32 -32)">${MARK}</g>
-</svg>
-`;
-
-// Image de profil du bot Discord : fond plein, emblème centré (Discord l'arrondit lui-même).
-const avatarSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  ${DEFS}
-  <rect width="64" height="64" fill="url(#ethone-surface)"/>
-  <circle cx="32" cy="32" r="30" fill="none" stroke="url(#ethone-signal)" stroke-width="1.2" opacity="0.55"/>
-  <g transform="translate(32 32) scale(1.18) translate(-32 -32)">${MARK}</g>
-</svg>
-`;
-
-await writeFile(resolve(icons, "ethone-icon.svg"), fullSvg());
-await writeFile(resolve(icons, "ethone-mask-icon.svg"), maskSvg);
-
-const png = (svg, size, out) => sharp(Buffer.from(svg), { density: 384 }).resize(size, size).png({ compressionLevel: 9 }).toFile(out);
-const full = fullSvg();
-for (const s of [16, 32, 48, 64]) await png(full, s, resolve(icons, `ethone-favicon-${s}.png`));
-await png(full, 180, resolve(icons, "ethone-apple-touch-180.png"));
-await png(full, 192, resolve(icons, "ethone-icon-192.png"));
-await png(full, 512, resolve(icons, "ethone-icon-512.png"));
-await png(maskableSvg, 512, resolve(icons, "ethone-icon-maskable-512.png"));
-await png(avatarSvg, 512, resolve(branding, "ethone-discord-avatar-512.png"));
-await png(avatarSvg, 1024, resolve(branding, "ethone-discord-avatar.png"));
-await png(avatarSvg, 512, resolve(branding, "ethone-discord-avatar-solid.png"));
-
-// favicon.ico : conteneur ICO avec des images PNG (16, 32, 48).
 const icoSizes = [16, 32, 48];
-const bufs = await Promise.all(icoSizes.map((s) => sharp(Buffer.from(full), { density: 384 }).resize(s, s).png().toBuffer()));
+const images = await Promise.all(icoSizes.map((size) => render(smallIcon, size).toBuffer()));
 const header = Buffer.alloc(6);
-header.writeUInt16LE(0, 0);
 header.writeUInt16LE(1, 2);
 header.writeUInt16LE(icoSizes.length, 4);
 let offset = 6 + 16 * icoSizes.length;
-const entries = bufs.map((b, i) => {
-  const e = Buffer.alloc(16);
-  e.writeUInt8(icoSizes[i], 0);
-  e.writeUInt8(icoSizes[i], 1);
-  e.writeUInt16LE(1, 4);
-  e.writeUInt16LE(32, 6);
-  e.writeUInt32LE(b.length, 8);
-  e.writeUInt32LE(offset, 12);
-  offset += b.length;
-  return e;
+const entries = images.map((image, index) => {
+  const entry = Buffer.alloc(16);
+  entry.writeUInt8(icoSizes[index], 0);
+  entry.writeUInt8(icoSizes[index], 1);
+  entry.writeUInt16LE(1, 4);
+  entry.writeUInt16LE(32, 6);
+  entry.writeUInt32LE(image.length, 8);
+  entry.writeUInt32LE(offset, 12);
+  offset += image.length;
+  return entry;
 });
-await writeFile(resolve(icons, "favicon.ico"), Buffer.concat([header, ...entries, ...bufs]));
+await writeFile(resolve(icons, "favicon.ico"), Buffer.concat([header, ...entries, ...images]));
+await copyFile(resolve(icons, "favicon.ico"), resolve(root, "public/favicon.ico"));
 
-console.log("assets écrits dans public/icons et public/branding");
+console.log("Logo écrit dans public/icons et public/favicon.ico");

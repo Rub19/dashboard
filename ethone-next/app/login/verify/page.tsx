@@ -9,7 +9,7 @@ import AuthScreen from "@/components/auth/AuthScreen";
 import OtpCodeInput from "@/components/auth/OtpCodeInput";
 import AuthInputField from "@/components/auth/AuthInputField";
 import Button from "@/components/ui/Button";
-import { ShieldCheck, KeyRound, AlertCircle, LogOut } from "@/components/icons/ph";
+import { AlertCircle, LogOut } from "@/components/icons/ph";
 import { triggerHaptic } from "@/lib/haptics";
 import { stepEnter } from "@/lib/motion-variants";
 import { useMotionPref } from "@/lib/hooks/useMotionPref";
@@ -65,7 +65,6 @@ export default function VerifyMfaPage() {
   return (
     <AuthScreen>
       <AuthCardShell
-        icon={<ShieldCheck className="h-6 w-6 text-[var(--success)]" />}
         title={mode === "code" ? "Entre ton code de vérification" : "Utilise un code de secours"}
         subtitle={
           mode === "code"
@@ -97,7 +96,6 @@ export default function VerifyMfaPage() {
             >
               <AuthInputField
                 label="Code de secours"
-                leftIcon={<KeyRound className="h-4 w-4" />}
                 placeholder="A1B2C3D4"
                 autoComplete="off"
                 autoCapitalize="characters"
